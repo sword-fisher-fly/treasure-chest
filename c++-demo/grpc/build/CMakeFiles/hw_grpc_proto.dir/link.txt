@@ -1,0 +1,2 @@
+/bin/ar qc libhw_grpc_proto.a  CMakeFiles/hw_grpc_proto.dir/gen_code/test1.grpc.pb.cc.o CMakeFiles/hw_grpc_proto.dir/gen_code/test1.pb.cc.o
+/bin/ranlib libhw_grpc_proto.a

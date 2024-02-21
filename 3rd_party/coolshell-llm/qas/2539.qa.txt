@@ -1,0 +1,6 @@
+Question: 软件开发的本质是什么？
+1. The Structure & Interpretation of Computer Programs 计算机程序的构造和解释 （By Harold Abelson & Gerald Sussman）书中使用的是 Scheme 语言（Lisp 的一个变种），此书的内容曾经是 MIT 计算机系的一门课程，当然现在已经不是了。
+2. Structured Programming 结构化程序设计 （By Edsger W. Dijkstra）相信软件专业的同学们都上过此课程，我们的启蒙书籍。这本书讨论了 go to 是怎样的邪恶，同时也讨论了面向对象。对比一下今天我们视为 best practice 的测试驱动开发（TDD），go to 在过去也曾经是 Fortran，Cobol 等语言的核心。
+3. The Annotated TURING （By Charles Petzold）Uncle Bob 令人尴尬地忘记了这本书的名字，他自嘲说自己从来记不住这本书名。但是此书在他的推荐列表中列第三位。
+4. Clean Code （By Robert C. Martin）Uncle Bob 本人的大作。
+来自：酷壳网 CoolShell

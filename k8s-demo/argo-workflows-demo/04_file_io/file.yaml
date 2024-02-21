@@ -1,0 +1,90 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: artifact-passing-
+spec:
+  entrypoint: artifact-example
+  templates:
+  - name: artifact-example
+    steps:
+    - - name: generate-csv
+        template: echo-csv
+    - - name: data-engineering
+        template: data-engineering
+        arguments:
+          artifacts:
+            - name: orders-csv
+              from: "{{steps.generate-csv.outputs.artifacts.orders-csv}}"
+    - - name: print-output
+        template: print-output
+        arguments:
+          artifacts:
+          - name: output
+            from: "{{steps.data-engineering.outputs.artifacts.out-txt}}"
+
+  - name: echo-csv
+    inputs:
+      artifacts:
+        - name: csv-orders
+          path: /orders.csv
+          s3:
+            bucket: csv-orders
+            key: orders.csv
+            endpoint: minio:9000
+            insecure: true
+            accessKeySecret:
+              name: minio
+              key: accesskey
+            secretKeySecret:
+              name: minio
+              key: secretkey
+    container:
+      image: busybox:latest
+      command: [sh, -c]
+      args: ["cat /orders.csv >> /tmp/orders.csv" ]
+      volumeMounts:
+        - mountPath: /tmp
+          name: temp-volume
+    volumes:
+    - name: temp-volume
+      emptyDir: {}
+    outputs:
+      artifacts:
+      - name: orders-csv
+        path: /tmp/orders.csv
+
+  - name: data-engineering
+    inputs:
+      artifacts:
+      - name: orders-csv
+        path: /tmp/orders.csv
+    container:
+      image: busybox:latest
+      command: [sh, -c]
+      args: ["while read line; do echo \"line is: $line\" >> /tmp/out.txt; done < /tmp/orders.csv" ]
+      volumeMounts:
+        - mountPath: /tmp
+          name: temp-volume
+    volumes:
+    - name: temp-volume
+      emptyDir: {}
+    outputs:
+      artifacts:
+      - name: out-txt
+        path: /tmp/out.txt
+
+  - name: print-output
+    inputs:
+      artifacts:
+      - name: output
+        path: /tmp/output
+    container:
+      image: busybox:latest
+      command: [sh, -c]
+      args: ["cat /tmp/output"]
+      volumeMounts:
+        - mountPath: /tmp
+          name: temp-volume
+    volumes:
+    - name: temp-volume
+      emptyDir: {}

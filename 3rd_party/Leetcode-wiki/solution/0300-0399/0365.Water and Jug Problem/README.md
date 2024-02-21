@@ -1,0 +1,187 @@
+# [365. 水壶问题](https://leetcode.cn/problems/water-and-jug-problem)
+
+[English Version](/solution/0300-0399/0365.Water%20and%20Jug%20Problem/README_EN.md)
+
+## 题目描述
+
+<!-- 这里写题目描述 -->
+
+<p>有两个水壶，容量分别为&nbsp;<code>jug1Capacity</code>&nbsp;和 <code>jug2Capacity</code> 升。水的供应是无限的。确定是否有可能使用这两个壶准确得到&nbsp;<code>targetCapacity</code> 升。</p>
+
+<p>如果可以得到&nbsp;<code>targetCapacity</code>&nbsp;升水，最后请用以上水壶中的一或两个来盛放取得的&nbsp;<code>targetCapacity</code>&nbsp;升水。</p>
+
+<p>你可以：</p>
+
+<ul>
+	<li>装满任意一个水壶</li>
+	<li>清空任意一个水壶</li>
+	<li>从一个水壶向另外一个水壶倒水，直到装满或者倒空</li>
+</ul>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1:</strong>&nbsp;</p>
+
+<pre>
+<strong>输入:</strong> jug1Capacity = 3, jug2Capacity = 5, targetCapacity = 4
+<strong>输出:</strong> true
+<strong>解释</strong>：来自著名的&nbsp;<a href="https://www.youtube.com/watch?v=BVtQNK_ZUJg"><em>"Die Hard"</em></a></pre>
+
+<p><strong>示例 2:</strong></p>
+
+<pre>
+<strong>输入:</strong> jug1Capacity = 2, jug2Capacity = 6, targetCapacity = 5
+<strong>输出:</strong> false
+</pre>
+
+<p><strong>示例 3:</strong></p>
+
+<pre>
+<strong>输入:</strong> jug1Capacity = 1, jug2Capacity = 2, targetCapacity = 3
+<strong>输出:</strong> true
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示:</strong></p>
+
+<ul>
+	<li><code>1 &lt;= jug1Capacity, jug2Capacity, targetCapacity &lt;= 10<sup>6</sup></code></li>
+</ul>
+
+## 解法
+
+### 方法一：DFS
+
+我们不妨记 $jug1Capacity$ 为 $x$, $jug2Capacity$ 为 $y$, $targetCapacity$ 为 $z$。
+
+接下来，我们设计一个函数 $dfs(i, j)$，表示当前 $jug1$ 中有 $i$ 升水，$jug2$ 中有 $j$ 升水，是否可以得到 $z$ 升水。
+
+函数 $dfs(i, j)$ 的执行过程如下：
+
+-   如果 $(i, j)$ 已经被访问过，返回 $false$。
+-   如果 $i = z$ 或者 $j = z$ 或者 $i + j = z$，返回 $true$。
+-   如果我们给 $jug1$ 倒满水，或者给 $jug2$ 倒满水，或者将 $jug1$ 清空，或者将 $jug2$ 清空，可以得到 $z$ 升水，返回 $true$。
+-   如果我们将 $jug1$ 中的水倒入 $jug2$，或者将 $jug2$ 中的水倒入 $jug1$，可以得到 $z$ 升水，返回 $true$。
+
+答案即为 $dfs(0, 0)$。
+
+时间复杂度 $O(x + y)$，空间复杂度 $O(x + y)$。其中 $x$ 和 $y$ 分别为 $jug1Capacity$ 和 $jug2Capacity$ 的大小。
+
+<!-- tabs:start -->
+
+```python
+class Solution:
+    def canMeasureWater(self, x: int, y: int, z: int) -> bool:
+        def dfs(i: int, j: int) -> bool:
+            if (i, j) in vis:
+                return False
+            vis.add((i, j))
+            if i == z or j == z or i + j == z:
+                return True
+            if dfs(x, j) or dfs(i, y) or dfs(0, j) or dfs(i, 0):
+                return True
+            a = min(i, y - j)
+            b = min(j, x - i)
+            return dfs(i - a, j + a) or dfs(i + b, j - b)
+
+        vis = set()
+        return dfs(0, 0)
+```
+
+```java
+class Solution {
+    private Set<Long> vis = new HashSet<>();
+    private int x, y, z;
+
+    public boolean canMeasureWater(int jug1Capacity, int jug2Capacity, int targetCapacity) {
+        x = jug1Capacity;
+        y = jug2Capacity;
+        z = targetCapacity;
+        return dfs(0, 0);
+    }
+
+    private boolean dfs(int i, int j) {
+        long st = f(i, j);
+        if (!vis.add(st)) {
+            return false;
+        }
+        if (i == z || j == z || i + j == z) {
+            return true;
+        }
+        if (dfs(x, j) || dfs(i, y) || dfs(0, j) || dfs(i, 0)) {
+            return true;
+        }
+        int a = Math.min(i, y - j);
+        int b = Math.min(j, x - i);
+        return dfs(i - a, j + a) || dfs(i + b, j - b);
+    }
+
+    private long f(int i, int j) {
+        return i * 1000000L + j;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    bool canMeasureWater(int x, int y, int z) {
+        using pii = pair<int, int>;
+        stack<pii> stk;
+        stk.emplace(0, 0);
+        auto hash_function = [](const pii& o) { return hash<int>()(o.first) ^ hash<int>()(o.second); };
+        unordered_set<pii, decltype(hash_function)> vis(0, hash_function);
+        while (stk.size()) {
+            auto st = stk.top();
+            stk.pop();
+            if (vis.count(st)) {
+                continue;
+            }
+            vis.emplace(st);
+            auto [i, j] = st;
+            if (i == z || j == z || i + j == z) {
+                return true;
+            }
+            stk.emplace(x, j);
+            stk.emplace(i, y);
+            stk.emplace(0, j);
+            stk.emplace(i, 0);
+            int a = min(i, y - j);
+            int b = min(j, x - i);
+            stk.emplace(i - a, j + a);
+            stk.emplace(i + b, j - b);
+        }
+        return false;
+    }
+};
+```
+
+```go
+func canMeasureWater(x int, y int, z int) bool {
+	type pair struct{ x, y int }
+	vis := map[pair]bool{}
+	var dfs func(int, int) bool
+	dfs = func(i, j int) bool {
+		st := pair{i, j}
+		if vis[st] {
+			return false
+		}
+		vis[st] = true
+		if i == z || j == z || i+j == z {
+			return true
+		}
+		if dfs(x, j) || dfs(i, y) || dfs(0, j) || dfs(i, 0) {
+			return true
+		}
+		a := min(i, y-j)
+		b := min(j, x-i)
+		return dfs(i-a, j+a) || dfs(i+b, j-b)
+	}
+	return dfs(0, 0)
+}
+```
+
+<!-- tabs:end -->
+
+<!-- end -->

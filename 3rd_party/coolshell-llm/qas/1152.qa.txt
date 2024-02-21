@@ -1,0 +1,7 @@
+Question: 关于 Chrome OS 的一些推论
+作者：陈皓，左耳朵耗子
+1. Chrome OS上能不能用Android的Apps （store）？很可能，干嘛不？
+2. Chrome OS上能不能装浏览器？估计可以，但是有啥必要呢？
+3. Android上的浏览器会不会是Chrome?不太值得讨论，他们都基于webkit， 而且共用插件应该不困难，留给社区开发可能更合适
+4. Chrome OS会不会和Android合并?短时间不会，就像地线电话和手机一样，但是又有多大差别呢？
+来自：酷壳网 CoolShell
