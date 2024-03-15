@@ -1,0 +1,18 @@
+syntax = "proto3";
+package senseV2X.msg.adaptor;
+
+import "v2x-msg-service/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-msg-service/adaptor/v1";
+
+service AdaptorService {
+  // 获取数据(客户端流)
+  rpc PutStreamMessageService(stream PutStreamMessageRequest) returns (PutStreamMessageResponse);
+}
+
+// 获取数据请求&返回
+message PutStreamMessageRequest {
+  common.PutMessageData msg = 1;
+}
+
+message PutStreamMessageResponse {}

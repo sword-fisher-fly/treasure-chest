@@ -1,0 +1,59 @@
+syntax = "proto3";
+package sensev2x;
+
+import "v2x-msg-service/adaptor.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-algo-service/v1";
+
+service DeliveryService {
+  // 发送消息
+  rpc Delivery(DeliveryRequest) returns (DeliveryResponse);
+ }
+
+// 数据类型
+enum DataType {
+  // 实时数据
+  real_time = 0;
+  // 可靠传输
+  reliable = 1;
+}
+
+// 发送消息结果
+enum DeliveryResult {
+  // unknown
+  unknown = 0;
+  // 成功
+  success = 1;
+  // 连接断开
+  connection_broken = 2;
+  // 超时
+  timeout = 3;
+  // 失败
+  failed = 4;
+}
+
+// 发送消息请求结构
+message DeliveryRequest {
+  // 消息 topic
+  string topic = 1;
+  // 消息 key
+  string key = 2;
+  // 消息内容
+  bytes value = 3;
+  // 时间戳
+  uint64 timestamp_ns = 4;
+  // 最大超时时间
+  uint64 timeout_ns = 5;
+  // 数据类型
+  DataType data_type = 6;
+  // 设备编号
+  string device_id = 7;
+}
+
+// 发送消息响应结构
+message DeliveryResponse {
+  // 时间戳
+  uint64 timestamp_ns = 1;
+  // 发送消息结果
+  DeliveryResult delivery_result = 2;
+}

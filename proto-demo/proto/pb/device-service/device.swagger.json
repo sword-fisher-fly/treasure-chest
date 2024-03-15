@@ -1,0 +1,5781 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "device-service/device.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "DeviceService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/device-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/areas": {
+      "get": {
+        "summary": "查看区域列表",
+        "operationId": "DeviceService_ListAreas",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListAreasReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/crosses": {
+      "get": {
+        "summary": "查看路口列表",
+        "operationId": "DeviceService_ListCrosses",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListCrossesReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "area_no",
+            "description": "可选, 区域编号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/device-data/cache-location": {
+      "post": {
+        "summary": "获取设备实时数据所在实例的名称",
+        "operationId": "DeviceService_GetDeviceDataCacheLocation",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDeviceDataCacheLocationResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1GetDeviceDataCacheLocationRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/devices": {
+      "get": {
+        "summary": "查询设备列表",
+        "operationId": "DeviceService_ListDevices",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListDevicesReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ids",
+            "description": "可选，设备编号.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "device_types",
+            "description": "可选，设备类型.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "symphony_ids",
+            "description": "可选，symphony 设备编号.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "device_sns",
+            "description": "可选，设备序列号.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "extra_sns",
+            "description": "可选，附加设备编号 目前指车牌.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "name",
+            "description": "可选，设备名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "type_path_code",
+            "description": "可选， 设备所属类型, 若查询父类型为1下的所有设备，则参数写为 type_path_code = [\"/1/\"].",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "company",
+            "description": "可选，公司名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "manufacturer",
+            "description": "可选，设备制造商.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "model",
+            "description": "可选，设备型号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "parent_id",
+            "description": "可选，所属设备编号.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "parent_type",
+            "description": "可选, 所属节点类型，主要针对传感器设备所在的车辆(1)和路口(2).\n\n - PARENT_TYPE_ALL: 占位不用\n - PARENT_TYPE_VEHICLE: 车端\n - PARENT_TYPE_JUNCTION: 路侧",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "PARENT_TYPE_ALL",
+                "PARENT_TYPE_VEHICLE",
+                "PARENT_TYPE_JUNCTION"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "status",
+            "description": "可选，状态: -1 表示被删除、不可用，0 表示编辑中（可以修改序列号等），1 表示使用中，2 表示暂停使用（禁用）.\n\n - STATUS_NONE: 占位不用\n - STATUS_DELETED: 已删除\n - STATUS_ENABLED: 已启用\n - STATUS_DISABLED: 已禁用",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STATUS_NONE",
+                "STATUS_DELETED",
+                "STATUS_ENABLED",
+                "STATUS_DISABLED"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "exclude_ids",
+            "description": "可选, 筛去不查的id列表.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "need_extras",
+            "description": "可选，是否需要设备实时信息，默认为false.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "statistics.enable",
+            "description": "是否启用统计信息，默认为false.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "statistics.type_level",
+            "description": "可选，设备所属类型类目等级， 默认为2.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int64"
+          },
+          {
+            "name": "statistics.date",
+            "description": "可选，查询某日的设备运营时长，默认为当日, 输入参数为当日0点的毫秒数.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "order_by",
+            "description": "可选，查询结果排列索引.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "running_states",
+            "description": "可选，设备运行状态.\n\n - RUNNING_STATE_OFFLINE: 离线\n - RUNNING_STATE_ONLINE: 在线\n - RUNNING_STATE_FAULT: 故障",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "RUNNING_STATE_OFFLINE",
+                "RUNNING_STATE_ONLINE",
+                "RUNNING_STATE_FAULT"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "tenant_id",
+            "description": "可选，设备租户ID.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "place_no",
+            "description": "可选，点位ID.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "cross_no",
+            "description": "可选，路口ID.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      },
+      "post": {
+        "summary": "新增设备",
+        "operationId": "DeviceService_NewDevice",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewDeviceReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "设备创建信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1DeviceUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/devices/check-expired": {
+      "put": {
+        "summary": "检查设备过期时间",
+        "operationId": "DeviceService_CheckDeviceExpiredTime",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CheckDevicesExpiredTimeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/devices/history-dynamic-datas": {
+      "get": {
+        "summary": "查询指定车辆的历史动态信息",
+        "operationId": "DeviceService_GetDeviceHistoryDynamicDatas",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDeviceHistoryDynamicDatasReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "name",
+            "description": "设备名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "extra_sn",
+            "description": "其他编号、牌照信息，目前为车辆车牌使用.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "start_time",
+            "description": "任务开始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "end_time",
+            "description": "任务结束时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/devices/history-dynamic-datas/periods": {
+      "get": {
+        "summary": "查询设备设备动态信息上报的时间段",
+        "operationId": "DeviceService_ListDynamicDataPeriods",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListDynamicDataPeriodsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "name",
+            "description": "设备名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "extra_sn",
+            "description": "其他编号、牌照信息，目前为车辆车牌使用.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "start_time",
+            "description": "必选，开始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "end_time",
+            "description": "必选，结束时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/devices/{id}": {
+      "get": {
+        "summary": "查询指定设备信息",
+        "operationId": "DeviceService_GetDevice",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDeviceReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "statistics.enable",
+            "description": "是否启用统计信息，默认为false.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "statistics.date",
+            "description": "可选，查询某日的设备运营时长，默认为当日, 输入参数为当日0点的毫秒数.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "type_path_code",
+            "description": "可选，matrix作为数据源时需指定.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "need_extras",
+            "description": "可选，是否需要设备实时信息，默认为false.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      },
+      "delete": {
+        "summary": "删除设备",
+        "operationId": "DeviceService_DeleteDevice",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteDeviceReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      },
+      "put": {
+        "summary": "修改设备",
+        "operationId": "DeviceService_UpdateDevice",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateDeviceReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "设备修改信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1DeviceUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/devices/{id}/call": {
+      "post": {
+        "summary": "下发指令到设备",
+        "operationId": "DeviceService_CallDeviceMethod",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CallDeviceMethodReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "调用设备方法名称",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CallDeviceMethodRequestDeviceMethod"
+            }
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/devices/{id}/disable": {
+      "put": {
+        "summary": "禁用设备",
+        "operationId": "DeviceService_DisableDevice",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DisableDeviceReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/devices/{id}/enable": {
+      "put": {
+        "summary": "启用设备",
+        "operationId": "DeviceService_EnableDevice",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1EnableDeviceReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/places": {
+      "get": {
+        "summary": "查看点位列表",
+        "operationId": "DeviceService_ListPlaces",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListPlacesReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "cross_no",
+            "description": "路口编号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "route_no",
+            "description": "路段编号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/routes": {
+      "get": {
+        "summary": "查看路段列表",
+        "operationId": "DeviceService_ListRoutes",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListRoutesReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "area_no",
+            "description": "可选, 区域编号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/summary": {
+      "get": {
+        "summary": "查看概览",
+        "operationId": "DeviceService_GetSummary",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetSummaryReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "area_no",
+            "description": "区域信息.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/tenants": {
+      "get": {
+        "summary": "查询设备的所属租户",
+        "operationId": "DeviceService_GetDeviceTenant",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDeviceTenantReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "device_ids",
+            "description": "设备的symphony_id（至少填写一个id）.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "CallDeviceMethodRequestDeviceMethod": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "调用设备方法名称"
+        },
+        "content": {
+          "type": "string",
+          "format": "byte",
+          "title": "调用设备方法参数，可选"
+        },
+        "kind": {
+          "$ref": "#/definitions/coreRPCKind",
+          "description": "RPC 调用类型."
+        }
+      }
+    },
+    "ComputerGPU": {
+      "type": "object",
+      "properties": {
+        "gpu_id": {
+          "type": "string",
+          "title": "GPU ID"
+        },
+        "gpu_total_mb": {
+          "type": "integer",
+          "format": "int32",
+          "title": "GPU 总显存(MB)"
+        },
+        "gpu_used_mb": {
+          "type": "integer",
+          "format": "int32",
+          "title": "GPU 已使用显存(MB)"
+        },
+        "gpu_usage_percent": {
+          "type": "number",
+          "format": "double",
+          "title": "GPU 使用率(%)"
+        }
+      },
+      "title": "GPU"
+    },
+    "DeviceExtraConnectMode": {
+      "type": "string",
+      "enum": [
+        "Vehicle",
+        "Platform"
+      ],
+      "default": "Vehicle",
+      "description": "- Vehicle: 车辆直连\n - Platform: 平台接入",
+      "title": "车辆接入方式"
+    },
+    "DeviceExtraLevel": {
+      "type": "string",
+      "enum": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6"
+      ],
+      "default": "L1",
+      "description": "- L1: L1\n - L2: L2\n - L3: L3\n - L4: L4\n - L5: L5\n - L6: L6",
+      "title": "自动驾驶等级"
+    },
+    "DeviceExtraParentType": {
+      "type": "string",
+      "enum": [
+        "PARENT_TYPE_ALL",
+        "PARENT_TYPE_VEHICLE",
+        "PARENT_TYPE_JUNCTION"
+      ],
+      "default": "PARENT_TYPE_ALL",
+      "description": "- PARENT_TYPE_ALL: 占位不用\n - PARENT_TYPE_VEHICLE: 车端\n - PARENT_TYPE_JUNCTION: 路侧",
+      "title": "父节点类型"
+    },
+    "DeviceStateBeam": {
+      "type": "object",
+      "properties": {
+        "stop_lamp": {
+          "type": "boolean",
+          "title": "刹车灯"
+        },
+        "turn_left_lamp": {
+          "type": "boolean",
+          "title": "左转向灯"
+        },
+        "turn_right_lamp": {
+          "type": "boolean",
+          "title": "右转向灯"
+        }
+      },
+      "title": "车灯状态信息"
+    },
+    "DeviceStateBrake": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "format": "double",
+          "title": "制动踏板开度（百分比）"
+        }
+      },
+      "title": "制动踏板信息"
+    },
+    "DeviceStateGear": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "integer",
+          "format": "int64",
+          "title": "档位值，参考GearType"
+        }
+      },
+      "title": "车辆档位信息"
+    },
+    "DeviceStatePose": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        },
+        "heading": {
+          "type": "number",
+          "format": "double",
+          "title": "方向角 [-π, π], east: 0, north: π/2, west: π, south: -π/2"
+        }
+      },
+      "title": "车辆位姿"
+    },
+    "DeviceStateThrottle": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "format": "double",
+          "title": "加速踏板开度（百分比）"
+        }
+      },
+      "title": "加速踏板信息"
+    },
+    "ExtraFlag": {
+      "type": "object",
+      "properties": {
+        "location_invalid": {
+          "type": "boolean",
+          "title": "定位校验是否通过"
+        }
+      },
+      "title": "数据标记"
+    },
+    "GetDeviceStreamStateReplyDeviceStreamData": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备编号"
+        },
+        "running_state": {
+          "$ref": "#/definitions/v1DeviceStateRunningState",
+          "title": "离在线状态"
+        },
+        "type": {
+          "$ref": "#/definitions/v1DeviceExtraType",
+          "title": "上报数据类型"
+        },
+        "vehicle_dynamic_data": {
+          "$ref": "#/definitions/v1VehicleDynamicData",
+          "title": "上报数据"
+        },
+        "senseauto_robosweeper_dynamic_v1": {
+          "$ref": "#/definitions/v1SenseautoRobosweeperDynamicV1"
+        },
+        "senseauto_robox_dynamic_v2": {
+          "$ref": "#/definitions/v1SenseautoRoboxDynamicV2"
+        },
+        "senseauto_events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/commonTrafficData"
+          }
+        },
+        "general_rsu_dynamic_v1": {
+          "$ref": "#/definitions/v1GeneralRsuDynamicV1"
+        },
+        "senseauto_predictions": {
+          "$ref": "#/definitions/v1Prediction"
+        },
+        "senseauto_out_of_range": {
+          "$ref": "#/definitions/v1Prediction"
+        }
+      }
+    },
+    "GetSummaryReplyStatistic": {
+      "type": "object",
+      "properties": {
+        "online": {
+          "type": "integer",
+          "format": "int32",
+          "title": "在线设备类型数量"
+        },
+        "offline": {
+          "type": "integer",
+          "format": "int32",
+          "title": "离线设备类型数量"
+        },
+        "fault": {
+          "type": "integer",
+          "format": "int32",
+          "title": "故障设备类型数量"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "设备总数量"
+        }
+      }
+    },
+    "ListDynamicDataPeriodsReplyDynamicPeriod": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备id"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "时段的开始时间,整点时刻"
+        },
+        "end_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "时段中数据最后一次上报的时间"
+        }
+      },
+      "title": "设备动态数据上报时段"
+    },
+    "LocationCoordinateSystemType": {
+      "type": "string",
+      "enum": [
+        "COORDINATE_SYSTEM_UNKNOWN",
+        "COORDINATE_SYSTEM_LLA",
+        "COORDINATE_SYSTEM_ENU",
+        "COORDINATE_SYSTEM_LOCAL",
+        "COORDINATE_SYSTEM_OTHER"
+      ],
+      "default": "COORDINATE_SYSTEM_UNKNOWN",
+      "description": "- COORDINATE_SYSTEM_LLA: 经纬高\n - COORDINATE_SYSTEM_ENU: 东北天\n - COORDINATE_SYSTEM_LOCAL: Local\n - COORDINATE_SYSTEM_OTHER: OTHER",
+      "title": "坐标系类型"
+    },
+    "RunningInfoCpuInfo": {
+      "type": "object",
+      "properties": {
+        "load": {
+          "type": "number",
+          "format": "double",
+          "title": "Cpu 负载"
+        },
+        "uti": {
+          "type": "string",
+          "title": "Cpu 利用率，多个 cpu 间逗号分割"
+        }
+      },
+      "title": "CPU"
+    },
+    "RunningInfoDiskInfo": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "number",
+          "format": "double",
+          "title": "内存磁盘（m）"
+        },
+        "used": {
+          "type": "number",
+          "format": "double",
+          "title": "已用磁盘（m）"
+        },
+        "free": {
+          "type": "number",
+          "format": "double",
+          "title": "可用磁盘（m）"
+        },
+        "tps": {
+          "type": "string",
+          "format": "uint64",
+          "title": "每秒 io 请求数"
+        },
+        "write": {
+          "type": "number",
+          "format": "double",
+          "title": "每秒写入磁盘数据量（k）"
+        },
+        "read": {
+          "type": "number",
+          "format": "double",
+          "title": "每秒读取磁盘数据量（k）"
+        }
+      },
+      "title": "磁盘"
+    },
+    "RunningInfoMemInfo": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "number",
+          "format": "double",
+          "title": "内存总量（m）"
+        },
+        "used": {
+          "type": "number",
+          "format": "double",
+          "title": "已用内存（m）"
+        },
+        "free": {
+          "type": "number",
+          "format": "double",
+          "title": "可用内存（m）"
+        }
+      },
+      "title": "内存"
+    },
+    "RunningInfoNetInfo": {
+      "type": "object",
+      "properties": {
+        "rx": {
+          "type": "string",
+          "format": "uint64",
+          "title": "每秒接收数据包数量"
+        },
+        "tx": {
+          "type": "string",
+          "format": "uint64",
+          "title": "每秒发送数据包数量"
+        },
+        "rx_byte": {
+          "type": "number",
+          "format": "double",
+          "title": "每秒接收数据字节数"
+        },
+        "tx_byte": {
+          "type": "number",
+          "format": "double",
+          "title": "每秒发送数据字节数"
+        }
+      },
+      "title": "网络"
+    },
+    "RunningStateRunningInfo": {
+      "type": "object",
+      "properties": {
+        "cpu": {
+          "$ref": "#/definitions/RunningInfoCpuInfo",
+          "title": "CPU"
+        },
+        "mem": {
+          "$ref": "#/definitions/RunningInfoMemInfo",
+          "title": "内存"
+        },
+        "disk": {
+          "$ref": "#/definitions/RunningInfoDiskInfo",
+          "title": "磁盘"
+        },
+        "net": {
+          "$ref": "#/definitions/RunningInfoNetInfo",
+          "title": "网络"
+        }
+      },
+      "title": "设备运行状态信息"
+    },
+    "SensorGPS": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "编号"
+        },
+        "name": {
+          "type": "string",
+          "title": "名称"
+        },
+        "state": {
+          "$ref": "#/definitions/SensorState",
+          "title": "状态"
+        },
+        "azimuth": {
+          "type": "number",
+          "format": "double",
+          "title": "方位角"
+        },
+        "speed": {
+          "type": "number",
+          "format": "double",
+          "title": "速度"
+        },
+        "gps_status": {
+          "$ref": "#/definitions/SensorGPSStatus",
+          "title": "GNSS状态"
+        }
+      },
+      "title": "GPS 状态"
+    },
+    "SensorGPSStatus": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "NO_SIGNAL",
+        "BAD_SIGNAL",
+        "GOOD_SIGNAL"
+      ],
+      "default": "UNKNOWN",
+      "description": "- UNKNOWN: unknown\n - NO_SIGNAL: 没有信号\n - BAD_SIGNAL: 信号差\n - GOOD_SIGNAL: 信号好",
+      "title": "GPS状态"
+    },
+    "SensorLidar": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "编号"
+        },
+        "name": {
+          "type": "string",
+          "title": "名称"
+        },
+        "state": {
+          "$ref": "#/definitions/SensorState",
+          "title": "状态"
+        }
+      },
+      "title": "激光雷达状态"
+    },
+    "SensorState": {
+      "type": "string",
+      "enum": [
+        "SENSOR_UNKNOWN",
+        "SENSOR_UNUSED",
+        "SENSOR_RUNNING",
+        "SENSOR_ERROR"
+      ],
+      "default": "SENSOR_UNKNOWN",
+      "description": "- SENSOR_UNKNOWN: unknown\n - SENSOR_UNUSED: 未使用\n - SENSOR_RUNNING: 正常运行中\n - SENSOR_ERROR: 异常",
+      "title": "传感器状态"
+    },
+    "SensorUSS": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "编号"
+        },
+        "name": {
+          "type": "string",
+          "title": "名称"
+        },
+        "state": {
+          "$ref": "#/definitions/SensorState",
+          "title": "状态"
+        },
+        "type": {
+          "$ref": "#/definitions/SensorUSSType",
+          "title": "类型"
+        },
+        "recv_time": {
+          "type": "string",
+          "format": "uint64",
+          "title": "接收时间"
+        },
+        "distance": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "title": "回波距离, 单位厘米, 按顺序分别对应一次回波距离、二次回波距离"
+        }
+      },
+      "title": "超声波雷达 Ultrasonic Sensor"
+    },
+    "SensorUSSType": {
+      "type": "string",
+      "enum": [
+        "TYPE_LONG",
+        "TYPE_SHORT"
+      ],
+      "default": "TYPE_LONG",
+      "description": "- TYPE_LONG: 长距\n - TYPE_SHORT: 短距",
+      "title": "类型"
+    },
+    "SoftwareVersionVersionInfo": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "模块名称"
+        },
+        "version": {
+          "type": "string",
+          "title": "模块版本"
+        }
+      },
+      "title": "版本信息"
+    },
+    "SpeedSuggestionSuggested": {
+      "type": "object",
+      "properties": {
+        "lower": {
+          "type": "number",
+          "format": "double",
+          "title": "建议速度下限"
+        },
+        "higher": {
+          "type": "number",
+          "format": "double",
+          "title": "建议速度上限"
+        }
+      }
+    },
+    "StatisticsTypeStatistics": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备类型编号"
+        },
+        "name": {
+          "type": "string",
+          "title": "设备类型名称"
+        },
+        "count": {
+          "type": "string",
+          "format": "uint64",
+          "title": "此类型设备数"
+        }
+      }
+    },
+    "SweeperStatusDetailModuleStatus": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/definitions/VehicleSoftwareDataSweeperStatusDetailStatus",
+          "title": "状态"
+        },
+        "contain_nodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "模块包含节点"
+        }
+      },
+      "title": "模块状态"
+    },
+    "TextSuggestionLevel": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "LEVEL_NORMAL",
+        "LEVEL_NOTICE",
+        "LEVEL_URGENT"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_UNKNOWN: 占位，不使用/无级别\n - LEVEL_NORMAL: 一般\n - LEVEL_NOTICE: 提醒\n - LEVEL_URGENT: 紧急",
+      "title": "预警建议的级别"
+    },
+    "TrafficDataEvent": {
+      "type": "object",
+      "properties": {
+        "ObjId": {
+          "type": "string",
+          "title": "事件触发的交通参与者 ID"
+        },
+        "ID": {
+          "type": "string",
+          "title": "事件编号*，ASCII 字符串，长度 41，格式:1 位大写字母 E +17 位 YYYYMMDDhhmmssmmm 毫秒级时间字符串+20 位唯一设备编号+3 位(000~999 轮转编 号)"
+        },
+        "EvtStatus": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件状态 0:事件触发 1:事件持续 2:事件消除"
+        },
+        "EvtType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "路侧单元检测到的事件类型。 不确定:0 1:交通逆行 2:交通拥堵 3:道路遗撒 4:停车 10:道路施工 11:车辆慢行 13:异常变道 14:超速 15:占用应急车道 16:闯入事件\n17:排队超限 18:行人横穿(弱势交通参与者) 19:溢出事件 20:连续变多道 101:盲区事件"
+        },
+        "EvtLevel": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件等级 1、严重  2、中度  3、轻度"
+        },
+        "Lon": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，经度。若事件有终点，该位置 为事件起点，若无，则为按照质心给出坐标位置"
+        },
+        "Lat": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，纬度。若事件有终点，该位置 为事件起点，若无，则为按照质心给出坐标位置"
+        },
+        "Ele": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，海拔。若事件有终点，该位置 为事件起点，若无，则为按照质心给出坐标位置"
+        },
+        "VehL": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者长度（m）"
+        },
+        "VehW": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者宽度（m）"
+        },
+        "VehH": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者高度（m）"
+        },
+        "Image": {
+          "type": "string",
+          "title": "事件图片"
+        },
+        "ImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "图片字节数"
+        },
+        "Video": {
+          "type": "string",
+          "title": "事件视频"
+        },
+        "EvtStartTime": {
+          "type": "string",
+          "format": "int64",
+          "title": "事件开始时间"
+        },
+        "SaveTime": {
+          "type": "string",
+          "format": "int64",
+          "title": "事件优化时间：目前仅针对公交优先事件使用"
+        },
+        "Roi": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrafficDataRoi"
+          },
+          "title": "图片分析区域"
+        },
+        "HandlingStatus": {
+          "type": "string",
+          "format": "int64",
+          "title": "事件处理状态 0:事件未处理 1:事件已处理"
+        },
+        "PortraitImage": {
+          "type": "string",
+          "title": "小图"
+        },
+        "PortraitImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "小图字节数"
+        }
+      },
+      "title": "交通事件信息"
+    },
+    "TrafficDataFlowInfo": {
+      "type": "object",
+      "properties": {
+        "Timestamp": {
+          "type": "string",
+          "format": "int64"
+        },
+        "Cycle": {
+          "type": "integer",
+          "format": "int32",
+          "title": "统计周期 s"
+        },
+        "CoilNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "车道数"
+        },
+        "CoilList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrafficDataFlowsCoil"
+          },
+          "title": "车道统计数据"
+        }
+      }
+    },
+    "TrafficDataFlowsCoil": {
+      "type": "object",
+      "properties": {
+        "MeasNo": {
+          "type": "integer",
+          "format": "int32",
+          "title": "检测线编号Int"
+        },
+        "LaneNo": {
+          "type": "string",
+          "title": "类型改为 string，车道编号"
+        },
+        "CoilNo": {
+          "type": "integer",
+          "format": "int32",
+          "title": "线圈编号"
+        },
+        "Volume": {
+          "type": "integer",
+          "format": "int32",
+          "title": "不区分车型机动车总流量"
+        },
+        "Volume1": {
+          "type": "integer",
+          "format": "int32",
+          "title": "行人流量"
+        },
+        "Volume2": {
+          "type": "integer",
+          "format": "int32",
+          "title": "非机动车流量"
+        },
+        "Volume3": {
+          "type": "integer",
+          "format": "int32",
+          "title": "小车流量"
+        },
+        "Volume4": {
+          "type": "integer",
+          "format": "int32",
+          "title": "中车流量"
+        },
+        "Volume5": {
+          "type": "integer",
+          "format": "int32",
+          "title": "大车流量"
+        },
+        "PCU": {
+          "type": "number",
+          "format": "double",
+          "title": "交通当量（pcu）"
+        },
+        "AvSpeed": {
+          "type": "number",
+          "format": "double",
+          "title": "平均速度（km/h）"
+        },
+        "Occupancy": {
+          "type": "number",
+          "format": "double",
+          "title": "时间占有率"
+        },
+        "HeadWay": {
+          "type": "number",
+          "format": "double"
+        },
+        "Gap": {
+          "type": "number",
+          "format": "double",
+          "title": "平均车头间距（s）"
+        },
+        "Speed85": {
+          "type": "number",
+          "format": "double",
+          "title": "85 位速度（km/h）"
+        },
+        "LaneAvQueueLen": {
+          "type": "number",
+          "format": "double",
+          "title": "平均排队长度（m）"
+        },
+        "TimeSaturationHeadway": {
+          "type": "string",
+          "format": "int64",
+          "title": "饱和车头时距（m）"
+        }
+      }
+    },
+    "TrafficDataObject": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "title": "交通参与者ID"
+        },
+        "Name": {
+          "type": "string",
+          "title": "交通参与者名称"
+        },
+        "PtcType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "路侧单元检测到的交通参与者类型"
+        },
+        "VehL": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者长度（m）"
+        },
+        "VehW": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者宽度（m）"
+        },
+        "VehH": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者高度（m）"
+        },
+        "PtcLon": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，经度。(按照质心给出 坐标位置)"
+        },
+        "PtcLat": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，纬度。(按照质心给出 坐标位置)"
+        },
+        "PtcEle": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，海拔。(按照质心给出 坐标位置)"
+        },
+        "PtcSpeed": {
+          "type": "number",
+          "format": "double",
+          "title": "传感器坐标系内车辆速度，单位 km/h"
+        },
+        "PtcHeading": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者航向角，范围为 0-360 度，正 北为 0 度，顺时针旋转"
+        },
+        "LaneNo": {
+          "type": "string",
+          "title": "交通参与者所在车道编号"
+        },
+        "VehType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "机动车类型:比如救护车、警车 救护车:1 消防车:2 警车:3 轿车:4 面包车:5 卡车:6 大巴车:7"
+        },
+        "NonMotorVehicleType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "非机动车类型:自行车:1 摩托车:2 三轮车:3"
+        },
+        "PlateNum": {
+          "type": "string",
+          "title": "车牌"
+        },
+        "Brand": {
+          "type": "string",
+          "title": "车辆品牌"
+        },
+        "Image": {
+          "type": "string",
+          "title": "交通参与者图片"
+        },
+        "ImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "图片字节数"
+        },
+        "CapturedTime": {
+          "type": "string",
+          "title": "检出时间"
+        },
+        "PortraitImage": {
+          "type": "string",
+          "title": "小图"
+        },
+        "PortraitImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "小图字节数"
+        },
+        "Color": {
+          "type": "integer",
+          "format": "int32",
+          "title": "MEC v1.1.1 新增  机动车颜色：车身颜色  非机动车：车身颜色  行人： 上装颜色"
+        }
+      },
+      "title": "交通参与者"
+    },
+    "TrafficDataObstacleInfo": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string",
+          "title": "障碍物ID"
+        },
+        "LaneNo": {
+          "type": "string",
+          "title": "车道序号"
+        },
+        "ObsL": {
+          "type": "number",
+          "format": "double",
+          "title": "障碍物尺寸（长）"
+        },
+        "ObsW": {
+          "type": "number",
+          "format": "double",
+          "title": "障碍物尺寸（宽）"
+        },
+        "ObsH": {
+          "type": "number",
+          "format": "double",
+          "title": "障碍物尺寸（高）"
+        },
+        "ObsLon": {
+          "type": "number",
+          "format": "double",
+          "title": "位置信息（经度）"
+        },
+        "ObsLat": {
+          "type": "number",
+          "format": "double",
+          "title": "位置信息（纬度）"
+        },
+        "ObsEle": {
+          "type": "number",
+          "format": "double",
+          "title": "位置信息（海拔）"
+        },
+        "ObsSpeed": {
+          "type": "number",
+          "format": "double",
+          "title": "obs_speed"
+        },
+        "ObsHeading": {
+          "type": "number",
+          "format": "double",
+          "title": "obs_heading"
+        },
+        "Image": {
+          "type": "string",
+          "title": "图片"
+        },
+        "ImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "图片字节数"
+        },
+        "PortraitImage": {
+          "type": "string",
+          "title": "小图"
+        },
+        "PortraitImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "小图字节数"
+        },
+        "CapturedTime": {
+          "type": "string",
+          "title": "截图时间"
+        },
+        "Timestamp": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间"
+        },
+        "ObsType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "障碍物类型"
+        }
+      }
+    },
+    "TrafficDataRoi": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "format": "double"
+        },
+        "y": {
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "title": "图片分析区域"
+    },
+    "VehicleDataAngularVelocity": {
+      "type": "object",
+      "properties": {
+        "angular_velocity_x": {
+          "type": "number",
+          "format": "double",
+          "title": "横向角速度"
+        },
+        "angular_velocity_y": {
+          "type": "number",
+          "format": "double",
+          "title": "纵向角速度"
+        },
+        "angular_velocity_z": {
+          "type": "number",
+          "format": "double",
+          "title": "垂直角速度"
+        }
+      },
+      "title": "角速度"
+    },
+    "VehicleDataEnergy": {
+      "type": "object",
+      "properties": {
+        "remaining_gasoline": {
+          "type": "number",
+          "format": "double",
+          "title": "剩余油量"
+        },
+        "remaining_gasoline_percent": {
+          "type": "number",
+          "format": "double",
+          "title": "剩余油量百分比"
+        },
+        "remaining_power": {
+          "type": "number",
+          "format": "double",
+          "title": "剩余电量"
+        },
+        "remaining_power_percent": {
+          "type": "number",
+          "format": "double",
+          "title": "剩余电量百分比"
+        },
+        "voltage": {
+          "type": "number",
+          "format": "double",
+          "title": "电压"
+        }
+      },
+      "title": "能源信息"
+    },
+    "VehicleDataMileageStatistic": {
+      "type": "object",
+      "properties": {
+        "today_mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "当日行驶里程"
+        },
+        "today_auto_mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "当日自动驾驶里程"
+        },
+        "total_auto_mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "累计自动驾驶里程"
+        },
+        "total_mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "累计行驶里程"
+        },
+        "remaining_mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "剩余可行驶里程（续航里程）"
+        }
+      },
+      "title": "里程统计"
+    },
+    "VehicleDataPedal": {
+      "type": "object",
+      "properties": {
+        "percentage": {
+          "type": "number",
+          "format": "double",
+          "title": "踏板行程值"
+        }
+      },
+      "title": "踏板状态"
+    },
+    "VehicleDataPosture": {
+      "type": "object",
+      "properties": {
+        "posture_x": {
+          "type": "number",
+          "format": "double",
+          "title": "车身前后倾斜角"
+        },
+        "posture_y": {
+          "type": "number",
+          "format": "double",
+          "title": "车身左右倾斜角"
+        },
+        "posture_z": {
+          "type": "number",
+          "format": "double",
+          "title": "车头方向"
+        }
+      },
+      "title": "车身姿态 (倾斜)"
+    },
+    "VehicleDataSpeed": {
+      "type": "object",
+      "properties": {
+        "speed_x": {
+          "type": "number",
+          "format": "double",
+          "title": "纵向速度（前进速度）"
+        },
+        "speed_y": {
+          "type": "number",
+          "format": "double",
+          "title": "横向速度"
+        },
+        "speed_z": {
+          "type": "number",
+          "format": "double",
+          "title": "垂直速度"
+        }
+      },
+      "title": "速度"
+    },
+    "VehicleDataSweeperData": {
+      "type": "object",
+      "properties": {
+        "water_quantity": {
+          "type": "number",
+          "format": "double",
+          "title": "剩余水量"
+        },
+        "water_percent": {
+          "type": "number",
+          "format": "double",
+          "title": "剩余水量百分比"
+        },
+        "negative_pressure": {
+          "type": "number",
+          "format": "double",
+          "title": "舱内负压 (单位kPa)"
+        },
+        "today_sweeping_area": {
+          "type": "number",
+          "format": "double",
+          "title": "当日清扫面积"
+        },
+        "total_sweeping_area": {
+          "type": "number",
+          "format": "double",
+          "title": "累计清扫面积"
+        },
+        "main_brush": {
+          "$ref": "#/definitions/VehicleDataSweeperDataDeviceState",
+          "title": "主刷"
+        },
+        "side_brush": {
+          "$ref": "#/definitions/VehicleDataSweeperDataDeviceState",
+          "title": "边刷"
+        },
+        "water_sprayer": {
+          "$ref": "#/definitions/VehicleDataSweeperDataDeviceState",
+          "title": "喷水器"
+        },
+        "dust_shaker": {
+          "$ref": "#/definitions/VehicleDataSweeperDataDeviceState",
+          "title": "振尘器"
+        },
+        "vacuum_cleaner": {
+          "$ref": "#/definitions/VehicleDataSweeperDataDeviceState",
+          "title": "吸尘器"
+        }
+      },
+      "title": "清扫车数据"
+    },
+    "VehicleDataSweeperDataDeviceGear": {
+      "type": "string",
+      "enum": [
+        "DEVICE_GEAR_UNKNOWN",
+        "DEVICE_GEAR_OFF",
+        "DEVICE_GEAR_ON",
+        "DEVICE_GEAR_LOW",
+        "DEVICE_GEAR_MEDIUM",
+        "DEVICE_GEAR_HIGH"
+      ],
+      "default": "DEVICE_GEAR_UNKNOWN",
+      "description": "- DEVICE_GEAR_UNKNOWN: unknown\n - DEVICE_GEAR_OFF: 关闭\n - DEVICE_GEAR_ON: 开启\n - DEVICE_GEAR_LOW: 低挡\n - DEVICE_GEAR_MEDIUM: 低挡\n - DEVICE_GEAR_HIGH: 低挡",
+      "title": "外部设备档位"
+    },
+    "VehicleDataSweeperDataDeviceState": {
+      "type": "object",
+      "properties": {
+        "device_gear": {
+          "$ref": "#/definitions/VehicleDataSweeperDataDeviceGear",
+          "title": "档位信息"
+        },
+        "fault_code": {
+          "type": "integer",
+          "format": "int32",
+          "title": "故障码（0=正常)"
+        }
+      },
+      "title": "外部设备状态信息"
+    },
+    "VehicleDataTrip": {
+      "type": "object",
+      "properties": {
+        "trip_id": {
+          "type": "string",
+          "title": "行程编号"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "int64",
+          "title": "行程开始时间"
+        },
+        "end_time": {
+          "type": "string",
+          "format": "int64",
+          "title": "行程结束时间"
+        },
+        "distance": {
+          "type": "number",
+          "format": "double",
+          "title": "行驶距离 精确到小数点后三位，单位：km"
+        },
+        "duration": {
+          "type": "string",
+          "title": "行驶时间 精确到秒，格式：hh:mm:ss"
+        },
+        "average_speed": {
+          "type": "number",
+          "format": "double",
+          "title": "平均速度 精确到小数点后两位，单位：km/h"
+        },
+        "total_mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "累计里程 精确到小数点后三位，单位：km"
+        }
+      },
+      "title": "行程信息"
+    },
+    "VehicleDataWheel": {
+      "type": "object",
+      "properties": {
+        "chassis_speed": {
+          "type": "number",
+          "format": "double",
+          "title": "底盘速度"
+        },
+        "fl_wheel_speed": {
+          "type": "number",
+          "format": "double",
+          "title": "左前轮轮速"
+        },
+        "fr_wheel_speed": {
+          "type": "number",
+          "format": "double",
+          "title": "右前轮轮速"
+        },
+        "rl_wheel_speed": {
+          "type": "number",
+          "format": "double",
+          "title": "左后轮轮速"
+        },
+        "rr_wheel_speed": {
+          "type": "number",
+          "format": "double",
+          "title": "右后轮轮速"
+        }
+      },
+      "title": "车轮状态"
+    },
+    "VehicleDataWorkTimeStatistic": {
+      "type": "object",
+      "properties": {
+        "today_work_time": {
+          "type": "string",
+          "format": "int64",
+          "title": "当日工作时长"
+        },
+        "total_work_time": {
+          "type": "string",
+          "format": "int64",
+          "title": "累计工作时长"
+        }
+      },
+      "title": "工作时长统计"
+    },
+    "VehicleDynamicDataDeviceExtraState": {
+      "type": "object",
+      "properties": {
+        "video": {
+          "$ref": "#/definitions/VehicleDynamicDataDeviceStateVideo",
+          "title": "视频流信息"
+        },
+        "fault_status": {
+          "$ref": "#/definitions/VehicleDynamicDataDeviceStateFaultStatus",
+          "title": "故障状态"
+        },
+        "total_mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "车辆行驶总里程"
+        },
+        "startup_state": {
+          "$ref": "#/definitions/VehicleDynamicDataDeviceStateStartupState",
+          "title": "车辆启动状态"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据上报时间"
+        }
+      },
+      "title": "设备状态额外信息"
+    },
+    "VehicleDynamicDataDeviceStateAcceleration": {
+      "type": "object",
+      "properties": {
+        "accel_x": {
+          "type": "number",
+          "format": "double",
+          "title": "车体方向加速度"
+        },
+        "accel_y": {
+          "type": "number",
+          "format": "double",
+          "title": "车体横向加速度"
+        },
+        "gyro_z": {
+          "type": "number",
+          "format": "double",
+          "title": "车体转向加速度"
+        }
+      },
+      "title": "加速度/惯性测量信息"
+    },
+    "VehicleDynamicDataDeviceStateDoor": {
+      "type": "object",
+      "properties": {
+        "front_left": {
+          "type": "boolean",
+          "title": "左前门"
+        },
+        "front_right": {
+          "type": "boolean",
+          "title": "右前门"
+        },
+        "rear_left": {
+          "type": "boolean",
+          "title": "左后门"
+        },
+        "rear_right": {
+          "type": "boolean",
+          "title": "右后门"
+        },
+        "trunk": {
+          "type": "boolean",
+          "title": "后备箱"
+        },
+        "hood": {
+          "type": "boolean",
+          "title": "引擎盖"
+        }
+      },
+      "title": "车门状态信息"
+    },
+    "VehicleDynamicDataDeviceStateDrivingMode": {
+      "type": "string",
+      "enum": [
+        "MODE_UNKNOWN",
+        "MODE_MANUAL",
+        "MODE_AUTONOMOUS",
+        "MODE_MANUAL_WITH_CLOUD",
+        "MODE_AUTONOMOUS_WITH_CLOUD",
+        "MODE_TAKE_OVER",
+        "MODE_REMOTE",
+        "MODE_NONE",
+        "MODE_OTHER"
+      ],
+      "default": "MODE_UNKNOWN",
+      "description": "- MODE_UNKNOWN: 未知模式\n - MODE_MANUAL: 手动驾驶\n - MODE_AUTONOMOUS: 自动驾驶\n - MODE_MANUAL_WITH_CLOUD: 云端支持下的人工驾驶\n - MODE_AUTONOMOUS_WITH_CLOUD: 云端支持下的自动驾驶\n - MODE_TAKE_OVER: 脱离(非 AD 行程自动结束下的接管)\n - MODE_REMOTE: 远程驾驶(非现场人工驾驶)\n - MODE_NONE: 未处于任何驾驶模式\n - MODE_OTHER: 其他未定义状态",
+      "title": "驾驶模式"
+    },
+    "VehicleDynamicDataDeviceStateExtra": {
+      "type": "object",
+      "properties": {
+        "computed": {
+          "$ref": "#/definitions/VehicleDynamicDataDeviceStateExtraComputed",
+          "title": "计算属性"
+        },
+        "flag": {
+          "$ref": "#/definitions/ExtraFlag",
+          "title": "数据标记"
+        }
+      },
+      "title": "补充信息"
+    },
+    "VehicleDynamicDataDeviceStateExtraComputed": {
+      "type": "object",
+      "properties": {
+        "speed_by_frame": {
+          "type": "number",
+          "format": "double",
+          "title": "定位移动速度"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "会话ID"
+        }
+      },
+      "title": "计算属性"
+    },
+    "VehicleDynamicDataDeviceStateFaultStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_NORMAL",
+        "STATUS_ACCIDENT",
+        "STATUS_FAULT"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_UNKNOWN: 未知状态\n - STATUS_NORMAL: 正常\n - STATUS_ACCIDENT: 事故\n - STATUS_FAULT: 故障",
+      "title": "故障状态定义"
+    },
+    "VehicleDynamicDataDeviceStateMission": {
+      "type": "object",
+      "properties": {
+        "mission_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "任务编号"
+        }
+      },
+      "title": "任务信息"
+    },
+    "VehicleDynamicDataDeviceStateNavStatus": {
+      "type": "string",
+      "enum": [
+        "INVALID",
+        "INITIALIZING",
+        "FATAL_ACCURACY",
+        "LOW_ACCURACY",
+        "MID_ACCURACY",
+        "HIGH_ACCURACY"
+      ],
+      "default": "INVALID",
+      "description": "- INVALID: invalid\n - INITIALIZING: initializing, only as system is starting\n - FATAL_ACCURACY: fatal accuracy, location is divergent\n - LOW_ACCURACY: low accuracy, road level localization accuracy\n - MID_ACCURACY: middle accuracy, lane level localization accuracy\n - HIGH_ACCURACY: high accuracy, 10cm level localization accuracy",
+      "title": "定位信号强度"
+    },
+    "VehicleDynamicDataDeviceStateStartupState": {
+      "type": "string",
+      "enum": [
+        "STATE_UNKNOWN",
+        "STATE_POWER_ON",
+        "STATE_RUNNING",
+        "STATE_POWER_OFF"
+      ],
+      "default": "STATE_UNKNOWN",
+      "title": "- STATE_UNKNOWN: unknown\n - STATE_POWER_ON: 上电\n - STATE_RUNNING: 启动\n - STATE_POWER_OFF: 熄火"
+    },
+    "VehicleDynamicDataDeviceStateSteering": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "format": "double",
+          "title": "方向盘转角"
+        }
+      },
+      "title": "方向盘信息"
+    },
+    "VehicleDynamicDataDeviceStateVideo": {
+      "type": "object",
+      "properties": {
+        "streams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VehicleDynamicDataDeviceStateVideoStreamInfo"
+          }
+        }
+      },
+      "title": "视频流信息"
+    },
+    "VehicleDynamicDataDeviceStateVideoStreamInfo": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "流名称"
+        },
+        "topic": {
+          "type": "string",
+          "title": "topic"
+        },
+        "status": {
+          "$ref": "#/definitions/VehicleDynamicDataDeviceStateVideoStreamInfoStatus",
+          "title": "推流状态"
+        },
+        "topic_status": {
+          "$ref": "#/definitions/v1TopicInfoStatus",
+          "title": "推流开关配置"
+        }
+      },
+      "title": "单视频流信息"
+    },
+    "VehicleDynamicDataDeviceStateVideoStreamInfoStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_PUSHING",
+        "STATUS_CLOSED"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_UNKNOWN: 未知状态\n - STATUS_PUSHING: 推流中\n - STATUS_CLOSED: 已关闭",
+      "title": "推流状态"
+    },
+    "VehicleDynamicDataNodeState": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "节点名称"
+        },
+        "status": {
+          "$ref": "#/definitions/VehicleDynamicDataNodeStateStatus",
+          "title": "节点状态"
+        }
+      },
+      "title": "节点状态"
+    },
+    "VehicleDynamicDataNodeStateStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_RUNNING",
+        "STATUS_STOPPED",
+        "STATUS_ERROR"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "title": "- STATUS_UNKNOWN: 未知状态\n - STATUS_RUNNING: 运行中\n - STATUS_STOPPED: 已关闭\n - STATUS_ERROR: 异常或故障"
+    },
+    "VehicleDynamicDataSystemNode": {
+      "type": "object",
+      "properties": {
+        "node_state": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VehicleDynamicDataNodeState"
+          },
+          "title": "节点状态"
+        },
+        "vehicle_module_info": {
+          "$ref": "#/definitions/VehicleDynamicDataSystemNodeVehicleModuleInfo",
+          "title": "车辆模块信息"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据上报时间"
+        }
+      },
+      "title": "系统节点信息"
+    },
+    "VehicleDynamicDataSystemNodeVehicleModuleInfo": {
+      "type": "object",
+      "properties": {
+        "data_collection_unit": {
+          "$ref": "#/definitions/VehicleDynamicDataSystemNodeVehicleModuleInfoStatus",
+          "title": "数据采集单元"
+        },
+        "detection_response_unit": {
+          "$ref": "#/definitions/VehicleDynamicDataSystemNodeVehicleModuleInfoStatus",
+          "title": "检测响应单元"
+        },
+        "data_storage_unit": {
+          "$ref": "#/definitions/VehicleDynamicDataSystemNodeVehicleModuleInfoStatus",
+          "title": "数据存储单元"
+        },
+        "status_analysis_unit": {
+          "$ref": "#/definitions/VehicleDynamicDataSystemNodeVehicleModuleInfoStatus",
+          "title": "状态分析单元"
+        },
+        "wireless_communication_unit": {
+          "$ref": "#/definitions/VehicleDynamicDataSystemNodeVehicleModuleInfoStatus",
+          "title": "无线通信单元"
+        },
+        "self_check_unit": {
+          "$ref": "#/definitions/VehicleDynamicDataSystemNodeVehicleModuleInfoStatus",
+          "title": "车辆自检状态，新增"
+        },
+        "vehicle_fusion_unit": {
+          "$ref": "#/definitions/VehicleDynamicDataSystemNodeVehicleModuleInfoStatus",
+          "title": "车辆融合状态， 新增"
+        }
+      },
+      "title": "车辆模块信息"
+    },
+    "VehicleDynamicDataSystemNodeVehicleModuleInfoStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_NORMAL",
+        "STATUS_ABNORMAL",
+        "STATUS_CHECKING",
+        "STATUS_INITIALIZING"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_UNKNOWN: unknown\n - STATUS_NORMAL: 正常\n - STATUS_ABNORMAL: 异常\n - STATUS_CHECKING: 自检中\n - STATUS_INITIALIZING: 初始化中",
+      "title": "状态"
+    },
+    "VehicleDynamicDataSystemResource": {
+      "type": "object",
+      "properties": {
+        "cpu": {
+          "$ref": "#/definitions/VehicleDynamicDataSystemResourceCPU",
+          "title": "CPU"
+        },
+        "memory": {
+          "$ref": "#/definitions/VehicleDynamicDataSystemResourceMemory",
+          "title": "Memory"
+        },
+        "network": {
+          "$ref": "#/definitions/VehicleDynamicDataSystemResourceNetwork",
+          "title": "Network"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据上报时间"
+        }
+      },
+      "title": "系统资源信息"
+    },
+    "VehicleDynamicDataSystemResourceCPU": {
+      "type": "object",
+      "properties": {
+        "usage": {
+          "type": "number",
+          "format": "double",
+          "title": "使用率"
+        },
+        "avg_temperature": {
+          "type": "number",
+          "format": "double",
+          "title": "CPU 平均温度"
+        },
+        "max_temperature": {
+          "type": "number",
+          "format": "double",
+          "title": "CPU 最高温度"
+        }
+      },
+      "title": "CPU"
+    },
+    "VehicleDynamicDataSystemResourceMemory": {
+      "type": "object",
+      "properties": {
+        "usage": {
+          "type": "number",
+          "format": "double",
+          "title": "使用率"
+        }
+      },
+      "title": "Memory"
+    },
+    "VehicleDynamicDataSystemResourceNetwork": {
+      "type": "object",
+      "properties": {
+        "upstream_rate": {
+          "type": "number",
+          "format": "double",
+          "title": "上行通信速率"
+        },
+        "downstream_rate": {
+          "type": "number",
+          "format": "double",
+          "title": "下行通信速率"
+        }
+      },
+      "title": "Network"
+    },
+    "VehicleHardwareDataComputer": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "主机名称"
+        },
+        "cpu": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VehicleHardwareDataComputerCPU"
+          },
+          "title": "CPU"
+        },
+        "gpu": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ComputerGPU"
+          },
+          "title": "GPU"
+        },
+        "memory": {
+          "$ref": "#/definitions/VehicleHardwareDataComputerMemory",
+          "title": "Memory"
+        },
+        "network": {
+          "$ref": "#/definitions/VehicleHardwareDataComputerNetwork",
+          "title": "Network"
+        }
+      },
+      "title": "工控机或车载主机状态"
+    },
+    "VehicleHardwareDataComputerCPU": {
+      "type": "object",
+      "properties": {
+        "cpu_id": {
+          "type": "string",
+          "title": "CPU ID"
+        },
+        "temperature": {
+          "type": "number",
+          "format": "double",
+          "title": "CPU 温度"
+        },
+        "cpu_usage_percent": {
+          "type": "number",
+          "format": "double",
+          "title": "CPU 使用率"
+        }
+      },
+      "title": "CPU"
+    },
+    "VehicleHardwareDataComputerMemory": {
+      "type": "object",
+      "properties": {
+        "usage": {
+          "type": "number",
+          "format": "double",
+          "title": "使用率"
+        }
+      },
+      "title": "Memory"
+    },
+    "VehicleHardwareDataComputerNetwork": {
+      "type": "object",
+      "properties": {
+        "upstream_rate": {
+          "type": "number",
+          "format": "double",
+          "title": "上行通信速率"
+        },
+        "downstream_rate": {
+          "type": "number",
+          "format": "double",
+          "title": "下行通信速率"
+        }
+      },
+      "title": "Network"
+    },
+    "VehicleHardwareDataSensorCamera": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "编号"
+        },
+        "name": {
+          "type": "string",
+          "title": "名称"
+        },
+        "state": {
+          "$ref": "#/definitions/SensorState",
+          "title": "状态"
+        }
+      },
+      "title": "相机状态"
+    },
+    "VehicleHardwareDataSensorRadar": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "编号"
+        },
+        "name": {
+          "type": "string",
+          "title": "名称"
+        },
+        "state": {
+          "$ref": "#/definitions/SensorState",
+          "title": "状态"
+        }
+      },
+      "title": "毫米波雷达状态"
+    },
+    "VehicleSoftwareDataSoftwareVersion": {
+      "type": "object",
+      "properties": {
+        "system_version": {
+          "type": "string",
+          "title": "系统版本"
+        },
+        "module_versions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SoftwareVersionVersionInfo"
+          },
+          "title": "模块版本列表（多版本）"
+        },
+        "map_versions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SoftwareVersionVersionInfo"
+          },
+          "title": "地图版本列表（多版本）"
+        },
+        "active_module_versions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SoftwareVersionVersionInfo"
+          },
+          "title": "激活的模块版本列表"
+        },
+        "active_map_versions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SoftwareVersionVersionInfo"
+          },
+          "title": "激活的地图版本列表"
+        },
+        "firmware_version": {
+          "type": "string",
+          "title": "固件版本"
+        }
+      },
+      "title": "软件版本信息"
+    },
+    "VehicleSoftwareDataSweeperStatusDetail": {
+      "type": "object",
+      "properties": {
+        "localization": {
+          "$ref": "#/definitions/SweeperStatusDetailModuleStatus",
+          "title": "车辆定位"
+        },
+        "decision_planning": {
+          "$ref": "#/definitions/SweeperStatusDetailModuleStatus",
+          "title": "路径规划"
+        },
+        "sensor": {
+          "$ref": "#/definitions/SweeperStatusDetailModuleStatus",
+          "title": "传感器"
+        },
+        "system": {
+          "$ref": "#/definitions/SweeperStatusDetailModuleStatus",
+          "title": "系统"
+        }
+      },
+      "title": "车辆状态信息"
+    },
+    "VehicleSoftwareDataSweeperStatusDetailStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_NORMAL",
+        "STATUS_ABNORMAL",
+        "STATUS_RESTARTING"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_UNKNOWN: unknown\n - STATUS_NORMAL: 正常\n - STATUS_ABNORMAL: 异常\n - STATUS_RESTARTING: 重启中",
+      "title": "状态"
+    },
+    "commonCertificateStatus": {
+      "type": "string",
+      "enum": [
+        "CERT_STATUS_NONE",
+        "CERT_STATUS_VALID",
+        "CERT_STATUS_REVOKED"
+      ],
+      "default": "CERT_STATUS_NONE",
+      "description": "- CERT_STATUS_NONE: 不存在\n - CERT_STATUS_VALID: 有效的\n - CERT_STATUS_REVOKED: 已撤销",
+      "title": "证书状态"
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "commonPosition": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        }
+      },
+      "title": "位置信息"
+    },
+    "commonTrafficData": {
+      "type": "object",
+      "properties": {
+        "MsgType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "消息类型\n2012交通事件类型，12012为自定义的消息类型表示robox生成的交通事件类型\n2011交通参与者\n2101交通参数\n2013交通障碍物"
+        },
+        "DevNo": {
+          "type": "string",
+          "title": "对应相机编号"
+        },
+        "RadarNo": {
+          "type": "string",
+          "title": "对应毫米波雷达编号"
+        },
+        "LidarNo": {
+          "type": "string",
+          "title": "对应激光雷达编号"
+        },
+        "MecNo": {
+          "type": "string",
+          "title": "MEC编号"
+        },
+        "Timestamp": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间戳"
+        },
+        "ObjList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrafficDataObject"
+          },
+          "title": "交通参与者信息列表"
+        },
+        "EvtList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrafficDataEvent"
+          },
+          "title": "事件类信息列表"
+        },
+        "FlowList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrafficDataFlowInfo"
+          },
+          "title": "交通参数列表"
+        },
+        "SenseorGroupType": {
+          "type": "string",
+          "title": "MEC v1.1.1 新增 传感器组合形态"
+        },
+        "ObstacleList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrafficDataObstacleInfo"
+          },
+          "title": "交通障碍物"
+        }
+      }
+    },
+    "coreRPCKind": {
+      "type": "string",
+      "enum": [
+        "RPC_BIDIRECTION",
+        "RPC_ONEWAY"
+      ],
+      "default": "RPC_BIDIRECTION",
+      "description": "RPC 请求类型.\n[EN] RPC request kind.\n\n - RPC_BIDIRECTION: 双向请求.\n[EN] Bidieractional RPC request.\n - RPC_ONEWAY: 单向请求, 不需要返回.\n[EN] One-way RPC request."
+    },
+    "devicev1Camera": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        },
+        "rtsp_path": {
+          "type": "string",
+          "title": "RTSP的内部Path"
+        }
+      },
+      "title": "路侧摄像头"
+    },
+    "devicev1Polygon": {
+      "type": "object",
+      "title": "多边形碰撞区域"
+    },
+    "devicev1Radar": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        }
+      },
+      "title": "雷达位置"
+    },
+    "devicev1Sensor": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "string"
+        }
+      },
+      "title": "FRONT、REAR、LEFT、RIGHT"
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "robocoreAutoPilotDetail": {
+      "type": "object"
+    },
+    "robocoreChargeDetail": {
+      "type": "object"
+    },
+    "robocoreCoordinateType": {
+      "type": "string",
+      "enum": [
+        "COORDINATE_UNKNOWN",
+        "COORDINATE_LLA",
+        "COORDINATE_ENU",
+        "COORDINATE_LOCAL",
+        "COORDINATE_PIXEL",
+        "COORDINATE_OTHER"
+      ],
+      "default": "COORDINATE_UNKNOWN",
+      "description": "- COORDINATE_LLA: 经纬高\n - COORDINATE_ENU: 东北天\n - COORDINATE_LOCAL: 局部坐标(车体坐标系或局部地图坐标系)\n - COORDINATE_PIXEL: 像素坐标\n - COORDINATE_OTHER: OTHER",
+      "title": "坐标系类型"
+    },
+    "robocoreFaultEvent": {
+      "type": "object",
+      "properties": {
+        "fault_code": {
+          "type": "string"
+        },
+        "event_level": {
+          "$ref": "#/definitions/robocoreFaultLevel"
+        },
+        "fault_msg": {
+          "type": "string"
+        },
+        "handle_status": {
+          "$ref": "#/definitions/robocoreFaultHandleStatus"
+        },
+        "handle_msg": {
+          "type": "string"
+        }
+      }
+    },
+    "robocoreFaultHandleStatus": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "DONE",
+        "PROCESSING",
+        "FAILED"
+      ],
+      "default": "UNKNOWN",
+      "title": "- DONE: 已解决\n - PROCESSING: 处理中\n - FAILED: 处理失败"
+    },
+    "robocoreFaultLevel": {
+      "type": "string",
+      "enum": [
+        "FAULT_UNKNOWN",
+        "FAULT_ERROR",
+        "FAULT_WARNING",
+        "FAULT_ATTENTION",
+        "FAULT_NORMAL"
+      ],
+      "default": "FAULT_UNKNOWN",
+      "description": "- FAULT_ERROR: 1级告警：最高告警，影响车辆运行和清扫作业\n - FAULT_WARNING: 2级告警：影响清扫效果但不影响工作功能\n - FAULT_ATTENTION: 3级告警：提示作用，对车辆清扫作业基本无影响\n - FAULT_NORMAL: 正常",
+      "title": "故障等级"
+    },
+    "robocoreFaultManagerInfo": {
+      "type": "object",
+      "properties": {
+        "global_fault_level": {
+          "$ref": "#/definitions/robocoreFaultLevel"
+        },
+        "fault_events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/robocoreFaultEvent"
+          }
+        }
+      }
+    },
+    "robocoreMissionData": {
+      "type": "object",
+      "properties": {
+        "missions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/robocoreMissionInfo"
+          },
+          "title": "所有任务信息"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据更新时间"
+        }
+      },
+      "title": "任务数据"
+    },
+    "robocoreMissionInfo": {
+      "type": "object",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "title": "任务 UUID"
+        },
+        "creator": {
+          "type": "string",
+          "title": "任务创建者"
+        },
+        "create_time_ns": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建时间"
+        },
+        "updater": {
+          "type": "string",
+          "title": "更新者（通常仅针对任务参数的更新）"
+        },
+        "update_time_ns": {
+          "type": "string",
+          "format": "uint64",
+          "title": "更新时间（通常仅针对任务参数的更新）"
+        },
+        "mission_param": {
+          "$ref": "#/definitions/robocoreMissionParam",
+          "title": "任务参数"
+        },
+        "mission_status": {
+          "$ref": "#/definitions/robocoreMissionStatus",
+          "title": "任务状态"
+        },
+        "active_instance": {
+          "$ref": "#/definitions/robocoreMissionInstanceInfo",
+          "title": "当前任务实例（激活中的任务，正在运行或暂停中）"
+        },
+        "history_instances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/robocoreMissionInstanceInfo"
+          },
+          "title": "历史任务实例"
+        }
+      }
+    },
+    "robocoreMissionInstanceInfo": {
+      "type": "object",
+      "properties": {
+        "instance_uuid": {
+          "type": "string",
+          "title": "任务实例 UUID"
+        },
+        "instance_name": {
+          "type": "string",
+          "title": "任务实例名"
+        },
+        "mission_uuid": {
+          "type": "string",
+          "title": "对应任务的 UUID"
+        },
+        "time_start": {
+          "type": "string",
+          "format": "uint64",
+          "title": "任务开始时间戳"
+        },
+        "time_finish": {
+          "type": "string",
+          "format": "uint64",
+          "title": "任务结束时间戳"
+        },
+        "progress": {
+          "type": "number",
+          "format": "float",
+          "title": "任务进度"
+        },
+        "mission_type": {
+          "$ref": "#/definitions/robocoreMissionType",
+          "title": "任务类型"
+        },
+        "mission_status": {
+          "$ref": "#/definitions/robocoreMissionStatus",
+          "title": "任务状态"
+        },
+        "autopilot_detail": {
+          "$ref": "#/definitions/robocoreAutoPilotDetail",
+          "title": "自动驾驶任务详情"
+        },
+        "sweep_detail": {
+          "$ref": "#/definitions/robocoreSweepDetail",
+          "title": "清扫任务详情"
+        },
+        "charce_detail": {
+          "$ref": "#/definitions/robocoreChargeDetail",
+          "title": "充电任务详情"
+        },
+        "execution_time": {
+          "type": "number",
+          "format": "float",
+          "title": "清扫时长(seconds)"
+        },
+        "coverage_area": {
+          "type": "number",
+          "format": "float",
+          "title": "清扫面积(m^2)"
+        }
+      },
+      "title": "任务实例信息"
+    },
+    "robocoreMissionParam": {
+      "type": "object",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "title": "UUID"
+        },
+        "name": {
+          "type": "string",
+          "title": "任务名"
+        },
+        "combine_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "组合任务id"
+        },
+        "priority": {
+          "type": "integer",
+          "format": "int32",
+          "title": "任务优先级"
+        },
+        "trigger_mode": {
+          "$ref": "#/definitions/robocoreTriggerMode",
+          "title": "触发模式"
+        },
+        "trig_timestamp_ns": {
+          "type": "string",
+          "format": "uint64",
+          "title": "下次触发的时间,0则为立即触发，否则以unix时间戳定时触发"
+        },
+        "trig_period_ns": {
+          "type": "string",
+          "format": "uint64",
+          "title": "触发周期 (仅周期模式生效，单位为ns)"
+        },
+        "duration_ns": {
+          "type": "string",
+          "format": "uint64",
+          "title": "持续时间(ns)"
+        },
+        "coordinate": {
+          "$ref": "#/definitions/robocoreCoordinateType",
+          "title": "坐标系类型"
+        },
+        "map_name": {
+          "type": "string",
+          "title": "坐标系或地图名称"
+        },
+        "mission_type": {
+          "$ref": "#/definitions/robocoreMissionType",
+          "title": "任务类型"
+        },
+        "special_points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/robocoreSpecialPoint"
+          },
+          "title": "特殊点"
+        },
+        "routing_items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/robocoreRoutingItem"
+          },
+          "title": "路径元素"
+        },
+        "avoid_areas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/senseautorobocorePolygon"
+          },
+          "title": "禁行区域ming"
+        },
+        "max_speed_m_s": {
+          "type": "number",
+          "format": "float",
+          "title": "最高车速 (m/s)"
+        },
+        "additional_args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "附加任务参数(reserved)"
+        },
+        "map_md5": {
+          "type": "string",
+          "title": "地图MD5"
+        }
+      },
+      "title": "Mission的参数"
+    },
+    "robocoreMissionStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_PLANNING",
+        "STATUS_PENDING",
+        "STATUS_RUNNING",
+        "STATUS_PAUSED",
+        "STATUS_DONE",
+        "STATUS_ABORTED",
+        "STATUS_FINISHED",
+        "STATUS_REMOVED",
+        "STATUS_ERROR",
+        "STATUS_ARCHIVED"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_PLANNING: 计划中\n - STATUS_PENDING: 等待中\n - STATUS_RUNNING: 运行中\n - STATUS_PAUSED: 暂停\n - STATUS_DONE: 已完成\n - STATUS_ABORTED: 已终止\n - STATUS_FINISHED: 任务结束\n - STATUS_REMOVED: 已移除\n - STATUS_ERROR: 错误\n - STATUS_ARCHIVED: 归档",
+      "title": "任务状态"
+    },
+    "robocoreMissionType": {
+      "type": "string",
+      "enum": [
+        "MISSION_NONE",
+        "MISSION_AUTOPILOT",
+        "MISSION_SWEEP",
+        "MISSION_CHARGE",
+        "MISSION_PURIFICATION",
+        "MISSION_DEBUG1",
+        "MISSION_DEBUG2",
+        "MISSION_DEBUG3",
+        "MISSION_PULLOVER"
+      ],
+      "default": "MISSION_NONE",
+      "description": "- MISSION_AUTOPILOT: 自动驾驶任务\n - MISSION_SWEEP: 清扫任务\n - MISSION_CHARGE: 充电任务\n - MISSION_PURIFICATION: 自净任务\n - MISSION_DEBUG1: DEBUG任务1\n - MISSION_DEBUG2: DEBUG任务2\n - MISSION_DEBUG3: DEBUG任务3\n - MISSION_PULLOVER: 靠边停车任务",
+      "title": "任务类型 （不限于以下任务类型，长期更新）"
+    },
+    "robocoreOperationStatus": {
+      "type": "string",
+      "enum": [
+        "OPERATION_UNKNOWN",
+        "OPERATION_BOOT",
+        "OPERATION_IDLE",
+        "OPERATION_FAULT",
+        "OPERATION_REMOTE_CTRL",
+        "OPERATION_RUNNING",
+        "OPERATION_PAUSED",
+        "OPERATION_SHUTDOWN",
+        "OPERATION_CHARGING",
+        "OPERATION_SWEEPING",
+        "OPERATION_AUTOPILOT",
+        "OPERATION_INITIALIZING",
+        "OPERATION_INSPECTING",
+        "OPERATION_PRE_SHUTDOWN",
+        "OPERATION_LOW_POWER",
+        "OPERATION_SUPER_LOW_POWER",
+        "OPERATION_ADD_SUPPLY"
+      ],
+      "default": "OPERATION_UNKNOWN",
+      "title": "- OPERATION_UNKNOWN: 未知\n - OPERATION_BOOT: 启动状态\n - OPERATION_IDLE: 空闲状态\n - OPERATION_FAULT: 故障状态\n - OPERATION_REMOTE_CTRL: 遥控状态\n - OPERATION_RUNNING: 运行中\n - OPERATION_PAUSED: 暂停状态\n - OPERATION_SHUTDOWN: 关机状态\n - OPERATION_CHARGING: 充电中\n - OPERATION_SWEEPING: 清扫中\n - OPERATION_AUTOPILOT: 自动驾驶中\n - OPERATION_INITIALIZING: 初始化\n - OPERATION_INSPECTING: 自检中\n - OPERATION_PRE_SHUTDOWN: 预关机中\n - OPERATION_LOW_POWER: 低功耗中\n - OPERATION_SUPER_LOW_POWER: 超低功耗中\n - OPERATION_ADD_SUPPLY: 添加补给中(充电or加水)"
+    },
+    "robocoreRoboCoreInfo": {
+      "type": "object",
+      "properties": {
+        "time_ns": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "robo_status_info": {
+          "$ref": "#/definitions/robocoreRoboStatusInfo",
+          "title": "状态信息"
+        },
+        "fault_manager_info": {
+          "$ref": "#/definitions/robocoreFaultManagerInfo",
+          "title": "故障信息"
+        }
+      }
+    },
+    "robocoreRoboMode": {
+      "type": "string",
+      "enum": [
+        "MODE_UNKNOWN",
+        "MODE_NORMAL",
+        "MODE_REMOTE_CTRL",
+        "MODE_STANDBY"
+      ],
+      "default": "MODE_UNKNOWN",
+      "title": "- MODE_NORMAL: 正常模式(任务模式)\n - MODE_REMOTE_CTRL: 遥控模式\n - MODE_STANDBY: 待机模式"
+    },
+    "robocoreRoboStateType": {
+      "type": "string",
+      "enum": [
+        "STATE_UNKNOWN",
+        "STATE_BOOT",
+        "STATE_IDLE",
+        "STATE_FAULT",
+        "STATE_REMOTE_CTRL",
+        "STATE_RUNNING",
+        "STATE_PAUSED",
+        "STATE_SHUTDOWN",
+        "STATE_PRE_SHUTDOWN",
+        "STATE_LOW_POWER",
+        "STATE_SUPER_LOW_POWER",
+        "STATE_ADD_SUPPLY"
+      ],
+      "default": "STATE_UNKNOWN",
+      "title": "- STATE_BOOT: 启动状态\n - STATE_IDLE: 空闲状态\n - STATE_FAULT: 故障状态\n - STATE_REMOTE_CTRL: 遥控状态\n - STATE_RUNNING: 运行状态\n - STATE_PAUSED: 暂停状态\n - STATE_SHUTDOWN: 关机状态\n - STATE_PRE_SHUTDOWN: 预关机状态\n - STATE_LOW_POWER: 低功耗状态\n - STATE_SUPER_LOW_POWER: 超低功耗状态\n - STATE_ADD_SUPPLY: 添加补给状态(充电，加水)"
+    },
+    "robocoreRoboStatusInfo": {
+      "type": "object",
+      "properties": {
+        "robocore_mode": {
+          "$ref": "#/definitions/robocoreRoboMode",
+          "title": "工作模式"
+        },
+        "robo_state": {
+          "$ref": "#/definitions/robocoreRoboStateType",
+          "title": "状态机状态"
+        },
+        "operation_status": {
+          "$ref": "#/definitions/robocoreOperationStatus",
+          "title": "运行状态"
+        }
+      }
+    },
+    "robocoreRoutingItem": {
+      "type": "object",
+      "properties": {
+        "shape_type": {
+          "$ref": "#/definitions/robocoreShapeType",
+          "title": "形状类型：多边形或折线"
+        },
+        "tag": {
+          "type": "string",
+          "title": "标签"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/senseautorobocorePoint"
+          },
+          "title": "坐标点"
+        }
+      },
+      "title": "路径元素"
+    },
+    "robocoreShapeType": {
+      "type": "string",
+      "enum": [
+        "SHAPE_LINE",
+        "SHAPE_POLYGON"
+      ],
+      "default": "SHAPE_LINE",
+      "description": "- SHAPE_LINE: 折线\n - SHAPE_POLYGON: 多边形",
+      "title": "形状类型"
+    },
+    "robocoreSpecialPoint": {
+      "type": "object",
+      "properties": {
+        "point_tag": {
+          "type": "string",
+          "title": "标签"
+        },
+        "point": {
+          "$ref": "#/definitions/senseautorobocorePoint",
+          "title": "坐标点"
+        }
+      },
+      "title": "特殊点"
+    },
+    "robocoreSweepDetail": {
+      "type": "object"
+    },
+    "robocoreTriggerMode": {
+      "type": "string",
+      "enum": [
+        "ONCE",
+        "PERIODIC"
+      ],
+      "default": "ONCE",
+      "description": "- ONCE: 单次触发\n - PERIODIC: 周期触发",
+      "title": "触发模式类型"
+    },
+    "roboxv2Metadata": {
+      "type": "object",
+      "properties": {
+        "sensor_config": {
+          "$ref": "#/definitions/v1MetadataSensorConfig",
+          "title": "传感器配置"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据更新时间"
+        }
+      },
+      "title": "静态数据"
+    },
+    "roboxv2VehicleData": {
+      "type": "object",
+      "properties": {
+        "startup_state": {
+          "$ref": "#/definitions/v1VehicleDataStartupState",
+          "title": "启动状态"
+        },
+        "driving_mode": {
+          "$ref": "#/definitions/v1VehicleDataDrivingMode",
+          "title": "驾驶模式"
+        },
+        "speed": {
+          "$ref": "#/definitions/VehicleDataSpeed",
+          "title": "速度"
+        },
+        "acceleration": {
+          "$ref": "#/definitions/v1VehicleDataAcceleration",
+          "title": "加速度"
+        },
+        "angular_velocity": {
+          "$ref": "#/definitions/VehicleDataAngularVelocity",
+          "title": "角速度"
+        },
+        "gear_type": {
+          "$ref": "#/definitions/v1VehicleDataGearType",
+          "title": "档位"
+        },
+        "light": {
+          "$ref": "#/definitions/v1VehicleDataLight",
+          "title": "车灯状态"
+        },
+        "door": {
+          "$ref": "#/definitions/v1VehicleDataDoor",
+          "title": "车门状态"
+        },
+        "brake_pedal": {
+          "$ref": "#/definitions/VehicleDataPedal",
+          "title": "刹车踏板"
+        },
+        "accelerator_pedal": {
+          "$ref": "#/definitions/VehicleDataPedal",
+          "title": "加速踏板"
+        },
+        "steering": {
+          "$ref": "#/definitions/v1VehicleDataSteering",
+          "title": "方向盘数据"
+        },
+        "posture": {
+          "$ref": "#/definitions/VehicleDataPosture",
+          "title": "车身倾斜姿态"
+        },
+        "wheel": {
+          "$ref": "#/definitions/VehicleDataWheel",
+          "title": "车轮状态"
+        },
+        "location": {
+          "$ref": "#/definitions/senseautov1Location",
+          "title": "定位信息（经纬度）"
+        },
+        "trip": {
+          "$ref": "#/definitions/VehicleDataTrip",
+          "title": "行程信息"
+        },
+        "work_time_statistic": {
+          "$ref": "#/definitions/VehicleDataWorkTimeStatistic",
+          "title": "工作时长统计"
+        },
+        "mileage_statistic": {
+          "$ref": "#/definitions/VehicleDataMileageStatistic",
+          "title": "里程统计"
+        },
+        "energy": {
+          "$ref": "#/definitions/VehicleDataEnergy",
+          "title": "能源信息"
+        },
+        "nav_status": {
+          "$ref": "#/definitions/v1VehicleDataNavStatus",
+          "title": "定位信号强度"
+        },
+        "mission": {
+          "$ref": "#/definitions/v1VehicleDataMission",
+          "title": "任务信息"
+        },
+        "video": {
+          "$ref": "#/definitions/v1VehicleDataVideo",
+          "title": "视频流信息"
+        },
+        "extra": {
+          "$ref": "#/definitions/v1VehicleDataExtra",
+          "title": "补充信息, 纠正车辆停在车库地图显示漂移问题"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据更新时间"
+        }
+      },
+      "title": "整车数据"
+    },
+    "roboxv2VehicleHardwareData": {
+      "type": "object",
+      "properties": {
+        "computer": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VehicleHardwareDataComputer"
+          },
+          "title": "工控机或车载主机状态"
+        },
+        "sensor": {
+          "$ref": "#/definitions/v1VehicleHardwareDataSensor",
+          "title": "传感器"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据更新时间"
+        }
+      },
+      "title": "硬件数据"
+    },
+    "roboxv2VehicleSoftwareData": {
+      "type": "object",
+      "properties": {
+        "node_status": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/roboxv2VehicleSoftwareDataNodeStatus"
+          },
+          "title": "系统节点状态"
+        },
+        "software_version": {
+          "$ref": "#/definitions/VehicleSoftwareDataSoftwareVersion",
+          "title": "软件版本信息"
+        },
+        "vehicle_module_info": {
+          "$ref": "#/definitions/v1VehicleSoftwareDataVehicleModuleInfo",
+          "title": "车辆模块信息"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据更新时间"
+        }
+      },
+      "title": "软件数据"
+    },
+    "roboxv2VehicleSoftwareDataNodeStatus": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "节点名称"
+        },
+        "status": {
+          "$ref": "#/definitions/roboxv2VehicleSoftwareDataNodeStatusStatus",
+          "title": "节点状态"
+        }
+      },
+      "title": "系统节点数据"
+    },
+    "roboxv2VehicleSoftwareDataNodeStatusStatus": {
+      "type": "string",
+      "enum": [
+        "WAITING",
+        "STARTING",
+        "RUNNING",
+        "SUSPENDED",
+        "RESUMING",
+        "STOPPING",
+        "STOPPED",
+        "FAILED",
+        "READY",
+        "UNKNOWN"
+      ],
+      "default": "WAITING",
+      "description": "- WAITING: 等待中\n - STARTING: 启动中\n - RUNNING: 运行中\n - SUSPENDED: 暂停中\n - RESUMING: 恢复中\n - STOPPING: 关闭中\n - STOPPED: 已关闭\n - FAILED: 异常\n - READY: 就绪\n - UNKNOWN: 未知状态",
+      "title": "节点状态"
+    },
+    "rsuv1RunningState": {
+      "type": "object",
+      "properties": {
+        "seq_num": {
+          "type": "string",
+          "title": "请求序号"
+        },
+        "device_sn": {
+          "type": "string",
+          "title": "RSU 序列号"
+        },
+        "protocol_version": {
+          "type": "string",
+          "title": "协议版本"
+        },
+        "running_info": {
+          "$ref": "#/definitions/RunningStateRunningInfo",
+          "title": "设备运行状态信息"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据上报时间"
+        }
+      },
+      "title": "运行状态信息"
+    },
+    "senseautorobocoreMetadata": {
+      "type": "object",
+      "properties": {
+        "sensor_config": {
+          "$ref": "#/definitions/v1MetadataSensorConfig",
+          "title": "传感器配置（用于获取视频）"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据更新时间"
+        }
+      },
+      "title": "静态数据"
+    },
+    "senseautorobocorePoint": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "format": "double"
+        },
+        "y": {
+          "type": "number",
+          "format": "double"
+        },
+        "z": {
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "title": "坐标点定义"
+    },
+    "senseautorobocorePolygon": {
+      "type": "object",
+      "properties": {
+        "pts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/senseautorobocorePoint"
+          }
+        }
+      },
+      "title": "多边形"
+    },
+    "senseautorobocoreVehicleData": {
+      "type": "object",
+      "properties": {
+        "startup_state": {
+          "$ref": "#/definitions/v1VehicleDataStartupState",
+          "title": "启动状态"
+        },
+        "driving_mode": {
+          "$ref": "#/definitions/v1VehicleDataDrivingMode",
+          "title": "驾驶模式"
+        },
+        "speed": {
+          "$ref": "#/definitions/VehicleDataSpeed",
+          "title": "速度"
+        },
+        "acceleration": {
+          "$ref": "#/definitions/v1VehicleDataAcceleration",
+          "title": "加速度"
+        },
+        "angular_velocity": {
+          "$ref": "#/definitions/VehicleDataAngularVelocity",
+          "title": "角速度"
+        },
+        "gear_type": {
+          "$ref": "#/definitions/v1VehicleDataGearType",
+          "title": "档位"
+        },
+        "light": {
+          "$ref": "#/definitions/v1VehicleDataLight",
+          "title": "车灯状态"
+        },
+        "door": {
+          "$ref": "#/definitions/v1VehicleDataDoor",
+          "title": "车门状态"
+        },
+        "brake_pedal": {
+          "$ref": "#/definitions/VehicleDataPedal",
+          "title": "刹车踏板"
+        },
+        "accelerator_pedal": {
+          "$ref": "#/definitions/VehicleDataPedal",
+          "title": "加速踏板"
+        },
+        "steering": {
+          "$ref": "#/definitions/v1VehicleDataSteering",
+          "title": "方向盘数据"
+        },
+        "posture": {
+          "$ref": "#/definitions/VehicleDataPosture",
+          "title": "车身倾斜姿态"
+        },
+        "wheel": {
+          "$ref": "#/definitions/VehicleDataWheel",
+          "title": "车轮状态"
+        },
+        "location": {
+          "$ref": "#/definitions/senseautov1Location",
+          "title": "定位信息（经纬度）"
+        },
+        "trip": {
+          "$ref": "#/definitions/VehicleDataTrip",
+          "title": "行程信息"
+        },
+        "work_time_statistic": {
+          "$ref": "#/definitions/VehicleDataWorkTimeStatistic",
+          "title": "工作时长统计"
+        },
+        "mileage_statistic": {
+          "$ref": "#/definitions/VehicleDataMileageStatistic",
+          "title": "里程统计"
+        },
+        "energy": {
+          "$ref": "#/definitions/VehicleDataEnergy",
+          "title": "能源信息"
+        },
+        "video": {
+          "$ref": "#/definitions/v1VehicleDataVideo",
+          "title": "视频流信息"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据更新时间"
+        },
+        "sweeper_data": {
+          "$ref": "#/definitions/VehicleDataSweeperData"
+        }
+      },
+      "title": "整车数据"
+    },
+    "senseautorobocoreVehicleHardwareData": {
+      "type": "object",
+      "properties": {
+        "computer": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VehicleHardwareDataComputer"
+          },
+          "title": "工控机或车载主机状态"
+        },
+        "sensor": {
+          "$ref": "#/definitions/v1VehicleHardwareDataSensor",
+          "title": "传感器"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据更新时间"
+        }
+      },
+      "title": "硬件数据"
+    },
+    "senseautorobocoreVehicleSoftwareData": {
+      "type": "object",
+      "properties": {
+        "node_status": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/senseautov1VehicleSoftwareDataNodeStatus"
+          },
+          "title": "系统节点状态"
+        },
+        "software_version": {
+          "$ref": "#/definitions/VehicleSoftwareDataSoftwareVersion",
+          "title": "软件版本信息"
+        },
+        "vehicle_module_info": {
+          "$ref": "#/definitions/v1VehicleSoftwareDataVehicleModuleInfo",
+          "title": "车辆模块信息"
+        },
+        "sweeper_status_detail": {
+          "$ref": "#/definitions/VehicleSoftwareDataSweeperStatusDetail",
+          "title": "清扫车状态信息"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据更新时间"
+        },
+        "robocore_info": {
+          "$ref": "#/definitions/robocoreRoboCoreInfo"
+        }
+      },
+      "title": "软件数据"
+    },
+    "senseautov1Location": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/LocationCoordinateSystemType",
+          "title": "坐标系类型"
+        },
+        "coordinate_system": {
+          "type": "string",
+          "title": "其他坐标系或地图名称"
+        },
+        "x": {
+          "type": "number",
+          "format": "double",
+          "title": "坐标系x值（LLA-经度）"
+        },
+        "y": {
+          "type": "number",
+          "format": "double",
+          "title": "坐标系y值 (LLA-维度)"
+        },
+        "z": {
+          "type": "number",
+          "format": "double",
+          "title": "坐标系z值 (LLA-高度)"
+        }
+      },
+      "title": "位置数据定义"
+    },
+    "senseautov1VehicleSoftwareDataNodeStatus": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "节点名称"
+        },
+        "status": {
+          "$ref": "#/definitions/senseautov1VehicleSoftwareDataNodeStatusStatus",
+          "title": "节点状态"
+        }
+      },
+      "title": "系统节点数据"
+    },
+    "senseautov1VehicleSoftwareDataNodeStatusStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_WAITING",
+        "STATUS_STARTING",
+        "STATUS_RUNNING",
+        "STATUS_STOPPING",
+        "STATUS_STOPPED",
+        "STATUS_FAILED",
+        "STATUS_READY",
+        "STATUS_RESET",
+        "STATUS_UNKNOWN"
+      ],
+      "default": "STATUS_WAITING",
+      "description": "- STATUS_WAITING: 等待中\n - STATUS_STARTING: 启动中\n - STATUS_RUNNING: 运行中\n - STATUS_STOPPING: 关闭中\n - STATUS_STOPPED: 已关闭\n - STATUS_FAILED: 异常\n - STATUS_READY: 就绪\n - STATUS_RESET: 重置中\n - STATUS_UNKNOWN: 未知状态",
+      "title": "节点状态"
+    },
+    "v1Area": {
+      "type": "object",
+      "properties": {
+        "top_right": {
+          "$ref": "#/definitions/commonPosition",
+          "title": "右上角坐标"
+        },
+        "bottom_left": {
+          "$ref": "#/definitions/commonPosition",
+          "title": "左下角坐标"
+        }
+      },
+      "title": "地图范围"
+    },
+    "v1BasicInfo": {
+      "type": "object",
+      "properties": {
+        "seq_num": {
+          "type": "string",
+          "title": "请求序号"
+        },
+        "device_sn": {
+          "type": "string",
+          "title": "RSU 序列号"
+        },
+        "status": {
+          "$ref": "#/definitions/v1RSUStatus",
+          "title": "RSU 状态"
+        },
+        "protocol_version": {
+          "type": "string",
+          "title": "协议版本"
+        },
+        "software_version": {
+          "type": "string",
+          "title": "软件版本"
+        },
+        "hardware_version": {
+          "type": "string",
+          "title": "硬件版本"
+        },
+        "location": {
+          "$ref": "#/definitions/v1BasicInfoLocation",
+          "title": "位置坐标"
+        },
+        "firmware_version": {
+          "type": "string",
+          "title": "固件版本"
+        },
+        "ip_address": {
+          "type": "string",
+          "title": "IP地址"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据上报时间"
+        }
+      },
+      "title": "设备基本信息"
+    },
+    "v1BasicInfoLocation": {
+      "type": "object",
+      "properties": {
+        "lon": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "lat": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        },
+        "alt": {
+          "type": "number",
+          "format": "double",
+          "title": "高度"
+        }
+      },
+      "title": "位置"
+    },
+    "v1CallDeviceMethodReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string",
+          "format": "byte",
+          "title": "返回数据, 可选"
+        }
+      },
+      "title": "设备指令下发返回结构"
+    },
+    "v1CheckDevicesExpiredTimeReply": {
+      "type": "object"
+    },
+    "v1DeleteDeviceReply": {
+      "type": "object",
+      "title": "删除设备信息返回结构"
+    },
+    "v1DeviceData": {
+      "type": "object",
+      "properties": {
+        "vehicle_meta_data": {
+          "$ref": "#/definitions/v1VehicleMetaData"
+        },
+        "senseauto_robosweeper_meta_v1": {
+          "$ref": "#/definitions/v1SenseautoRobosweeperMetaV1"
+        },
+        "senseauto_robox_meta_v2": {
+          "$ref": "#/definitions/v1SenseautoRoboxMetaV2"
+        },
+        "general_rsu_meta_v1": {
+          "$ref": "#/definitions/v1GeneralRsuMetaV1"
+        },
+        "vehicle_dynamic_data": {
+          "$ref": "#/definitions/v1VehicleDynamicData"
+        },
+        "senseauto_robosweeper_dynamic_v1": {
+          "$ref": "#/definitions/v1SenseautoRobosweeperDynamicV1"
+        },
+        "senseauto_robox_dynamic_v2": {
+          "$ref": "#/definitions/v1SenseautoRoboxDynamicV2"
+        },
+        "general_rsu_dynamic_v1": {
+          "$ref": "#/definitions/v1GeneralRsuDynamicV1"
+        },
+        "mec": {
+          "$ref": "#/definitions/v1Mec"
+        },
+        "rsu": {
+          "$ref": "#/definitions/v1Rsu"
+        },
+        "sensor": {
+          "$ref": "#/definitions/devicev1Sensor"
+        },
+        "camera": {
+          "$ref": "#/definitions/devicev1Camera"
+        },
+        "signal_light": {
+          "$ref": "#/definitions/v1SignalLight"
+        },
+        "radar": {
+          "$ref": "#/definitions/devicev1Radar"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "设备状态创建时间"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "设备状态创建时间"
+        }
+      }
+    },
+    "v1DeviceExtra": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备编号，分布式发号器生成"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户编号"
+        },
+        "symphony_id": {
+          "type": "string",
+          "title": "symphony 设备编号"
+        },
+        "device_type": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备类型"
+        },
+        "device_type_name": {
+          "type": "string",
+          "title": "设备类型名称"
+        },
+        "device_sn": {
+          "type": "string",
+          "title": "设备序列号，由厂家生成，对于车辆而言，使用 VIN"
+        },
+        "extra_sn": {
+          "type": "string",
+          "title": "设备额外编号，具有唯一性，对车辆而言是指车牌"
+        },
+        "name": {
+          "type": "string",
+          "title": "设备名称"
+        },
+        "company": {
+          "type": "string",
+          "title": "公司名称，主要是设备所归属的公司，比如激光雷达是禾赛科技的，但是设备是由商汤购买，这里的公司名称就是商汤科技"
+        },
+        "manufacturer": {
+          "type": "string",
+          "title": "设备制造（生产）厂商"
+        },
+        "model": {
+          "type": "string",
+          "title": "设备型号，比如车辆是林肯的MKZ，相机是 Sony IMX390"
+        },
+        "description": {
+          "type": "string",
+          "title": "设备描述信息"
+        },
+        "parent_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "所属父节点编号，主要针对传感器设备的搭载车辆或路口，没有父节点为0"
+        },
+        "parent_type": {
+          "$ref": "#/definitions/DeviceExtraParentType",
+          "title": "所属父节点类型"
+        },
+        "parent_name": {
+          "type": "string",
+          "title": "所属父节点名称"
+        },
+        "type_path_code": {
+          "type": "string",
+          "title": "此设备的类型对应的设备类目路径"
+        },
+        "status": {
+          "$ref": "#/definitions/v1DeviceExtraStatus",
+          "title": "状态: -1 表示被删除、不可用，0 表示编辑中（可以修改序列号等），1 表示使用中，2 表示暂停使用（禁用）"
+        },
+        "running_state": {
+          "$ref": "#/definitions/v1DeviceStateRunningState",
+          "title": "运行状态，-1 表示故障，0 表示离线，1 表示在线"
+        },
+        "device_data": {
+          "$ref": "#/definitions/v1DeviceData",
+          "title": "设备数据 包括静态元信息和动态信息"
+        },
+        "today_operating_time": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备当日在线时长"
+        },
+        "level": {
+          "$ref": "#/definitions/DeviceExtraLevel",
+          "title": "自动驾驶等级"
+        },
+        "connect_mode": {
+          "$ref": "#/definitions/DeviceExtraConnectMode",
+          "title": "车辆接入方式"
+        },
+        "data_type": {
+          "$ref": "#/definitions/v1DeviceExtraType",
+          "title": "设备大类or数据类型"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        },
+        "expired_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "过期时间"
+        }
+      }
+    },
+    "v1DeviceExtraStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_NONE",
+        "STATUS_DELETED",
+        "STATUS_ENABLED",
+        "STATUS_DISABLED"
+      ],
+      "default": "STATUS_NONE",
+      "description": "- STATUS_NONE: 占位不用\n - STATUS_DELETED: 已删除\n - STATUS_ENABLED: 已启用\n - STATUS_DISABLED: 已禁用",
+      "title": "状态"
+    },
+    "v1DeviceExtraType": {
+      "type": "string",
+      "enum": [
+        "TYPE_UNKNOWN",
+        "TYPE_SENSEAUTO_ROBOX_V1",
+        "TYPE_SENSEAUTO_ROBOX_V2",
+        "TYPE_SENSEAUTO_ROBOSWEEPER_V1",
+        "TYPE_SENSEAUTO_MEC_V1",
+        "TYPE_GOHIGH_RSU_V1",
+        "TYPE_SENSEAUTO_MATRIX_V1"
+      ],
+      "default": "TYPE_UNKNOWN",
+      "description": "- TYPE_UNKNOWN: 类型未知\n - TYPE_SENSEAUTO_ROBOX_V1: 无人接驳车 v1，目前包括taxi,小巴\n - TYPE_SENSEAUTO_ROBOX_V2: 无人接驳车 v2，目前包括taxi,小巴\n - TYPE_SENSEAUTO_ROBOSWEEPER_V1: 无人清扫车 v1\n - TYPE_SENSEAUTO_MEC_V1: 路侧设备MEC\n - TYPE_GOHIGH_RSU_V1: 高鸿RSU\n - TYPE_SENSEAUTO_MATRIX_V1: 路侧智算平台MATRIX",
+      "title": "设备大类"
+    },
+    "v1DeviceStateRunningState": {
+      "type": "string",
+      "enum": [
+        "RUNNING_STATE_OFFLINE",
+        "RUNNING_STATE_ONLINE",
+        "RUNNING_STATE_FAULT"
+      ],
+      "default": "RUNNING_STATE_OFFLINE",
+      "description": "- RUNNING_STATE_OFFLINE: 离线\n - RUNNING_STATE_ONLINE: 在线\n - RUNNING_STATE_FAULT: 故障",
+      "title": "运行状态"
+    },
+    "v1DeviceUpsert": {
+      "type": "object",
+      "properties": {
+        "device_type": {
+          "type": "string",
+          "format": "uint64",
+          "title": "可选，设备类型"
+        },
+        "device_sn": {
+          "type": "string",
+          "title": "可选，设备序列号，由厂家生成，对于车辆而言，使用 VIN"
+        },
+        "name": {
+          "type": "string",
+          "title": "设备名称"
+        },
+        "company": {
+          "type": "string",
+          "title": "可选，公司名称，主要是设备所归属的公司，比如激光雷达是禾赛科技的，但是设备是有商汤购买，这里的公司名称就是商汤科技"
+        },
+        "manufacturer": {
+          "type": "string",
+          "title": "可选，设备制造（生产）厂商"
+        },
+        "extra_sn": {
+          "type": "string",
+          "title": "可选，其他编号、牌照信息， 目前为车辆车牌使用"
+        },
+        "model": {
+          "type": "string",
+          "title": "可选，设备型号，比如车辆是林肯的MKZ，相机是 Sony IMX390"
+        },
+        "description": {
+          "type": "string",
+          "title": "可选，设备描述信息"
+        },
+        "parent_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "父节点编号，主要针对传感器设备的搭载车辆或路口，其他类型的设备暂时默认为 0"
+        },
+        "parent_type": {
+          "$ref": "#/definitions/DeviceExtraParentType",
+          "title": "所属父节点类型，目前分路口和车辆两类，父节点id可以为0，但是父节点类型需先定义好（必填）"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "可选，设备所属租户，默认为创建者所属租户"
+        },
+        "expired_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "可选，设备过期时间，默认为0表示无过期时间"
+        },
+        "status": {
+          "$ref": "#/definitions/v1DeviceExtraStatus",
+          "title": "可选，设备设备状态"
+        },
+        "specific_data": {
+          "$ref": "#/definitions/v1SpecificData",
+          "title": "可选，针对特定设备的特定字段进行定义"
+        }
+      },
+      "title": "设备新增/修改结构"
+    },
+    "v1DisableDeviceReply": {
+      "type": "object",
+      "title": "禁用设备返回结构"
+    },
+    "v1EnableDeviceReply": {
+      "type": "object",
+      "title": "启用设备返回结构"
+    },
+    "v1GeneralRsuDynamicV1": {
+      "type": "object",
+      "properties": {
+        "basic_info": {
+          "$ref": "#/definitions/v1BasicInfo"
+        },
+        "running_state": {
+          "$ref": "#/definitions/rsuv1RunningState"
+        }
+      },
+      "title": "RSU v1"
+    },
+    "v1GeneralRsuMetaV1": {
+      "type": "object"
+    },
+    "v1GetDeviceDataCacheLocationRequest": {
+      "type": "object",
+      "properties": {
+        "device_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "设备编号列表"
+        },
+        "device_sns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "设备序列号列表"
+        },
+        "type_path_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "设备路径编号"
+        },
+        "tenant_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "设备租户列表"
+        }
+      },
+      "title": "获取设备实时数据所在服务实例请求"
+    },
+    "v1GetDeviceDataCacheLocationResponse": {
+      "type": "object",
+      "properties": {
+        "instances": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "title": "获取设备实时数据所在服务实例响应"
+    },
+    "v1GetDeviceHistoryDynamicDatasReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1VehicleDynamicData"
+          },
+          "title": "车辆轨迹信息"
+        }
+      },
+      "title": "查询指定车辆的历史动态信息返回结构"
+    },
+    "v1GetDeviceReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1DeviceExtra",
+          "title": "设备信息"
+        }
+      },
+      "title": "查询指定设备信息返回结构"
+    },
+    "v1GetDeviceRequestStatistics": {
+      "type": "object",
+      "properties": {
+        "enable": {
+          "type": "boolean",
+          "title": "是否启用统计信息，默认为false"
+        },
+        "date": {
+          "type": "string",
+          "format": "uint64",
+          "title": "可选，查询某日的设备运营时长，默认为当日, 输入参数为当日0点的毫秒数"
+        }
+      },
+      "title": "GetDevice请求参数 是否需要统计信息"
+    },
+    "v1GetDeviceStreamStateReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GetDeviceStreamStateReplyDeviceStreamData"
+          }
+        }
+      },
+      "title": "获取设备状态上报信息返回结构"
+    },
+    "v1GetDeviceTenantReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "key: 设备id  value：租户id"
+        }
+      },
+      "title": "查询设备的所属租户，返回体结构"
+    },
+    "v1GetSummaryReply": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/GetSummaryReplyStatistic"
+          },
+          "title": "RSU、MEC、Camera、Radar和Vehicle等设备的数量概览"
+        },
+        "total_road_mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "所有路段里程数"
+        },
+        "total_vehicle_mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "所有车辆累计行驶里程数"
+        },
+        "total_crosses": {
+          "type": "integer",
+          "format": "int32",
+          "title": "路口总数"
+        },
+        "total_sensors": {
+          "type": "integer",
+          "format": "int32",
+          "title": "传感器总数"
+        },
+        "total_route_points": {
+          "type": "integer",
+          "format": "int32",
+          "title": "所有路侧待改造点总数"
+        }
+      }
+    },
+    "v1ListAreasReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1MatrixArea"
+          },
+          "title": "区域列表信息"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      }
+    },
+    "v1ListCrossesReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1MatrixCross"
+          },
+          "title": "路口列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      }
+    },
+    "v1ListDevicesReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1DeviceExtra"
+          },
+          "title": "设备列表"
+        },
+        "statistics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1ListDevicesReplyStatistics"
+          },
+          "title": "设备统计信息"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询设备列表返回结构"
+    },
+    "v1ListDevicesReplyStatistics": {
+      "type": "object",
+      "properties": {
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "按租户来分组"
+        },
+        "today_operating_time": {
+          "type": "string",
+          "format": "uint64",
+          "title": "今日设备总运行时长"
+        },
+        "operating_device_num": {
+          "type": "string",
+          "format": "uint64",
+          "title": "今日有上报实时数据的设备数"
+        },
+        "all_device_num": {
+          "type": "string",
+          "format": "uint64",
+          "title": "所有状态为enable的设备数"
+        },
+        "latest_online_device_num": {
+          "type": "string",
+          "format": "uint64",
+          "title": "所有在线状态设备数量"
+        },
+        "latest_offline_device_num": {
+          "type": "string",
+          "format": "uint64",
+          "title": "所有离线状态设备数量"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/StatisticsTypeStatistics"
+          },
+          "title": "设备列表"
+        }
+      }
+    },
+    "v1ListDevicesRequestStatistics": {
+      "type": "object",
+      "properties": {
+        "enable": {
+          "type": "boolean",
+          "title": "是否启用统计信息，默认为false"
+        },
+        "type_level": {
+          "type": "integer",
+          "format": "int64",
+          "title": "可选，设备所属类型类目等级， 默认为2"
+        },
+        "date": {
+          "type": "string",
+          "format": "uint64",
+          "title": "可选，查询某日的设备运营时长，默认为当日, 输入参数为当日0点的毫秒数"
+        }
+      },
+      "title": "ListDevice请求参数 是否需要统计信息"
+    },
+    "v1ListDynamicDataPeriodsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ListDynamicDataPeriodsReplyDynamicPeriod"
+          }
+        }
+      },
+      "title": "查询设备设备动态信息上报的时间段,返回体结构"
+    },
+    "v1ListPlacesReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1MatrixPlace"
+          },
+          "title": "点位列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      }
+    },
+    "v1ListRoutesReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1MatrixRoute"
+          },
+          "title": "路段列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      }
+    },
+    "v1MatrixArea": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "区域ID"
+        },
+        "name": {
+          "type": "string",
+          "title": "区域名称"
+        },
+        "num": {
+          "type": "string",
+          "title": "区域编号"
+        },
+        "zone": {
+          "type": "string",
+          "title": "区域经纬度范围"
+        }
+      }
+    },
+    "v1MatrixCross": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "路口ID"
+        },
+        "name": {
+          "type": "string",
+          "title": "路口名称"
+        },
+        "num": {
+          "type": "string",
+          "title": "路口编号"
+        },
+        "cross_type": {
+          "type": "string",
+          "title": "路口类型"
+        },
+        "position": {
+          "$ref": "#/definitions/commonPosition",
+          "title": "路口经纬度"
+        }
+      }
+    },
+    "v1MatrixPlace": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "点位ID"
+        },
+        "name": {
+          "type": "string",
+          "title": "点位名称"
+        },
+        "num": {
+          "type": "string",
+          "title": "点位编号"
+        },
+        "type": {
+          "type": "string",
+          "title": "点位类型"
+        },
+        "cross_no": {
+          "type": "string",
+          "title": "路口编号"
+        },
+        "route_no": {
+          "type": "string",
+          "title": "路段编号"
+        },
+        "position": {
+          "$ref": "#/definitions/commonPosition",
+          "title": "点位经纬度坐标"
+        }
+      }
+    },
+    "v1MatrixRoute": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "路段ID"
+        },
+        "name": {
+          "type": "string",
+          "title": "路段名称"
+        },
+        "num": {
+          "type": "string",
+          "title": "路段编号"
+        },
+        "road_type": {
+          "type": "string",
+          "title": "路段类型"
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/commonPosition"
+          },
+          "title": "路段各点位经纬度坐标"
+        }
+      }
+    },
+    "v1Mec": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        },
+        "certificate_status": {
+          "$ref": "#/definitions/commonCertificateStatus",
+          "title": "证书状态"
+        }
+      }
+    },
+    "v1MetadataSensorConfig": {
+      "type": "object",
+      "properties": {
+        "camera_config": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1MetadataSensorConfigCameraConfig"
+          },
+          "title": "相机图像配置"
+        }
+      },
+      "title": "传感器配置"
+    },
+    "v1MetadataSensorConfigCameraConfig": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int64",
+          "title": "编号"
+        },
+        "name": {
+          "type": "string",
+          "title": "名称"
+        },
+        "topic": {
+          "type": "string",
+          "title": "topic"
+        },
+        "freq_hz": {
+          "type": "integer",
+          "format": "int64",
+          "title": "视频帧率"
+        },
+        "image_height": {
+          "type": "integer",
+          "format": "int64",
+          "title": "图像高度"
+        },
+        "image_width": {
+          "type": "integer",
+          "format": "int64",
+          "title": "图像宽度"
+        },
+        "camera_type": {
+          "type": "string",
+          "title": "相机型号"
+        }
+      },
+      "title": "相机配置"
+    },
+    "v1NewDeviceReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备编号"
+        }
+      },
+      "title": "创建设备信息返回结构"
+    },
+    "v1Prediction": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "车辆编号"
+        },
+        "symphony_id": {
+          "type": "string",
+          "title": "车辆symphony_id, 目前没有"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间戳"
+        },
+        "life_time": {
+          "type": "number",
+          "format": "double",
+          "title": "消息的生命周期，单位:秒，如果超过了life_time对应的秒数还没有收到任何数据，则所有的绘制内容都清空"
+        },
+        "ptc": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Ptc"
+          },
+          "title": "交通参与者"
+        },
+        "text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Text"
+          },
+          "title": "文本信息、告警列表"
+        },
+        "traffic_light": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1TrafficLight"
+          },
+          "title": "交通灯信息"
+        },
+        "speed_suggestion": {
+          "$ref": "#/definitions/v1SpeedSuggestion",
+          "title": "速度建议"
+        },
+        "polygon": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/devicev1Polygon"
+          },
+          "title": "多边形碰撞区域"
+        }
+      },
+      "title": "车辆预警信息"
+    },
+    "v1Ptc": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "编号"
+        },
+        "type": {
+          "type": "string",
+          "title": "预警类型"
+        },
+        "position": {
+          "$ref": "#/definitions/commonPosition",
+          "title": "位置"
+        }
+      },
+      "title": "交通参与者"
+    },
+    "v1RSUStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_HEALTHY",
+        "STATUS_EXCEPTION"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_UNKNOWN: 未知\n - STATUS_HEALTHY: 正常\n - STATUS_EXCEPTION: 异常",
+      "title": "RSU 状态"
+    },
+    "v1Rsu": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        },
+        "certificate_status": {
+          "$ref": "#/definitions/commonCertificateStatus",
+          "title": "证书状态"
+        }
+      }
+    },
+    "v1SenseautoRobosweeperDynamicV1": {
+      "type": "object",
+      "properties": {
+        "vehicle_data": {
+          "$ref": "#/definitions/senseautorobocoreVehicleData"
+        },
+        "hardware_data": {
+          "$ref": "#/definitions/senseautorobocoreVehicleHardwareData"
+        },
+        "software_data": {
+          "$ref": "#/definitions/senseautorobocoreVehicleSoftwareData"
+        },
+        "mission_data": {
+          "$ref": "#/definitions/robocoreMissionData"
+        }
+      },
+      "title": "清扫车"
+    },
+    "v1SenseautoRobosweeperMetaV1": {
+      "type": "object",
+      "properties": {
+        "meta_data": {
+          "$ref": "#/definitions/senseautorobocoreMetadata"
+        }
+      }
+    },
+    "v1SenseautoRoboxDynamicV2": {
+      "type": "object",
+      "properties": {
+        "vehicle_data": {
+          "$ref": "#/definitions/roboxv2VehicleData"
+        },
+        "hardware_data": {
+          "$ref": "#/definitions/roboxv2VehicleHardwareData"
+        },
+        "software_data": {
+          "$ref": "#/definitions/roboxv2VehicleSoftwareData"
+        }
+      },
+      "title": "接驳车 v2"
+    },
+    "v1SenseautoRoboxMetaV2": {
+      "type": "object",
+      "properties": {
+        "meta_data": {
+          "$ref": "#/definitions/roboxv2Metadata"
+        }
+      }
+    },
+    "v1SignalLight": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        }
+      },
+      "title": "信号灯位置"
+    },
+    "v1SpecificData": {
+      "type": "object",
+      "properties": {
+        "mec": {
+          "$ref": "#/definitions/v1Mec"
+        },
+        "sensor": {
+          "$ref": "#/definitions/devicev1Sensor"
+        }
+      }
+    },
+    "v1SpeedSuggestion": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "编号"
+        },
+        "type": {
+          "type": "string",
+          "title": "预警类型"
+        },
+        "cur_speed": {
+          "type": "number",
+          "format": "double",
+          "title": "当前速度"
+        },
+        "suggested": {
+          "$ref": "#/definitions/SpeedSuggestionSuggested",
+          "title": "建议速度"
+        }
+      },
+      "title": "速度建议"
+    },
+    "v1Text": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "编号"
+        },
+        "type": {
+          "type": "string",
+          "title": "预警类型"
+        },
+        "name": {
+          "type": "string",
+          "title": "预警名称"
+        },
+        "content": {
+          "type": "string",
+          "title": "预警内容"
+        },
+        "suggestion_level": {
+          "$ref": "#/definitions/TextSuggestionLevel",
+          "title": "预警建议级别"
+        }
+      }
+    },
+    "v1TopicInfoStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_DELETED",
+        "STATUS_PUSH_ALWAYS",
+        "STATUS_PUSH_ONDEMAND",
+        "STATUS_PUSH_CLOSED"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_UNKNOWN: 未知状态\n - STATUS_DELETED: 已删除\n - STATUS_PUSH_ALWAYS: 一直推流\n - STATUS_PUSH_ONDEMAND: 按需推流\n - STATUS_PUSH_CLOSED: 不推流",
+      "title": "Topic 状态"
+    },
+    "v1TrafficLight": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "编号"
+        },
+        "type": {
+          "type": "string",
+          "title": "预警类型"
+        },
+        "movement": {
+          "type": "integer",
+          "format": "int32",
+          "title": "转向"
+        },
+        "color": {
+          "type": "integer",
+          "format": "int32",
+          "title": "颜色"
+        },
+        "number": {
+          "type": "integer",
+          "format": "int32",
+          "title": "秒"
+        }
+      },
+      "title": "红绿灯"
+    },
+    "v1UpdateDeviceReply": {
+      "type": "object",
+      "title": "修改设备信息返回结构"
+    },
+    "v1VehicleDataAcceleration": {
+      "type": "object",
+      "properties": {
+        "accel_x": {
+          "type": "number",
+          "format": "double",
+          "title": "车体方向加速度（前进加速度）"
+        },
+        "accel_y": {
+          "type": "number",
+          "format": "double",
+          "title": "车体横向加速度"
+        },
+        "accel_z": {
+          "type": "number",
+          "format": "double",
+          "title": "纵向加速度"
+        }
+      },
+      "title": "加速度/惯性测量信息"
+    },
+    "v1VehicleDataDoor": {
+      "type": "object",
+      "properties": {
+        "front_left": {
+          "type": "boolean",
+          "title": "左前门"
+        },
+        "front_right": {
+          "type": "boolean",
+          "title": "右前门"
+        },
+        "rear_left": {
+          "type": "boolean",
+          "title": "左后门"
+        },
+        "rear_right": {
+          "type": "boolean",
+          "title": "右后门"
+        },
+        "trunk": {
+          "type": "boolean",
+          "title": "后备箱"
+        },
+        "hood": {
+          "type": "boolean",
+          "title": "引擎盖"
+        }
+      },
+      "title": "车门状态信息"
+    },
+    "v1VehicleDataDrivingMode": {
+      "type": "string",
+      "enum": [
+        "MODE_UNKNOWN",
+        "MODE_MANUAL",
+        "MODE_AUTONOMOUS",
+        "MODE_MANUAL_WITH_CLOUD",
+        "MODE_AUTONOMOUS_WITH_CLOUD",
+        "MODE_TAKE_OVER",
+        "MODE_REMOTE",
+        "MODE_NONE",
+        "MODE_OTHER"
+      ],
+      "default": "MODE_UNKNOWN",
+      "description": "- MODE_UNKNOWN: unknown\n - MODE_MANUAL: 人工驾驶\n - MODE_AUTONOMOUS: 单车自动驾驶\n - MODE_MANUAL_WITH_CLOUD: 云端支持下的人工驾驶\n - MODE_AUTONOMOUS_WITH_CLOUD: 云端支持下的自动驾驶\n - MODE_TAKE_OVER: 脱离(非 AD 行程自动结束下的接管)\n - MODE_REMOTE: 远程驾驶(非现场人工驾驶)\n - MODE_NONE: 未处于任何驾驶模式\n - MODE_OTHER: 其他未定义状态",
+      "title": "驾驶模式类型"
+    },
+    "v1VehicleDataExtra": {
+      "type": "object",
+      "properties": {
+        "computed": {
+          "$ref": "#/definitions/v1VehicleDataExtraComputed"
+        }
+      },
+      "title": "补充信息"
+    },
+    "v1VehicleDataExtraComputed": {
+      "type": "object",
+      "properties": {
+        "speed_by_frame": {
+          "type": "number",
+          "format": "double",
+          "title": "定位移动速度"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "会话ID"
+        }
+      },
+      "title": "计算属性"
+    },
+    "v1VehicleDataGearType": {
+      "type": "string",
+      "enum": [
+        "GEAR_UNKNOWN",
+        "GEAR_PARK",
+        "GEAR_REVERSE",
+        "GEAR_NEUTRAL",
+        "GEAR_DRIVE",
+        "GEAR_LOW",
+        "GEAR_SPORT",
+        "GEAR_1",
+        "GEAR_2",
+        "GEAR_3",
+        "GEAR_4",
+        "GEAR_5"
+      ],
+      "default": "GEAR_UNKNOWN",
+      "description": "- GEAR_UNKNOWN: UNKNOWN\n - GEAR_PARK: P档\n - GEAR_REVERSE: R档\n - GEAR_NEUTRAL: N档\n - GEAR_DRIVE: D档\n - GEAR_LOW: L档\n - GEAR_SPORT: S档\n - GEAR_1: 1档\n - GEAR_2: 2档\n - GEAR_3: 3档\n - GEAR_4: 4档\n - GEAR_5: 5档",
+      "title": "档位类别"
+    },
+    "v1VehicleDataLight": {
+      "type": "object",
+      "properties": {
+        "brake_light": {
+          "type": "boolean",
+          "title": "刹车灯"
+        },
+        "turn_left_signal_light": {
+          "type": "boolean",
+          "title": "左转向灯"
+        },
+        "turn_right_signal_light": {
+          "type": "boolean",
+          "title": "右转向灯"
+        },
+        "low_beam": {
+          "type": "boolean",
+          "title": "近光灯"
+        },
+        "high_beam": {
+          "type": "boolean",
+          "title": "远光灯"
+        },
+        "front_fog_light": {
+          "type": "boolean",
+          "title": "前雾灯"
+        },
+        "rear_fog_light": {
+          "type": "boolean",
+          "title": "后雾灯"
+        },
+        "clearance_light": {
+          "type": "boolean",
+          "title": "示廓灯"
+        },
+        "danger_signal_light": {
+          "type": "boolean",
+          "title": "危险信号灯"
+        }
+      },
+      "title": "车灯状态信息"
+    },
+    "v1VehicleDataMission": {
+      "type": "object",
+      "properties": {
+        "mission_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "任务编号"
+        }
+      },
+      "title": "任务信息"
+    },
+    "v1VehicleDataNavStatus": {
+      "type": "string",
+      "enum": [
+        "INVALID",
+        "INITIALIZING",
+        "FATAL_ACCURACY",
+        "LOW_ACCURACY",
+        "MID_ACCURACY",
+        "HIGH_ACCURACY"
+      ],
+      "default": "INVALID",
+      "description": "- INVALID: invalid\n - INITIALIZING: initializing, only as system is starting\n - FATAL_ACCURACY: fatal accuracy, location is divergent\n - LOW_ACCURACY: low accuracy, road level localization accuracy\n - MID_ACCURACY: middle accuracy, lane level localization accuracy\n - HIGH_ACCURACY: high accuracy, 10cm level localization accuracy",
+      "title": "定位信号强度"
+    },
+    "v1VehicleDataStartupState": {
+      "type": "string",
+      "enum": [
+        "STATE_UNKNOWN",
+        "STATE_POWER_ON",
+        "STATE_RUNNING",
+        "STATE_POWER_OFF"
+      ],
+      "default": "STATE_UNKNOWN",
+      "description": "- STATE_UNKNOWN: unknown\n - STATE_POWER_ON: 上电\n - STATE_RUNNING: 启动\n - STATE_POWER_OFF: 熄火",
+      "title": "车辆启动状态"
+    },
+    "v1VehicleDataSteering": {
+      "type": "object",
+      "properties": {
+        "steering_wheel_angle": {
+          "type": "number",
+          "format": "double",
+          "title": "方向盘转角"
+        }
+      },
+      "title": "方向盘信息"
+    },
+    "v1VehicleDataVideo": {
+      "type": "object",
+      "properties": {
+        "streams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1VehicleDataVideoStreamInfo"
+          }
+        }
+      },
+      "title": "视频流信息"
+    },
+    "v1VehicleDataVideoStreamInfo": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "流名称"
+        },
+        "topic": {
+          "type": "string",
+          "title": "topic"
+        },
+        "status": {
+          "$ref": "#/definitions/v1VehicleDataVideoStreamInfoStatus",
+          "title": "推流状态"
+        },
+        "topic_status": {
+          "$ref": "#/definitions/v1TopicInfoStatus",
+          "title": "推流开关配置"
+        }
+      },
+      "title": "单视频流信息"
+    },
+    "v1VehicleDataVideoStreamInfoStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_PUSHING",
+        "STATUS_CLOSED"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_UNKNOWN: 未知状态\n - STATUS_PUSHING: 推流中\n - STATUS_CLOSED: 已关闭",
+      "title": "推流状态"
+    },
+    "v1VehicleDynamicData": {
+      "type": "object",
+      "properties": {
+        "device_state": {
+          "$ref": "#/definitions/v1VehicleDynamicDataDeviceState",
+          "title": "设备状态"
+        },
+        "system_resource": {
+          "$ref": "#/definitions/VehicleDynamicDataSystemResource",
+          "title": "系统资源"
+        },
+        "system_node": {
+          "$ref": "#/definitions/VehicleDynamicDataSystemNode",
+          "title": "系统节点信息"
+        },
+        "device_extra_state": {
+          "$ref": "#/definitions/VehicleDynamicDataDeviceExtraState",
+          "title": "设备状态额外信息，存放的是不应该随着无效帧丢弃的数据"
+        }
+      },
+      "title": "车辆动态信息"
+    },
+    "v1VehicleDynamicDataDeviceState": {
+      "type": "object",
+      "properties": {
+        "speed": {
+          "type": "number",
+          "format": "double",
+          "title": "车速: m/s"
+        },
+        "pose": {
+          "$ref": "#/definitions/DeviceStatePose",
+          "title": "位置方向"
+        },
+        "door": {
+          "$ref": "#/definitions/VehicleDynamicDataDeviceStateDoor",
+          "title": "车门状态"
+        },
+        "beam": {
+          "$ref": "#/definitions/DeviceStateBeam",
+          "title": "车灯状态"
+        },
+        "gear": {
+          "$ref": "#/definitions/DeviceStateGear",
+          "title": "车辆档位"
+        },
+        "steering": {
+          "$ref": "#/definitions/VehicleDynamicDataDeviceStateSteering",
+          "title": "方向盘信息"
+        },
+        "throttle": {
+          "$ref": "#/definitions/DeviceStateThrottle",
+          "title": "加速踏板信息"
+        },
+        "brake": {
+          "$ref": "#/definitions/DeviceStateBrake",
+          "title": "制动踏板信息"
+        },
+        "accel": {
+          "$ref": "#/definitions/VehicleDynamicDataDeviceStateAcceleration",
+          "title": "加速度/惯性测量信息"
+        },
+        "driving_mode": {
+          "$ref": "#/definitions/VehicleDynamicDataDeviceStateDrivingMode",
+          "title": "驾驶模式"
+        },
+        "mission": {
+          "$ref": "#/definitions/VehicleDynamicDataDeviceStateMission",
+          "title": "任务信息"
+        },
+        "video": {
+          "$ref": "#/definitions/VehicleDynamicDataDeviceStateVideo",
+          "title": "视频流信息"
+        },
+        "total_mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "车辆行驶总里程 (km)"
+        },
+        "startup_state": {
+          "$ref": "#/definitions/VehicleDynamicDataDeviceStateStartupState",
+          "title": "车辆启动状态"
+        },
+        "nav_status": {
+          "$ref": "#/definitions/VehicleDynamicDataDeviceStateNavStatus",
+          "title": "定位信号强度"
+        },
+        "extra": {
+          "$ref": "#/definitions/VehicleDynamicDataDeviceStateExtra",
+          "title": "补充信息"
+        },
+        "fault_status": {
+          "$ref": "#/definitions/VehicleDynamicDataDeviceStateFaultStatus",
+          "title": "故障状态"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据上报时间"
+        }
+      },
+      "title": "设备状态"
+    },
+    "v1VehicleHardwareDataSensor": {
+      "type": "object",
+      "properties": {
+        "camera": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VehicleHardwareDataSensorCamera"
+          },
+          "title": "相机"
+        },
+        "lidar": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SensorLidar"
+          },
+          "title": "激光雷达"
+        },
+        "radar": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VehicleHardwareDataSensorRadar"
+          },
+          "title": "毫米波雷达"
+        },
+        "gps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SensorGPS"
+          },
+          "title": "GPS"
+        },
+        "uss": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SensorUSS"
+          },
+          "title": "超声波雷达"
+        }
+      },
+      "title": "传感器"
+    },
+    "v1VehicleMetaData": {
+      "type": "object",
+      "properties": {
+        "sensor_config": {
+          "$ref": "#/definitions/v1VehicleMetaDataSensorConfig",
+          "title": "相机配置"
+        }
+      },
+      "title": "车辆静态元信息"
+    },
+    "v1VehicleMetaDataSensorConfig": {
+      "type": "object",
+      "properties": {
+        "camera": {
+          "$ref": "#/definitions/v1VehicleMetaDataSensorConfigCameraConfig"
+        }
+      },
+      "title": "传感器配置"
+    },
+    "v1VehicleMetaDataSensorConfigCameraConfig": {
+      "type": "object",
+      "properties": {
+        "camera_topics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "topics"
+        },
+        "freq_hz": {
+          "type": "number",
+          "format": "double",
+          "title": "视频帧率"
+        },
+        "image_height": {
+          "type": "integer",
+          "format": "int64",
+          "title": "图像高度"
+        },
+        "image_width": {
+          "type": "integer",
+          "format": "int64",
+          "title": "图像宽度"
+        }
+      },
+      "title": "车辆相机视频配置信息"
+    },
+    "v1VehicleSoftwareDataVehicleModuleInfo": {
+      "type": "object",
+      "properties": {
+        "data_collection_unit": {
+          "$ref": "#/definitions/v1VehicleSoftwareDataVehicleModuleInfoStatus",
+          "title": "数据采集单元"
+        },
+        "detection_response_unit": {
+          "$ref": "#/definitions/v1VehicleSoftwareDataVehicleModuleInfoStatus",
+          "title": "检测响应单元"
+        },
+        "data_storage_unit": {
+          "$ref": "#/definitions/v1VehicleSoftwareDataVehicleModuleInfoStatus",
+          "title": "数据存储单元"
+        },
+        "status_analysis_unit": {
+          "$ref": "#/definitions/v1VehicleSoftwareDataVehicleModuleInfoStatus",
+          "title": "状态分析单元"
+        },
+        "wireless_communication_unit": {
+          "$ref": "#/definitions/v1VehicleSoftwareDataVehicleModuleInfoStatus",
+          "title": "无线通信单元"
+        },
+        "self_check_unit": {
+          "$ref": "#/definitions/v1VehicleSoftwareDataVehicleModuleInfoStatus",
+          "title": "车辆自检状态"
+        },
+        "vehicle_fusion_unit": {
+          "$ref": "#/definitions/v1VehicleSoftwareDataVehicleModuleInfoStatus",
+          "title": "车辆融合状态"
+        }
+      },
+      "title": "车辆模块信息"
+    },
+    "v1VehicleSoftwareDataVehicleModuleInfoStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_NORMAL",
+        "STATUS_ABNORMAL",
+        "STATUS_CHECKING",
+        "STATUS_INITIALIZING"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_UNKNOWN: unknown\n - STATUS_NORMAL: 正常\n - STATUS_ABNORMAL: 异常\n - STATUS_CHECKING: 自检中\n - STATUS_INITIALIZING: 初始化中",
+      "title": "状态"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

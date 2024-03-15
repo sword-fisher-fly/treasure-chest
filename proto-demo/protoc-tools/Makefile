@@ -1,0 +1,11 @@
+LIBPROTOC_VERSION := 21.12
+VALIDATE_VERSION := v0.10.1
+GATEWAY_VERSION := v2.7.3
+
+.PHONY: build
+build:
+	docker build  \
+	--build-arg LIBPROTOC_VERSION=$(LIBPROTOC_VERSION) \
+	--build-arg VALIDATE_VERSION=$(VALIDATE_VERSION) \
+	--build-arg GATEWAY_VERSION=$(GATEWAY_VERSION) \
+	-t registry.sensetime.com/beacon/tool/protoc-tools:$(LIBPROTOC_VERSION)-$(VALIDATE_VERSION)-$(GATEWAY_VERSION) .

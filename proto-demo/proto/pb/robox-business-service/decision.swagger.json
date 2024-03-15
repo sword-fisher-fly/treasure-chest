@@ -1,0 +1,490 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "robox-business-service/decision.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "DecisionService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/robox-business-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/decisions": {
+      "get": {
+        "summary": "查询决策详情的列表",
+        "operationId": "DecisionService_ListDecisions",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListDecisionsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "vehicle_ids",
+            "description": "可选，车辆id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "DecisionService"
+        ]
+      },
+      "post": {
+        "summary": "生成新的决策",
+        "operationId": "DecisionService_NewDecision",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewDecisionReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "决策新增结构",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1DecisionUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "DecisionService"
+        ]
+      }
+    },
+    "/v1/decisions/reselect-next-site": {
+      "post": {
+        "summary": "发起重选站点的决策",
+        "operationId": "DecisionService_ReselectNextSite",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ReselectNextSiteReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1DecisionUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "DecisionService"
+        ]
+      }
+    },
+    "/v1/decisions/{id}": {
+      "get": {
+        "summary": "获取单个决策的详情",
+        "operationId": "DecisionService_GetDecision",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDecisionReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "决策id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "DecisionService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "DecisionExtraInfo": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "订单id"
+        },
+        "passenger_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "乘客id"
+        },
+        "schedule_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "排班id"
+        },
+        "start_site": {
+          "$ref": "#/definitions/ExtraInfoSiteInfo",
+          "title": "上一站"
+        },
+        "end_site": {
+          "$ref": "#/definitions/ExtraInfoSiteInfo",
+          "title": "下一站"
+        }
+      },
+      "title": "决策的额外信息结构定义"
+    },
+    "ExtraInfoSiteInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "站点的唯一性id"
+        },
+        "route_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "路线的唯一性id"
+        },
+        "name": {
+          "type": "string",
+          "title": "站点名称"
+        },
+        "order": {
+          "type": "string",
+          "format": "uint64",
+          "title": "站点顺序值"
+        },
+        "type": {
+          "$ref": "#/definitions/v1SiteType",
+          "title": "站点类型"
+        },
+        "pos": {
+          "$ref": "#/definitions/commonPosition",
+          "title": "站点位置信息"
+        }
+      }
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "commonPosition": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        }
+      },
+      "title": "位置信息"
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "v1Decision": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "决策id"
+        },
+        "vehicle_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "车辆id"
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/commonPosition"
+          },
+          "title": "决策的起点、途经点、终点的位置信息列表"
+        },
+        "decision": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "决策内容"
+        },
+        "tag": {
+          "$ref": "#/definitions/v1DecisionTag",
+          "title": "决策标签"
+        },
+        "extra_info": {
+          "$ref": "#/definitions/DecisionExtraInfo",
+          "title": "额外信息"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        }
+      },
+      "description": "相关主结构\n\n////////////////////////////////////////////////////////////\n决策信息",
+      "title": "////////////////////////////////////////////////////////////"
+    },
+    "v1DecisionTag": {
+      "type": "string",
+      "enum": [
+        "TAG_DEFAULT",
+        "TAG_TAXI_TO_START_POSITION",
+        "TAG_TAXI_ORDERING",
+        "TAG_TAXI_TO_END_POSITION",
+        "TAG_BUS_TO_START_POSITION",
+        "TAG_BUS_SCHEDULING",
+        "TAG_BUS_TO_END_POSITION",
+        "TAG_TO_RETURN_POSITION",
+        "TAG_TO_PARK_POSITION",
+        "TAG_RETURNING"
+      ],
+      "default": "TAG_DEFAULT",
+      "title": "- TAG_DEFAULT: 默认\n - TAG_TAXI_TO_START_POSITION: TAXI正在前往起点\n - TAG_TAXI_ORDERING: Taxi订单进行中\n - TAG_TAXI_TO_END_POSITION: Taxi在从订单起点到终点途中\n - TAG_BUS_TO_START_POSITION: BUS正在前往路线起点\n - TAG_BUS_SCHEDULING: BUS路线进行中\n - TAG_BUS_TO_END_POSITION: BUS正在前往路线终点\n - TAG_TO_RETURN_POSITION: 去还车点\n - TAG_TO_PARK_POSITION: 去停车点\n - TAG_RETURNING: 正在前往还车点/已经到达还车点"
+    },
+    "v1DecisionUpsert": {
+      "type": "object",
+      "properties": {
+        "vehicle_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "车辆id"
+        },
+        "next_site_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "下一站的站点id"
+        }
+      },
+      "title": "决策新增/修改结构"
+    },
+    "v1GetDecisionReply": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "$ref": "#/definitions/v1Decision"
+        }
+      },
+      "title": "获取单个决策返回结构"
+    },
+    "v1ListDecisionsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Decision"
+          },
+          "title": "决策详情的列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "获取决策详情的列表,返回体结构"
+    },
+    "v1NewDecisionReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "决策id"
+        },
+        "decision": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "决策内容"
+        }
+      },
+      "title": "新增决策返回结构"
+    },
+    "v1ReselectNextSiteReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "决策id"
+        },
+        "decision": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "决策内容"
+        }
+      },
+      "title": "重选站点的返回结构"
+    },
+    "v1SiteType": {
+      "type": "string",
+      "enum": [
+        "TYPE_UNKNOWN",
+        "TYPE_VIRTUAL",
+        "TYPE_REAL",
+        "TYPE_TO_RETURN",
+        "TYPE_TO_PARK",
+        "TYPE_SHOW"
+      ],
+      "default": "TYPE_UNKNOWN",
+      "description": "- TYPE_UNKNOWN: 不使用该值\n - TYPE_VIRTUAL: 虚站点\n - TYPE_REAL: 实站点\n - TYPE_TO_RETURN: 还车点\n - TYPE_TO_PARK: 临时停车点\n - TYPE_SHOW: 前端画线点",
+      "title": "站点的类型"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

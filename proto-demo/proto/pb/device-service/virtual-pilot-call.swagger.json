@@ -1,0 +1,445 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "device-service/virtual-pilot-call.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "VirtualPilotCallService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/device-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/devices/virtual-pilot/route": {
+      "put": {
+        "summary": "下发路线",
+        "operationId": "VirtualPilotCallService_SendRoute",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1SendRouteResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "路线信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1SendRouteRequestInfo"
+            }
+          },
+          {
+            "name": "id",
+            "description": "设备编号.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "VirtualPilotCallService"
+        ]
+      }
+    },
+    "/v1/devices/virtual-pilot/voice-message": {
+      "put": {
+        "summary": "下发语音指令",
+        "operationId": "VirtualPilotCallService_SendVoiceMessage",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1SendVoiceMessageResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "语音播报信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "description": "设备编号.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "VirtualPilotCallService"
+        ]
+      }
+    },
+    "/v1/devices/virtual-pilot/{id}/schedule": {
+      "get": {
+        "summary": "查询排班",
+        "operationId": "VirtualPilotCallService_ListSchedule",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListScheduleResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "VirtualPilotCallService"
+        ]
+      },
+      "put": {
+        "summary": "下发排班",
+        "operationId": "VirtualPilotCallService_SendSchedule",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1SendScheduleResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "排班信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/roboxScheduleInfo"
+            }
+          }
+        ],
+        "tags": [
+          "VirtualPilotCallService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "RouteMidPoint": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "format": "double"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "RouteStation": {
+      "type": "object",
+      "properties": {
+        "station_name": {
+          "type": "string"
+        },
+        "longitude": {
+          "type": "number",
+          "format": "double"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double"
+        },
+        "altitude": {
+          "type": "number",
+          "format": "double"
+        },
+        "fence": {
+          "type": "number",
+          "format": "double"
+        },
+        "mid_points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RouteMidPoint"
+          }
+        }
+      }
+    },
+    "ScheduleInfoScheduleItem": {
+      "type": "object",
+      "properties": {
+        "schedule_name": {
+          "type": "string"
+        },
+        "schedule_time": {
+          "type": "string"
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ScheduleItemSchedule"
+          }
+        }
+      }
+    },
+    "ScheduleItemSchedule": {
+      "type": "object",
+      "properties": {
+        "series_name": {
+          "type": "string"
+        },
+        "start_time": {
+          "type": "string"
+        },
+        "end_time": {
+          "type": "string"
+        },
+        "direction": {
+          "type": "string"
+        },
+        "route_id": {
+          "type": "string"
+        },
+        "route_name": {
+          "type": "string"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "roboxRoute": {
+      "type": "object",
+      "properties": {
+        "route_id": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "route_name": {
+          "type": "string"
+        },
+        "direction": {
+          "type": "string"
+        },
+        "upload_passenger_count": {
+          "type": "boolean"
+        },
+        "station_list": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RouteStation"
+          }
+        }
+      },
+      "title": "虚拟领航员 路线"
+    },
+    "roboxScheduleInfo": {
+      "type": "object",
+      "properties": {
+        "use_weekly_plan": {
+          "type": "boolean"
+        },
+        "upload_passenger": {
+          "type": "boolean"
+        },
+        "default": {
+          "$ref": "#/definitions/ScheduleInfoScheduleItem"
+        },
+        "Monday": {
+          "$ref": "#/definitions/ScheduleInfoScheduleItem"
+        },
+        "Tuesday": {
+          "$ref": "#/definitions/ScheduleInfoScheduleItem"
+        },
+        "Wednesday": {
+          "$ref": "#/definitions/ScheduleInfoScheduleItem"
+        },
+        "Thursday": {
+          "$ref": "#/definitions/ScheduleInfoScheduleItem"
+        },
+        "Friday": {
+          "$ref": "#/definitions/ScheduleInfoScheduleItem"
+        },
+        "Saturday": {
+          "$ref": "#/definitions/ScheduleInfoScheduleItem"
+        },
+        "Sunday": {
+          "$ref": "#/definitions/ScheduleInfoScheduleItem"
+        },
+        "schedule_deadline": {
+          "type": "string"
+        }
+      },
+      "title": "虚拟领航员 排班信息"
+    },
+    "roboxScheduleStatus": {
+      "type": "object",
+      "properties": {
+        "running_status": {
+          "type": "boolean"
+        },
+        "series_num": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "is_done": {
+          "type": "boolean"
+        },
+        "operator_mode": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "title": "虚拟领航员 排班运营状态"
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1ListScheduleResponse": {
+      "type": "object",
+      "properties": {
+        "schedules": {
+          "$ref": "#/definitions/roboxScheduleInfo",
+          "title": "排班信息"
+        },
+        "schedule_status": {
+          "$ref": "#/definitions/roboxScheduleStatus",
+          "title": "正在进行的班次和状态"
+        },
+        "error_message": {
+          "type": "string",
+          "title": "错误消息"
+        }
+      }
+    },
+    "v1SendRouteRequestInfo": {
+      "type": "object",
+      "properties": {
+        "routes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/roboxRoute"
+          }
+        }
+      }
+    },
+    "v1SendRouteResponse": {
+      "type": "object",
+      "properties": {
+        "error_message": {
+          "type": "string",
+          "title": "错误消息"
+        }
+      }
+    },
+    "v1SendScheduleResponse": {
+      "type": "object",
+      "properties": {
+        "error_message": {
+          "type": "string",
+          "title": "错误消息"
+        }
+      }
+    },
+    "v1SendVoiceMessageResponse": {
+      "type": "object",
+      "properties": {
+        "error_message": {
+          "type": "string",
+          "title": "错误消息"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

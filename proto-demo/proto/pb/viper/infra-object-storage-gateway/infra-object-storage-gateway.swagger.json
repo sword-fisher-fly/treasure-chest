@@ -1,0 +1,879 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "infra object storage gateway",
+    "version": "v3.0.0"
+  },
+  "tags": [
+    {
+      "name": "ObjectStorageGateway"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1": {
+      "get": {
+        "summary": "列出当前所有 Bucket 空间 [Internal].\n[EN] List all Buckets [Internal].",
+        "operationId": "ObjectStorageGateway_ListBuckets",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/object_storage_gatewayListBucketsResponse"
+            }
+          }
+        },
+        "tags": [
+          "ObjectStorageGateway"
+        ]
+      },
+      "put": {
+        "summary": "创建 Bucket 空间 [Internal].\n[EN] Create Bucket [Internal].",
+        "operationId": "ObjectStorageGateway_CreateBucket",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/object_storage_gatewayCreateBucketResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/object_storage_gatewayCreateBucketRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ObjectStorageGateway"
+        ]
+      }
+    },
+    "/v1/get_system_info": {
+      "post": {
+        "summary": "获取系统用量信息 [Internal].\n[EN] Get system usage information [Internal].",
+        "operationId": "ObjectStorageGateway_GetSystemInfo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/object_storage_gatewayGetSystemInfoResponse"
+            }
+          }
+        },
+        "tags": [
+          "ObjectStorageGateway"
+        ]
+      }
+    },
+    "/v1/{bucket_name}": {
+      "get": {
+        "summary": "查询 Object 对象 [Internal].\n[EN] Query Objects [Internal].",
+        "operationId": "ObjectStorageGateway_ListObjects",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/object_storage_gatewayListObjectsResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bucket_name",
+            "description": "空间名称, 参考 `BucketInfo`.\n[EN] Bucket name, refer to `BucketInfo`.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "date",
+            "description": "可选, 指定某一天查询, 格式为 '20171113'.\n[EN] Optional, query objects in a certain day, date format is like '20171113'.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "marker",
+            "description": "可选, 表示查询起始位置, 可代入最后一次调用 `ListObjects` 范围的 `ListObjectsResponse.next_marker` 得到, 用于翻页功能.\n[EN] Optional, start marker of this query, can set to last response of `ListObject`, specificlly the `ListObjectsResponse.next_marker`; \nUsed when paging.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "请求对象个数, 范围: (0, 5000].\n[EN] limit the number of objects, range: (0,5000].",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "ObjectStorageGateway"
+        ]
+      },
+      "delete": {
+        "summary": "删除 Bucket 空间 [Internal].\n[EN] Delete Bucket [Internal].",
+        "operationId": "ObjectStorageGateway_DeleteBucket",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/object_storage_gatewayDeleteBucketResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bucket_name",
+            "description": "空间名称, 参考 `BucketInfo`.\n[EN] Bucket name, refer to `BucketInfo`.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "force",
+            "description": "可选, True 表示可删除非空 bucket, False表示不可删除非空bucket.\n[EN] Optional, True means forcely delete non-empty bucket; False means donot delete non-empty bucket.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "ObjectStorageGateway"
+        ]
+      },
+      "put": {
+        "summary": "更新bucket元信息 [SINCE v1.4.0] [Internal].\n[EN] Update bucket meta information [SINCE v1.4.0] [Internal].",
+        "operationId": "ObjectStorageGateway_UpdateBucket",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/object_storage_gatewayUpdateBucketResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bucket_name",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "save_days": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "encryption_method": {
+                  "$ref": "#/definitions/object_storage_gatewayEncryptionMethod"
+                },
+                "compressible": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "ObjectStorageGateway"
+        ]
+      }
+    },
+    "/v1/{bucket_name}/delete_before_date": {
+      "post": {
+        "summary": "删除某一日期之前的数据.\n[EN] Delete Object data before time [Internal].",
+        "operationId": "ObjectStorageGateway_DeleteObjectsBeforeDate",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/object_storage_gatewayDeleteObjectsBeforeDateResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bucket_name",
+            "description": "空间名称, 参考 `BucketInfo`.\n[EN] Bucket name, refer to `BucketInfo`.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "description": "参考 ListObjectsRequest.\n[EN] Refer to ListObjectsRequest."
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "ObjectStorageGateway"
+        ]
+      }
+    },
+    "/v1/{bucket_name}/delete_before_time": {
+      "post": {
+        "summary": "删除某一时间之前的数据. 最小时间粒度:小时,仅支持posix存储的非flattened bucket [SINCE v5.2.0] [Internal]. \n[EN] Delete Object data before time. The minimum time granularity is hours. Only the non flattened buckets stored in posix are supported [SINCE v5.2.0] [Internal].",
+        "operationId": "ObjectStorageGateway_DeleteObjectsBeforeTime",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/object_storage_gatewayDeleteObjectsBeforeTimeResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bucket_name",
+            "description": "空间名称, 参考 `BucketInfo`.\n[EN] Bucket name, refer to `BucketInfo`.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "time": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "UTC时间戳.\n[EN] UTC timestamp."
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "ObjectStorageGateway"
+        ]
+      }
+    },
+    "/v1/{bucket_name}/delete_by_date": {
+      "post": {
+        "summary": "按时间删除 Object 对象数据 [Internal].\n[EN] Delete Object data by time [Internal].",
+        "operationId": "ObjectStorageGateway_DeleteObjectsByDate",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/object_storage_gatewayDeleteObjectsByDateResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bucket_name",
+            "description": "空间名称, 参考 `BucketInfo`.\n[EN] Bucket name, refer to `BucketInfo`.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "description": "参考 ListObjectsRequest.\n[EN] Refer to ListObjectsRequest."
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "ObjectStorageGateway"
+        ]
+      }
+    },
+    "/v1/{bucket_name}/put_object": {
+      "post": {
+        "summary": "上传 Object 对象 [Internal].\n[EN] Upload Object [Internal].",
+        "operationId": "ObjectStorageGateway_PutObject",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/object_storage_gatewayPutObjectResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bucket_name",
+            "description": "空间名称, 参考 `BucketInfo`.\n[EN] Bucket name, refer to `BucketInfo`.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "object_info": {
+                  "$ref": "#/definitions/object_storage_gatewayObjectInfo",
+                  "description": "对象元信息, 参考 `ObjectInfo`.\n[EN] Object metadat, refer to `ObjectInfo`."
+                },
+                "blob": {
+                  "type": "string",
+                  "format": "byte",
+                  "description": "对象数据, 范围: 任意二进制数据, 不能为空.\n[EN] Object data, any binary datas, non-empty."
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "ObjectStorageGateway"
+        ]
+      }
+    },
+    "/v1/{bucket_name}/reserve_object_keys": {
+      "post": {
+        "summary": "申请Object 对象Key [Internal].\n[EN] Apply Object Keys [Internal].",
+        "operationId": "ObjectStorageGateway_ReserveObjectKeys",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/object_storage_gatewayReserveObjectKeysResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bucket_name",
+            "description": "空间名称, 参考 `BucketInfo`.\n[EN] Bucket name, refer to `BucketInfo`.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "object_count": {
+                  "type": "integer",
+                  "format": "int32",
+                  "description": "对象数.\n[EN] Object count."
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "ObjectStorageGateway"
+        ]
+      }
+    },
+    "/v1/{bucket_name}/scan_object": {
+      "post": {
+        "summary": "扫描 Object 对象数据 [Internal].\n[EN] Scan Object data [Internal].",
+        "operationId": "ObjectStorageGateway_ScanObjects",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/object_storage_gatewayScanObjectsResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bucket_name",
+            "description": "空间名称, 参考 `BucketInfo`.\n[EN] Bucket name, refer to `BucketInfo`.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "description": "参考 ListObjectsRequest.\n[EN] Refer to ListObjectsRequest."
+                },
+                "marker": {
+                  "type": "string",
+                  "description": "参考 ListObjectsRequest.\n[EN] Refer to ListObjectsRequest."
+                },
+                "limit": {
+                  "type": "integer",
+                  "format": "int32",
+                  "description": "参考 ListObjectsRequest.\n[EN] Refer to ListObjectsRequest."
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "ObjectStorageGateway"
+        ]
+      }
+    },
+    "/v1/{bucket_name}/{object_key}": {
+      "get": {
+        "summary": "获取 Object 对象.\n[EN] Get Object.",
+        "operationId": "ObjectStorageGateway_GetObject",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/object_storage_gatewayGetObjectResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bucket_name",
+            "description": "空间名称, 参考 `BucketInfo`.\n[EN] Bucket name, refer to `BucketInfo`.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "object_key",
+            "description": "对象名称, 参考 `ObjectInfo`.\n[EN] Object name, refer to `ObjectInfo`.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "priority",
+            "description": "优先级, 最高优先级为0\n[EN] Priority.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "ObjectStorageGateway"
+        ]
+      },
+      "delete": {
+        "summary": "删除 Object 对象.\n[EN] Delete Object.",
+        "operationId": "ObjectStorageGateway_DeleteObject",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/object_storage_gatewayDeleteObjectResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bucket_name",
+            "description": "空间名称, 参考 `BucketInfo`.\n[EN] Bucket name, refer to `BucketInfo`.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "object_key",
+            "description": "对象名称, 参考 `ObjectInfo`.\n[EN] Object name, refer to `ObjectInfo`.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ObjectStorageGateway"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "object_storage_gatewayBucketInfo": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "空间名称, 长度为[3-64)之间, 必须符合正则表达式“^[A-Za-z0-9][A-Za-z0-9\\\\.\\\\_]{1,61}[A-Za-z0-9]$”.\n[EN] Bucket name, length is between [3-64], must match to regular expression “^[A-Za-z0-9][A-Za-z0-9\\\\.\\\\_]{1,61}[A-Za-z0-9]$”."
+        },
+        "creation_time": {
+          "type": "string",
+          "format": "date-time",
+          "description": "可选, 空间创建时间, 使用UTC时区.\n[EN] Optional, bucket creation time, UTC time zone."
+        },
+        "save_days": {
+          "type": "integer",
+          "format": "int32",
+          "description": "保存时间 [SINCE v1.4.0].\n[EN] Save days [SINCE v1.4.0]."
+        },
+        "is_deleted": {
+          "type": "boolean",
+          "description": "是否已经删除 [SINCE v2.1.0].\n[EN] Is bucket deleted [SINCE v2.1.0]."
+        },
+        "is_flattened": {
+          "type": "boolean",
+          "description": "是否单对象打散存储 [SINCE v3.0.0].\n[EN] Is single object flatten stored [SINCE v3.0.0]."
+        },
+        "encryption_method": {
+          "$ref": "#/definitions/object_storage_gatewayEncryptionMethod",
+          "description": "加密算法 [SINCE v3.0.0].\n[EN] Encryption method for this bucket [SINCE v3.0.0]."
+        },
+        "partition_time_dimension": {
+          "$ref": "#/definitions/object_storage_gatewayPartitionTimeDimension",
+          "description": "划分partition的时间维度,小时维度仅支持posix存储的非flattened bucket [SINCE v5.2.0].\n[EN] The time dimension of partition is divided. Only supports non flattened buckets stored in posix [SINCE v5.2.0]."
+        },
+        "compressible": {
+          "type": "boolean",
+          "title": "是否支持异步压缩 [SINCE v5.2.0].\n[EN] compressable bucket"
+        }
+      },
+      "description": "Bucket 表示一个存储空间, 管理一组 `ObjectInfo` 对象.\n[EN] Bucket represents a storage space and manages a set of `ObjectInfo` objects."
+    },
+    "object_storage_gatewayBucketSummary": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "空间名称\n[EN] Bucket name"
+        },
+        "total_used_bytes": {
+          "type": "string",
+          "format": "int64",
+          "description": "空间占用存储空间大小, 单位 Byte.\n[EN] The bucket consumed storage size, in bytes."
+        },
+        "earliest_date": {
+          "type": "string"
+        }
+      }
+    },
+    "object_storage_gatewayCreateBucketRequest": {
+      "type": "object",
+      "properties": {
+        "bucket_info": {
+          "$ref": "#/definitions/object_storage_gatewayBucketInfo",
+          "description": "Bucket 空间信息.\n[EN] Bucket information."
+        }
+      }
+    },
+    "object_storage_gatewayCreateBucketResponse": {
+      "type": "object",
+      "properties": {
+        "bucket_info": {
+          "$ref": "#/definitions/object_storage_gatewayBucketInfo",
+          "description": "Bucket 空间信息.\n[EN] Bucket information."
+        }
+      }
+    },
+    "object_storage_gatewayDeleteBucketResponse": {
+      "type": "object"
+    },
+    "object_storage_gatewayDeleteObjectResponse": {
+      "type": "object"
+    },
+    "object_storage_gatewayDeleteObjectsBeforeDateResponse": {
+      "type": "object"
+    },
+    "object_storage_gatewayDeleteObjectsBeforeTimeResponse": {
+      "type": "object"
+    },
+    "object_storage_gatewayDeleteObjectsByDateResponse": {
+      "type": "object",
+      "properties": {
+        "deleted_objects": {
+          "type": "integer",
+          "format": "int32",
+          "description": "[DEPRECATED] 返回总删除对象个数.\n[EN] [DEPRECATED] Return the total number of deleted objects."
+        },
+        "deleted_total_size": {
+          "type": "string",
+          "format": "int64",
+          "description": "[DEPRECATED] 返回总删除大小, 单位为 byte.\n[EN] [DEPRECATED] Return the total deletion size, unit: byte."
+        }
+      }
+    },
+    "object_storage_gatewayEncryptionMethod": {
+      "type": "string",
+      "enum": [
+        "ENCRYPTION_METHOD_AES128",
+        "ENCRYPTION_METHOD_NONE"
+      ],
+      "default": "ENCRYPTION_METHOD_AES128",
+      "description": "加密算法 [SINCE v3.0.0].\n[EN] encryption method [SINCE v3.0.0]."
+    },
+    "object_storage_gatewayGetObjectResponse": {
+      "type": "object",
+      "properties": {
+        "object_info": {
+          "$ref": "#/definitions/object_storage_gatewayObjectInfo",
+          "description": "返回对象元信息.\n[EN] Return object meta information."
+        },
+        "blob": {
+          "type": "string",
+          "format": "byte",
+          "description": "返回对象数据, 参考 `Object`.\n[EN] Return object data, refer to `Object`."
+        }
+      }
+    },
+    "object_storage_gatewayGetSystemInfoResponse": {
+      "type": "object",
+      "properties": {
+        "bucket_summaries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/object_storage_gatewayBucketSummary"
+          },
+          "description": "各个bucket空间占用大小.\n[EN] Consumed storage size of each bucket."
+        },
+        "total_used_bytes": {
+          "type": "string",
+          "format": "int64",
+          "description": "已使用的总空间大小.\n[EN] Total used bytes."
+        },
+        "total_bytes": {
+          "type": "string",
+          "format": "int64",
+          "description": "系统总存储容量.\n[EN] The total storage capacity of the system."
+        },
+        "nas_summaries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/object_storage_gatewayNASSummary"
+          }
+        },
+        "supported_encryption_methods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/object_storage_gatewayEncryptionMethod"
+          },
+          "description": "系统支持的加密算法列表 [SINCE v3.0.0].\n[EN] All encryption methods supported by the system [SINCE v3.0.0]."
+        }
+      }
+    },
+    "object_storage_gatewayListBucketsResponse": {
+      "type": "object",
+      "properties": {
+        "buckets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/object_storage_gatewayBucketInfo"
+          },
+          "description": "Bucket 空间信息.\n[EN] Bucket information."
+        }
+      }
+    },
+    "object_storage_gatewayListObjectsResponse": {
+      "type": "object",
+      "properties": {
+        "object_info": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/object_storage_gatewayObjectInfo"
+          },
+          "description": "返回一组对象元信息.\n[EN] A list of object metadata."
+        },
+        "truncated": {
+          "type": "boolean",
+          "description": "返回是否结束查询.\n[EN] Whether this query is truncated. when query is truncated, means no enough data returned."
+        },
+        "next_marker": {
+          "type": "string",
+          "description": "返回下次查询位置.\n[EN] Return the next query marker."
+        }
+      }
+    },
+    "object_storage_gatewayMetaData": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "description": "对象数据大小, 单位为 byte.\n取值范围: (0, 1024*1024*15].\n[EN] Object data size, unit: byte. Size range: (0, 1024*1024*15]."
+        },
+        "etag": {
+          "type": "string",
+          "description": "可选, 对象数据 md5 校验值, 如: aa41efe0a1b3eeb9bf303e4561ff8392, 一般情况下建议提供此参数用于数据进行端对端的校验.\n[EN] Optional, object data is md5 check value, such as:  aa41efe0a1b3eeb9bf303e4561ff8392. \nGenerally, it is recommended to provide this parameter for end-to-end check of data."
+        },
+        "content_type": {
+          "type": "string",
+          "description": "可选, 指定数据内容类型.\n取值范围参考: https://en.wikipedia.org/wiki/Media_type.\n如: image/jpeg.\n[EN] Optional, specify the data content type. The value range reference: https://en.wikipedia.org/wiki/Media_type. For example: image/jpeg."
+        },
+        "creation_time": {
+          "type": "string",
+          "format": "date-time",
+          "description": "可选, 对象创建时间, 使用UTC时区.\n[EN] Optional, object creation time, UTC time zone."
+        },
+        "attrs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "可选, 一组 KV 数据, 可放入相关业务信息, 范围: 任意, 如 { 'camera_id': '123' }.\n[EN] Optional, a group of KV data, can store busines informations. Value range: any, such as { 'camera_id': '123' }."
+        }
+      }
+    },
+    "object_storage_gatewayNASSummary": {
+      "type": "object",
+      "properties": {
+        "slot": {
+          "type": "integer",
+          "format": "int32",
+          "description": "nas 槽位.\n[EN] nas slot number."
+        },
+        "total_used_bytes": {
+          "type": "string",
+          "format": "int64",
+          "description": "nas 已经使用的字节数.\n[EN] nas already used bytes."
+        },
+        "total_bytes": {
+          "type": "string",
+          "format": "int64",
+          "description": "nas 总共的字节数.\n[EN] nas total bytes."
+        },
+        "path": {
+          "type": "string",
+          "description": "nas 在容器内的挂载地址.\n[EN] nas mount path."
+        }
+      }
+    },
+    "object_storage_gatewayObject": {
+      "type": "object",
+      "properties": {
+        "info": {
+          "$ref": "#/definitions/object_storage_gatewayObjectInfo",
+          "description": "对象元信息.\n[EN] Object metadat."
+        },
+        "blob": {
+          "type": "string",
+          "format": "byte",
+          "description": "对象数据.\n[EN] Object data."
+        }
+      },
+      "description": "Object 表示一个对象元信息及对象数据.\n[EN] Object represents an object metadata and object data."
+    },
+    "object_storage_gatewayObjectInfo": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "对象名称, 格式为：\"yyyyMMDD-xxxxxxxx-xxxxxxxxxxxxxx-xxxxxxxx-xxxxxxxx\".\n正则表达式: \"^(\\\\d{8})-([[:xdigit:]]{8})-([[:xdigit:]]{14})-([[:xdigit:]]{8})-([[:xdigit:]]{8})$\".\n[EN] Object name and format: \"yyyyMMDD-xxxxxxxx-xxxxxxxxxxxx-xxxxxxxx-xxxxxxxx\".\nMatch regular expression: \"^(\\\\d{8})-([[:xdigit:]]{8})-([[:xdigit:]]{14})-([[:xdigit:]]{8})-([[:xdigit:]]{8})$\"."
+        },
+        "metadata": {
+          "$ref": "#/definitions/object_storage_gatewayMetaData",
+          "description": "对象的元数据信息, 包含已知的固定元数据和用户自定义元数据信息.\n[EN] Metadatas, includes both known fixed metadata and user-defined metadata."
+        }
+      },
+      "description": "ObjectInfo 表示一个对象元信息.\n[EN] ObjectInfo represents an object metadata."
+    },
+    "object_storage_gatewayPartitionTimeDimension": {
+      "type": "string",
+      "enum": [
+        "PARTITION_TIME_DAY",
+        "PARTITION_TIME_HOUR"
+      ],
+      "default": "PARTITION_TIME_DAY",
+      "description": "partition划分时间维度 [SINCE v5.2.0].\n[EN] partition time dimension [SINCE v5.2.0]."
+    },
+    "object_storage_gatewayPutObjectResponse": {
+      "type": "object",
+      "properties": {
+        "object_info": {
+          "$ref": "#/definitions/object_storage_gatewayObjectInfo",
+          "description": "返回对象元信息.\n[EN] Return object meta information."
+        }
+      }
+    },
+    "object_storage_gatewayReserveObjectKeysResponse": {
+      "type": "object",
+      "properties": {
+        "object_infos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/object_storage_gatewayObjectInfo"
+          },
+          "description": "返回对象元信息.\n[EN] Return object meta information."
+        },
+        "expiration_time": {
+          "type": "string",
+          "format": "date-time",
+          "description": "失效时间, 使用UTC时区.\n[EN] expire time, UTC time zone."
+        }
+      }
+    },
+    "object_storage_gatewayScanObjectsResponse": {
+      "type": "object",
+      "properties": {
+        "objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/object_storage_gatewayObject"
+          },
+          "description": "返回一组对象数据.\n[EN] Return a list of object data."
+        },
+        "truncated": {
+          "type": "boolean",
+          "description": "参考 ListObjectsResponse.\n[EN] Refer to ListObjectsResponse."
+        },
+        "next_marker": {
+          "type": "string",
+          "description": "参考 ListObjectsResponse.\n[EN] Refer to ListObjectsResponse."
+        }
+      }
+    },
+    "object_storage_gatewayUpdateBucketResponse": {
+      "type": "object",
+      "properties": {
+        "bucket_name": {
+          "type": "string"
+        },
+        "save_days": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "encryption_method": {
+          "$ref": "#/definitions/object_storage_gatewayEncryptionMethod"
+        },
+        "compressible": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "accessory-service/screen.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "ScreenService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/accessory-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/screen/layout": {
+      "get": {
+        "summary": "获取大屏布局配置",
+        "operationId": "ScreenService_GetScreenLayout",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetScreenLayoutReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "description": "租户ID 默认为当前用户所属租户ID.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "ScreenService"
+        ]
+      },
+      "put": {
+        "summary": "更新大屏布局配置",
+        "operationId": "ScreenService_UpsertScreenLayout",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpsertScreenLayoutReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1LayoutUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "ScreenService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1GetScreenLayoutReply": {
+      "type": "object",
+      "properties": {
+        "layout": {
+          "type": "string",
+          "title": "大屏布局配置字符串"
+        }
+      },
+      "title": "获取大屏布局配置,返回体结构"
+    },
+    "v1LayoutUpsert": {
+      "type": "object",
+      "properties": {
+        "layout": {
+          "type": "string",
+          "title": "大屏布局配置字符串"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID 默认为当前用户所属租户ID"
+        }
+      }
+    },
+    "v1UpsertScreenLayoutReply": {
+      "type": "object",
+      "title": "更新大屏布局配置,返回体结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+syntax = "proto3";
+package sensetime.symphony.symphony_atom.kafka_connect;
+
+import "device-service/device.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/symphony-kafka-connector";
+
+// symphony-kafka-connector发送到kafka中的数据结构体
+message SymphonyData {
+  // 设备symphony_id
+  string symphony_id = 1;
+  // 上报的方法名
+  string call_name = 4;
+  // 设备数据类别
+  string type = 2;
+  // 设备数据内容
+  bytes data = 3;
+  // 设备类型
+  beacon.app.device.v1.DeviceExtra.Type device_type = 5;
+}

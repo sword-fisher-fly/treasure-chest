@@ -1,0 +1,231 @@
+syntax = "proto3";
+package sensetime.senseauto.robocore;
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/adaptor/senseauto/robosweeper/v1";
+
+// 触发模式类型
+enum TriggerMode {
+  // 单次触发
+  ONCE = 0;
+  // 周期触发
+  PERIODIC = 1;
+}
+// 坐标点定义
+message Point {
+  double x = 1;
+  double y = 2;
+  double z = 3;
+}
+// 多边形
+message Polygon {
+  repeated Point pts = 1;
+}
+
+// 形状类型
+enum ShapeType {
+  // 折线
+  SHAPE_LINE = 0;
+  // 多边形
+  SHAPE_POLYGON = 1;
+}
+// 路径元素
+message RoutingItem
+{
+  // 形状类型：多边形或折线
+  ShapeType shape_type = 1;
+  // 标签
+  string tag = 2;
+  // 坐标点
+  repeated Point points = 3;
+}
+
+// 特殊点
+message SpecialPoint
+{
+  // 标签
+  string point_tag = 1;
+  // 坐标点
+  Point point = 2;
+}
+
+// 坐标系类型
+enum CoordinateType {
+  COORDINATE_UNKNOWN = 0;
+  // 经纬高
+  COORDINATE_LLA = 1;
+  // 东北天
+  COORDINATE_ENU = 2;
+  // 局部坐标(车体坐标系或局部地图坐标系)
+  COORDINATE_LOCAL = 3;
+  // 像素坐标
+  COORDINATE_PIXEL = 4;
+  // OTHER
+  COORDINATE_OTHER = 5;
+}
+
+// 任务类型 （不限于以下任务类型，长期更新）
+enum MissionType {
+  MISSION_NONE = 0;
+  // 自动驾驶任务
+  MISSION_AUTOPILOT = 1;
+  // 清扫任务
+  MISSION_SWEEP = 2;
+  // 充电任务
+  MISSION_CHARGE = 3;
+  // 自净任务
+  MISSION_PURIFICATION = 4;
+  // DEBUG任务1
+  MISSION_DEBUG1 = 5;
+  // DEBUG任务2
+  MISSION_DEBUG2 = 6;
+  // DEBUG任务3
+  MISSION_DEBUG3 = 7;
+  // 靠边停车任务
+  MISSION_PULLOVER = 8;
+  // TBC...
+}
+
+// 任务状态
+enum MissionStatus {
+  STATUS_UNKNOWN = 0;
+  // 计划中
+  STATUS_PLANNING = 1;
+  // 等待中
+  STATUS_PENDING = 2;
+  // 运行中
+  STATUS_RUNNING = 3;
+  // 暂停
+  STATUS_PAUSED = 4;
+  // 已完成
+  STATUS_DONE = 5;
+  // 已终止
+  STATUS_ABORTED = 6;
+  // 任务结束
+  STATUS_FINISHED = 7;
+  // 已移除
+  STATUS_REMOVED = 8;
+  // 错误
+  STATUS_ERROR = 9;
+  // 归档
+  STATUS_ARCHIVED = 10;
+}
+
+// 任务操作类型
+enum MissionMethod {
+  METHOD_UNKNOWN = 0;
+  // 添加任务
+  METHOD_APPEND = 1;
+  // 更新任务
+  METHOD_UPDATE = 2;
+  // 删除任务
+  METHOD_REMOVE = 3;
+  // 恢复任务
+  METHOD_RESTORE = 4;
+  // 取消任务
+  METHOD_CANCEL = 5;
+  // 暂停任务
+  METHOD_PAUSE = 6;
+  // 终止任务
+  METHOD_ABORT = 7;
+  // 继续任务
+  METHOD_RESUME = 8;
+  // 归档任务
+  METHOD_ARCHIVE = 9;
+}
+
+// Mission的参数
+message MissionParam {
+  // UUID
+  string uuid = 1;
+  // 任务名
+  string name = 2;
+  // 组合任务id
+  uint64 combine_id = 3;
+  // 任务优先级
+  int32 priority = 4;
+  // 触发模式
+  TriggerMode trigger_mode = 5;
+  // 下次触发的时间,0则为立即触发，否则以unix时间戳定时触发
+  uint64 trig_timestamp_ns = 6;
+  // 触发周期 (仅周期模式生效，单位为ns)
+  uint64 trig_period_ns = 7;
+  // 持续时间(ns)
+  uint64 duration_ns = 8;
+  // 坐标系类型
+  CoordinateType coordinate = 9;
+  // 坐标系或地图名称
+  string map_name = 10;
+  // 任务类型
+  MissionType mission_type = 11;
+  // 特殊点
+  repeated SpecialPoint special_points = 12;
+  // 路径元素
+  repeated RoutingItem routing_items = 13;
+  // 禁行区域ming
+  repeated Polygon avoid_areas = 14;
+  // 最高车速 (m/s)
+  float max_speed_m_s = 15;
+  // 附加任务参数(reserved)
+  repeated string additional_args = 16;
+  // 地图MD5
+  string map_md5 = 17;
+}
+
+message MissionInfo {
+  // 任务 UUID
+  string uuid = 1;
+  // 任务创建者
+  string creator = 2;
+  // 创建时间
+  uint64 create_time_ns = 3;
+  // 更新者（通常仅针对任务参数的更新）
+  string updater = 4;
+  // 更新时间（通常仅针对任务参数的更新）
+  uint64 update_time_ns = 5;
+  // 任务参数
+  MissionParam mission_param = 6;
+  // 任务状态
+  MissionStatus mission_status = 7;
+  // 当前任务实例（激活中的任务，正在运行或暂停中）
+  MissionInstanceInfo active_instance = 8;
+  // 历史任务实例
+  repeated MissionInstanceInfo history_instances = 9;
+}
+
+// 任务实例信息
+message MissionInstanceInfo {
+  // 任务实例 UUID
+  string instance_uuid = 1;
+  // 任务实例名
+  string instance_name = 2;
+  // 对应任务的 UUID
+  string mission_uuid = 3;
+  // 任务开始时间戳
+  uint64 time_start = 4;
+  // 任务结束时间戳
+  uint64 time_finish = 5;
+  // 任务进度
+  float progress = 6;
+  // 任务类型
+  MissionType mission_type = 7;
+  // 任务状态
+  MissionStatus mission_status = 8;
+  // 任务详情（具体结构由任务类型决定）
+  oneof instance_detail // oneof 结构
+  {
+    // 自动驾驶任务详情
+    AutoPilotDetail autopilot_detail = 9;
+    // 清扫任务详情
+    SweepDetail sweep_detail = 10;
+    // 充电任务详情
+    ChargeDetail charce_detail = 11;
+    // ……
+  }
+  // 清扫时长(seconds)
+  float execution_time = 12;
+  // 清扫面积(m^2)
+  float coverage_area = 13;
+}
+
+message AutoPilotDetail{}
+message SweepDetail{}
+message ChargeDetail{}

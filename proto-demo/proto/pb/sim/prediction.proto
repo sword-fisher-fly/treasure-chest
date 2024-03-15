@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+import "google/protobuf/any.proto";
+package sensetime.beacon.app.sim;
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/sim/v1";
+
+message PredictionMessage {
+
+  message Nested {
+    string PtcID = 1;
+    string ObuID = 2;
+    uint32 Status = 3;
+    uint32 PtcType = 4;
+    uint32 source = 5;
+    uint32 VehType = 6;
+    uint32 Non_motor_vehicleType = 7;
+    string Timestamp = 8;
+    double longitude = 9;
+    double latitude = 10;
+    double elevation = 11;
+    double length = 12;
+    double width = 13;
+    double height = 14;
+    double speed = 15;
+    double speed_x = 16;
+    double speed_y = 17;
+    double heading = 18;
+    double speed_radian = 19;
+    double acc = 20;
+    string LaneNo = 21;
+    string PlateNum = 22;
+    string Brand = 23;
+    string Color = 24;
+    repeated google.protobuf.Any predict_path = 25;
+    double predict_time_interval = 26;
+  }
+
+  repeated Nested items = 1;
+}

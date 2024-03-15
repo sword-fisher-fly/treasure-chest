@@ -1,0 +1,79 @@
+syntax = "proto3";
+package sensetime.beacon.app.simcase.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/simcase-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/api/simcase-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service FileService {
+  // 场景压缩包文件导出
+  rpc DownloadCasesPackage (DownloadCasesPackageRequest) returns (DownloadCasesPackageReply) {
+    option (google.api.http) = {
+      post: "/v1/cases/download"
+      body: "*"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 请求和响应结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 导出场景压缩包请求结构
+message DownloadCasesPackageRequest {
+  message SearchCondition{
+    // 场景名称，模糊检索
+    string name = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+    // 场景标签
+    repeated uint64 tag_ids = 2 [(validate.rules).repeated = {unique: true, ignore_empty: true}];
+    // 场景数据源名称，模糊检索
+    string device_name = 3 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+    // 任务名称，模糊检索
+    string task_name = 4 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+    // 生成起始时间
+    google.protobuf.Timestamp generate_at_start = 5 [(validate.rules).timestamp.gte.seconds = 1691737898];
+    // 生成终止时间
+    google.protobuf.Timestamp generate_at_end = 6 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  }
+
+  // 是否全选所有页
+  bool selectAll = 1;
+  // 当selectAll=false时，当前值不为空，其中的值为场景编号
+  repeated uint64 nos = 2;
+  // 当selectAll=true时，当前值可能不为空，其中的值为取消勾选的场景id列表
+  repeated uint64 excludedNos = 3;
+  // 检索项
+  SearchCondition condition = 4;
+}
+
+// 导出场景压缩包返回结构
+message DownloadCasesPackageReply {}
+
+
+

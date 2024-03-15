@@ -1,0 +1,346 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-device/mec_config.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "MecConfigService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/mec/configs": {
+      "get": {
+        "operationId": "MecConfigService_ListMecConfigs",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/configListMecConfigsReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "mecId",
+            "description": "mec编号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "mecName",
+            "description": "mec 设备名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "description": "状态　-1: 已删除, 0: 未更新, 1: 已更新.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "startTime",
+            "description": "开始更新时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "endTime",
+            "description": "结束更新时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "MecConfigService"
+        ]
+      }
+    },
+    "/v1/mec/{mecId}/config": {
+      "get": {
+        "operationId": "MecConfigService_GetMecConfig",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/configGetMecConfigReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "mecId",
+            "description": "MEC编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "MecConfigService"
+        ]
+      }
+    },
+    "/v1/mec/{mecSn}/config": {
+      "post": {
+        "operationId": "MecConfigService_UpdateMecConfig",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/configUpdateMecConfigReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "mecSn",
+            "description": "序列号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "config": {
+                  "type": "string",
+                  "format": "byte",
+                  "title": "配置信息"
+                },
+                "version": {
+                  "type": "string",
+                  "format": "int64",
+                  "title": "配置版本"
+                }
+              },
+              "title": "更新指定MEC设备的配置数据"
+            }
+          }
+        ],
+        "tags": [
+          "MecConfigService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "basePage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "configGetMecConfigReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/configGetMecConfigReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "获取指定MEC设备的配置数据Reply"
+    },
+    "configGetMecConfigReplyData": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/configMecConfig",
+          "title": "数据"
+        }
+      }
+    },
+    "configListMecConfigsReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/configListMecConfigsReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "configListMecConfigsReplyData": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/configMecConfig"
+          },
+          "title": "mec配置列表信息"
+        },
+        "page": {
+          "$ref": "#/definitions/basePage",
+          "title": "分页参数"
+        }
+      }
+    },
+    "configMecConfig": {
+      "type": "object",
+      "properties": {
+        "mecNo": {
+          "type": "string",
+          "title": "mec设备业务唯一编号"
+        },
+        "mecId": {
+          "type": "string",
+          "title": "MEC编号"
+        },
+        "mecName": {
+          "type": "string",
+          "title": "MEC名称"
+        },
+        "mecSn": {
+          "type": "string",
+          "title": "序列号"
+        },
+        "ingressId": {
+          "type": "string",
+          "title": "mec设备在mec-ingress中的编号"
+        },
+        "config": {
+          "type": "string",
+          "format": "byte",
+          "title": "配置信息"
+        },
+        "version": {
+          "type": "string",
+          "format": "int64",
+          "title": "配置版本"
+        },
+        "status": {
+          "$ref": "#/definitions/configMecConfigStatus",
+          "title": "状态"
+        },
+        "createTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "updateTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新时间"
+        }
+      }
+    },
+    "configMecConfigStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNREPORTED",
+        "STATUS_DELETED",
+        "STATUS_UPDATED"
+      ],
+      "default": "STATUS_UNREPORTED",
+      "description": "- STATUS_UNREPORTED: 未上报\n - STATUS_DELETED: 已删除\n - STATUS_UPDATED: 已更新",
+      "title": "更新状态"
+    },
+    "configUpdateMecConfigReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/configUpdateMecConfigReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "设备更新响应结果"
+    },
+    "configUpdateMecConfigReplyData": {
+      "type": "object"
+    }
+  }
+}

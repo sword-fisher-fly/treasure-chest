@@ -1,0 +1,31 @@
+syntax = "proto3";
+package sensetime.beacon.app.video.v1;
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/video-service/v1";
+
+// 操作消息
+message Oplog {
+  // 操作类型
+  enum Type {
+    OPLOG_UNKNOWN = 0;
+    // 修改用户名密码
+    OPLOG_AUTH_CHANGED = 1;
+    // 设备变更
+    OPLOG_DEVICE_CHANGED = 2;
+  }
+
+  message AuthChangedData {}
+
+  message DeviceChangedData {
+    uint64 device_id = 1;
+    string device_sn = 4;
+    bool disabled = 2;
+    repeated string deleted_topics = 3;
+  }
+
+  Type type = 1;
+  oneof data {
+    AuthChangedData auth_changed = 2;
+    DeviceChangedData device_changed = 3;
+  }
+}

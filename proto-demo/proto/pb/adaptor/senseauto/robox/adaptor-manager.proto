@@ -1,0 +1,174 @@
+syntax = "proto3";
+package sensetime.beacon.adaptor.senseauto.robox;
+
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+import "adaptor/senseauto/robox/virtual-pilot.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/adaptor/senseauto/robox";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "127.0.0.1:8087";
+  base_path: "/";
+  schemes: HTTP;
+};
+
+service AdaptorManagerService {
+  // Adaptor 事件上报接口
+  rpc ReportEvent (ReportEventRequest) returns (ReportEventReply) {
+    option (google.api.http) = {
+      post: "/v1/events/up"
+      body: "info"
+    };
+  }
+
+  // Adaptor 乘客人数上报接口
+  rpc ReportPassengersNumber (ReportPassengersNumberRequest) returns (ReportPassengersNumberReply) {
+    option (google.api.http) = {
+      post: "/v1/passengers_number/up"
+      body: "info"
+    };
+  }
+
+  // Adaptor 获取全部路线接口
+  rpc ListRoutes (ListRoutesRequest) returns (ListRoutesReply) {
+    option (google.api.http) = {
+      get: "/v1/routes"
+    };
+  }
+
+  // Adaptor 安全员签到接口
+  rpc NewScheduleAttendance (NewScheduleAttendanceRequest) returns (NewScheduleAttendanceReply) {
+    option (google.api.http) = {
+      post: "/v1/schdeules/attendance"
+    };
+  }
+
+  // Adaptor 车辆异常状态上报接口
+  rpc ReportVehicleStatus (ReportVehicleStatusRequest) returns (ReportVehicleStatusReply) {
+    option (google.api.http) = {
+      post: "/v1/vehicles/status"
+      body: "info"
+    };
+  }
+
+  // Adaptor 车辆异常状态查询接口
+  rpc GetVehicleStatus (GetVehicleStatusRequest) returns (GetVehicleStatusReply) {
+    option (google.api.http) = {
+      get: "/v1/vehicles/status"
+    };
+  }
+
+  // Adaptor 解除车辆异常状态
+  rpc CancelVehicleStatus (CancelVehicleStatusRequest) returns (CancelVehicleStatusReply) {
+    option (google.api.http) = {
+      put: "/v1/vehicles/status/cancel"
+    };
+  }
+
+  // 获取设备信息
+  rpc GetDeviceInfo (GetDeviceInfoRequest) returns (GetDeviceInfoReply) {
+    option (google.api.http) = {
+      get: "/v1/devices/info"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 事件上报请求结构
+message ReportEventRequest {
+  app.common.TrafficData info = 1 [(validate.rules).message.required = true];
+}
+
+// 事件上报返回结构
+message ReportEventReply {}
+
+// 乘客人数上报请求结构
+message ReportPassengersNumberRequest {
+  message Info {
+    int64 passengers_number = 1 [(validate.rules).int64.gte = 0];
+  }
+
+  Info info = 1 [(validate.rules).message.required = true];
+}
+
+// 乘客人数上报返回结构
+message ReportPassengersNumberReply {}
+
+// 获取全部路线请求结构
+message ListRoutesRequest {}
+
+// 获取全部路线返回结构
+message ListRoutesReply {
+  repeated Route routes_list = 1;
+}
+
+// 安全员签到接口请求结构
+message NewScheduleAttendanceRequest {}
+
+// 安全员签到接口返回结构
+message NewScheduleAttendanceReply {}
+
+// 车辆异常状态上报接口请求结构
+message ReportVehicleStatusRequest {
+  message Info {
+    // 车辆异常状态
+    int64 status = 1 [(validate.rules).int64.gte = 0];
+  }
+
+  Info info = 1 [(validate.rules).message.required = true];
+}
+
+// 车辆异常状态上报接口返回结构
+message ReportVehicleStatusReply {}
+
+// 车辆异常状态查询接口请求结构
+message GetVehicleStatusRequest {}
+
+// 车辆异常状态查询接口返回结构
+message GetVehicleStatusReply {
+  // 车辆异常状态
+  int64 status = 1;
+}
+
+// 解除车辆异常状态请求结构
+message CancelVehicleStatusRequest {}
+
+// 解除车辆异常状态返回结构
+message CancelVehicleStatusReply {}
+
+// 获取设备信息请求结构
+message GetDeviceInfoRequest {}
+
+// 获取设备信息返回结构
+message GetDeviceInfoReply {
+  // 设备编号，分布式发号器生成
+  uint64 device_id = 1;
+  // 租户编号
+  uint64 tenant_id = 2;
+  // symphony 设备编号
+  string symphony_id = 3;
+  // 设备类型
+  uint64 device_type = 4;
+  // 设备序列号，由厂家生成，对于车辆而言，使用 VIN
+  string device_sn = 5;
+  // 设备额外编号，具有唯一性，对车辆而言是指车牌
+  string extra_sn = 6;
+  // 设备名称
+  string name = 7;
+  // 公司名称，主要是设备所归属的公司，比如激光雷达是禾赛科技的，但是设备是由商汤购买，这里的公司名称就是商汤科技
+  string company = 8;
+  // 设备制造（生产）厂商
+  string manufacturer = 9;
+  // 设备型号，比如车辆是林肯的MKZ，相机是 Sony IMX390
+  string model = 10;
+  // 设备描述信息
+  string description = 11;
+}

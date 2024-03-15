@@ -1,0 +1,197 @@
+syntax = "proto3";
+
+package senseauto_daemon;
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/adaptor/senseauto/robosweeper/v1";
+
+service Daemon {
+  rpc Load (LoadRequest) returns (CmdResponse) {}
+  // rpc StartProject (StartRequest) returns (stream CmdResponse) {}
+  // 启动项目
+  rpc StartProject (StartRequest) returns (CmdResponse) {}
+  // 停止项目
+  rpc StopProject (StopRequest) returns (CmdResponse) {}
+  // 重启项目
+  rpc ResetProject (ResetRequest) returns (CmdResponse) {}
+  // 启动录制
+  rpc StartRecord (StartRecordRequest) returns (CmdResponse) {}
+  // 停止录制
+  rpc StopRecord (StopRecordRequest) returns (StopRecordResponse) {}
+  // 拷贝录制数据到master
+  rpc CopyRecord (CopyRecordRequest) returns (CopyRecordResponse) {}
+  // 停止节点
+  rpc StopNode (StopNodeRequest) returns (CmdResponse) {}
+  // 启动节点
+  rpc StartNode (StartNodeRequest) returns (CmdResponse) {}
+  // 重启单个节点
+  rpc RestartNode (StartNodeRequest) returns (CmdResponse) {}
+  // 获取项目节点状态
+  rpc QueryStatusOnce (QueryStatusRequest) returns (QueryStatusResponse) {}
+  // rpc QueryStatus (QueryStatusRequest) returns (stream QueryStatusResponse) {}
+  rpc AttachProcess (AttachProcessRequest) returns (AttachProcessResponse) {}
+  rpc QueryOptions(QueryOptionsRequest) returns (QueryOptionsResponse) {}
+  rpc QueryVisualizationNodes(QueryVisualizationNodesRequest) returns (QueryVisualizationNodesResponse) {}
+  rpc ContReplay (ContReplayRequest) returns (CmdResponse) {}
+  rpc ReplayerStatusOnce (ReplayerStatusOnceRequest) returns (ReplayerStatusOnceResponse) {}
+  // 车辆重启请求接口
+  rpc RebootSystem (RebootRequest) returns (CmdResponse) {}
+  // 车辆重启请求接口
+  rpc PoweroffSystem (PoweroffRequest) returns (CmdResponse) {}
+  // 检测服务是否正常起启动
+  rpc PingServer (PingRequest) returns (CmdResponse) {}
+}
+
+message CmdResponse {
+    bool result = 1;
+    string detail = 2;
+}
+
+message LoadRequest {
+    string project_path = 1;
+}
+
+message StartRequest {
+    string data_path = 1;
+    string mode = 2;
+    string vehicle = 3;
+    string case = 4;
+    string place = 5;
+    string routing_case = 6;
+    repeated string custom_arguments = 7;
+    repeated string env_arguments = 8;
+    bool attachable = 9;
+    bool use_cached_config = 10;
+    string custom_mode = 11;
+    string nsys_node = 12;
+    string rosbag = 13;
+    string topic = 14;
+    bool is_visualizer_mode = 15;
+
+}
+
+message StopRequest {
+}
+
+message ResetRequest {
+    string data_path = 1;
+}
+
+message StartRecordRequest {
+    string modes = 1;
+    string soc = 2;
+}
+
+message StopRecordRequest {
+}
+
+message StopRecordResponse {
+    bool result = 1;
+    string detail = 2;
+    string path = 3;
+}
+
+message CopyRecordRequest {
+}
+
+message CopyRecordResponse {
+    bool result = 1;
+    string detail = 2;
+}
+
+message StopNodeRequest {
+    repeated string node_name = 1;
+}
+
+message StartNodeRequest {
+    string node_name = 1;
+    string bash_path = 2;
+}
+
+message QueryStatusRequest {
+}
+
+message QueryStatusResponse {
+    bool is_running = 1;
+    string current_state = 2;
+
+    message QueryNodeResponse {
+      string name = 1;
+      bool is_running = 2;
+      int32 pid_or_ret = 3;
+      int32 pid = 4;
+      string status = 5;
+      bool is_nodelet = 6;
+      bool ignore_status = 7;
+      }
+    repeated QueryNodeResponse status = 3;
+}
+
+message AttachProcessRequest {
+    string process_name = 1;
+    int32 timeout = 2;
+}
+
+message AttachProcessResponse {
+    bool result = 1;
+    string path = 2;
+    int32 timeout = 3;
+}
+
+message QueryOptionsRequest {
+}
+
+message QueryOptionsResponse {
+    repeated string mode = 1;
+    repeated string vehicle = 2;
+    repeated string case = 3;
+    repeated string layouts = 4;
+    repeated string place = 5;
+    repeated string route = 6;
+    repeated string sensor_scheme = 7;
+}
+
+message QueryVisualizationNodesRequest {
+}
+
+message QueryVisualizationNodesResponse {
+    repeated string nodes = 1;
+}
+
+message ContReplayRequest {
+    string data_path = 1;
+    string mode = 2;
+    string vehicle = 3;
+    string place = 4;
+    string routing_case = 5;
+    repeated string custom_arguments = 7;
+    repeated string env_arguments = 8;
+    bool attachable = 9;
+    bool use_cached_config = 10;
+    string custom_mode = 11;
+    string nsys_node = 12;
+    string rosbag = 13;
+    string topic = 14;
+    bool is_replayer_ready = 15;
+}
+
+message ReplayerStatusOnceRequest {
+}
+
+message ReplayerStatusOnceResponse {
+    string replayer_status = 1;
+    bool is_replayer_running =2;
+}
+
+
+// 车辆重启请求参数
+message RebootRequest {
+    bool is_soft_mode = 1; // false=include system and peripherals; true: only system
+}
+
+// 车辆关机请求参数
+message PoweroffRequest {
+    bool is_soft_mode = 1; // false=include system and peripherals; true: only system
+}
+
+// ping 请求参数
+message PingRequest {
+}

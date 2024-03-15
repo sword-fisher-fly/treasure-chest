@@ -1,0 +1,242 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "operation-service/mec/mec_config.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "MecConfigService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/operation-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/ops/mecs/configs": {
+      "get": {
+        "summary": "获取MEC设备配置数据列表",
+        "operationId": "MecConfigService_ListMecConfigs",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListMecConfigsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "device_no",
+            "description": "设备编号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "device_name",
+            "description": "设备名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "description": "状态 0:未上报 -1:已删除 1:已更新.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "start_time",
+            "description": "更新时间范围查询的开始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "end_time",
+            "description": "更新时间范围查询的结束时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "MecConfigService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "v1DeviceConfig": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备序号"
+        },
+        "device_no": {
+          "type": "string",
+          "title": "设备编号"
+        },
+        "device_name": {
+          "type": "string",
+          "title": "设备名称"
+        },
+        "device_sn": {
+          "type": "string",
+          "title": "设备序列号"
+        },
+        "ingress_id": {
+          "type": "string",
+          "title": "接入层编号"
+        },
+        "config": {
+          "type": "string",
+          "format": "byte",
+          "title": "配置数据"
+        },
+        "version": {
+          "type": "string",
+          "format": "int64",
+          "title": "配置版本"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "状态 0:未上报 -1:已删除 1:已更新"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新时间"
+        }
+      },
+      "title": "MEC 设备配置数据"
+    },
+    "v1ListMecConfigsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1DeviceConfig"
+          },
+          "title": "MEC 设备配置数据列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "获取MEC设备配置数据列表返回结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

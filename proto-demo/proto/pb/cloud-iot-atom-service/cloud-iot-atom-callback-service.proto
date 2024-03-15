@@ -1,0 +1,59 @@
+syntax = "proto3";
+package sensetime.symphony.symphony_atom.iot_atom.callback;
+
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "symphony-protocols/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/cloud-iot-atom-service";
+
+option java_package = "com.sensetime.beacon.app.cloud.iot.atom";
+option java_outer_classname = "IoTAtomCallbackProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  info: {
+    title: "IoT Atom Callback";
+    version: "1.0.0";
+  };
+  host: "10.54.0.107:31088";
+  base_path: "/cloud-iot-atom-service";
+  schemes: HTTP;
+};
+
+service IoTAtomCallbackService {
+  rpc RPCCallCloud (RPCCallCloudRequest) returns (RPCCallCloudResponse) {
+    option (google.api.http) = {
+      post: "/v1/registries/{registry_id}/devices/{device_id}/call_cloud"
+    };
+  }
+}
+
+// 调用云端请求.
+message RPCCallCloudRequest {
+    // 请求 id.
+    // [EN] request id of RPC request.
+    string request_id = 1;
+    // 关联设备从属的 registry ID.
+    // [EN] The registry of the associated device.
+    string registry_id = 2;
+    // 设备 ID, 范围: SHA256({COMPANY_NAME}-{PRODUCT_NAME}-{DEVICE_SN}).
+    // [EN] Device ID: SHA256({COMPANY_NAME}-{PRODUCT_NAME}-{DEVICE_SN}).
+    string device_id = 3;
+    // RPC 调用名称. 在 callback 服务提供方里根据这个名称来调用具体的函数.
+    // [EN] RPC method name. Callback provider use name to dispatch method.
+    string name = 4;
+    // 调用参数，可选.
+    // [EN] parameters for callback, optional.
+    bytes content = 5;
+}
+
+// 调用云端返回.
+message RPCCallCloudResponse {
+    // 请求返回码.
+    // [EN] Status code of RPC request.
+    protocols.common.StatusCode code = 1;
+    // 返回参数, 可选.
+    // [EN] Response body, optional.
+    bytes content = 2;
+}

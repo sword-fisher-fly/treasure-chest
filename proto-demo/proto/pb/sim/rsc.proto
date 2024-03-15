@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+import "google/protobuf/any.proto";
+package sensetime.beacon.app.sim;
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/sim/v1";
+
+message RSCMessage {
+
+  message Speedsuggestion {
+    double Lower = 1;
+    double Higher = 2;
+  }
+
+  message GPSProto {
+    double Longitude = 1;
+    double Latitude = 2;
+    double Elevation = 3;
+  }
+
+  message PointProto {
+    double x = 1;
+    double y = 2;
+    double z = 3;
+  }
+
+  message Planningsuggestion {
+    GPSProto Position = 1;
+    double Speed = 2;
+    PointProto Velocity = 3;
+    double Heading = 4;
+    PointProto Acceleration = 5;
+    uint64 Timestamp = 6;
+  }
+
+  message Routingsuggestion { GPSProto Position = 1; }
+
+  message Requestsync {
+    string RequestID = 1;
+    string SuggestID = 2;
+    uint32 Status = 3;
+    uint32 RequestType = 4;
+    google.protobuf.Any Info = 5;
+  }
+
+  string ProtocolVersion = 1;
+  uint64 SeqNo = 2;
+  uint64 Timestamp = 3;
+  string ID = 4;
+  Speedsuggestion SpeedSuggestion = 5;
+  double LifeTime = 6;
+  Speedsuggestion AccelerationSuggestion = 7;
+  repeated Planningsuggestion PlanningSuggestion = 8;
+  repeated Routingsuggestion RoutingSuggestion = 9;
+  repeated google.protobuf.Any BehaviorSuggestion = 10;
+  Requestsync RequestSync = 11;
+}

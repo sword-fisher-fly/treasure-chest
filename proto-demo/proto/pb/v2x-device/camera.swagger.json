@@ -1,0 +1,1196 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-device/camera.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "CameraService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/matrix/v2x-device",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/camera": {
+      "delete": {
+        "summary": "删除摄像头",
+        "operationId": "CameraService_DeleteCameras",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/cameraOperationCameraReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/cameraOperationCameraRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CameraService"
+        ]
+      },
+      "post": {
+        "summary": "新增摄像头",
+        "operationId": "CameraService_NewCamera",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/cameraNewCameraReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/cameraNewCameraRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CameraService"
+        ]
+      }
+    },
+    "/v1/camera/disable": {
+      "put": {
+        "summary": "停用摄像头",
+        "operationId": "CameraService_DisableCameras",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/cameraOperationCameraReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/cameraOperationCameraRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CameraService"
+        ]
+      }
+    },
+    "/v1/camera/enable": {
+      "put": {
+        "summary": "启用摄像头",
+        "operationId": "CameraService_EnableCameras",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/cameraOperationCameraReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/cameraOperationCameraRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CameraService"
+        ]
+      }
+    },
+    "/v1/camera/export": {
+      "post": {
+        "summary": "导出摄像头",
+        "operationId": "CameraService_ExportCameras",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/cameraCameraExportReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/cameraOperationCameraRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CameraService"
+        ]
+      }
+    },
+    "/v1/camera/import": {
+      "post": {
+        "summary": "导入摄像头",
+        "operationId": "CameraService_ImportCameras",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/baseImportResultReplyVo"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/apiHttpBody"
+            }
+          }
+        ],
+        "tags": [
+          "CameraService"
+        ]
+      }
+    },
+    "/v1/camera/{cameraNo}": {
+      "get": {
+        "summary": "获取摄像头信息",
+        "operationId": "CameraService_GetCamera",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/cameraGetCameraReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "cameraNo",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "CameraService"
+        ]
+      },
+      "put": {
+        "summary": "更新摄像头信息",
+        "operationId": "CameraService_UpdateCamera",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/cameraUpdateCameraReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "cameraNo",
+            "description": "摄像头业务唯一编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "cameraId": {
+                  "type": "string",
+                  "title": "摄像头编号，即设备编号"
+                },
+                "cameraType": {
+                  "$ref": "#/definitions/cameraSupervisorType",
+                  "title": "摄像头类型：必填，固定枪机、球机/云台"
+                },
+                "cameraName": {
+                  "type": "string",
+                  "title": "摄像头名称：选填，格式不限，不超过50个字符"
+                },
+                "model": {
+                  "type": "string",
+                  "title": "型号：选填，格式无限制，不超过50个字符"
+                },
+                "supplier": {
+                  "$ref": "#/definitions/cameraCameraSupplier",
+                  "title": "厂商：必填，海康、大华、华为、宇视"
+                },
+                "protocol": {
+                  "$ref": "#/definitions/cameraCameraProtocol",
+                  "title": "传输协议：必填，TCP、UDP"
+                },
+                "protocolVersion": {
+                  "type": "string",
+                  "title": "接口协议版本：必填，格式无限制，不超过50个字符"
+                },
+                "longitude": {
+                  "type": "number",
+                  "format": "double",
+                  "title": "经度"
+                },
+                "latitude": {
+                  "type": "number",
+                  "format": "double",
+                  "title": "纬度"
+                },
+                "placeNo": {
+                  "type": "string",
+                  "title": "所属点位：下拉框选择，选项来自\u003c基础信息管理-点位管理\u003e"
+                },
+                "remark": {
+                  "type": "string",
+                  "title": "备注"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "CameraService"
+        ]
+      }
+    },
+    "/v1/cameras": {
+      "get": {
+        "summary": "获取摄像头列表",
+        "operationId": "CameraService_ListCamera",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/cameraListCameraReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "cameraName",
+            "description": "摄像头名称：选填，格式不限，不超过50个字符.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "cameraId",
+            "description": "摄像头编号，即设备编号.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "cameraSn",
+            "description": "序列号：必填，即设备SN码，不超过50个字符.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "supplier",
+            "description": "厂商：必填，海康、大华、华为、宇视.\n\n - CAMERA_SUPPLIER_UNSPECIFIED: 未知\n - CAMERA_SUPPLIER_HIKVISION: 海康\n - CAMERA_SUPPLIER_DAHUA: 大华\n - CAMERA_SUPPLIER_HUAWEI: 华为\n - CAMERA_SUPPLIER_UNIVIEW: 宇视",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "CAMERA_SUPPLIER_UNSPECIFIED",
+                "CAMERA_SUPPLIER_HIKVISION",
+                "CAMERA_SUPPLIER_DAHUA",
+                "CAMERA_SUPPLIER_HUAWEI",
+                "CAMERA_SUPPLIER_UNIVIEW"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "active",
+            "description": "联网状态：\nnull: 全部\nONLINE: 在线\nOFFLINE: 离线.\n\n - ACTIVE_UNSPECIFIED: 不可识别，默认值\n - ACTIVE_UNKNOWN: 未知\n - ACTIVE_OFFLINE: 离线\n - ACTIVE_ONLINE: 在线",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "ACTIVE_UNSPECIFIED",
+              "ACTIVE_UNKNOWN",
+              "ACTIVE_OFFLINE",
+              "ACTIVE_ONLINE"
+            ],
+            "default": "ACTIVE_UNSPECIFIED"
+          },
+          {
+            "name": "status",
+            "description": "使用状态：\nnull: 全部\n1: 启用\n0: 停用.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "placeNo",
+            "description": "所属点位：选填.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "areaNo",
+            "description": "所属区域：选填.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "pageNum",
+            "description": "第几页.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pageSize",
+            "description": "每页记录数.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "tenantIds",
+            "description": "可选，租户id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "needStatistic",
+            "description": "是否需要返回 统计信息.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "CameraService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "CameraDetailGb28181CameraDetailReply": {
+      "type": "object",
+      "properties": {
+        "platformNo": {
+          "type": "string",
+          "title": "平台业务唯一编号"
+        },
+        "commandType": {
+          "$ref": "#/definitions/cameraGb28181CommandType",
+          "title": "命令类型：实时/回放"
+        },
+        "sipCallBeginTime": {
+          "type": "string",
+          "format": "int64",
+          "title": "回放开始时间，格式为yyyy-MM-dd HH:mm:ss"
+        },
+        "sipCallEndTime": {
+          "type": "string",
+          "format": "int64",
+          "title": "回放结束时间，格式为yyyy-MM-dd HH:mm:ss"
+        },
+        "replayId": {
+          "type": "string",
+          "title": "回放ID"
+        }
+      }
+    },
+    "CameraDetailOnvifCameraDetailReply": {
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string",
+          "title": "设备IP地址"
+        },
+        "username": {
+          "type": "string",
+          "title": "设备用户名"
+        },
+        "password": {
+          "type": "string",
+          "title": "设备密码"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int32",
+          "title": "端口"
+        }
+      }
+    },
+    "CameraDetailRtspCameraDetailReply": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "title": "rtsp播放地址"
+        }
+      }
+    },
+    "DataImportError": {
+      "type": "object",
+      "properties": {
+        "sheetName": {
+          "type": "string",
+          "title": "sheet名称"
+        },
+        "rowIndex": {
+          "type": "integer",
+          "format": "int32",
+          "title": "excel表格行索引"
+        },
+        "columnName": {
+          "type": "string",
+          "title": "列名"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误信息"
+        }
+      }
+    },
+    "apiHttpBody": {
+      "type": "object",
+      "properties": {
+        "contentType": {
+          "type": "string",
+          "description": "The HTTP Content-Type header value specifying the content type of the body."
+        },
+        "data": {
+          "type": "string",
+          "format": "byte",
+          "description": "The HTTP request/response body as raw binary."
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          },
+          "description": "Application specific response metadata. Must be set in the first response\nfor streaming APIs."
+        }
+      },
+      "description": "Message that represents an arbitrary HTTP body. It should only be used for\npayload formats that can't be represented as JSON, such as raw binary or\nan HTML page.\n\n\nThis message can be used both in streaming and non-streaming API methods in\nthe request as well as the response.\n\nIt can be used as a top-level request field, which is convenient if one\nwants to extract parameters from either the URL or HTTP template into the\nrequest fields and also want access to the raw HTTP body.\n\nExample:\n\n    message GetResourceRequest {\n      // A unique request id.\n      string request_id = 1;\n\n      // The raw HTTP body is bound to this field.\n      google.api.HttpBody http_body = 2;\n\n    }\n\n    service ResourceService {\n      rpc GetResource(GetResourceRequest)\n        returns (google.api.HttpBody);\n      rpc UpdateResource(google.api.HttpBody)\n        returns (google.protobuf.Empty);\n\n    }\n\nExample with streaming methods:\n\n    service CaldavService {\n      rpc GetCalendar(stream google.api.HttpBody)\n        returns (stream google.api.HttpBody);\n      rpc UpdateCalendar(stream google.api.HttpBody)\n        returns (stream google.api.HttpBody);\n\n    }\n\nUse of this type only changes how the request and response bodies are\nhandled, all other features will continue to work unchanged."
+    },
+    "baseActive": {
+      "type": "string",
+      "enum": [
+        "ACTIVE_UNSPECIFIED",
+        "ACTIVE_UNKNOWN",
+        "ACTIVE_OFFLINE",
+        "ACTIVE_ONLINE"
+      ],
+      "default": "ACTIVE_UNSPECIFIED",
+      "title": "- ACTIVE_UNSPECIFIED: 不可识别，默认值\n - ACTIVE_UNKNOWN: 未知\n - ACTIVE_OFFLINE: 离线\n - ACTIVE_ONLINE: 在线"
+    },
+    "baseImportResultReplyVo": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/baseImportResultReplyVoData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "baseImportResultReplyVoData": {
+      "type": "object",
+      "properties": {
+        "successCount": {
+          "type": "integer",
+          "format": "int32",
+          "title": "导入成功数量"
+        },
+        "failCount": {
+          "type": "integer",
+          "format": "int32",
+          "title": "导入失败个数"
+        },
+        "errorResultList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataImportError"
+          },
+          "title": "导入失败详情描述"
+        }
+      }
+    },
+    "baseStatistics": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "format": "uint64",
+          "title": "按租户来分组"
+        },
+        "enabledTotal": {
+          "type": "string",
+          "format": "uint64",
+          "title": "所有状态为enable的设备数"
+        },
+        "onlineTotal": {
+          "type": "string",
+          "format": "uint64",
+          "title": "所有在线状态设备数量"
+        },
+        "offlineTotal": {
+          "type": "string",
+          "format": "uint64",
+          "title": "所有离线状态设备数量"
+        },
+        "total": {
+          "type": "string",
+          "format": "uint64",
+          "title": "此类型设备数"
+        }
+      }
+    },
+    "cameraCameraDetail": {
+      "type": "object",
+      "properties": {
+        "cameraNo": {
+          "type": "string",
+          "title": "摄像头业务唯一编号"
+        },
+        "cameraType": {
+          "$ref": "#/definitions/cameraSupervisorType",
+          "title": "摄像头类型：必填，固定枪机、球机/云台"
+        },
+        "cameraId": {
+          "type": "string",
+          "title": "摄像头编号，即设备编号"
+        },
+        "cameraName": {
+          "type": "string",
+          "title": "摄像头名称"
+        },
+        "cameraSn": {
+          "type": "string",
+          "title": "序列号"
+        },
+        "model": {
+          "type": "string",
+          "title": "型号"
+        },
+        "supplier": {
+          "$ref": "#/definitions/cameraCameraSupplier",
+          "title": "厂商：\nHIKVISION: 海康\nDAHUA: 大华\nHUAWEI: 华为\nUNIVIEW: 宇视"
+        },
+        "protocol": {
+          "$ref": "#/definitions/cameraCameraProtocol",
+          "title": "传输协议：必填，TCP、UDP"
+        },
+        "protocolVersion": {
+          "type": "string",
+          "title": "接口协议版本"
+        },
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        },
+        "placeNo": {
+          "type": "string",
+          "title": "所属点位：选项来自\u003c基础信息管理-点位管理\u003e"
+        },
+        "placeName": {
+          "type": "string",
+          "title": "点位名称"
+        },
+        "connectType": {
+          "$ref": "#/definitions/cameraConnectType",
+          "title": "接入方式:\n直连接入——RTSP协议/ONVIF协议\n平台接入——GB28181平台"
+        },
+        "active": {
+          "$ref": "#/definitions/baseActive",
+          "title": "联网状态：\nOFFLINE: 离线\nONLINE: 在线\nUNKNOWN: 未知"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "使用状态：\n1: 启用\n0: 停用"
+        },
+        "remark": {
+          "type": "string",
+          "title": "备注"
+        },
+        "createTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "updateTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新时间"
+        },
+        "creator": {
+          "type": "string",
+          "title": "创建人"
+        },
+        "updater": {
+          "type": "string",
+          "title": "更新人"
+        },
+        "rtsp": {
+          "$ref": "#/definitions/CameraDetailRtspCameraDetailReply",
+          "title": "rtsp设备相关字段信息"
+        },
+        "gb28181": {
+          "$ref": "#/definitions/CameraDetailGb28181CameraDetailReply",
+          "title": "gb28181相关字段信息"
+        },
+        "onvif": {
+          "$ref": "#/definitions/CameraDetailOnvifCameraDetailReply",
+          "title": "onvif相关字段信息"
+        },
+        "tenantId": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户编号"
+        }
+      }
+    },
+    "cameraCameraExportReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/cameraCameraExportReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "cameraCameraExportReplyData": {
+      "type": "object"
+    },
+    "cameraCameraProtocol": {
+      "type": "string",
+      "enum": [
+        "CAMERA_PROTOCOL_UNSPECIFIED",
+        "CAMERA_PROTOCOL_TCP",
+        "CAMERA_PROTOCOL_UDP"
+      ],
+      "default": "CAMERA_PROTOCOL_UNSPECIFIED"
+    },
+    "cameraCameraSearchCondition": {
+      "type": "object",
+      "properties": {
+        "cameraName": {
+          "type": "string",
+          "title": "摄像头名称：选填，格式不限，不超过50个字符"
+        },
+        "cameraId": {
+          "type": "string",
+          "title": "摄像头编号，即设备编号"
+        },
+        "cameraSn": {
+          "type": "string",
+          "title": "序列号：必填，即设备SN码，不超过50个字符"
+        },
+        "supplier": {
+          "$ref": "#/definitions/cameraCameraSupplier",
+          "title": "厂商：必填，海康、大华、华为、宇视"
+        },
+        "active": {
+          "$ref": "#/definitions/baseActive",
+          "title": "联网状态：\nnull: 全部\nONLINE: 在线\nOFFLINE: 离线"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "使用状态：\nnull: 全部\n1: 启用\n0: 停用"
+        }
+      }
+    },
+    "cameraCameraSupplier": {
+      "type": "string",
+      "enum": [
+        "CAMERA_SUPPLIER_UNSPECIFIED",
+        "CAMERA_SUPPLIER_HIKVISION",
+        "CAMERA_SUPPLIER_DAHUA",
+        "CAMERA_SUPPLIER_HUAWEI",
+        "CAMERA_SUPPLIER_UNIVIEW"
+      ],
+      "default": "CAMERA_SUPPLIER_UNSPECIFIED",
+      "title": "- CAMERA_SUPPLIER_UNSPECIFIED: 未知\n - CAMERA_SUPPLIER_HIKVISION: 海康\n - CAMERA_SUPPLIER_DAHUA: 大华\n - CAMERA_SUPPLIER_HUAWEI: 华为\n - CAMERA_SUPPLIER_UNIVIEW: 宇视"
+    },
+    "cameraConnectType": {
+      "type": "string",
+      "enum": [
+        "CONNECT_TYPE_UNSPECIFIED",
+        "CONNECT_TYPE_RTSP",
+        "CONNECT_TYPE_GB28181",
+        "CONNECT_TYPE_ONVIF"
+      ],
+      "default": "CONNECT_TYPE_UNSPECIFIED"
+    },
+    "cameraGb28181CommandType": {
+      "type": "string",
+      "enum": [
+        "GB28181_COMMAND_TYPE_UNSPECIFIED",
+        "GB28181_COMMAND_TYPE_PLAY",
+        "GB28181_COMMAND_TYPE_PLAYBACK"
+      ],
+      "default": "GB28181_COMMAND_TYPE_UNSPECIFIED",
+      "title": "- GB28181_COMMAND_TYPE_UNSPECIFIED: The zero value enum should have the suffix UNSPECIFIED\n - GB28181_COMMAND_TYPE_PLAY: 实时\n - GB28181_COMMAND_TYPE_PLAYBACK: 回放"
+    },
+    "cameraGb28181NewCameraRequest": {
+      "type": "object",
+      "properties": {
+        "platformNo": {
+          "type": "string",
+          "title": "平台业务唯一编号"
+        },
+        "commandType": {
+          "$ref": "#/definitions/cameraGb28181CommandType",
+          "title": "命令类型：实时/回放"
+        },
+        "sipCallBeginTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "TODO 回放开始时间，格式为yyyy-MM-dd HH:mm:ss"
+        },
+        "sipCallEndTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "TODO 回放结束时间，格式为yyyy-MM-dd HH:mm:ss"
+        },
+        "replayId": {
+          "type": "string",
+          "title": "回放ID"
+        }
+      }
+    },
+    "cameraGetCameraReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/cameraCameraDetail",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "cameraListCameraReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/cameraListCameraReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        },
+        "statistics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/baseStatistics"
+          },
+          "title": "统计信息"
+        }
+      }
+    },
+    "cameraListCameraReplyData": {
+      "type": "object",
+      "properties": {
+        "cameras": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/cameraCameraDetail"
+          },
+          "title": "摄像头列表"
+        },
+        "onlineTotal": {
+          "type": "integer",
+          "format": "int32",
+          "title": "在线总数"
+        },
+        "offlineTotal": {
+          "type": "integer",
+          "format": "int32",
+          "title": "离线总数"
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "第几页"
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "title": "每页记录数"
+        },
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页记录数"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "记录总数"
+        },
+        "pages": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总页数"
+        }
+      }
+    },
+    "cameraNewCameraReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/cameraNewCameraReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "cameraNewCameraReplyData": {
+      "type": "object",
+      "properties": {
+        "cameraNo": {
+          "type": "string",
+          "title": "业务唯一编号"
+        }
+      }
+    },
+    "cameraNewCameraRequest": {
+      "type": "object",
+      "properties": {
+        "cameraType": {
+          "$ref": "#/definitions/cameraSupervisorType",
+          "title": "摄像头类型：必填，固定枪机、球机/云台"
+        },
+        "cameraId": {
+          "type": "string",
+          "title": "摄像头编号，即设备编号"
+        },
+        "cameraName": {
+          "type": "string",
+          "title": "摄像头名称：选填，格式不限，不超过50个字符"
+        },
+        "cameraSn": {
+          "type": "string",
+          "title": "序列号：必填，即设备SN码，不超过50个字符"
+        },
+        "model": {
+          "type": "string",
+          "title": "型号：选填，格式无限制，不超过50个字符"
+        },
+        "supplier": {
+          "$ref": "#/definitions/cameraCameraSupplier",
+          "title": "厂商：必填，海康、大华、华为、宇视"
+        },
+        "protocol": {
+          "$ref": "#/definitions/cameraCameraProtocol",
+          "title": "传输协议：必填，TCP、UDP"
+        },
+        "protocolVersion": {
+          "type": "string",
+          "title": "接口协议版本：必填，格式无限制，不超过50个字符"
+        },
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        },
+        "placeNo": {
+          "type": "string",
+          "title": "所属点位：下拉框选择，选项来自\u003c基础信息管理-点位管理\u003e"
+        },
+        "connectType": {
+          "$ref": "#/definitions/cameraConnectType",
+          "title": "接入方式:\n直连接入——RTSP协议/ONVIF协议\n平台接入——GB28181平台"
+        },
+        "remark": {
+          "type": "string",
+          "title": "备注"
+        },
+        "rtsp": {
+          "$ref": "#/definitions/cameraRtspNewCameraRequest",
+          "title": "当 connectType=RTSP 时该字段不为空"
+        },
+        "gb28181": {
+          "$ref": "#/definitions/cameraGb28181NewCameraRequest",
+          "title": "当 connectType=Gb28181 时该字段不为空"
+        },
+        "onvif": {
+          "$ref": "#/definitions/cameraOnvifNewCameraRequest",
+          "title": "当 connectType=ONVIF 时该字段不为空"
+        }
+      }
+    },
+    "cameraOnvifNewCameraRequest": {
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string",
+          "title": "设备IP地址"
+        },
+        "username": {
+          "type": "string",
+          "title": "设备用户名"
+        },
+        "password": {
+          "type": "string",
+          "title": "设备密码"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int32",
+          "title": "端口"
+        }
+      }
+    },
+    "cameraOperationCameraReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/cameraOperationCameraReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "cameraOperationCameraReplyData": {
+      "type": "object",
+      "properties": {
+        "successCount": {
+          "type": "integer",
+          "format": "int32",
+          "title": "操作成功的数量"
+        },
+        "failCount": {
+          "type": "integer",
+          "format": "int32",
+          "title": "操作失败的数量"
+        }
+      }
+    },
+    "cameraOperationCameraRequest": {
+      "type": "object",
+      "properties": {
+        "selectAll": {
+          "type": "boolean",
+          "title": "是否全选所有页"
+        },
+        "nos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "当selectAll=false时，当前值不为空，其中的值为摄像头业务编号列表"
+        },
+        "excludedNos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "当selectAll=true时，当前值可能不为空，其中的值为取消勾选的摄像头业务编号列表"
+        },
+        "condition": {
+          "$ref": "#/definitions/cameraCameraSearchCondition",
+          "title": "检索项"
+        }
+      }
+    },
+    "cameraRtspNewCameraRequest": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "title": "rtsp播放地址"
+        }
+      }
+    },
+    "cameraSupervisorType": {
+      "type": "string",
+      "enum": [
+        "SUPERVISOR_TYPE_UNSPECIFIED",
+        "SUPERVISOR_TYPE_FIXED_CAMERA",
+        "SUPERVISOR_TYPE_BALL_HEAD_CAMERA"
+      ],
+      "default": "SUPERVISOR_TYPE_UNSPECIFIED",
+      "title": "- SUPERVISOR_TYPE_UNSPECIFIED: The zero value enum should have the suffix UNSPECIFIED\n - SUPERVISOR_TYPE_FIXED_CAMERA: 固定枪机\n - SUPERVISOR_TYPE_BALL_HEAD_CAMERA: 球机/云台"
+    },
+    "cameraUpdateCameraReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/cameraUpdateCameraReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "cameraUpdateCameraReplyData": {
+      "type": "object"
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string",
+          "description": "A URL/resource name that uniquely identifies the type of the serialized\nprotocol buffer message. This string must contain at least\none \"/\" character. The last segment of the URL's path must represent\nthe fully qualified name of the type (as in\n`path/google.protobuf.Duration`). The name should be in a canonical form\n(e.g., leading \".\" is not accepted).\n\nIn practice, teams usually precompile into the binary all types that they\nexpect it to use in the context of Any. However, for URLs which use the\nscheme `http`, `https`, or no scheme, one can optionally set up a type\nserver that maps type URLs to message definitions as follows:\n\n* If no scheme is provided, `https` is assumed.\n* An HTTP GET on the URL must yield a [google.protobuf.Type][]\n  value in binary format, or produce an error.\n* Applications are allowed to cache lookup results based on the\n  URL, or have them precompiled into a binary to avoid any\n  lookup. Therefore, binary compatibility needs to be preserved\n  on changes to types. (Use versioned type names to manage\n  breaking changes.)\n\nNote: this functionality is not currently available in the official\nprotobuf release, and it is not used for type URLs beginning with\ntype.googleapis.com.\n\nSchemes other than `http`, `https` (or the empty scheme) might be\nused with implementation specific semantics."
+        }
+      },
+      "additionalProperties": {},
+      "description": "`Any` contains an arbitrary serialized protocol buffer message along with a\nURL that describes the type of the serialized message.\n\nProtobuf library provides support to pack/unpack Any values in the form\nof utility functions or additional generated methods of the Any type.\n\nExample 1: Pack and unpack a message in C++.\n\n    Foo foo = ...;\n    Any any;\n    any.PackFrom(foo);\n    ...\n    if (any.UnpackTo(\u0026foo)) {\n      ...\n    }\n\nExample 2: Pack and unpack a message in Java.\n\n    Foo foo = ...;\n    Any any = Any.pack(foo);\n    ...\n    if (any.is(Foo.class)) {\n      foo = any.unpack(Foo.class);\n    }\n\nExample 3: Pack and unpack a message in Python.\n\n    foo = Foo(...)\n    any = Any()\n    any.Pack(foo)\n    ...\n    if any.Is(Foo.DESCRIPTOR):\n      any.Unpack(foo)\n      ...\n\nExample 4: Pack and unpack a message in Go\n\n     foo := \u0026pb.Foo{...}\n     any, err := anypb.New(foo)\n     if err != nil {\n       ...\n     }\n     ...\n     foo := \u0026pb.Foo{}\n     if err := any.UnmarshalTo(foo); err != nil {\n       ...\n     }\n\nThe pack methods provided by protobuf library will by default use\n'type.googleapis.com/full.type.name' as the type URL and the unpack\nmethods only use the fully qualified type name after the last '/'\nin the type URL, for example \"foo.bar.com/x/y.z\" will yield type\nname \"y.z\".\n\n\nJSON\n\nThe JSON representation of an `Any` value uses the regular\nrepresentation of the deserialized, embedded message, with an\nadditional field `@type` which contains the type URL. Example:\n\n    package google.profile;\n    message Person {\n      string first_name = 1;\n      string last_name = 2;\n    }\n\n    {\n      \"@type\": \"type.googleapis.com/google.profile.Person\",\n      \"firstName\": \u003cstring\u003e,\n      \"lastName\": \u003cstring\u003e\n    }\n\nIf the embedded message type is well-known and has a custom JSON\nrepresentation, that representation will be embedded adding a field\n`value` which holds the custom JSON in addition to the `@type`\nfield. Example (for message [google.protobuf.Duration][]):\n\n    {\n      \"@type\": \"type.googleapis.com/google.protobuf.Duration\",\n      \"value\": \"1.212s\"\n    }"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

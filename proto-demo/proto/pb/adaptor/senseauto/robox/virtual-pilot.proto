@@ -1,0 +1,65 @@
+syntax = "proto3";
+package sensetime.beacon.adaptor.senseauto.robox;
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/adaptor/senseauto/robox";
+
+
+// 虚拟领航员 路线
+message Route {
+  message MidPoint {
+    double longitude = 1;
+    double latitude = 2;
+  }
+
+  message Station {
+    string station_name = 1;
+    double longitude = 2;
+    double latitude = 3;
+    double altitude = 4;
+    double fence = 5;
+    repeated MidPoint mid_points = 6;
+  }
+
+  uint64 route_id = 1;
+  string route_name = 2;
+  string direction = 3;
+  bool upload_passenger_count = 5;
+  repeated Station station_list = 4;
+}
+
+// 虚拟领航员 排班信息
+message ScheduleInfo {
+  message ScheduleItem {
+    message Schedule {
+      string series_name = 1;
+      string start_time = 2;
+      string end_time = 3;
+      string direction = 4;
+      string route_id = 5;
+      string route_name = 6;
+    }
+
+    string schedule_name = 1;
+    string schedule_time = 2;
+    repeated Schedule series = 3;
+  }
+
+  bool use_weekly_plan = 1;
+  bool upload_passenger = 2;
+  ScheduleItem default = 3;
+  ScheduleItem Monday = 4;
+  ScheduleItem Tuesday = 5;
+  ScheduleItem Wednesday = 6;
+  ScheduleItem Thursday = 7;
+  ScheduleItem Friday = 8;
+  ScheduleItem Saturday = 9;
+  ScheduleItem Sunday = 10;
+  string schedule_deadline = 11;
+}
+
+// 虚拟领航员 排班运营状态
+message ScheduleStatus {
+  bool running_status = 1;
+  int32 series_num = 2;
+  bool is_done = 3;
+  int32 operator_mode = 4;
+}

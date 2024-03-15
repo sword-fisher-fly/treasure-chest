@@ -1,0 +1,625 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "simcase-business-service/task.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "TaskService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/api/simcase-business-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/tasks": {
+      "get": {
+        "summary": "获取任务列表",
+        "operationId": "TaskService_ListTasks",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListTasksReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "description": "任务名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "case_type_ids",
+            "description": "场景类型.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "statuses",
+            "description": "任务状态.\n\n - STATUS_UNKNOWN: 占位，不用\n - STATUS_RUNNING: 运行中\n - STATUS_TERMINATED: 停用\n - STATUS_ABNORMAL: 异常\n - STATUS_DELETED: 删除",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STATUS_UNKNOWN",
+                "STATUS_RUNNING",
+                "STATUS_TERMINATED",
+                "STATUS_ABNORMAL",
+                "STATUS_DELETED"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "TaskService"
+        ]
+      },
+      "post": {
+        "summary": "新增任务",
+        "operationId": "TaskService_NewTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1TaskInsert"
+            }
+          }
+        ],
+        "tags": [
+          "TaskService"
+        ]
+      }
+    },
+    "/v1/tasks/{id}": {
+      "get": {
+        "summary": "获取单个任务",
+        "operationId": "TaskService_GetTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "任务编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "TaskService"
+        ]
+      },
+      "delete": {
+        "summary": "删除任务",
+        "operationId": "TaskService_DeleteTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "任务编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "TaskService"
+        ]
+      },
+      "put": {
+        "summary": "修改任务",
+        "operationId": "TaskService_UpdateTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "任务编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "修改任务信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1TaskUpdate"
+            }
+          }
+        ],
+        "tags": [
+          "TaskService"
+        ]
+      }
+    },
+    "/v1/tasks/{id}/disable": {
+      "put": {
+        "summary": "停用任务",
+        "operationId": "TaskService_DisableTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DisableTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "任务编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "TaskService"
+        ]
+      }
+    },
+    "/v1/tasks/{id}/enable": {
+      "put": {
+        "summary": "启用任务",
+        "operationId": "TaskService_EnableTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1EnableTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "任务编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "TaskService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "TaskDeviceInfo": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备id，对应接入管理系统mecNo"
+        },
+        "status": {
+          "$ref": "#/definitions/v1TaskStatus",
+          "title": "运行状态"
+        },
+        "case_num": {
+          "type": "integer",
+          "format": "int32",
+          "title": "已挖掘场景数量"
+        }
+      },
+      "title": "数据源/设备信息"
+    },
+    "TaskRunDateType": {
+      "type": "string",
+      "enum": [
+        "TYPE_UNKNOWN",
+        "TYPE_FOREVER",
+        "TYPE_CUSTOMIZE"
+      ],
+      "default": "TYPE_UNKNOWN",
+      "description": "- TYPE_UNKNOWN: 占位，不用\n - TYPE_FOREVER: 长期\n - TYPE_CUSTOMIZE: 自定义",
+      "title": "运行日期类型"
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "v1DeleteTaskReply": {
+      "type": "object",
+      "title": "删除任务返回结构"
+    },
+    "v1DisableTaskReply": {
+      "type": "object",
+      "title": "停用任务返回结构"
+    },
+    "v1EnableTaskReply": {
+      "type": "object",
+      "title": "启用任务返回结构"
+    },
+    "v1GetTaskReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Task",
+          "title": "任务信息"
+        }
+      },
+      "title": "获取单个任务返回结构"
+    },
+    "v1ListTasksReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Task"
+          },
+          "title": "任务信息列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "获取任务列表返回结构"
+    },
+    "v1NewTaskReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "任务编号"
+        }
+      },
+      "title": "新增任务返回结构"
+    },
+    "v1Task": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "任务ID"
+        },
+        "name": {
+          "type": "string",
+          "title": "任务名称"
+        },
+        "case_type_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "场景类型"
+        },
+        "device_infos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TaskDeviceInfo"
+          },
+          "title": "数据源/设备信息"
+        },
+        "run_date_type": {
+          "$ref": "#/definitions/TaskRunDateType",
+          "title": "运行日期类型"
+        },
+        "run_date_start": {
+          "type": "string",
+          "format": "date-time",
+          "title": "运行日期起始时间，若日期类型为长期，后端自动赋值为任务创建时间"
+        },
+        "run_date_end": {
+          "type": "string",
+          "format": "date-time",
+          "title": "运行日期终止时间，若日期类型为长期，后端自动赋值为9999-12-31"
+        },
+        "remark": {
+          "type": "string",
+          "title": "备注"
+        },
+        "status": {
+          "$ref": "#/definitions/v1TaskStatus",
+          "title": "状态"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "title": "修改人员"
+        }
+      },
+      "title": "任务信息结构"
+    },
+    "v1TaskInsert": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "任务名称"
+        },
+        "case_type_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "场景类型"
+        },
+        "device_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "数据源，对应接入管理系统的mecNo"
+        },
+        "run_date_type": {
+          "$ref": "#/definitions/TaskRunDateType",
+          "title": "运行日期类型"
+        },
+        "run_date_start": {
+          "type": "string",
+          "format": "date-time",
+          "title": "运行日期起始时间，若日期类型为长期，取值为当前时间"
+        },
+        "run_date_end": {
+          "type": "string",
+          "format": "date-time",
+          "title": "运行日期终止时间，若日期类型为长期，取值为9999-12-31"
+        },
+        "remark": {
+          "type": "string",
+          "title": "可选，备注"
+        }
+      },
+      "title": "任务新增结构"
+    },
+    "v1TaskStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_RUNNING",
+        "STATUS_TERMINATED",
+        "STATUS_ABNORMAL",
+        "STATUS_DELETED"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_UNKNOWN: 占位，不用\n - STATUS_RUNNING: 运行中\n - STATUS_TERMINATED: 停用\n - STATUS_ABNORMAL: 异常\n - STATUS_DELETED: 删除",
+      "title": "任务状态"
+    },
+    "v1TaskUpdate": {
+      "type": "object",
+      "properties": {
+        "case_type_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "场景类型"
+        },
+        "device_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "数据源，对应接入管理系统的mecNo"
+        },
+        "run_date_type": {
+          "$ref": "#/definitions/TaskRunDateType",
+          "title": "运行日期类型"
+        },
+        "run_date_start": {
+          "type": "string",
+          "format": "date-time",
+          "title": "运行日期起始时间，若日期类型为长期，取值为当前时间"
+        },
+        "run_date_end": {
+          "type": "string",
+          "format": "date-time",
+          "title": "运行日期终止时间，若日期类型为长期，取值为9999-12-31"
+        },
+        "remark": {
+          "type": "string",
+          "title": "可选，备注"
+        }
+      },
+      "title": "任务修改结构"
+    },
+    "v1UpdateTaskReply": {
+      "type": "object",
+      "title": "修改任务返回结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

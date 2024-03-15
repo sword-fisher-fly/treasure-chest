@@ -1,0 +1,60 @@
+syntax = "proto3";
+package sensetime.beacon.app.device.v1;
+
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/device-service/v1";
+
+message MatrixArea {
+  // 区域ID
+  string id   = 1;
+  // 区域名称
+  string name = 2;
+  // 区域编号
+  string num  = 3;
+  // 区域经纬度范围
+  string zone  = 4;
+}
+
+message MatrixRoute {
+  // 路段ID
+  string id = 1;
+  // 路段名称
+  string name = 2;
+  // 路段编号
+  string num  = 3;
+  // 路段类型
+  string road_type = 4;
+  // 路段各点位经纬度坐标
+  repeated common.Position positions = 5;
+}
+
+message MatrixCross {
+  // 路口ID
+  string id = 1;
+  // 路口名称
+  string name = 2;
+  // 路口编号
+  string num  = 3;
+  // 路口类型
+  string cross_type = 4;
+  // 路口经纬度
+  common.Position position = 5;
+}
+
+message MatrixPlace {
+  // 点位ID
+  string id = 1;
+  // 点位名称
+  string name = 2;
+  // 点位编号
+  string num  = 3;
+  // 点位类型
+  string type = 4;
+  // 路口编号
+  string cross_no = 5;
+  // 路段编号
+  string route_no = 6;
+  // 点位经纬度坐标
+  common.Position position = 7;
+}

@@ -1,0 +1,549 @@
+syntax = "proto3";
+package sensetime.beacon.app.user.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/user-service/v1";
+
+option java_package = "com.sensetime.beacon.app.user.v1";
+option java_outer_classname = "UserProto";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/user-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service UserService {
+  // 获取单个用户信息
+  // 该接口返回的是已脱敏的用户信息
+  rpc GetUser (GetUserRequest) returns (GetUserReply) {
+    option (google.api.http) = {
+      get: "/v1/users/{login_id}"
+    };
+  }
+
+  // 获取单个用户非脱敏信息
+  rpc GetSensitiveUser(GetSensitiveUserRequest) returns (GetSensitiveUserReply) {
+    option (google.api.http) = {
+      post: "/v1/users/{login_id}"
+      body: "info"
+    };
+  }
+
+  // 获取用户信息列表
+  // 该接口返回的是已脱敏的用户信息
+  rpc ListUsers(ListUsersRequest) returns (ListUsersReply) {
+    option (google.api.http) = {
+      get: "/v1/users"
+    };
+  }
+
+  // 生成新的用户信息
+  rpc NewUser (NewUserRequest) returns (NewUserReply) {
+    option (google.api.http) = {
+      post: "/v1/users"
+      body: "info"
+    };
+  }
+
+  // 修改用户信息
+  rpc UpdateUser (UpdateUserRequest) returns (UpdateUserReply) {
+    option (google.api.http) = {
+      put: "/v1/users/{login_id}"
+      body: "info"
+    };
+  }
+
+  // 启用用户账号
+  rpc EnableUser(EnableUserRequest) returns (EnableUserReply) {
+    option (google.api.http) = {
+      put: "/v1/users/{login_id}/enable"
+      body: "info"
+    };
+  }
+
+  // 停用用户账号
+  rpc DisableUser(DisableUserRequest) returns (DisableUserReply) {
+    option (google.api.http) = {
+      put: "/v1/users/{login_id}/disable"
+      body: "info"
+    };
+  }
+
+  // 删除用户账号
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserReply) {
+    option (google.api.http) = {
+      delete: "/v1/users/{login_id}"
+    };
+  }
+
+  // 修改密码
+  rpc UpdatePassword(UpdatePasswordRequest) returns (UpdatePasswordReply) {
+    option (google.api.http) = {
+      put: "/v1/users/{login_id}/password"
+      body: "info"
+    };
+  }
+
+  // 重置密码-预处理
+  // 如果返回的`capthca_pic`中有值，就表示需要进行图形验证码验证；如果为空，就表示不需要图形验证码验证。
+  rpc PrepareResetPassword(PrepareResetPasswordRequest) returns (PrepareResetPasswordReply) {
+    option (google.api.http) = {
+      post: "/v1/users/{login_id}/password/reset/prepare"
+      body: "info"
+    };
+  }
+
+  // 重置密码-图形验证码
+  rpc VerifyResetPasswordByCaptcha(VerifyResetPasswordByCaptchaRequest) returns (VerifyResetPasswordByCaptchaReply) {
+    option (google.api.http) = {
+      post: "/v1/users/{login_id}/password/reset/captcha"
+      body: "info"
+    };
+  }
+
+  // 检查用户信息是否完整（必填项都有值）
+  rpc IsCompletion(IsCompletionRequest) returns (IsCompletionReply) {
+    option (google.api.http) = {
+      get: "/v1/users/{login_id}/is-completion"
+    };
+  }
+
+  // 批量短信发送
+  rpc SendSMS(SendSMSRequest) returns (SendSMSReply) {
+    option (google.api.http) = {
+      post: "/v1/users/send-sms"
+      body: "info"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 获取单个用户信息请求结构
+message GetUserRequest {
+  // 登录编号，如果为0，则获取token所对应的用户信息
+  uint64 login_id = 1 [(validate.rules).uint64.gte = 0];
+  // 用户所在平台
+  common.Platform platform = 2 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 可选，用户租户ID
+  google.protobuf.UInt64Value tenant_id = 3 [(validate.rules).uint64 = {ignore_empty: true, gte: 0}];
+}
+
+// 获取单个用户信息返回结构
+message GetUserReply {
+  // 用户信息，根据platform来决定返回的值
+  User item = 1;
+}
+
+// 获取单个用户非脱敏信息请求结构
+message GetSensitiveUserRequest {
+  // 密码登录信息
+  message Info {
+    // 密码
+    string password = 1 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  }
+
+  // 登录编号，如果为0，则获取token所对应的用户信息
+  uint64 login_id = 1 [(validate.rules).uint64.gte = 0];
+  // 用户所在平台
+  common.Platform platform = 2 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 密码登录信息
+  Info info = 3 [(validate.rules).message.required = true];
+}
+
+// 获取单个用户非脱敏信息返回结构
+message GetSensitiveUserReply {
+  // 用户信息，根据platform来决定返回的值
+  User item = 1;
+}
+
+// 获取用户信息列表请求结构
+message ListUsersRequest {
+  // 用户所在平台
+  common.Platform platform = 1 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 可选，手机号
+  google.protobuf.StringValue mobile = 2 [(validate.rules).string = {min_len: 0, max_len: 200}];
+  // 可选，用户姓名
+  google.protobuf.StringValue real_name = 3 [(validate.rules).string = {min_len: 0, max_len: 200}];
+  // 可选，账号名
+  google.protobuf.StringValue username = 4 [(validate.rules).string = {min_len: 0, max_len: 200}];
+  // 可选，角色编号列表
+  repeated uint64 role_ids = 5 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 可选，筛去不查的login_id列表
+  repeated uint64 exclude_ids = 6 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 可选，用户租户ID
+  google.protobuf.UInt64Value tenant_id = 7 [(validate.rules).uint64 = {ignore_empty: true, gte: 0}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取用户信息列表返回结构
+message ListUsersReply {
+  // 用户信息，根据platform来决定返回的值
+  repeated User items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 新增用户信息请求结构
+message NewUserRequest {
+  // 用户所在平台
+  common.Platform platform = 1 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 用户信息新增结构
+  UserUpsert info = 2 [(validate.rules).message.required = true];
+}
+
+// 新增用户信息返回结构
+message NewUserReply {
+  // 登录编号
+  uint64 login_id = 1;
+}
+
+// 修改用户信息请求结构
+message UpdateUserRequest {
+  // 登录编号
+  uint64 login_id = 1 [(validate.rules).uint64.gt = 0];
+  // 用户所在平台
+  common.Platform platform = 2 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 用户信息修改结构
+  UserUpsert info = 3 [(validate.rules).message.required = true];
+}
+
+// 修改用户信息返回结构
+message UpdateUserReply {}
+
+// 启用用户账号请求结构
+message EnableUserRequest {
+  message Info {}
+
+  // 登录编号
+  uint64 login_id = 1 [(validate.rules).uint64.gt = 0];
+  // 用户所在平台
+  common.Platform platform = 2 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 空信息
+  Info info = 3;
+}
+
+// 启用用户账号返回结构
+message EnableUserReply {}
+
+// 停用用户账号请求结构
+message DisableUserRequest {
+  message Info {}
+
+  // 登录编号
+  uint64 login_id = 1 [(validate.rules).uint64.gt = 0];
+  // 用户所在平台
+  common.Platform platform = 2 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 空信息
+  Info info = 3;
+}
+
+// 停用用户账号返回结构
+message DisableUserReply {}
+
+// 删除用户账号请求结构
+message DeleteUserRequest {
+  // 登录编号
+  uint64 login_id = 1 [(validate.rules).uint64.gt = 0];
+  // 用户所在平台
+  common.Platform platform = 2 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+}
+
+// 删除用户账号返回结构
+message DeleteUserReply {}
+
+// 修改密码请求结构
+message UpdatePasswordRequest {
+  message Info {
+    // 旧密码
+    string old_password = 1 [(validate.rules).string = {min_len: 8, max_len: 32}];
+    // 新密码
+    string new_password = 2 [(validate.rules).string = {min_len: 8, max_len: 32}];
+  }
+
+  // 登录信息编号
+  uint64 login_id = 1 [(validate.rules).uint64.gt = 0];
+  // 修改密码结构
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 修改密码返回结构
+message UpdatePasswordReply {}
+
+// 重置密码-预处理 请求结构
+message PrepareResetPasswordRequest {
+  message Info {}
+
+  // 用户编号
+  uint64 login_id = 1 [(validate.rules).uint64.gt = 0];
+  // 空信息
+  Info info = 2;
+}
+
+// 重置密码-预处理 返回结构
+message PrepareResetPasswordReply {
+  // 图形验证码base64字符串
+  string captcha_pic = 1;
+}
+
+// 重置密码-图形验证码 请求结构
+message VerifyResetPasswordByCaptchaRequest {
+  message Info {
+    // 图形验证码
+    string captcha_code = 1 [(validate.rules).string.len = 6];
+  }
+
+  // 用户编号
+  uint64 login_id = 1 [(validate.rules).uint64.gt = 0];
+  // 图形验证码信息
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 重置密码-图形验证码 返回结构
+message VerifyResetPasswordByCaptchaReply {}
+
+message IsCompletionRequest {
+  // 登录编号
+  uint64 login_id = 1 [(validate.rules).uint64.gt = 0];
+  // 用户所在平台
+  common.Platform platform = 2 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+}
+
+message IsCompletionReply {
+  bool is_completion = 1;
+}
+
+message SendSMSRequest {
+  SendSMSInfo info = 1 [(validate.rules).message.required = true];
+}
+
+
+message SendSMSReply {}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 用户新增/修改结构
+message UserUpsert {
+  oneof info {
+    option (validate.required) = true;
+
+    AdminUserUpsert admin_user = 1;
+    OperatorUserUpsert operator_user = 2;
+    NormalUserUpsert normal_user = 3;
+  }
+}
+
+// 管理员用户新增/修改结构
+message AdminUserUpsert {
+  // 用户姓名
+  string real_name = 1 [(validate.rules).string = {min_len: 1, max_len: 20}];
+  // 证件类型
+  User.CredentialType credential_type = 2 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 证件号码
+  string credential_number = 3 [(validate.rules).string.len = 18];
+  // 手机号
+  // 当非超级管理员修改信息时，不需要手机号
+  google.protobuf.StringValue mobile = 4 [(validate.rules).string = {ignore_empty: true}];
+  // 可选，邮箱
+  google.protobuf.StringValue email = 7 [(validate.rules).string = {ignore_empty: true, email: true, max_len:64}];
+  // 账号名
+  string username = 5 [(validate.rules).string = {min_len: 4, max_len: 20}];
+  // 角色编号
+  uint64 role_id = 6 [(validate.rules).uint64.gt = 0];
+}
+
+// 安全员用户新增/修改结构
+message OperatorUserUpsert {
+  // 用户姓名
+  string real_name = 1 [(validate.rules).string = {min_len: 1, max_len: 20}];
+  // 证件类型
+  User.CredentialType credential_type = 2 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 证件号码
+  string credential_number = 3 [(validate.rules).string.len = 18];
+  // 手机号
+  // 当非超级管理员修改信息时，不需要手机号
+  google.protobuf.StringValue mobile = 4 [(validate.rules).string = {ignore_empty: true}];
+  // 可选，驾驶证类型
+  User.LicenseType driving_license_type = 5 [(validate.rules).enum = {defined_only: true}];
+  // 可选，驾驶证发放时间，小于现在的70年内
+  google.protobuf.Timestamp driving_license_issued_at = 6 [(validate.rules).timestamp = {lt_now: true, within: {seconds: 2207520000}}];
+}
+
+// 普通用户新增/修改结构
+message NormalUserUpsert {
+  // 用户姓名
+  string real_name = 1 [(validate.rules).string = {min_len: 1, max_len: 20}];
+  // 证件类型
+  User.CredentialType credential_type = 2 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 证件号码
+  string credential_number = 3 [(validate.rules).string.len = 18];
+  // 手机号
+  // 当非超级管理员修改信息时，不需要手机号
+  google.protobuf.StringValue mobile = 4 [(validate.rules).string = {ignore_empty: true}];
+  // 可选，邮箱
+  google.protobuf.StringValue email = 5 [(validate.rules).string = {ignore_empty: true, email: true, max_len:64}];
+  // 可选，公司
+  google.protobuf.StringValue company = 6 [(validate.rules).string = {ignore_empty: true, min_len: 2, max_len: 255}];
+  // 可选，职位
+  google.protobuf.StringValue position = 7 [(validate.rules).string = {ignore_empty: true, min_len: 2, max_len: 255}];
+}
+
+// 短信发送数据结构
+message SendSMSInfo {
+   message SMSInfo {
+     // 需要发送短信的用户ID， 如果user_id为0， 则通过platform&tenant_id找到该租户该平台下的所有用户并发送此短信
+     uint64 user_id = 1 [(validate.rules).uint64.gte = 0];
+     // 需要发送短信对应的用户平台
+     common.Platform platform = 2 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+     // 需要发送短信对应的用户所属租户
+     uint64 tenant_id = 3 [(validate.rules).uint64.gt = 0];
+     // 发送的短信模版
+     string content_key = 4 [(validate.rules).string = {min_len: 1, max_len: 100}];
+     // 发送的短信内容（以参数形式传入）
+     repeated string msg_params = 5 [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 1, max_len: 100}}}];
+   }
+
+  repeated SMSInfo sms_info = 1 [(validate.rules).repeated = {items {message {required: true}}}];
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 用户通用信息
+message User {
+  // 用户登录信息状态
+  enum Status {
+    // 占位，不用
+    STATUS_UNKNOWN = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 已启用
+    STATUS_ENABLED = 1;
+    // 已停用
+    STATUS_DISABLED = 2;
+  }
+
+  // 性别
+  enum Gender {
+    // 占位，不用
+    GENDER_UNKNOWN = 0;
+    // 男性
+    GENDER_MALE = 1;
+    // 女性
+    GENDER_FEMALE = 2;
+  }
+
+  enum CredentialType {
+    // 占位，不用
+    CREDENTIAL_NONE = 0;
+    // 身份证
+    CREDENTIAL_IDCARD = 1;
+  }
+
+  // 驾照类型
+  enum LicenseType {
+    // 占位，不用
+    LICENSE_NONE = 0;
+    A1 = 1;
+    A2 = 2;
+    A3 = 3;
+    B1 = 4;
+    B2 = 5;
+    C1 = 6;
+    C2 = 7;
+    C3 = 8;
+    C4 = 9;
+    D = 10;
+    E = 11;
+    F = 12;
+    M = 13;
+    N = 14;
+    P = 15;
+  }
+
+  // 登录编号
+  uint64 login_id = 1;
+  // 用户编号
+  uint64 user_id = 2;
+  // 用户所在平台
+  common.Platform platform = 3;
+  // 用户姓名
+  string real_name = 4;
+  // 证件类型
+  int32 credential_type = 5;
+  // 证件号码
+  string credential_number = 6;
+  // 手机号
+  string mobile = 7;
+  // 性别
+  User.Gender gender = 8;
+  // 年龄
+  int32 age = 9;
+  // 账号名
+  google.protobuf.StringValue username = 10;
+  // 角色编号
+  uint64 role_id = 11;
+  // 角色名字
+  string role_name = 12;
+  // 驾驶证类型
+  User.LicenseType driving_license_type = 13;
+  // 驾驶证发放时间
+  google.protobuf.Timestamp driving_license_issued_at = 14;
+  // 驾龄
+  google.protobuf.Int32Value driving_years = 15;
+  // 邮箱
+  google.protobuf.StringValue email = 16;
+  // 公司
+  google.protobuf.StringValue company = 17;
+  // 职位
+  google.protobuf.StringValue position = 18;
+  // 用户状态
+  User.Status status = 19;
+  // 用户是否是租户默认管理员
+  bool is_tenant_admin = 21;
+  // 租户ID
+  uint64 tenant_id = 20;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 30;
+  // 创建人员
+  uint64 created_by = 31;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 32;
+  // 修改人员
+  uint64 updated_by = 33;
+}

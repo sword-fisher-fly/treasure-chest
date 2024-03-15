@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package sensetime.senseauto.robocore;
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/adaptor/senseauto/robosweeper";
+
+enum DeviceGear {
+  // 不更新
+  GEAR_UNCHANGED = 0;
+  // 关闭
+  GEAR_OFF = 1;
+  // 启动
+  GEAR_ON = 2;
+  // 低
+  GEAR_LOW = 3;
+  // 中
+  GEAR_MEDIUM = 4;
+  // 高
+  GEAR_HIGH = 5;
+}
+
+enum RoboMode {
+  MODE_UNKNOWN = 0;
+  // 正常模式(任务模式)
+  MODE_NORMAL = 1;
+  // 遥控模式
+  MODE_REMOTE_CTRL = 2;
+  // 待机模式
+  MODE_STANDBY = 3;
+}

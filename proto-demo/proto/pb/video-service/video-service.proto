@@ -1,0 +1,161 @@
+syntax = "proto3";
+package sensetime.beacon.app.video.v1;
+
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/video-service/v1";
+option java_package = "com.sensetime.iag.v2x.connect.video";
+option java_outer_classname = "VideoProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/video-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service VideoService {
+  // 获取推流的用户名密码
+  rpc GetPublisherAuth (GetPublisherAuthRequest) returns (GetPublisherAuthReply) {
+    option (google.api.http) = {
+      get: "/v1/publisher/auth"
+    };
+  }
+
+  // 重置推流的用户名密码
+  // 用户名密码重新随机生成
+  rpc ResetPublisherAuth (ResetPublisherAuthRequest) returns (ResetPublisherAuthReply) {
+    option (google.api.http) = {
+      put: "/v1/publisher/auth"
+    };
+  }
+
+  // 查询指定设备的视频流Topic的配置信息
+  rpc ListDeviceTopics (ListDeviceTopicsRequest) returns (ListDeviceTopicsReply) {
+    option (google.api.http) = {
+      get: "/v1/video/{device_id}/topics"
+    };
+  }
+
+  // 设置指定设备指定视频流的状态
+  rpc UpdateDeviceTopicStatus (UpdateDeviceTopicStatusRequest) returns (UpdateDeviceTopicStatusReply) {
+    option (google.api.http) = {
+      put: "/v1/video/{device_id}/topics/{topic_name}/policy",
+      body: "info"
+    };
+  }
+
+  // 提供定时任务调用的遍历接口，遍历所有 zookeeper 在 rtsp-worker 下的节点更新数据库或关闭推流
+  rpc CheckPublisher (CheckPublisherRequest) returns (CheckPublisherReply) {
+    option (google.api.http) = {
+      put: "/v1/video/check-publisher"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 获取推流的用户名密码请求结构
+message GetPublisherAuthRequest {}
+
+// 获取推流的用户名密码返回结构
+message GetPublisherAuthReply {
+  // 用户名
+  string username = 1;
+  // 密码
+  string password = 2;
+}
+
+// 重置推流的用户名密码请求结构
+message ResetPublisherAuthRequest {}
+
+// 重置推流的用户名密码返回结构
+message ResetPublisherAuthReply {}
+
+// 查询指定设备的视频流Topic的配置信息请求结构
+message ListDeviceTopicsRequest {
+  // 设备编号
+  uint64 device_id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 设备单个视频流 Topic 信息
+message TopicInfo {
+  // topic
+  string topic = 1 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 名称
+  string name = 2 [(validate.rules).string = {min_len: 1, max_len: 50}];
+  // 状态
+  Status status = 3 [(validate.rules).enum.defined_only = true];
+
+  // Topic 状态
+  enum Status {
+    // 未知状态
+    STATUS_UNKNOWN = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 一直推流
+    STATUS_PUSH_ALWAYS = 1;
+    // 按需推流
+    STATUS_PUSH_ONDEMAND = 2;
+    // 不推流
+    STATUS_PUSH_CLOSED = 3;
+  }
+}
+
+// 设备视频流topic配置列表
+message DeviceTopicConfig {
+  // Topic 信息
+  repeated TopicInfo topics = 1 [(validate.rules).repeated = {ignore_empty: true}];
+}
+
+// 查询指定设备的视频流Topic的配置信息返回结构
+message ListDeviceTopicsReply {
+  // Topic 信息
+  repeated TopicInfo topics = 1 [(validate.rules).repeated = {ignore_empty: true}];
+}
+
+// 设置指定设备指定视频流的状态请求结构
+message UpdateDeviceTopicStatusRequest {
+  // 设备编号
+  uint64 device_id = 1 [(validate.rules).uint64.gt = 0];
+  // topic 名称
+  string topic_name = 2 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[\\w-]+$"}];
+  // body 参数
+  Info info = 3 [(validate.rules).message.required = true];
+
+  // body 参数
+  message Info {
+    // topic 状态
+    TopicInfo.Status status = 3 [(validate.rules).enum.defined_only = true];
+  }
+}
+
+// 设置指定设备指定视频流的状态返回结构
+message UpdateDeviceTopicStatusReply {}
+
+// 定时检查正在推流的节点是否可以关闭推流的请求结构
+message CheckPublisherRequest {}
+
+// 定时检查正在推流的节点是否可以关闭推流的返回结构
+message CheckPublisherReply {}

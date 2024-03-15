@@ -1,0 +1,207 @@
+syntax = "proto3";
+package sensetime.beacon.app.simcase.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+import "simcase-business-service/tag.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/simcase-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/api/simcase-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service CaseService {
+  // 获取单个场景
+  rpc GetCase(GetCaseRequest) returns (GetCaseReply) {
+    option (google.api.http) = {
+      get: "/v1/cases/{id}"
+    };
+  }
+
+  // 获取场景列表
+  rpc ListCases(ListCasesRequest) returns (ListCasesReply) {
+    option (google.api.http) = {
+      get: "/v1/cases"
+    };
+  }
+
+  // 修改场景
+  rpc UpdateCase(UpdateCaseRequest) returns (UpdateCaseReply) {
+    option (google.api.http) = {
+      put: "/v1/cases/{id}"
+      body: "info"
+    };
+  }
+
+  // 获取场景类型列表
+  rpc ListCaseTypes(ListCaseTypesRequest) returns (ListCaseTypesReply) {
+    option (google.api.http) = {
+      get: "/v1/cases/types"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 请求和响应结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 获取单个场景请求结构
+message GetCaseRequest {
+  // 场景编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 获取单个场景返回结构
+message GetCaseReply {
+  // 场景信息
+   Case item = 1;
+}
+
+
+// 获取场景列表请求结构
+message ListCasesRequest {
+  // 选中状态枚举
+  enum SelectedStatus{
+    // 占位，不用
+    TYPE_UNKNOWN = 0;
+    // 选中状态
+    TYPE_SELECTED = 1;
+    // 未选中状态
+    TYPE_NOT_SELECTED = 2;
+  }
+
+  // 附加查询选项
+  message QueryOptions{
+    // 场景集编号
+    repeated uint64 case_group_ids = 1;
+    // 是否进行场景集选中状态的过滤，根据提供的场景集编号，只返回在/不在场景集范围内的场景实例列表
+    SelectedStatus group_filter = 2;
+  }
+
+  // 场景名称，模糊检索
+  string name = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 场景标签
+  repeated uint64 tag_ids = 2 [(validate.rules).repeated = {unique: true, ignore_empty: true}];
+  // 场景数据源/设备名称，模糊检索
+  string device_name = 3 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 任务名称，模糊检索
+  string task_name = 4 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 生成起始时间
+  google.protobuf.Timestamp generate_at_start = 5 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  // 生成终止时间
+  google.protobuf.Timestamp generate_at_end = 6 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  // 可选，查询选项
+  QueryOptions opts = 7;
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取场景列表返回结构
+message ListCasesReply {
+  // 场景信息列表
+  repeated Case items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 修改场景请求结构
+message UpdateCaseRequest {
+  // id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 修改内容
+  CaseUpdate info = 2 [(validate.rules).message.required = true];
+}
+
+// 修改场景返回结构
+message UpdateCaseReply {}
+
+// 获取场景类型列表请求结构
+message ListCaseTypesRequest {}
+
+// 获取场景类型列表返回结构
+message ListCaseTypesReply {
+  message CaseTypeInfo{
+    // id
+    uint64 id = 1;
+    // 场景编码，例如：LVD
+    string code = 2;
+    // 场景名，例如：前车减速
+    string name = 3;
+  }
+
+  // 场景类型列表
+  repeated CaseTypeInfo items = 1;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 场景修改结构
+message CaseUpdate {
+  // 场景描述
+  string description = 1 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  // 场景标签
+  repeated uint64 tag_ids = 2 [(validate.rules).repeated = {unique: true, ignore_empty: true}];
+}
+
+// 场景信息结构
+message Case {
+  // 场景ID
+  uint64 id = 1;
+  // 场景名称
+  string name = 2;
+  // 场景标签
+  repeated Tag tags = 3;
+  // 数据源/设备ID
+  uint64 device_id = 4;
+  // 数据源/设备名称
+  string device_name = 5;
+  // 任务ID
+  uint64 task_id = 6;
+  // 任务名
+  string task_name = 7;
+  // 场景视频存放地址
+  string oss_path = 8;
+  // 场景描述
+  string description = 9;
+  // 生成时间
+  google.protobuf.Timestamp generate_at = 10;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 11;
+  // 创建人员
+  uint64 created_by = 12;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 13;
+  // 修改人员
+  uint64 updated_by = 14;
+  // hmi包存储地址
+  string hmi_path = 15;
+}
+
+

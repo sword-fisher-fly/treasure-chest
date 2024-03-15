@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package sensetime.senseauto.robocore;
+import "adaptor/senseauto/robosweeper/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/adaptor/senseauto/robosweeper/v1";
+
+service SweeperCommand {
+  // 清扫指令
+  rpc SweepCommand(SweepCommandRequest) returns (CommandResponse) {}
+  // 远程控制指令
+  rpc RemoteControlCommand(RemoteControlRequest) returns (CommandResponse) {}
+  // 设置清扫模式
+  rpc SetSweeperMode(SweeperModeRequest) returns (CommandResponse) {}
+  // 选择发布图像的相机
+  rpc SelectCamera(SelectCameraRequest) returns (CommandResponse) {}
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 清扫指令请求(仅针对任务状态)
+// 单次下发
+message SweepCommandRequest {
+  // 主刷
+  DeviceGear main_brush = 1;
+  // 边刷
+  DeviceGear side_brush = 2;
+  // 喷水器
+  DeviceGear water_sprayer = 3;
+  // 振尘器
+  DeviceGear dust_shaker = 4;
+  // 吸尘器
+  DeviceGear vacuum_cleaner = 5;
+  // 挡板
+  DeviceGear tailgate = 6;
+}
+
+// 遥控指令请求
+// 仅下发单次按键信息，对频率无要求
+// 用户持续按键，暂定需500ms发送一次按键信息
+message RemoteControlRequest {
+  // 垂直操纵杆
+  // 数值范围[-1,1]，若是普通按键，1为上，-1为下
+  double vertical_lever = 1;
+  // 左右操纵杆
+  // 数值范围[-1,1]，左正右负 若是普通按键，1为左，-1为右
+  double horizontal_lever = 2;
+  // 最高速度 m/s (Deprecated 暂时弃用)
+  double max_speed_m_s = 3;
+  // 急停按钮
+  bool emergency_stop = 4;
+  // 巡航速度拨杆, 增加为正，减小为负，车端按车型适配默认加速/减速间隔，云端下发倍数
+  // 例如车端默认数值为0.2m/s；下发指令为+2，车端会增加0.4m/s；下发指令为-0.5，车端会减少0.1m/s
+  double cruise_speed_lever = 5;
+}
+
+// 模式指令请求
+// 在遥控模式，需要以1Hz下发模式设置指令，若连续10秒未接到遥控模式指令，则回到待机模式
+// 其他工作模式无需连续下发
+message SweeperModeRequest {
+  // 清扫车模式
+  RoboMode sweeper_mode = 1;
+}
+
+message SelectCameraRequest {
+  uint64 camera_id = 1;
+}
+
+message CommandResponse {
+  // 时间戳
+  uint64 time_ns = 1;
+  // 成功/失败
+  bool result = 2;
+  // 详情
+  string detail = 3;
+}

@@ -1,0 +1,8 @@
+# clang-format version 13.0.0
+---
+Language: Proto
+BasedOnStyle: Google
+IndentWidth: 2
+ColumnLimit: 0
+AlignConsecutiveAssignments: AcrossEmptyLinesAndComments
+# AlignConsecutiveDeclarations: AcrossEmptyLinesAndComments

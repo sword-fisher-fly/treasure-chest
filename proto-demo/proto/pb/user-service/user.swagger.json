@@ -1,0 +1,1265 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "user-service/user.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "UserService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/user-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/users": {
+      "get": {
+        "summary": "获取用户信息列表\n该接口返回的是已脱敏的用户信息",
+        "operationId": "UserService_ListUsers",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListUsersReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "platform",
+            "description": "用户所在平台.\n\n - PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_TENANT: 超级租户",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "PLATFORM_NONE",
+              "PLATFORM_ADMIN",
+              "PLATFORM_OPERATOR",
+              "PLATFORM_USER",
+              "PLATFORM_SWEEPER",
+              "PLATFORM_GENERAL_MONITOR",
+              "PLATFORM_VEHICLE_MONITOR",
+              "PLATFORM_DEVICE_OPERATIONS",
+              "PLATFORM_BUSINESS_OPERATIONS",
+              "PLATFORM_V2X_MONITOR",
+              "PLATFORM_EVENT_PUSH",
+              "PLATFORM_V2X_DEVICE",
+              "PLATFORM_V2X_DATA_MANAGER",
+              "PLATFORM_SIMCASE_BUSINESS",
+              "PLATFORM_V2X_AUTH",
+              "PLATFORM_TENANT"
+            ],
+            "default": "PLATFORM_NONE"
+          },
+          {
+            "name": "mobile",
+            "description": "可选，手机号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "real_name",
+            "description": "可选，用户姓名.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "username",
+            "description": "可选，账号名.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "role_ids",
+            "description": "可选，角色编号列表.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "exclude_ids",
+            "description": "可选，筛去不查的login_id列表.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "tenant_id",
+            "description": "可选，用户租户ID.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "UserService"
+        ]
+      },
+      "post": {
+        "summary": "生成新的用户信息",
+        "operationId": "UserService_NewUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewUserReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "用户信息新增结构",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UserUpsert"
+            }
+          },
+          {
+            "name": "platform",
+            "description": "用户所在平台.\n\n - PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_TENANT: 超级租户",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "PLATFORM_NONE",
+              "PLATFORM_ADMIN",
+              "PLATFORM_OPERATOR",
+              "PLATFORM_USER",
+              "PLATFORM_SWEEPER",
+              "PLATFORM_GENERAL_MONITOR",
+              "PLATFORM_VEHICLE_MONITOR",
+              "PLATFORM_DEVICE_OPERATIONS",
+              "PLATFORM_BUSINESS_OPERATIONS",
+              "PLATFORM_V2X_MONITOR",
+              "PLATFORM_EVENT_PUSH",
+              "PLATFORM_V2X_DEVICE",
+              "PLATFORM_V2X_DATA_MANAGER",
+              "PLATFORM_SIMCASE_BUSINESS",
+              "PLATFORM_V2X_AUTH",
+              "PLATFORM_TENANT"
+            ],
+            "default": "PLATFORM_NONE"
+          }
+        ],
+        "tags": [
+          "UserService"
+        ]
+      }
+    },
+    "/v1/users/send-sms": {
+      "post": {
+        "summary": "批量短信发送",
+        "operationId": "UserService_SendSMS",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1SendSMSReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1SendSMSInfo"
+            }
+          }
+        ],
+        "tags": [
+          "UserService"
+        ]
+      }
+    },
+    "/v1/users/{login_id}": {
+      "get": {
+        "summary": "获取单个用户信息\n该接口返回的是已脱敏的用户信息",
+        "operationId": "UserService_GetUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetUserReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "login_id",
+            "description": "登录编号，如果为0，则获取token所对应的用户信息",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "platform",
+            "description": "用户所在平台.\n\n - PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_TENANT: 超级租户",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "PLATFORM_NONE",
+              "PLATFORM_ADMIN",
+              "PLATFORM_OPERATOR",
+              "PLATFORM_USER",
+              "PLATFORM_SWEEPER",
+              "PLATFORM_GENERAL_MONITOR",
+              "PLATFORM_VEHICLE_MONITOR",
+              "PLATFORM_DEVICE_OPERATIONS",
+              "PLATFORM_BUSINESS_OPERATIONS",
+              "PLATFORM_V2X_MONITOR",
+              "PLATFORM_EVENT_PUSH",
+              "PLATFORM_V2X_DEVICE",
+              "PLATFORM_V2X_DATA_MANAGER",
+              "PLATFORM_SIMCASE_BUSINESS",
+              "PLATFORM_V2X_AUTH",
+              "PLATFORM_TENANT"
+            ],
+            "default": "PLATFORM_NONE"
+          },
+          {
+            "name": "tenant_id",
+            "description": "可选，用户租户ID.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "UserService"
+        ]
+      },
+      "delete": {
+        "summary": "删除用户账号",
+        "operationId": "UserService_DeleteUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteUserReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "login_id",
+            "description": "登录编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "platform",
+            "description": "用户所在平台.\n\n - PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_TENANT: 超级租户",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "PLATFORM_NONE",
+              "PLATFORM_ADMIN",
+              "PLATFORM_OPERATOR",
+              "PLATFORM_USER",
+              "PLATFORM_SWEEPER",
+              "PLATFORM_GENERAL_MONITOR",
+              "PLATFORM_VEHICLE_MONITOR",
+              "PLATFORM_DEVICE_OPERATIONS",
+              "PLATFORM_BUSINESS_OPERATIONS",
+              "PLATFORM_V2X_MONITOR",
+              "PLATFORM_EVENT_PUSH",
+              "PLATFORM_V2X_DEVICE",
+              "PLATFORM_V2X_DATA_MANAGER",
+              "PLATFORM_SIMCASE_BUSINESS",
+              "PLATFORM_V2X_AUTH",
+              "PLATFORM_TENANT"
+            ],
+            "default": "PLATFORM_NONE"
+          }
+        ],
+        "tags": [
+          "UserService"
+        ]
+      },
+      "post": {
+        "summary": "获取单个用户非脱敏信息",
+        "operationId": "UserService_GetSensitiveUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetSensitiveUserReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "login_id",
+            "description": "登录编号，如果为0，则获取token所对应的用户信息",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "密码登录信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1GetSensitiveUserRequestInfo"
+            }
+          },
+          {
+            "name": "platform",
+            "description": "用户所在平台.\n\n - PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_TENANT: 超级租户",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "PLATFORM_NONE",
+              "PLATFORM_ADMIN",
+              "PLATFORM_OPERATOR",
+              "PLATFORM_USER",
+              "PLATFORM_SWEEPER",
+              "PLATFORM_GENERAL_MONITOR",
+              "PLATFORM_VEHICLE_MONITOR",
+              "PLATFORM_DEVICE_OPERATIONS",
+              "PLATFORM_BUSINESS_OPERATIONS",
+              "PLATFORM_V2X_MONITOR",
+              "PLATFORM_EVENT_PUSH",
+              "PLATFORM_V2X_DEVICE",
+              "PLATFORM_V2X_DATA_MANAGER",
+              "PLATFORM_SIMCASE_BUSINESS",
+              "PLATFORM_V2X_AUTH",
+              "PLATFORM_TENANT"
+            ],
+            "default": "PLATFORM_NONE"
+          }
+        ],
+        "tags": [
+          "UserService"
+        ]
+      },
+      "put": {
+        "summary": "修改用户信息",
+        "operationId": "UserService_UpdateUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateUserReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "login_id",
+            "description": "登录编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "用户信息修改结构",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UserUpsert"
+            }
+          },
+          {
+            "name": "platform",
+            "description": "用户所在平台.\n\n - PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_TENANT: 超级租户",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "PLATFORM_NONE",
+              "PLATFORM_ADMIN",
+              "PLATFORM_OPERATOR",
+              "PLATFORM_USER",
+              "PLATFORM_SWEEPER",
+              "PLATFORM_GENERAL_MONITOR",
+              "PLATFORM_VEHICLE_MONITOR",
+              "PLATFORM_DEVICE_OPERATIONS",
+              "PLATFORM_BUSINESS_OPERATIONS",
+              "PLATFORM_V2X_MONITOR",
+              "PLATFORM_EVENT_PUSH",
+              "PLATFORM_V2X_DEVICE",
+              "PLATFORM_V2X_DATA_MANAGER",
+              "PLATFORM_SIMCASE_BUSINESS",
+              "PLATFORM_V2X_AUTH",
+              "PLATFORM_TENANT"
+            ],
+            "default": "PLATFORM_NONE"
+          }
+        ],
+        "tags": [
+          "UserService"
+        ]
+      }
+    },
+    "/v1/users/{login_id}/disable": {
+      "put": {
+        "summary": "停用用户账号",
+        "operationId": "UserService_DisableUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DisableUserReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "login_id",
+            "description": "登录编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "空信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1DisableUserRequestInfo"
+            }
+          },
+          {
+            "name": "platform",
+            "description": "用户所在平台.\n\n - PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_TENANT: 超级租户",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "PLATFORM_NONE",
+              "PLATFORM_ADMIN",
+              "PLATFORM_OPERATOR",
+              "PLATFORM_USER",
+              "PLATFORM_SWEEPER",
+              "PLATFORM_GENERAL_MONITOR",
+              "PLATFORM_VEHICLE_MONITOR",
+              "PLATFORM_DEVICE_OPERATIONS",
+              "PLATFORM_BUSINESS_OPERATIONS",
+              "PLATFORM_V2X_MONITOR",
+              "PLATFORM_EVENT_PUSH",
+              "PLATFORM_V2X_DEVICE",
+              "PLATFORM_V2X_DATA_MANAGER",
+              "PLATFORM_SIMCASE_BUSINESS",
+              "PLATFORM_V2X_AUTH",
+              "PLATFORM_TENANT"
+            ],
+            "default": "PLATFORM_NONE"
+          }
+        ],
+        "tags": [
+          "UserService"
+        ]
+      }
+    },
+    "/v1/users/{login_id}/enable": {
+      "put": {
+        "summary": "启用用户账号",
+        "operationId": "UserService_EnableUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1EnableUserReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "login_id",
+            "description": "登录编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "空信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1EnableUserRequestInfo"
+            }
+          },
+          {
+            "name": "platform",
+            "description": "用户所在平台.\n\n - PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_TENANT: 超级租户",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "PLATFORM_NONE",
+              "PLATFORM_ADMIN",
+              "PLATFORM_OPERATOR",
+              "PLATFORM_USER",
+              "PLATFORM_SWEEPER",
+              "PLATFORM_GENERAL_MONITOR",
+              "PLATFORM_VEHICLE_MONITOR",
+              "PLATFORM_DEVICE_OPERATIONS",
+              "PLATFORM_BUSINESS_OPERATIONS",
+              "PLATFORM_V2X_MONITOR",
+              "PLATFORM_EVENT_PUSH",
+              "PLATFORM_V2X_DEVICE",
+              "PLATFORM_V2X_DATA_MANAGER",
+              "PLATFORM_SIMCASE_BUSINESS",
+              "PLATFORM_V2X_AUTH",
+              "PLATFORM_TENANT"
+            ],
+            "default": "PLATFORM_NONE"
+          }
+        ],
+        "tags": [
+          "UserService"
+        ]
+      }
+    },
+    "/v1/users/{login_id}/is-completion": {
+      "get": {
+        "summary": "检查用户信息是否完整（必填项都有值）",
+        "operationId": "UserService_IsCompletion",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1IsCompletionReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "login_id",
+            "description": "登录编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "platform",
+            "description": "用户所在平台.\n\n - PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_TENANT: 超级租户",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "PLATFORM_NONE",
+              "PLATFORM_ADMIN",
+              "PLATFORM_OPERATOR",
+              "PLATFORM_USER",
+              "PLATFORM_SWEEPER",
+              "PLATFORM_GENERAL_MONITOR",
+              "PLATFORM_VEHICLE_MONITOR",
+              "PLATFORM_DEVICE_OPERATIONS",
+              "PLATFORM_BUSINESS_OPERATIONS",
+              "PLATFORM_V2X_MONITOR",
+              "PLATFORM_EVENT_PUSH",
+              "PLATFORM_V2X_DEVICE",
+              "PLATFORM_V2X_DATA_MANAGER",
+              "PLATFORM_SIMCASE_BUSINESS",
+              "PLATFORM_V2X_AUTH",
+              "PLATFORM_TENANT"
+            ],
+            "default": "PLATFORM_NONE"
+          }
+        ],
+        "tags": [
+          "UserService"
+        ]
+      }
+    },
+    "/v1/users/{login_id}/password": {
+      "put": {
+        "summary": "修改密码",
+        "operationId": "UserService_UpdatePassword",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdatePasswordReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "login_id",
+            "description": "登录信息编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "修改密码结构",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UpdatePasswordRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "UserService"
+        ]
+      }
+    },
+    "/v1/users/{login_id}/password/reset/captcha": {
+      "post": {
+        "summary": "重置密码-图形验证码",
+        "operationId": "UserService_VerifyResetPasswordByCaptcha",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1VerifyResetPasswordByCaptchaReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "login_id",
+            "description": "用户编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "图形验证码信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1VerifyResetPasswordByCaptchaRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "UserService"
+        ]
+      }
+    },
+    "/v1/users/{login_id}/password/reset/prepare": {
+      "post": {
+        "summary": "重置密码-预处理\n如果返回的`capthca_pic`中有值，就表示需要进行图形验证码验证；如果为空，就表示不需要图形验证码验证。",
+        "operationId": "UserService_PrepareResetPassword",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PrepareResetPasswordReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "login_id",
+            "description": "用户编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "空信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1PrepareResetPasswordRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "UserService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "SendSMSInfoSMSInfo": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "需要发送短信的用户ID， 如果user_id为0， 则通过platform\u0026tenant_id找到该租户该平台下的所有用户并发送此短信"
+        },
+        "platform": {
+          "$ref": "#/definitions/commonPlatform",
+          "title": "需要发送短信对应的用户平台"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "需要发送短信对应的用户所属租户"
+        },
+        "content_key": {
+          "type": "string",
+          "title": "发送的短信模版"
+        },
+        "msg_params": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "发送的短信内容（以参数形式传入）"
+        }
+      }
+    },
+    "UserCredentialType": {
+      "type": "string",
+      "enum": [
+        "CREDENTIAL_NONE",
+        "CREDENTIAL_IDCARD"
+      ],
+      "default": "CREDENTIAL_NONE",
+      "title": "- CREDENTIAL_NONE: 占位，不用\n - CREDENTIAL_IDCARD: 身份证"
+    },
+    "UserGender": {
+      "type": "string",
+      "enum": [
+        "GENDER_UNKNOWN",
+        "GENDER_MALE",
+        "GENDER_FEMALE"
+      ],
+      "default": "GENDER_UNKNOWN",
+      "description": "- GENDER_UNKNOWN: 占位，不用\n - GENDER_MALE: 男性\n - GENDER_FEMALE: 女性",
+      "title": "性别"
+    },
+    "UserLicenseType": {
+      "type": "string",
+      "enum": [
+        "LICENSE_NONE",
+        "A1",
+        "A2",
+        "A3",
+        "B1",
+        "B2",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "D",
+        "E",
+        "F",
+        "M",
+        "N",
+        "P"
+      ],
+      "default": "LICENSE_NONE",
+      "description": "- LICENSE_NONE: 占位，不用",
+      "title": "驾照类型"
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "commonPlatform": {
+      "type": "string",
+      "enum": [
+        "PLATFORM_NONE",
+        "PLATFORM_ADMIN",
+        "PLATFORM_OPERATOR",
+        "PLATFORM_USER",
+        "PLATFORM_SWEEPER",
+        "PLATFORM_GENERAL_MONITOR",
+        "PLATFORM_VEHICLE_MONITOR",
+        "PLATFORM_DEVICE_OPERATIONS",
+        "PLATFORM_BUSINESS_OPERATIONS",
+        "PLATFORM_V2X_MONITOR",
+        "PLATFORM_EVENT_PUSH",
+        "PLATFORM_V2X_DEVICE",
+        "PLATFORM_V2X_DATA_MANAGER",
+        "PLATFORM_SIMCASE_BUSINESS",
+        "PLATFORM_V2X_AUTH",
+        "PLATFORM_TENANT"
+      ],
+      "default": "PLATFORM_NONE",
+      "title": "- PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_TENANT: 超级租户"
+    },
+    "v1AdminUserUpsert": {
+      "type": "object",
+      "properties": {
+        "real_name": {
+          "type": "string",
+          "title": "用户姓名"
+        },
+        "credential_type": {
+          "$ref": "#/definitions/UserCredentialType",
+          "title": "证件类型"
+        },
+        "credential_number": {
+          "type": "string",
+          "title": "证件号码"
+        },
+        "mobile": {
+          "type": "string",
+          "title": "手机号\n当非超级管理员修改信息时，不需要手机号"
+        },
+        "email": {
+          "type": "string",
+          "title": "可选，邮箱"
+        },
+        "username": {
+          "type": "string",
+          "title": "账号名"
+        },
+        "role_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "角色编号"
+        }
+      },
+      "title": "管理员用户新增/修改结构"
+    },
+    "v1DeleteUserReply": {
+      "type": "object",
+      "title": "删除用户账号返回结构"
+    },
+    "v1DisableUserReply": {
+      "type": "object",
+      "title": "停用用户账号返回结构"
+    },
+    "v1DisableUserRequestInfo": {
+      "type": "object"
+    },
+    "v1EnableUserReply": {
+      "type": "object",
+      "title": "启用用户账号返回结构"
+    },
+    "v1EnableUserRequestInfo": {
+      "type": "object"
+    },
+    "v1GetSensitiveUserReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1User",
+          "title": "用户信息，根据platform来决定返回的值"
+        }
+      },
+      "title": "获取单个用户非脱敏信息返回结构"
+    },
+    "v1GetSensitiveUserRequestInfo": {
+      "type": "object",
+      "properties": {
+        "password": {
+          "type": "string",
+          "title": "密码"
+        }
+      },
+      "title": "密码登录信息"
+    },
+    "v1GetUserReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1User",
+          "title": "用户信息，根据platform来决定返回的值"
+        }
+      },
+      "title": "获取单个用户信息返回结构"
+    },
+    "v1IsCompletionReply": {
+      "type": "object",
+      "properties": {
+        "is_completion": {
+          "type": "boolean"
+        }
+      }
+    },
+    "v1ListUsersReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1User"
+          },
+          "title": "用户信息，根据platform来决定返回的值"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "获取用户信息列表返回结构"
+    },
+    "v1NewUserReply": {
+      "type": "object",
+      "properties": {
+        "login_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "登录编号"
+        }
+      },
+      "title": "新增用户信息返回结构"
+    },
+    "v1NormalUserUpsert": {
+      "type": "object",
+      "properties": {
+        "real_name": {
+          "type": "string",
+          "title": "用户姓名"
+        },
+        "credential_type": {
+          "$ref": "#/definitions/UserCredentialType",
+          "title": "证件类型"
+        },
+        "credential_number": {
+          "type": "string",
+          "title": "证件号码"
+        },
+        "mobile": {
+          "type": "string",
+          "title": "手机号\n当非超级管理员修改信息时，不需要手机号"
+        },
+        "email": {
+          "type": "string",
+          "title": "可选，邮箱"
+        },
+        "company": {
+          "type": "string",
+          "title": "可选，公司"
+        },
+        "position": {
+          "type": "string",
+          "title": "可选，职位"
+        }
+      },
+      "title": "普通用户新增/修改结构"
+    },
+    "v1OperatorUserUpsert": {
+      "type": "object",
+      "properties": {
+        "real_name": {
+          "type": "string",
+          "title": "用户姓名"
+        },
+        "credential_type": {
+          "$ref": "#/definitions/UserCredentialType",
+          "title": "证件类型"
+        },
+        "credential_number": {
+          "type": "string",
+          "title": "证件号码"
+        },
+        "mobile": {
+          "type": "string",
+          "title": "手机号\n当非超级管理员修改信息时，不需要手机号"
+        },
+        "driving_license_type": {
+          "$ref": "#/definitions/UserLicenseType",
+          "title": "可选，驾驶证类型"
+        },
+        "driving_license_issued_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "可选，驾驶证发放时间，小于现在的70年内"
+        }
+      },
+      "title": "安全员用户新增/修改结构"
+    },
+    "v1PrepareResetPasswordReply": {
+      "type": "object",
+      "properties": {
+        "captcha_pic": {
+          "type": "string",
+          "title": "图形验证码base64字符串"
+        }
+      },
+      "title": "重置密码-预处理 返回结构"
+    },
+    "v1PrepareResetPasswordRequestInfo": {
+      "type": "object"
+    },
+    "v1SendSMSInfo": {
+      "type": "object",
+      "properties": {
+        "sms_info": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SendSMSInfoSMSInfo"
+          }
+        }
+      },
+      "title": "短信发送数据结构"
+    },
+    "v1SendSMSReply": {
+      "type": "object"
+    },
+    "v1UpdatePasswordReply": {
+      "type": "object",
+      "title": "修改密码返回结构"
+    },
+    "v1UpdatePasswordRequestInfo": {
+      "type": "object",
+      "properties": {
+        "old_password": {
+          "type": "string",
+          "title": "旧密码"
+        },
+        "new_password": {
+          "type": "string",
+          "title": "新密码"
+        }
+      }
+    },
+    "v1UpdateUserReply": {
+      "type": "object",
+      "title": "修改用户信息返回结构"
+    },
+    "v1User": {
+      "type": "object",
+      "properties": {
+        "login_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "登录编号"
+        },
+        "user_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "用户编号"
+        },
+        "platform": {
+          "$ref": "#/definitions/commonPlatform",
+          "title": "用户所在平台"
+        },
+        "real_name": {
+          "type": "string",
+          "title": "用户姓名"
+        },
+        "credential_type": {
+          "type": "integer",
+          "format": "int32",
+          "title": "证件类型"
+        },
+        "credential_number": {
+          "type": "string",
+          "title": "证件号码"
+        },
+        "mobile": {
+          "type": "string",
+          "title": "手机号"
+        },
+        "gender": {
+          "$ref": "#/definitions/UserGender",
+          "title": "性别"
+        },
+        "age": {
+          "type": "integer",
+          "format": "int32",
+          "title": "年龄"
+        },
+        "username": {
+          "type": "string",
+          "title": "账号名"
+        },
+        "role_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "角色编号"
+        },
+        "role_name": {
+          "type": "string",
+          "title": "角色名字"
+        },
+        "driving_license_type": {
+          "$ref": "#/definitions/UserLicenseType",
+          "title": "驾驶证类型"
+        },
+        "driving_license_issued_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "驾驶证发放时间"
+        },
+        "driving_years": {
+          "type": "integer",
+          "format": "int32",
+          "title": "驾龄"
+        },
+        "email": {
+          "type": "string",
+          "title": "邮箱"
+        },
+        "company": {
+          "type": "string",
+          "title": "公司"
+        },
+        "position": {
+          "type": "string",
+          "title": "职位"
+        },
+        "status": {
+          "$ref": "#/definitions/v1UserStatus",
+          "title": "用户状态"
+        },
+        "is_tenant_admin": {
+          "type": "boolean",
+          "title": "用户是否是租户默认管理员"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        }
+      },
+      "title": "用户通用信息"
+    },
+    "v1UserStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_DELETED",
+        "STATUS_ENABLED",
+        "STATUS_DISABLED"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_UNKNOWN: 占位，不用\n - STATUS_DELETED: 已删除\n - STATUS_ENABLED: 已启用\n - STATUS_DISABLED: 已停用",
+      "title": "用户登录信息状态"
+    },
+    "v1UserUpsert": {
+      "type": "object",
+      "properties": {
+        "admin_user": {
+          "$ref": "#/definitions/v1AdminUserUpsert"
+        },
+        "operator_user": {
+          "$ref": "#/definitions/v1OperatorUserUpsert"
+        },
+        "normal_user": {
+          "$ref": "#/definitions/v1NormalUserUpsert"
+        }
+      },
+      "title": "用户新增/修改结构"
+    },
+    "v1VerifyResetPasswordByCaptchaReply": {
+      "type": "object",
+      "title": "重置密码-图形验证码 返回结构"
+    },
+    "v1VerifyResetPasswordByCaptchaRequestInfo": {
+      "type": "object",
+      "properties": {
+        "captcha_code": {
+          "type": "string",
+          "title": "图形验证码"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

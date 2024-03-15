@@ -1,0 +1,146 @@
+syntax = "proto3";
+
+package sensetime.beacon.app.sim;
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/sim/v1";
+
+// 路口信号灯和交通数据
+message SpatProto {
+
+  enum FrameType {
+
+    UNKNOWN = 0;
+    /**
+    RSI（Roadside Infrastructure）：路侧基础设施。
+    指在道路旁边设置的设施，如交通信号灯、路灯、道路标志、监控摄像头等，用于提供交通信息和服务。
+     */
+    RSI_TYPE = 1;
+
+    /**
+    MAP（Map Awareness Message）：地图感知消息。
+    MAP消息用于广播和交换关于道路拓扑结构、车道配置、交通规则等信息，以帮助车辆和交通管理系统进行精确定位和路径规划。
+     */
+    MAP_TYPE = 2;
+
+    /**
+    SPAT（Signal Phase and Timing）：信号相位和时间信息。
+    SPAT消息用于广播和交换交通信号灯的相位和时间信息，以帮助车辆进行智能的交通信号控制和优化。
+     */
+    SPAT_TYPE = 3;
+
+    /**
+    BSM（Basic Safety Message）：基本安全消息。
+    BSM消息包含车辆的基本安全信息，如位置、速度、加速度等，用于实现车辆间的协同和安全性能。
+     */
+    BSM_TYPE = 4;
+
+    /**
+    RSM（Road Safety Message）：道路安全消息。
+    RSM消息用于广播和交换与道路安全相关的信息，如交通事故、道路条件、交通流量等，以提供车辆驾驶决策的支持和警示。
+     */
+    RSM_TYPE = 5;
+  }
+
+  message TimeChangeDetailsProto {
+
+    message UTCTiming {
+      double startUTCTime = 1;     // 开始UTC时间
+      double minEndUTCTime = 2;    // 可选的最小结束UTC时间
+      double maxEndUTCTime = 3;    // 可选的最大结束UTC时间
+      double likelyEndUTCTime = 4; // 可能的结束UTC时间
+      double timeConfidence = 5;   // 可选的时间置信度
+      double nextStartUTCTime = 6; // 可选的下一个开始UTC时间
+      double nextEndUTCTime = 7;   // 可选的下一个结束UTC时间
+    }
+
+    message TimeCountingDown {
+      double startTime = 1;      // 开始时间
+      double minEndTime = 2;     // 开始时间
+      double maxEndTime = 3;     // 开始时间
+      double likelyEndTime = 4;  // 预计结束时间
+      double timeConfidence = 5; // 预计结束时间
+      double nextStartTime = 6;  // 预计结束时间
+      double nextDuration = 7;   // 下一时段持续时间
+    }
+
+    // 时间变化细节
+    enum TimeChangeDetails_PR {
+      PR_NOTHING = 0;
+      PR_COUNTING = 1;
+      PR_UTCTIMING = 3;
+      // 可能会有其他扩展
+    }
+
+    TimeChangeDetails_PR present = 1; // 当前存在的字段
+
+    oneof choice {
+      TimeCountingDown counting = 2; // 倒计时
+      UTCTiming utcTiming = 3;       // UTC 时间
+    }
+  }
+
+  message PhaseState {
+    // 交通相位的状态信息
+
+    string light = 1;                  // 信号灯颜色
+    TimeChangeDetailsProto timing = 2; // 时间信息
+  }
+
+  message Phase {
+    // 交通相位信息
+
+    uint32 id = 1;                       // 相位ID
+    repeated PhaseState phaseStates = 2; // 相位状态列表
+  }
+
+  message IntersectionId {
+    // 路口ID信息
+
+    uint32 region = 1; // 区域ID
+    uint32 id = 2;     // 路口ID
+  }
+
+  // 参考《CSAE 53-2020 合作式智能运输系统
+  // 车用通信系统应用层及应用数据交互标准（第一阶段）.pdf》 6.2.4.28
+  // DE_IntersectionStatusObject
+  message IntersectionStatus {
+    bool manualControlIsEnabled =
+        1; // 手动控制是否启用。在此模式下，某些信号间隔可以由人工提前终止。
+    bool stopTimeIsActivated =
+        2; // 是否激活了停止时间。在此模式下，所有的计数/计时已经停止。
+    bool failureFlash =
+        3; // 失败闪烁。用于任何检测到的硬件故障，如冲突监视器以及警察闪烁。
+    bool preemptIsActive = 4; // 预先活动。用于描述一些额外的状态。
+    bool signalPriorityIsActive =
+        5; // 信号优先级是否启动。用于描述一些额外的状态。
+    bool fixedTimeOperation =
+        6; // 是否进行固定时间操作。信号的调度仅基于时间（即，状态可以计算）。
+    bool trafficDependentOperation =
+        7; // 是否进行交通依赖操作。操作基于不同级别的交通参数（请求，间隙持续时间或更复杂的参数）。
+    bool standbyOperation =
+        8; // 是否在待机操作。控制器：部分关闭或部分琥珀色闪烁。
+    bool failureMode = 9; // 是否在故障模式。控制器在操作中存在问题或故障。
+    bool off = 10;                    // 控制器是否关闭。
+    bool recentMAPmessageUpdate = 11; // 是否最近更新了MAP消息。内容发生了改变。
+    bool recentChangeInMAPassignedLanesIDsUsed =
+        12; // MAP中使用的分配车道ID是否最近改变（车道变更）。
+    bool noValidMAPisAvailableAtThisTime =
+        13; // 当前是否没有有效的MAP可用（和各种车道索引）。
+    bool noValidSPATisAvailableAtThisTime = 14; // SPAT系统当前是否无法工作。
+    bool reserved14 = 15;                       // 保留，应为false。
+    bool reserved15 = 16;                       // 保留，应为false。
+  };
+
+  message Intersection {
+    // 路口信息
+    IntersectionId intersectionId = 1; // 路口ID
+    IntersectionStatus status = 2; // 状态信息（按标志位方式存储二进制数据）
+    uint32 moy = 3;                // 平均通行时间
+    uint64 timeStamp = 4;      // 时间戳
+    repeated Phase phases = 5; // 相位列表
+  }
+
+  FrameType frameType = 1;                 // 消息类型字段
+  uint32 msgCnt = 2;                       // 消息计数
+  uint64 timeStamp = 3;                    // 时间戳
+  repeated Intersection intersections = 4; // 路口列表
+}

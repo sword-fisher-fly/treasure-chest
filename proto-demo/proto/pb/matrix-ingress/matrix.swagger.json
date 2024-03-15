@@ -1,0 +1,118 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "matrix-ingress/matrix.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "MatrixIngress"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/matrix-ingress",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/matrix/video-url": {
+      "get": {
+        "summary": "查询Matrix视频完整链接",
+        "operationId": "MatrixIngress_GetMatrixVideoURL",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetMatrixVideoURLReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "symphony_id",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "url",
+            "description": "需要调用的matrix URL.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "MatrixIngress"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1GetMatrixVideoURLReply": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "title": "MATRIX接口调用URL"
+        },
+        "token": {
+          "type": "string",
+          "title": "MATRIX接口调用token"
+        }
+      },
+      "title": "查询MATRIX 完整URL及token信息返回结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

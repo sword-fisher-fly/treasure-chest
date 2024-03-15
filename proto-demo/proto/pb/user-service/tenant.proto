@@ -1,0 +1,353 @@
+syntax = "proto3";
+package sensetime.beacon.app.user.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+import "user-service/user.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/user-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/user-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service TenantService {
+  // 获取单个租户
+  // 该接口返回的是已脱敏的租户信息
+  rpc GetTenant(GetTenantRequest) returns (GetTenantReply) {
+    option (google.api.http) = {
+      get: "/v1/tenants/{id}"
+    };
+  }
+
+  // 获取单个租户非脱敏信息
+  rpc GetSensitiveTenant(GetSensitiveTenantRequest) returns (GetSensitiveTenantReply) {
+    option (google.api.http) = {
+      post: "/v1/tenants/{id}"
+      body: "info"
+    };
+  }
+
+  // 获取租户列表
+  // 该接口返回的是已脱敏的租户信息
+  rpc ListTenants(ListTenantsRequest) returns (ListTenantsReply) {
+    option (google.api.http) = {
+      get: "/v1/tenants"
+    };
+  }
+
+  // 新增租户
+  rpc NewTenant(NewTenantRequest) returns (NewTenantReply) {
+    option (google.api.http) = {
+      post: "/v1/tenants"
+      body: "info"
+    };
+  }
+
+  // 修改租户
+  rpc UpdateTenant(UpdateTenantRequest) returns (UpdateTenantReply) {
+    option (google.api.http) = {
+      put: "/v1/tenants/{id}"
+      body: "info"
+    };
+  }
+
+  // 定时修改租户状态信息
+  rpc CheckTenantStatus(CheckTenantStatusRequest) returns (CheckTenantStatusReply) {
+    option (google.api.http) = {
+      put: "/v1/tenants/status"
+    };
+  }
+
+  // 查看租户历史变更记录
+  rpc ListTenantEvents(ListTenantEventsRequest) returns (ListTenantEventsReply) {
+    option (google.api.http) = {
+      get: "/v1/tenants/{id}/events"
+    };
+  }
+}
+
+// 获取单个租户请求结构
+message GetTenantRequest {
+  // 租户编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 获取单个租户返回结构
+message GetTenantReply {
+  // 租户信息
+   Tenant item = 1;
+}
+
+// 获取单个租户非脱敏信息请求结构
+message GetSensitiveTenantRequest {
+  // 密码登录信息
+  message Info {
+    // 密码
+    string password = 1 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  }
+
+  // 租户编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 密码登录信息
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 获取单个租户非脱敏信息返回结构
+message GetSensitiveTenantReply {
+  // 租户信息
+  Tenant item = 1;
+}
+
+
+// 获取租户列表请求结构
+message ListTenantsRequest {
+  // 租户状态enum = {defined_only: true}];
+  repeated Tenant.Status status = 1 [(validate.rules).repeated = {unique: true, ignore_empty: true, items: {enum: {defined_only: true}}}];
+  // 查看的租户列表ID
+  repeated uint64 ids = 2 [(validate.rules).repeated = {min_items: 0, items {uint64 {gt: 0}}}];
+  // 可选，租户类型
+  repeated Tenant.Type type = 3 [(validate.rules).repeated = {unique: true, ignore_empty: true, items: {enum: {defined_only: true}}}];
+  // 可选，租户名称，支持模糊查询
+  google.protobuf.StringValue name = 4 [(validate.rules).string = {min_len: 0, max_len: 200}];
+  // 可选，租户超管账号名称
+  google.protobuf.StringValue owner_name = 5 [(validate.rules).string = {min_len: 0, max_len: 200}];
+  // 可选，租期开始时间
+  google.protobuf.Timestamp lease_start = 6 [(validate.rules).timestamp.gte.seconds = 1616032546];
+  // 可选，租期结束时间
+  google.protobuf.Timestamp lease_end = 7 [(validate.rules).timestamp.gte.seconds = 1616032546];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取租户列表返回结构
+message ListTenantsReply {
+  // 租户信息列表
+  repeated Tenant items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 新增租户请求结构
+message NewTenantRequest {
+  bool ignore_role = 1;
+  // 租户新增信息
+  TenantInsert info = 2 [(validate.rules).message.required = true];
+}
+
+// 新增租户返回结构
+message NewTenantReply {
+  // 租户编号
+  uint64 id = 1;
+}
+
+// 修改租户请求结构
+message UpdateTenantRequest {
+  // 租户编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 租户修改信息
+  TenantUpdate info = 2 [(validate.rules).message.required = true];
+}
+
+// 修改租户返回结构
+message UpdateTenantReply {}
+
+// 定时修改租户状态信息请求结构
+message CheckTenantStatusRequest {}
+
+// 定时修改租户状态信息返回结构
+message CheckTenantStatusReply {}
+
+// 查看租户历史变更记录请求结构
+message ListTenantEventsRequest {
+  // 租户编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查看租户历史变更记录返回结构
+message ListTenantEventsReply {
+  // 租户历史变更信息列表
+  repeated TenantEvent items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 租户新增结构
+message TenantInsert {
+  // 租户类型
+  Tenant.Type type = 1 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 租户名称
+  string name = 2 [(validate.rules).string = {min_len: 1, max_len: 60}];
+  // 租户联系人姓名
+  string manager = 3 [(validate.rules).string = {min_len: 1, max_len: 20}];
+  // 超管账号名
+  string owner_name = 4 [(validate.rules).string = {min_len: 4, max_len: 20}];
+  // 手机号 必填
+  string mobile = 5 [(validate.rules).string = {min_len: 1, max_len: 20}];
+  // 可选，邮箱
+  google.protobuf.StringValue email = 6 [(validate.rules).string = {ignore_empty: true, email: true, max_len:64}];
+  // 证件类型
+  User.CredentialType credential_type = 7 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 证件号码
+  string credential_number = 8 [(validate.rules).string.len = 18];
+  // 租户可以使用的菜单列表
+  repeated uint64 menus = 9 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 租期开始时间
+  google.protobuf.Timestamp lease_start = 10 [(validate.rules).timestamp.required = true];
+  // 租期结束时间
+  google.protobuf.Timestamp lease_end = 11 [(validate.rules).timestamp.gt_now = true];
+}
+
+// 租户修改结构
+message TenantUpdate {
+  // 租户名称
+  string name = 1 [(validate.rules).string = {min_len: 1, max_len: 60}];
+  // 租户联系人姓名
+  string manager = 2 [(validate.rules).string = {min_len: 1, max_len: 20}];
+  // 超管账号名
+  string owner_name = 3 [(validate.rules).string = {min_len: 4, max_len: 20}];
+  // 手机号 必填
+  string mobile = 4 [(validate.rules).string = {min_len: 1, max_len: 20}];
+  // 可选，邮箱
+  google.protobuf.StringValue email = 5 [(validate.rules).string = {ignore_empty: true, email: true, max_len:64}];
+  // 证件类型
+  User.CredentialType credential_type = 6 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 证件号码
+  string credential_number = 7 [(validate.rules).string.len = 18];
+  // 租期开始时间
+  google.protobuf.Timestamp lease_start = 8 [(validate.rules).timestamp.required = true];
+  // 租期结束时间
+  google.protobuf.Timestamp lease_end = 9 [(validate.rules).timestamp.required = true];
+}
+
+message Tenant {
+  enum Type {
+    // 占位，不用
+    TYPE_UNKNOWN = 0;
+    // 特殊租户
+    TYPE_SPECIAL = 1;
+    // 普通租户
+    TYPE_NORMAL = 2;
+  }
+  enum Status {
+    // 占位，不用
+    STATUS_UNKNOWN = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 已启用
+    STATUS_VALID = 1;
+    // 未启用
+    STATUS_INVALID = 2;
+  }
+
+  // 租户ID
+  uint64 id = 1;
+  // 租户类型
+  Type type = 2;
+  // 租户名称
+  string name = 3;
+  // 租户联系人姓名
+  string manager = 4;
+  // 超管账号ID
+  uint64 owner_id = 5;
+  // 超管角色ID
+  uint64 role_id = 6;
+  // 超管账号名
+  string owner_name = 7;
+  // 手机号
+  string mobile = 8;
+  // 邮箱
+  google.protobuf.StringValue email = 9;
+  // 证件类型
+  User.CredentialType credential_type = 10;
+  // 证件号码
+  string credential_number = 11;
+  // 租户可以使用的菜单列表
+  repeated uint64 menus = 12;
+  // 租期开始时间
+  google.protobuf.Timestamp lease_start = 13;
+  // 租期结束时间
+  google.protobuf.Timestamp lease_end = 14;
+  // 角色状态
+  Status status = 15;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 创建人员
+  uint64 created_by = 21;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 修改人员
+  uint64 updated_by = 23;
+}
+
+message TenantEvent {
+  // 变更信息id
+  uint64 id = 1;
+  // 租户ID
+  uint64 tenant_id = 2;
+  // 租户类型
+  Tenant.Type type = 3;
+  // 租户名称
+  string name = 4;
+  // 租户联系人姓名
+  string manager = 5;
+  // 超管账号ID
+  uint64 owner_id = 6;
+  // 超管角色ID
+  uint64 role_id = 7;
+  // 超管账号名
+  string owner_name = 8;
+  // 手机号
+  string mobile = 9;
+  // 邮箱
+  google.protobuf.StringValue email = 10;
+  // 证件类型
+  User.CredentialType credential_type = 11;
+  // 证件号码
+  string credential_number = 12;
+  // 租户可以使用的菜单列表
+  repeated uint64 menus = 13;
+  // 租期开始时间
+  google.protobuf.Timestamp lease_start = 14;
+  // 租期结束时间
+  google.protobuf.Timestamp lease_end = 15;
+  // 角色状态
+  Tenant.Status status = 16;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 创建人员
+  uint64 created_by = 21;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 修改人员
+  uint64 updated_by = 23;
+}

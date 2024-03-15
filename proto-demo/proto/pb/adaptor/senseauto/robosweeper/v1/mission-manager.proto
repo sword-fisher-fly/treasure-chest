@@ -1,0 +1,109 @@
+syntax = "proto3";
+package sensetime.senseauto.robocore;
+
+import "adaptor/senseauto/robosweeper/v1/mission.proto";
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/adaptor/senseauto/robosweeper/v1";
+
+service MissionManager {
+  // 获取所有任务数据
+  rpc ListMissions(ListMissionsRequest) returns (ListMissionsResponse) {}
+  // 获取单个任务数据
+  rpc GetMission(GetMissionRequest) returns (GetMissionResponse) {}
+  // 添加任务
+  rpc AppendMission(AppendMissionRequest) returns (AppendMissionResponse) {}
+  // 批量添加任务
+  rpc AppendMissionBatch(AppendMissionBatchRequest) returns (CommonResponse) {}
+  // 更新任务
+  rpc UpdateMission(UpdateMissionRequest) returns (CommonResponse) {}
+  // 调用任务操作
+  rpc InvokeMission(InvokeMissionRequest) returns (CommonResponse) {}
+  // 批量调用任务操作
+  rpc InvokeMissionBatch(InvokeMissionBatchRequest) returns (CommonResponse) {}
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 添加任务请求
+message AppendMissionRequest {
+  // 任务参数
+  MissionParam param = 1;
+  // 用户ID
+  uint64 user_id = 2;
+}
+
+// 批量添加任务
+message AppendMissionBatchRequest {
+  repeated AppendMissionRequest request = 1;
+}
+
+// 更新任务请求
+message UpdateMissionRequest {
+  // 任务参数
+  MissionParam param = 1;
+  // 用户ID
+  uint64 user_id = 2;
+}
+
+// 查询所有任务
+message ListMissionsRequest{}
+
+// 查询指定任务(具体查询参数待商榷)
+message GetMissionRequest {
+  // 查询任务的UUID
+  string uuid = 1;
+}
+
+// 调用任务操作请求
+message InvokeMissionRequest {
+  // 任务操作类型: 这里可选 REMOVE, RESTORE, CANCEL, PAUSE, RESUME
+  MissionMethod method = 1;
+  // 任务的UUID
+  string uuid = 2;
+}
+
+// 批量调用任务操作请求
+message InvokeMissionBatchRequest {
+  repeated InvokeMissionRequest request = 1;
+}
+
+message ListMissionsResponse {
+  // 成功/失败
+  bool result = 1;
+  // 详情
+  string detail = 2;
+  // 时间戳
+  uint64 timestamp_ns = 3;
+  // 所有任务信息
+  repeated MissionInfo missions = 4;
+}
+
+message GetMissionResponse {
+  // 成功/失败
+  bool result = 1;
+  // 详情
+  string detail = 2;
+  // 时间戳
+  uint64 timestamp_ns = 3;
+  // 单个任务信息
+  MissionInfo mission = 4;
+}
+
+message AppendMissionResponse {
+  // 成功/失败
+  bool result = 1;
+  // 详情
+  string detail = 2;
+  // 处理后的参数
+  MissionParam processed_param = 3;
+}
+
+message CommonResponse {
+  // 成功/失败
+  bool result = 1;
+  // 详情
+  string detail = 2;
+}

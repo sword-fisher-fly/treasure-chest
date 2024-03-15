@@ -1,0 +1,862 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-device/road.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "RoadService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/matrix/v2x-device",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/road": {
+      "post": {
+        "summary": "新增路段信息",
+        "operationId": "RoadService_NewRoad",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roadNewRoadReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/roadNewRoadRequest"
+            }
+          }
+        ],
+        "tags": [
+          "RoadService"
+        ]
+      }
+    },
+    "/v1/road/all-road": {
+      "get": {
+        "summary": "路段列表页面，所有路段同时在一张图上呈现",
+        "operationId": "RoadService_GetAllRoad",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roadGetAllRoadReply"
+            }
+          }
+        },
+        "tags": [
+          "RoadService"
+        ]
+      }
+    },
+    "/v1/road/get-by-location": {
+      "get": {
+        "summary": "根据目标经纬度确定所属路段",
+        "operationId": "RoadService_GetRoadByLocation",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roadGetRoadReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "longitude",
+            "description": "经度.",
+            "in": "query",
+            "required": false,
+            "type": "number",
+            "format": "double"
+          },
+          {
+            "name": "latitude",
+            "description": "纬度.",
+            "in": "query",
+            "required": false,
+            "type": "number",
+            "format": "double"
+          }
+        ],
+        "tags": [
+          "RoadService"
+        ]
+      }
+    },
+    "/v1/road/import": {
+      "post": {
+        "summary": "路段信息批量导入",
+        "operationId": "RoadService_ImportRoads",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/baseImportResultReplyVo"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/apiHttpBody"
+            }
+          }
+        ],
+        "tags": [
+          "RoadService"
+        ]
+      }
+    },
+    "/v1/road/names": {
+      "get": {
+        "summary": "路段下拉列表",
+        "operationId": "RoadService_ListRoadNames",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roadListRoadNamesReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "areaNo",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "RoadService"
+        ]
+      }
+    },
+    "/v1/road/{roadNo}": {
+      "get": {
+        "summary": "查询路段信息",
+        "operationId": "RoadService_GetRoad",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roadGetRoadReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "roadNo",
+            "description": "业务唯一编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "RoadService"
+        ]
+      },
+      "delete": {
+        "summary": "删除路段信息",
+        "operationId": "RoadService_DeleteRoad",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roadDeleteRoadReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "roadNo",
+            "description": "业务唯一编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "RoadService"
+        ]
+      },
+      "put": {
+        "summary": "修改路段信息",
+        "operationId": "RoadService_UpdateRoad",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roadUpdateRoadReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "roadNo",
+            "description": "业务唯一编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "roadId": {
+                  "type": "string",
+                  "title": "路段编号"
+                },
+                "roadName": {
+                  "type": "string",
+                  "title": "路段名称"
+                },
+                "roadType": {
+                  "$ref": "#/definitions/roadRoadType",
+                  "title": "路段类型"
+                },
+                "len": {
+                  "type": "number",
+                  "format": "double",
+                  "title": "路段长度，单位km，三位小数"
+                },
+                "areaNo": {
+                  "type": "string",
+                  "title": "所属区域：必填，下拉框选择区域名称，选项来自区域管理"
+                },
+                "roadRange": {
+                  "$ref": "#/definitions/roadRoadRange",
+                  "title": "经纬度范围：起点经纬度，终点经纬度，可基于地图选点填写，至少选取两个点（以路口两端连接为路段）"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "RoadService"
+        ]
+      }
+    },
+    "/v1/roads": {
+      "get": {
+        "summary": "获取路段列表",
+        "operationId": "RoadService_ListRoad",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roadListRoadReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "roadId",
+            "description": "路段编号.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "roadName",
+            "description": "路段名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "roadType",
+            "description": "路段类型.\n\n - ROAD_TYPE_UNSPECIFIED: The zero value enum should have the suffix UNSPECIFIED\n - ROAD_TYPE_COMMON_ROAD: 普通道路\n - ROAD_TYPE_MAIN_ROAD: 主干道\n - ROAD_TYPE_EXPRESS: 快速路\n - ROAD_TYPE_TUNNEL: 隧道\n - ROAD_TYPE_RELIEF_ROAD: 辅路\n - ROAD_TYPE_OTHER: 其他",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ROAD_TYPE_UNSPECIFIED",
+                "ROAD_TYPE_COMMON_ROAD",
+                "ROAD_TYPE_MAIN_ROAD",
+                "ROAD_TYPE_EXPRESS",
+                "ROAD_TYPE_TUNNEL",
+                "ROAD_TYPE_RELIEF_ROAD",
+                "ROAD_TYPE_OTHER"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "areaNo",
+            "description": "所属区域：必填，下拉框选择区域名称，选项来自区域管理.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "pageNum",
+            "description": "第几页.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pageSize",
+            "description": "每页记录数.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "tenantIds",
+            "description": "可选，租户id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          }
+        ],
+        "tags": [
+          "RoadService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "DataImportError": {
+      "type": "object",
+      "properties": {
+        "sheetName": {
+          "type": "string",
+          "title": "sheet名称"
+        },
+        "rowIndex": {
+          "type": "integer",
+          "format": "int32",
+          "title": "excel表格行索引"
+        },
+        "columnName": {
+          "type": "string",
+          "title": "列名"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误信息"
+        }
+      }
+    },
+    "GetAllRoadReplyAllRoadsEntry": {
+      "type": "object",
+      "properties": {
+        "roadNo": {
+          "type": "string",
+          "title": "业务唯一编号"
+        },
+        "roadId": {
+          "type": "string",
+          "title": "路段编号"
+        },
+        "roadName": {
+          "type": "string",
+          "title": "路段名称"
+        },
+        "roadRange": {
+          "$ref": "#/definitions/roadRoadRange",
+          "title": "经纬度范围"
+        }
+      }
+    },
+    "apiHttpBody": {
+      "type": "object",
+      "properties": {
+        "contentType": {
+          "type": "string",
+          "description": "The HTTP Content-Type header value specifying the content type of the body."
+        },
+        "data": {
+          "type": "string",
+          "format": "byte",
+          "description": "The HTTP request/response body as raw binary."
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          },
+          "description": "Application specific response metadata. Must be set in the first response\nfor streaming APIs."
+        }
+      },
+      "description": "Message that represents an arbitrary HTTP body. It should only be used for\npayload formats that can't be represented as JSON, such as raw binary or\nan HTML page.\n\n\nThis message can be used both in streaming and non-streaming API methods in\nthe request as well as the response.\n\nIt can be used as a top-level request field, which is convenient if one\nwants to extract parameters from either the URL or HTTP template into the\nrequest fields and also want access to the raw HTTP body.\n\nExample:\n\n    message GetResourceRequest {\n      // A unique request id.\n      string request_id = 1;\n\n      // The raw HTTP body is bound to this field.\n      google.api.HttpBody http_body = 2;\n\n    }\n\n    service ResourceService {\n      rpc GetResource(GetResourceRequest)\n        returns (google.api.HttpBody);\n      rpc UpdateResource(google.api.HttpBody)\n        returns (google.protobuf.Empty);\n\n    }\n\nExample with streaming methods:\n\n    service CaldavService {\n      rpc GetCalendar(stream google.api.HttpBody)\n        returns (stream google.api.HttpBody);\n      rpc UpdateCalendar(stream google.api.HttpBody)\n        returns (stream google.api.HttpBody);\n\n    }\n\nUse of this type only changes how the request and response bodies are\nhandled, all other features will continue to work unchanged."
+    },
+    "baseImportResultReplyVo": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/baseImportResultReplyVoData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "baseImportResultReplyVoData": {
+      "type": "object",
+      "properties": {
+        "successCount": {
+          "type": "integer",
+          "format": "int32",
+          "title": "导入成功数量"
+        },
+        "failCount": {
+          "type": "integer",
+          "format": "int32",
+          "title": "导入失败个数"
+        },
+        "errorResultList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataImportError"
+          },
+          "title": "导入失败详情描述"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string",
+          "description": "A URL/resource name that uniquely identifies the type of the serialized\nprotocol buffer message. This string must contain at least\none \"/\" character. The last segment of the URL's path must represent\nthe fully qualified name of the type (as in\n`path/google.protobuf.Duration`). The name should be in a canonical form\n(e.g., leading \".\" is not accepted).\n\nIn practice, teams usually precompile into the binary all types that they\nexpect it to use in the context of Any. However, for URLs which use the\nscheme `http`, `https`, or no scheme, one can optionally set up a type\nserver that maps type URLs to message definitions as follows:\n\n* If no scheme is provided, `https` is assumed.\n* An HTTP GET on the URL must yield a [google.protobuf.Type][]\n  value in binary format, or produce an error.\n* Applications are allowed to cache lookup results based on the\n  URL, or have them precompiled into a binary to avoid any\n  lookup. Therefore, binary compatibility needs to be preserved\n  on changes to types. (Use versioned type names to manage\n  breaking changes.)\n\nNote: this functionality is not currently available in the official\nprotobuf release, and it is not used for type URLs beginning with\ntype.googleapis.com.\n\nSchemes other than `http`, `https` (or the empty scheme) might be\nused with implementation specific semantics."
+        }
+      },
+      "additionalProperties": {},
+      "description": "`Any` contains an arbitrary serialized protocol buffer message along with a\nURL that describes the type of the serialized message.\n\nProtobuf library provides support to pack/unpack Any values in the form\nof utility functions or additional generated methods of the Any type.\n\nExample 1: Pack and unpack a message in C++.\n\n    Foo foo = ...;\n    Any any;\n    any.PackFrom(foo);\n    ...\n    if (any.UnpackTo(\u0026foo)) {\n      ...\n    }\n\nExample 2: Pack and unpack a message in Java.\n\n    Foo foo = ...;\n    Any any = Any.pack(foo);\n    ...\n    if (any.is(Foo.class)) {\n      foo = any.unpack(Foo.class);\n    }\n\nExample 3: Pack and unpack a message in Python.\n\n    foo = Foo(...)\n    any = Any()\n    any.Pack(foo)\n    ...\n    if any.Is(Foo.DESCRIPTOR):\n      any.Unpack(foo)\n      ...\n\nExample 4: Pack and unpack a message in Go\n\n     foo := \u0026pb.Foo{...}\n     any, err := anypb.New(foo)\n     if err != nil {\n       ...\n     }\n     ...\n     foo := \u0026pb.Foo{}\n     if err := any.UnmarshalTo(foo); err != nil {\n       ...\n     }\n\nThe pack methods provided by protobuf library will by default use\n'type.googleapis.com/full.type.name' as the type URL and the unpack\nmethods only use the fully qualified type name after the last '/'\nin the type URL, for example \"foo.bar.com/x/y.z\" will yield type\nname \"y.z\".\n\n\nJSON\n\nThe JSON representation of an `Any` value uses the regular\nrepresentation of the deserialized, embedded message, with an\nadditional field `@type` which contains the type URL. Example:\n\n    package google.profile;\n    message Person {\n      string first_name = 1;\n      string last_name = 2;\n    }\n\n    {\n      \"@type\": \"type.googleapis.com/google.profile.Person\",\n      \"firstName\": \u003cstring\u003e,\n      \"lastName\": \u003cstring\u003e\n    }\n\nIf the embedded message type is well-known and has a custom JSON\nrepresentation, that representation will be embedded adding a field\n`value` which holds the custom JSON in addition to the `@type`\nfield. Example (for message [google.protobuf.Duration][]):\n\n    {\n      \"@type\": \"type.googleapis.com/google.protobuf.Duration\",\n      \"value\": \"1.212s\"\n    }"
+    },
+    "roadDeleteRoadReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/roadDeleteRoadReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "roadDeleteRoadReplyData": {
+      "type": "object"
+    },
+    "roadGetAllRoadReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/roadGetAllRoadReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "roadGetAllRoadReplyData": {
+      "type": "object",
+      "properties": {
+        "roadInfoVoList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GetAllRoadReplyAllRoadsEntry"
+          },
+          "title": "路段地图列表"
+        }
+      }
+    },
+    "roadGetRoadReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/roadRoadDetail",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "roadListRoadNamesReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/roadListRoadNamesReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "roadListRoadNamesReplyData": {
+      "type": "object",
+      "properties": {
+        "roadList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/roadRoadName"
+          },
+          "title": "区域下拉列表"
+        }
+      }
+    },
+    "roadListRoadReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/roadListRoadReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "roadListRoadReplyData": {
+      "type": "object",
+      "properties": {
+        "roadList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/roadRoadDetail"
+          },
+          "title": "道路列表"
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "第几页"
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "title": "每页记录数"
+        },
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页记录数"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "记录总数"
+        },
+        "pages": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总页数"
+        }
+      }
+    },
+    "roadNewRoadReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/roadNewRoadReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "roadNewRoadReplyData": {
+      "type": "object",
+      "properties": {
+        "roadNo": {
+          "type": "string",
+          "title": "路段业务唯一编号"
+        }
+      }
+    },
+    "roadNewRoadRequest": {
+      "type": "object",
+      "properties": {
+        "roadId": {
+          "type": "string",
+          "title": "路段编号"
+        },
+        "roadName": {
+          "type": "string",
+          "title": "路段名称"
+        },
+        "roadType": {
+          "$ref": "#/definitions/roadRoadType",
+          "title": "路段类型"
+        },
+        "len": {
+          "type": "number",
+          "format": "double",
+          "title": "路段长度，单位km，三位小数"
+        },
+        "areaNo": {
+          "type": "string",
+          "title": "所属区域：必填，下拉框选择区域名称，选项来自区域管理"
+        },
+        "roadRange": {
+          "$ref": "#/definitions/roadRoadRange",
+          "title": "经纬度范围：起点经纬度，终点经纬度，可基于地图选点填写，至少选取两个点（以路口两端连接为路段）"
+        }
+      }
+    },
+    "roadRoadDetail": {
+      "type": "object",
+      "properties": {
+        "roadNo": {
+          "type": "string",
+          "title": "业务唯一编号"
+        },
+        "roadId": {
+          "type": "string",
+          "title": "路段编号"
+        },
+        "roadName": {
+          "type": "string",
+          "title": "路段名称"
+        },
+        "roadType": {
+          "$ref": "#/definitions/roadRoadType",
+          "title": "路段类型"
+        },
+        "len": {
+          "type": "number",
+          "format": "double",
+          "title": "路段长度，单位km"
+        },
+        "roadRange": {
+          "$ref": "#/definitions/roadRoadRange",
+          "title": "经纬度范围"
+        },
+        "areaNo": {
+          "type": "string",
+          "title": "所属区域：必填，下拉框选择区域名称，选项来自区域管理"
+        },
+        "areaName": {
+          "type": "string",
+          "title": "区域名称"
+        },
+        "creator": {
+          "type": "string",
+          "title": "创建人"
+        },
+        "updater": {
+          "type": "string",
+          "title": "更新人"
+        },
+        "createTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "updateTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新时间"
+        },
+        "tenantId": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户编号"
+        }
+      }
+    },
+    "roadRoadName": {
+      "type": "object",
+      "properties": {
+        "roadNo": {
+          "type": "string",
+          "title": "业务唯一编号"
+        },
+        "roadName": {
+          "type": "string",
+          "title": "路段名称"
+        }
+      }
+    },
+    "roadRoadRange": {
+      "type": "object",
+      "properties": {
+        "positions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/roadVertex"
+          },
+          "title": "经纬度点集"
+        },
+        "extraInfo": {
+          "type": "string",
+          "title": "附加信息"
+        }
+      }
+    },
+    "roadRoadType": {
+      "type": "string",
+      "enum": [
+        "ROAD_TYPE_UNSPECIFIED",
+        "ROAD_TYPE_COMMON_ROAD",
+        "ROAD_TYPE_MAIN_ROAD",
+        "ROAD_TYPE_EXPRESS",
+        "ROAD_TYPE_TUNNEL",
+        "ROAD_TYPE_RELIEF_ROAD",
+        "ROAD_TYPE_OTHER"
+      ],
+      "default": "ROAD_TYPE_UNSPECIFIED",
+      "title": "- ROAD_TYPE_UNSPECIFIED: The zero value enum should have the suffix UNSPECIFIED\n - ROAD_TYPE_COMMON_ROAD: 普通道路\n - ROAD_TYPE_MAIN_ROAD: 主干道\n - ROAD_TYPE_EXPRESS: 快速路\n - ROAD_TYPE_TUNNEL: 隧道\n - ROAD_TYPE_RELIEF_ROAD: 辅路\n - ROAD_TYPE_OTHER: 其他"
+    },
+    "roadUpdateRoadReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/roadUpdateRoadReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "roadUpdateRoadReplyData": {
+      "type": "object"
+    },
+    "roadVertex": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

@@ -1,0 +1,280 @@
+syntax = "proto3";
+package sensetime.beacon.app.simcase.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/simcase-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/api/simcase-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service TaskService {
+  // 获取单个任务
+  rpc GetTask(GetTaskRequest) returns (GetTaskReply) {
+    option (google.api.http) = {
+      get: "/v1/tasks/{id}"
+    };
+  }
+
+  // 获取任务列表
+  rpc ListTasks(ListTasksRequest) returns (ListTasksReply) {
+    option (google.api.http) = {
+      get: "/v1/tasks"
+    };
+  }
+
+  // 新增任务
+  rpc NewTask(NewTaskRequest) returns (NewTaskReply) {
+    option (google.api.http) = {
+      post: "/v1/tasks"
+      body: "info"
+    };
+  }
+
+  // 停用任务
+  rpc DisableTask(DisableTaskRequest) returns (DisableTaskReply) {
+    option (google.api.http) = {
+      put: "/v1/tasks/{id}/disable"
+    };
+  }
+
+  // 启用任务
+  rpc EnableTask(EnableTaskRequest) returns (EnableTaskReply) {
+    option (google.api.http) = {
+      put: "/v1/tasks/{id}/enable"
+    };
+  }
+
+  // 删除任务
+  rpc DeleteTask(DeleteTaskRequest) returns (DeleteTaskReply) {
+    option (google.api.http) = {
+      delete: "/v1/tasks/{id}"
+    };
+  }
+
+  // 修改任务
+  rpc UpdateTask(UpdateTaskRequest) returns (UpdateTaskReply) {
+    option (google.api.http) = {
+      put: "/v1/tasks/{id}"
+      body: "info"
+    };
+  }
+
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 请求和响应结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 获取单个任务请求结构
+message GetTaskRequest {
+  // 任务编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 获取单个任务返回结构
+message GetTaskReply {
+  // 任务信息
+   Task item = 1;
+}
+
+
+// 获取任务列表请求结构
+message ListTasksRequest {
+  // 任务名称
+  string name = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 场景类型
+  repeated uint64 case_type_ids = 2 [(validate.rules).repeated = {unique: true, ignore_empty: true}];
+  // 任务状态
+  repeated Task.Status statuses = 3 [(validate.rules).repeated = {unique: true, ignore_empty: true, items: {enum: {defined_only: true}}}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取任务列表返回结构
+message ListTasksReply {
+  // 任务信息列表
+  repeated Task items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 新增任务请求结构
+message NewTaskRequest {
+  TaskInsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 新增任务返回结构
+message NewTaskReply {
+  // 任务编号
+  uint64 id = 1;
+}
+
+// 停用任务请求结构
+message DisableTaskRequest {
+  // 任务编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 停用任务返回结构
+message DisableTaskReply {}
+
+// 启用任务请求结构
+message EnableTaskRequest {
+  // 任务编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 启用任务返回结构
+message EnableTaskReply {}
+
+// 删除任务请求结构
+message DeleteTaskRequest {
+  // 任务编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除任务返回结构
+message DeleteTaskReply {}
+
+// 修改任务请求结构
+message UpdateTaskRequest {
+  // 任务编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 修改任务信息
+  TaskUpdate info = 2 [(validate.rules).message.required = true];
+}
+
+// 修改任务返回结构
+message UpdateTaskReply {}
+
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 任务新增结构
+message TaskInsert {
+  // 任务名称
+  string name = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+  // 场景类型
+  repeated uint64 case_type_ids = 2 [(validate.rules).repeated = {unique: true}];
+  // 数据源，对应接入管理系统的mecNo
+  repeated uint64 device_ids = 3 [(validate.rules).repeated = {unique: true}];
+  // 运行日期类型
+  Task.RunDateType run_date_type = 4 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 运行日期起始时间，若日期类型为长期，取值为当前时间
+  google.protobuf.Timestamp run_date_start = 5 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  // 运行日期终止时间，若日期类型为长期，取值为9999-12-31
+  google.protobuf.Timestamp run_date_end = 6 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  // 可选，备注
+  string remark = 7 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 200}];
+}
+
+// 任务修改结构
+message TaskUpdate {
+  // 场景类型
+  repeated uint64 case_type_ids = 1 [(validate.rules).repeated = {unique: true}];
+  // 数据源，对应接入管理系统的mecNo
+  repeated uint64 device_ids = 2 [(validate.rules).repeated = {unique: true}];
+  // 运行日期类型
+  Task.RunDateType run_date_type = 3 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 运行日期起始时间，若日期类型为长期，取值为当前时间
+  google.protobuf.Timestamp run_date_start = 4 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  // 运行日期终止时间，若日期类型为长期，取值为9999-12-31
+  google.protobuf.Timestamp run_date_end = 5 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  // 可选，备注
+  string remark = 6 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 200}];
+}
+
+// 任务信息结构
+message Task {
+  // 运行日期类型
+  enum RunDateType {
+    // 占位，不用
+    TYPE_UNKNOWN = 0;
+    // 长期
+    TYPE_FOREVER = 1;
+    // 自定义
+    TYPE_CUSTOMIZE = 2;
+  }
+
+  // 任务状态
+  enum Status {
+    // 占位，不用
+    STATUS_UNKNOWN = 0;
+    // 运行中
+    STATUS_RUNNING = 1;
+    // 停用
+    STATUS_TERMINATED = 2;
+    // 异常
+    STATUS_ABNORMAL = 3;
+    // 删除
+    STATUS_DELETED = -1;
+  }
+
+  // 数据源/设备信息
+  message DeviceInfo{
+    // 设备id，对应接入管理系统mecNo
+    uint64 device_id = 1;
+    // 运行状态
+    Status status = 2;
+    // 已挖掘场景数量
+    int32 case_num = 3;
+  }
+
+  // 任务ID
+  uint64 id = 1;
+  // 任务名称
+  string name = 2;
+  // 场景类型
+  repeated uint64 case_type_ids = 3;
+  // 数据源/设备信息
+  repeated DeviceInfo device_infos = 4;
+  // 运行日期类型
+  Task.RunDateType run_date_type = 5;
+  // 运行日期起始时间，若日期类型为长期，后端自动赋值为任务创建时间
+  google.protobuf.Timestamp run_date_start = 6;
+  // 运行日期终止时间，若日期类型为长期，后端自动赋值为9999-12-31
+  google.protobuf.Timestamp run_date_end = 7;
+  // 备注
+  string remark = 8;
+  // 状态
+  Status status = 9;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 10;
+  // 创建人员
+  string created_by = 11;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 12;
+  // 修改人员
+  string updated_by = 13;
+}
+
+

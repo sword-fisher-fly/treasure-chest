@@ -1,0 +1,842 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "mec-ingress/mec.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "MECIngress"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/mec-ingress",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/mec": {
+      "get": {
+        "summary": "查询MEC设备列表",
+        "operationId": "MECIngress_ListMECs",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListMECsReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ids",
+            "description": "可选，MEC设备id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "exclude_ids",
+            "description": "可选，不需要查询的MEC设备id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "device_sns",
+            "description": "可选，MEC设备SN编码.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "name",
+            "description": "可选，设备名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "company",
+            "description": "可选，公司名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "manufacturer",
+            "description": "可选，设备制造商.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "model",
+            "description": "可选，设备型号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "description": "可选，状态: -1=被删除，0=未激活，1=在线，2=离线，3=启用，4=禁用.\n\n - STATUS_NONE: 占位不用\n - STATUS_DELETED: 已删除\n - STATUS_ENABLED: 已启用\n - STATUS_DISABLED: 已禁用",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STATUS_NONE",
+                "STATUS_DELETED",
+                "STATUS_ENABLED",
+                "STATUS_DISABLED"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "order_by",
+            "description": "可选，查询结果排列索引.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "scope.distance",
+            "description": "距离(单位：米).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "scope.center.longitude",
+            "description": "经度.",
+            "in": "query",
+            "required": false,
+            "type": "number",
+            "format": "double"
+          },
+          {
+            "name": "scope.center.latitude",
+            "description": "纬度.",
+            "in": "query",
+            "required": false,
+            "type": "number",
+            "format": "double"
+          },
+          {
+            "name": "certificate_based",
+            "description": "可选，如果没有设备，则以证书为主.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "MECIngress"
+        ]
+      },
+      "post": {
+        "summary": "新增MEC设备",
+        "operationId": "MECIngress_NewMEC",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewMECReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "MEC设备创建信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1MECUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "MECIngress"
+        ]
+      }
+    },
+    "/v1/mec/ota/down": {
+      "post": {
+        "summary": "向MEC设备下发路侧信息",
+        "operationId": "MECIngress_SendOTAMessage",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1SendOTAMessageReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1SendOTAMessageRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "MECIngress"
+        ]
+      }
+    },
+    "/v1/mec/registry": {
+      "get": {
+        "summary": "获取注册相关的地址信息",
+        "operationId": "MECIngress_GetRegistry",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetRegistryReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "device_sn",
+            "description": "设备序列号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "MECIngress"
+        ]
+      }
+    },
+    "/v1/mec/storage/policy": {
+      "get": {
+        "summary": "获取存储策略",
+        "operationId": "MECIngress_GetStoragePolicy",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetStoragePolicyReply"
+            }
+          }
+        },
+        "tags": [
+          "MECIngress"
+        ]
+      },
+      "put": {
+        "summary": "更新存储策略",
+        "operationId": "MECIngress_UpdateStoragePolicy",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateStoragePolicyReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1StoragePolicy"
+            }
+          }
+        ],
+        "tags": [
+          "MECIngress"
+        ]
+      }
+    },
+    "/v1/mec/{id}": {
+      "get": {
+        "summary": "查询指定MEC设备信息",
+        "operationId": "MECIngress_GetMEC",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetMECReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "MEC设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "MECIngress"
+        ]
+      },
+      "delete": {
+        "summary": "删除MEC设备",
+        "operationId": "MECIngress_DeleteMEC",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteMECReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "MEC设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "MECIngress"
+        ]
+      },
+      "put": {
+        "summary": "修改MEC设备",
+        "operationId": "MECIngress_UpdateMEC",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateMECReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "MEC设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "MEC设备修改信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1MECUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "MECIngress"
+        ]
+      }
+    },
+    "/v1/mec/{id}/disable": {
+      "put": {
+        "summary": "禁用MEC设备",
+        "operationId": "MECIngress_DisableMEC",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DisableMECReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "MEC设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "MECIngress"
+        ]
+      }
+    },
+    "/v1/mec/{id}/enable": {
+      "put": {
+        "summary": "启用MEC设备",
+        "operationId": "MECIngress_EnableMEC",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1EnableMECReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "MEC设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "MECIngress"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "ListMECsRequestScope": {
+      "type": "object",
+      "properties": {
+        "distance": {
+          "type": "integer",
+          "format": "int32",
+          "title": "距离(单位：米)"
+        },
+        "center": {
+          "$ref": "#/definitions/commonPosition",
+          "title": "范围位置中心的经纬度"
+        }
+      },
+      "title": "位置筛选范围"
+    },
+    "StoragePolicyCustomPolicy": {
+      "type": "object",
+      "properties": {
+        "event_policy": {
+          "$ref": "#/definitions/StoragePolicyPolicyValue",
+          "title": "交通事件策略值"
+        },
+        "object_policy": {
+          "$ref": "#/definitions/StoragePolicyPolicyValue",
+          "title": "交通参与者策略值"
+        }
+      },
+      "title": "自定义策略"
+    },
+    "StoragePolicyPolicy": {
+      "type": "object",
+      "properties": {
+        "policy": {
+          "$ref": "#/definitions/StoragePolicyPolicyValue",
+          "title": "策略值"
+        },
+        "custom_policy": {
+          "$ref": "#/definitions/StoragePolicyCustomPolicy",
+          "title": "自定义策略"
+        }
+      },
+      "title": "策略定义"
+    },
+    "StoragePolicyPolicyValue": {
+      "type": "string",
+      "enum": [
+        "POLICY_ALL_STORE",
+        "POLICY_NO_STORE",
+        "POLICY_CUSTOM"
+      ],
+      "default": "POLICY_ALL_STORE",
+      "description": "- POLICY_ALL_STORE: 存储全部\n - POLICY_NO_STORE: 不存储\n - POLICY_CUSTOM: 自定义",
+      "title": "策略值定义"
+    },
+    "commonCertificateStatus": {
+      "type": "string",
+      "enum": [
+        "CERT_STATUS_NONE",
+        "CERT_STATUS_VALID",
+        "CERT_STATUS_REVOKED"
+      ],
+      "default": "CERT_STATUS_NONE",
+      "description": "- CERT_STATUS_NONE: 不存在\n - CERT_STATUS_VALID: 有效的\n - CERT_STATUS_REVOKED: 已撤销",
+      "title": "证书状态"
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "commonPosition": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        }
+      },
+      "title": "位置信息"
+    },
+    "v1DeleteMECReply": {
+      "type": "object",
+      "title": "删除MEC设备信息返回结构"
+    },
+    "v1DisableMECReply": {
+      "type": "object",
+      "title": "禁用MEC设备返回结构"
+    },
+    "v1EnableMECReply": {
+      "type": "object",
+      "title": "启用MEC设备返回结构"
+    },
+    "v1GetMECReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1MECExtra",
+          "title": "MEC设备信息"
+        }
+      },
+      "title": "查询指定MEC设备信息返回结构"
+    },
+    "v1GetRegistryReply": {
+      "type": "object",
+      "properties": {
+        "mqtt_url": {
+          "type": "string",
+          "title": "MQTT 连接地址"
+        },
+        "cert_url": {
+          "type": "string",
+          "title": "设备证书开放下载地址"
+        }
+      },
+      "title": "获取注册相关地址返回结构"
+    },
+    "v1GetStoragePolicyReply": {
+      "type": "object",
+      "properties": {
+        "info": {
+          "$ref": "#/definitions/v1StoragePolicy"
+        }
+      },
+      "title": "获取存储策略返回"
+    },
+    "v1ListMECsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1MECExtra"
+          },
+          "title": "MEC设备列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询MEC设备列表返回结构"
+    },
+    "v1MECExtra": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备编号"
+        },
+        "device_sn": {
+          "type": "string",
+          "title": "设备序列号"
+        },
+        "name": {
+          "type": "string",
+          "title": "设备名称"
+        },
+        "company": {
+          "type": "string",
+          "title": "设备所属公司的名称"
+        },
+        "manufacturer": {
+          "type": "string",
+          "title": "设备制造商"
+        },
+        "model": {
+          "type": "string",
+          "title": "设备型号"
+        },
+        "description": {
+          "type": "string",
+          "title": "设备描述信息"
+        },
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "设备位置经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "设备位置纬度"
+        },
+        "status": {
+          "$ref": "#/definitions/v1MECExtraStatus",
+          "title": "设备状态"
+        },
+        "running_state": {
+          "$ref": "#/definitions/v1MECExtraRunningState",
+          "title": "运行状态"
+        },
+        "source": {
+          "type": "string",
+          "title": "设备数据来源或接入插件"
+        },
+        "certificate_status": {
+          "$ref": "#/definitions/commonCertificateStatus",
+          "title": "证书状态"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        }
+      }
+    },
+    "v1MECExtraRunningState": {
+      "type": "string",
+      "enum": [
+        "RUNNING_STATE_OFFLINE",
+        "RUNNING_STATE_ONLINE",
+        "RUNNING_STATE_FAULT"
+      ],
+      "default": "RUNNING_STATE_OFFLINE",
+      "description": "- RUNNING_STATE_OFFLINE: 离线\n - RUNNING_STATE_ONLINE: 在线\n - RUNNING_STATE_FAULT: 故障",
+      "title": "MEC运行状态"
+    },
+    "v1MECExtraStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_NONE",
+        "STATUS_DELETED",
+        "STATUS_ENABLED",
+        "STATUS_DISABLED"
+      ],
+      "default": "STATUS_NONE",
+      "description": "- STATUS_NONE: 占位不用\n - STATUS_DELETED: 已删除\n - STATUS_ENABLED: 已启用\n - STATUS_DISABLED: 已禁用",
+      "title": "MEC状态"
+    },
+    "v1MECUpsert": {
+      "type": "object",
+      "properties": {
+        "device_sn": {
+          "type": "string",
+          "title": "设备序列号"
+        },
+        "name": {
+          "type": "string",
+          "title": "可选，设备名称"
+        },
+        "company": {
+          "type": "string",
+          "title": "可选，设备所属公司的名称"
+        },
+        "manufacturer": {
+          "type": "string",
+          "title": "可选，设备制造商"
+        },
+        "model": {
+          "type": "string",
+          "title": "可选，设备类型"
+        },
+        "description": {
+          "type": "string",
+          "title": "可选，设备描述信息"
+        },
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "可选，设备位置经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "可选，设备位置纬度"
+        },
+        "status": {
+          "$ref": "#/definitions/v1MECExtraStatus",
+          "title": "可选，设备状态"
+        }
+      },
+      "title": "MEC设备新增/修改结构"
+    },
+    "v1NewMECReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "MEC设备编号"
+        }
+      },
+      "title": "创建MEC设备信息返回结构"
+    },
+    "v1SendOTAMessageReply": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string",
+          "format": "byte",
+          "title": "返回内容"
+        }
+      },
+      "title": "MEC下发消息OTA返回结构"
+    },
+    "v1SendOTAMessageRequestInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "MEC设备编号"
+        },
+        "req_name": {
+          "type": "string",
+          "title": "请求名"
+        },
+        "content": {
+          "type": "string",
+          "format": "byte",
+          "title": "请求数据内容，base64编码"
+        },
+        "ack": {
+          "type": "boolean",
+          "title": "确认"
+        }
+      }
+    },
+    "v1StoragePolicy": {
+      "type": "object",
+      "properties": {
+        "image_storage_policy": {
+          "$ref": "#/definitions/StoragePolicyPolicy",
+          "title": "图片存储策略"
+        },
+        "video_storage_policy": {
+          "$ref": "#/definitions/StoragePolicyPolicy",
+          "title": "视频存储策略"
+        }
+      },
+      "title": "存储策略"
+    },
+    "v1UpdateMECReply": {
+      "type": "object",
+      "title": "修改MEC设备信息返回结构"
+    },
+    "v1UpdateStoragePolicyReply": {
+      "type": "object",
+      "title": "更新存储策略返回"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

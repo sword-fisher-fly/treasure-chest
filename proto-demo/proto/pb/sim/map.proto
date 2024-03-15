@@ -1,0 +1,102 @@
+syntax = "proto3";
+
+import "sim/frame_type.proto";
+package sensetime.beacon.app.sim;
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/sim/v1";
+
+message MapProto {
+
+  message NodeProto {
+    message ID {
+      int32 region = 1; // 区域
+      int32 id = 2; // 节点标识
+    }
+    message RefPosProto { // 参考点       真实值 = 参考点 + 偏差值
+      double lat = 1; // 纬度
+      double long = 2; // 经度
+      double elevation = 3; // 海拔
+    }
+    message InLinksProto {
+      message SpeedLimits {
+        string type = 1; // 速度限制类型
+        double speed = 2; // 速度限制值
+      }
+      message PointsProto {
+        message PosOffset {
+          // 精度参考：【53-2020】6.2.4.47  DE_OffsetLL-B12
+          message OffsetLL { // 偏差值
+            double lon = 1; // 经度偏移
+            double lat = 2; // 纬度偏移
+          }
+          map<string, OffsetLL> offsetLL = 1;// PositionOffsetLL_PR present
+        }
+        PosOffset posOffset = 1; // 点位置偏移
+      }
+
+      message LanesProto {
+        message LaneAttributes {
+          message LaneSharing {
+            bool overlappingLaneDescriptionProvided = 1; // 提供了重叠车道描述
+            bool multipleLanesTreatedAsOneLane = 2; // 多个车道被视为一个车道
+            bool otherNonMotorizedTrafficTypes = 3; // 存在其他非机动化交通类型
+            bool individualMotorizedVehicleTraffic = 4; // 存在个体机动车辆交通
+            bool busVehicleTraffic = 5; // 存在公共汽车交通
+            bool taxiVehicleTraffic = 6; // 存在出租车交通
+            bool pedestriansTraffic = 7; // 存在行人交通
+            bool cyclistVehicleTraffic = 8; // 存在自行车交通
+            bool trackedVehicleTraffic = 9; // 存在履带车辆交通
+            bool pedestrianTraffic = 10; // 存在行人交通
+          };
+          // 定义车道被共享的情况。在已有的车道属性定义基础上，该数据表示此车道还会有其他的交通参与者者出现，并可能拥有相同的路权。
+          LaneSharing shareWith = 1;
+          string laneType = 2; // 车道类型
+        }
+        // 一个(机动车)车道的允许转向行为。
+        message AllowedManeuvers {
+          bool maneuverStraightAllowed = 1; // 允许直行。
+          bool maneuverLeftAllowed = 2; // 允许左转。
+          bool maneuverRightAllowed = 3; // 允许右转。
+          bool maneuverUTurnAllowed = 4; // 允许U形转弯。
+          bool maneuverLeftTurnOnRedAllowed = 5; // 允许在红灯时左转（安全时）。
+          bool maneuverRightTurnOnRedAllowed = 6; // 允许在红灯时右转（安全时）。
+          bool maneuverLaneChangeAllowed = 7; // 允许变道。这指的是在出口方向变换到外侧车道的移动。
+          bool maneuverNoStoppingAllowed = 8; // 车辆不应在停车线处停车（例如：闪烁的绿箭头）。
+          bool yieldAllwaysRequired = 9; // 上述允许的动作都不是受保护的，需要让行。
+          bool goWithHalt = 10; // 在全停后行驶。
+          bool caution = 11; // 谨慎驾驶，超过停车线。
+          bool reserved1 = 12; // 保留字段，用于对齐到12位字段。
+        };
+
+        message ConnectsToProto {
+          ID remoteIntersection = 1; // 远端交叉口
+          message ConnectingLaneProto {
+            int32 lane = 1; // 连接的车道
+            AllowedManeuvers maneuver = 2; // 转向指示
+          }
+          ConnectingLaneProto connectingLane = 2; // 连接的车道信息
+          int32 phaseId = 3; // 阶段标识
+        }
+        int32 laneID = 1; // 车道标识
+        double laneWidth = 2; // 车道宽度
+        LaneAttributes laneAttributes = 3; // 车道属性
+        AllowedManeuvers maneuvers = 4; // 车道可进行的转向操作
+        repeated ConnectsToProto connectsTo = 5; // 车道可连接到的其他地方
+        repeated PointsProto points = 6; // 车道中的点
+      }
+      bytes name = 1; // 链接名字
+      ID upstreamNodeId = 2; // 上游节点ID
+      repeated SpeedLimits speedLimits = 3; // 链接中的速度限制
+      double linkWidth = 4; // 链接宽度
+      repeated PointsProto points = 5; // 链接中的点
+      repeated LanesProto lanes = 6; // 链接中的车道
+    }
+    string name = 1; // 节点名称
+    ID id = 2; // 节点标识
+    RefPosProto refPos = 3; // 参考位置
+    repeated InLinksProto inLinks = 4; // 进入的链接
+  }
+
+  FrameType frameType = 1;       // 消息类型字段
+  int32 msgCnt = 2; // 消息计数
+  repeated NodeProto nodes = 3; // 地图中的节点
+}

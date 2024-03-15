@@ -1,0 +1,318 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "video-streaming-service/video-streaming.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "VideoStreamingService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/video-streaming-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/stream/start": {
+      "put": {
+        "summary": "开启指定topic的推流",
+        "operationId": "VideoStreamingService_StartStreaming",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1StartStreamingReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "请求信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1StartStreamingRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "VideoStreamingService"
+        ]
+      }
+    },
+    "/v1/stream/stop": {
+      "put": {
+        "summary": "关闭指定topic的推流",
+        "operationId": "VideoStreamingService_StopStreaming",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1StopStreamingReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "请求信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1StopStreamingRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "VideoStreamingService"
+        ]
+      }
+    },
+    "/v1/stream/stop-all": {
+      "put": {
+        "summary": "关闭指定topic的推流",
+        "operationId": "VideoStreamingService_StopAllStreaming",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1StopAllStreamingReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "VideoStreamingService"
+        ]
+      }
+    },
+    "/v1/streams": {
+      "get": {
+        "summary": "获取正在推流中的推流信息",
+        "operationId": "VideoStreamingService_ListStreams",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListStreamsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "VideoStreamingService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "StartStreamingRequestAuth": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "title": "用户名"
+        },
+        "password": {
+          "type": "string",
+          "title": "密码"
+        }
+      },
+      "title": "认证信息"
+    },
+    "StreamInfoRostopicInfo": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string",
+          "title": "ros topic"
+        },
+        "input_fps": {
+          "type": "integer",
+          "format": "int64",
+          "title": "输入帧率"
+        },
+        "output_fps": {
+          "type": "integer",
+          "format": "int64",
+          "title": "输出帧率"
+        },
+        "image_width": {
+          "type": "integer",
+          "format": "int64",
+          "title": "输入图像宽度"
+        },
+        "image_height": {
+          "type": "integer",
+          "format": "int64",
+          "title": "输入图像高度"
+        }
+      },
+      "title": "rostopic 视频源信息"
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1ListStreamsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1ListStreamsReplyStreamInfo"
+          },
+          "title": "正在推流中的视频流信息"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新时间"
+        }
+      },
+      "title": "获取正在推流的信息响应结构"
+    },
+    "v1ListStreamsReplyStreamInfo": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string",
+          "title": "rtsp topic"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "开始时间"
+        }
+      },
+      "title": "视频流信息"
+    },
+    "v1StartStreamingReply": {
+      "type": "object",
+      "title": "开始推流的响应结构"
+    },
+    "v1StartStreamingRequestInfo": {
+      "type": "object",
+      "properties": {
+        "server": {
+          "type": "string",
+          "title": "流服务器地址"
+        },
+        "auth": {
+          "$ref": "#/definitions/StartStreamingRequestAuth",
+          "title": "认证信息"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1StartStreamingRequestStreamInfo"
+          },
+          "title": "要开启推流的视频流信息"
+        }
+      }
+    },
+    "v1StartStreamingRequestStreamInfo": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string",
+          "title": "视频流 topic"
+        },
+        "plugin": {
+          "type": "string",
+          "title": "使用插件名称, 对应不同的视频流来源"
+        },
+        "rostopic_info": {
+          "$ref": "#/definitions/StreamInfoRostopicInfo"
+        }
+      },
+      "title": "开启推流的视频流信息"
+    },
+    "v1StopAllStreamingReply": {
+      "type": "object",
+      "title": "关闭所有推流的响应结构"
+    },
+    "v1StopStreamingReply": {
+      "type": "object",
+      "title": "关闭推流的响应结构"
+    },
+    "v1StopStreamingRequestInfo": {
+      "type": "object",
+      "properties": {
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "需要关闭的视频流 topic"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

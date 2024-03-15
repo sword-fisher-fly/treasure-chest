@@ -1,0 +1,1187 @@
+syntax = "proto3";
+package sensetime.beacon.app.operation.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "common/common.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/operation-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/operation-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service OTAMonitorService {
+  // 查询设备类型列表
+  rpc NewDeviceType (NewDeviceTypeRequest) returns (NewDeviceTypeReply) {
+    option (google.api.http) = {
+      post: "/v1/ops/device-types"
+      body: "info"
+    };
+  }
+
+  // 查询设备类型列表
+  rpc ListDeviceTypes (ListDeviceTypesRequest) returns (ListDeviceTypesReply) {
+    option (google.api.http) = {
+      get: "/v1/ops/device-types"
+    };
+  }
+
+  // 删除设备类型
+  rpc DeleteDeviceType(DeleteDeviceTypeRequest) returns (DeleteDeviceTypeReply) {
+    option (google.api.http) = {
+      delete: "/v1/ops/device-types/{id}"
+    };
+  }
+
+  // 新增厂商信息
+  rpc NewManufacturer (NewManufacturerRequest) returns (NewManufacturerReply) {
+    option (google.api.http) = {
+      post: "/v1/ops/manufacturers"
+      body: "info"
+    };
+  }
+
+  // 查询厂商列表
+  rpc ListManufacturers (ListManufacturersRequest) returns (ListManufacturersReply) {
+    option (google.api.http) = {
+      get: "/v1/ops/manufacturers"
+    };
+  }
+
+  // 删除厂商信息
+  rpc DeleteManufacturer(DeleteManufacturerRequest) returns (DeleteManufacturerReply) {
+    option (google.api.http) = {
+      delete: "/v1/ops/manufacturers/{id}"
+    };
+  }
+
+  // 新增应用类型
+  rpc NewApplicationType (NewApplicationTypeRequest) returns (NewApplicationTypeReply) {
+    option (google.api.http) = {
+      post: "/v1/ops/application-types"
+      body: "info"
+    };
+  }
+
+  // 查询应用类型列表
+  rpc ListApplicationTypes (ListApplicationTypesRequest) returns (ListApplicationTypesReply) {
+    option (google.api.http) = {
+      get: "/v1/ops/application-types"
+    };
+  }
+
+  // 删除应用类型
+  rpc DeleteApplicationType (DeleteApplicationTypeRequest) returns (DeleteApplicationTypeReply) {
+    option (google.api.http) = {
+      delete: "/v1/ops/application-types/{id}"
+    };
+  }
+
+  // 查询组件列表
+  rpc ListComponents (ListComponentsRequest) returns (ListComponentsReply) {
+    option (google.api.http) = {
+      get: "/v1/ops/components"
+    };
+  }
+
+  // 查询应用包列表
+  rpc ListPackages (ListPackagesRequest) returns (ListPackagesReply) {
+    option (google.api.http) = {
+      get: "/v1/ops/packages"
+    };
+  }
+
+  // 查看指定应用包信息
+  rpc GetPackage (GetPackageRequest) returns (GetPackageReply) {
+    option (google.api.http) = {
+      get: "/v1/ops/packages/{id}"
+    };
+  }
+
+  // 新增应用包
+  rpc NewPackage(NewPackageRequest) returns (NewPackageReply) {
+    option (google.api.http) = {
+      post: "/v1/ops/packages"
+      body: "info"
+    };
+  }
+
+  // 修改应用包
+  rpc UpdatePackage(UpdatePackageRequest) returns (UpdatePackageReply) {
+    option (google.api.http) = {
+      put: "/v1/ops/packages/{id}"
+      body: "info"
+    };
+  }
+
+  // 删除应用包
+  rpc DeletePackage(DeletePackageRequest) returns (DeletePackageReply) {
+    option (google.api.http) = {
+      delete: "/v1/ops/packages/{id}"
+    };
+  }
+
+  // 查询指定设备可用的应用包列表
+  rpc ListDevicePackages(ListDevicePackagesRequest) returns (ListDevicePackagesReply) {
+    option (google.api.http) = {
+      get: "/v1/ops/devices/{device_no}/packages"
+    };
+  }
+
+  // 查询指定设备最近的升级记录
+  rpc GetDeviceLatestUpgradeRecord(GetDeviceLatestUpgradeRecordRequest) returns (GetDeviceLatestUpgradeRecordReply) {
+    option (google.api.http) = {
+      get: "/v1/ops/devices/{device_no}/upgrade-records/latest"
+    };
+  }
+
+  // 查询运维任务列表
+  rpc ListTasks (ListTasksRequest) returns (ListTasksReply) {
+    option (google.api.http) = {
+      get: "/v1/ops/tasks"
+    };
+  }
+
+  // 查询运维任务详情
+  rpc GetTask (GetTaskRequest) returns (GetTaskReply) {
+    option (google.api.http) = {
+      get: "/v1/ops/tasks/{id}"
+    };
+  }
+
+  // 新增运维任务
+  rpc NewTask(NewTaskRequest) returns (NewTaskReply) {
+    option (google.api.http) = {
+      post: "/v1/ops/tasks"
+      body: "info"
+    };
+  }
+
+  // 查询运维任务记录
+  rpc ListTaskRecords (ListTaskRecordsRequest) returns (ListTaskRecordsReply) {
+    option (google.api.http) = {
+      get: "/v1/ops/task-records"
+    };
+  }
+
+  // 取消运维任务
+  rpc CancelTaskRecord(CancelTaskRecordRequest) returns (CancelTaskRecordReply) {
+    option (google.api.http) = {
+      post: "/v1/ops/task-records/cancel"
+      body: "info"
+    };
+  }
+
+  // 重试运维任务
+  rpc RetryTaskRecord(RetryTaskRecordRequest) returns (RetryTaskRecordReply) {
+    option (google.api.http) = {
+      post: "/v1/ops/task-records/retry"
+      body: "info"
+    };
+  }
+
+  // 边端设备上报的OTA消息
+  rpc NewOTAMessageCallback(NewOTAMessageCallbackRequest) returns (NewOTAMessageCallbackReply) {
+    option (google.api.http) = {
+      post: "/v1/ota/msg/callback"
+      body: "*"
+    };
+  }
+
+  // 初始化分片上传
+  rpc InitMultipartUpload(InitMultipartUploadRequest) returns (InitMultipartUploadReply) {
+    option (google.api.http) = {
+      post: "/v1/ops/multipart-upload/packages/{id}/init"
+      body: "info"
+    };
+  }
+
+  // 完成分片上传
+  rpc CompleteMultipartUpload(CompleteMultipartUploadRequest) returns (CompleteMultipartUploadReply) {
+    option (google.api.http) = {
+      post: "/v1/ops/multipart-upload/packages/{id}/complete"
+    };
+  }
+
+  // 取消分片上传
+  rpc AbortMultipartUpload(AbortMultipartUploadRequest) returns (AbortMultipartUploadReply) {
+    option (google.api.http) = {
+      post: "/v1/ops/multipart-upload/packages/{id}/abort"
+    };
+  }
+}
+
+// 新增设备类型请求结构
+message NewDeviceTypeRequest {
+  // 设备类型创建信息
+  DeviceTypeUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 新增设备类型返回结构
+message NewDeviceTypeReply {
+  // 设备类型编号
+  uint64 id = 1;
+}
+
+// 查询设备类型列表请求结构
+message ListDeviceTypesRequest {}
+
+// 查询设备类型列表响应结构
+message ListDeviceTypesReply {
+  // 设备类型列表
+  repeated DeviceType items = 1;
+}
+
+// 删除设备类型请求结构
+message DeleteDeviceTypeRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除设备类型返回结构
+message DeleteDeviceTypeReply {}
+
+// 新增厂商请求结构
+message NewManufacturerRequest {
+  // 设备类型创建信息
+  ManufacturerUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 新增厂商返回结构
+message NewManufacturerReply {
+  // 厂商编号
+  uint64 id = 1;
+}
+
+// 查询厂商列表请求结构
+message ListManufacturersRequest {}
+
+// 查询厂商列表响应结构
+message ListManufacturersReply {
+  // 厂商列表
+  repeated Manufacturer items = 1;
+}
+
+// 删除厂商信息请求结构
+message DeleteManufacturerRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除厂商信息返回结构
+message DeleteManufacturerReply {}
+
+// 新增应用类型列表请求结构
+message NewApplicationTypeRequest {
+  // 设备类型创建信息
+  ApplicationTypeUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 新增应用类型返回结构
+message NewApplicationTypeReply {
+  // 应用类型编号
+  uint64 id = 1;
+}
+
+// 查询应用类型列表请求结构
+message ListApplicationTypesRequest {}
+
+// 查询应用类型列表响应结构
+message ListApplicationTypesReply {
+  // 应用类型列表
+  repeated ApplicationType items = 1;
+}
+
+// 删除应用类型信息请求结构
+message DeleteApplicationTypeRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除应用类型返回结构
+message DeleteApplicationTypeReply {}
+
+// 查询组件列表请求结构
+message ListComponentsRequest {
+  // 组件编号
+  repeated uint64 ids = 1 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 设备类型编号
+  google.protobuf.UInt64Value device_type_id = 2 [(validate.rules).uint64.gt = 0];
+  // 应用类型编号
+  google.protobuf.UInt64Value application_type_id = 3 [(validate.rules).uint64.gt = 0];
+  // 组件名称
+  google.protobuf.StringValue name = 4 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+}
+
+// 查询组件列表响应结构
+message ListComponentsReply {
+  // 组件列表
+  repeated Component items = 1;
+}
+
+// 查询指定设备类型的应用版本列表请求结构
+message ListPackagesRequest {
+  // 编号
+  repeated uint64 ids = 1 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 设备类型标识
+  string device_type = 2 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 应用类型标识
+  string application_type = 3 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 厂商编号
+  google.protobuf.UInt64Value manufacturer_id = 4 [(validate.rules).uint64.gt = 0];
+  // 应用名称
+  google.protobuf.StringValue name = 5 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+  // 应用版本
+  google.protobuf.StringValue version = 6 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 200}];
+  // 开始时间
+  google.protobuf.Timestamp start_time = 7 [(validate.rules).timestamp.gte.seconds = 0];
+  // 结束时间
+  google.protobuf.Timestamp end_time = 8 [(validate.rules).timestamp.gte.seconds = 0];
+  // 状态
+  repeated Package.Status status = 9 [(validate.rules).repeated = {ignore_empty: true, items {enum {defined_only: true, not_in: [-1, 0]}}}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询指定设备类型的应用版本列表响应结构
+message ListPackagesReply {
+  // MEC设备列表
+  repeated Package items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查看指定应用包信息请求结构
+message GetPackageRequest {
+  // 应用包编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 查看指定应用包信息响应结构
+message GetPackageReply {
+  // 应用包信息
+  Package item = 1;
+}
+
+// 新增应用包请求结构
+message NewPackageRequest {
+  // 应用包创建信息
+  PackageUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 新增应用包响应结构
+message NewPackageReply {
+  // 应用包编号
+  uint64 id = 1;
+}
+
+// 修改应用包请求结构
+message UpdatePackageRequest {
+  // 应用包编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 应用包修改信息
+  PackageUpsert info = 2 [(validate.rules).message.required = true];
+}
+
+// 修改应用包响应结构
+message UpdatePackageReply {}
+
+// 删除应用包请求结构
+message DeletePackageRequest {
+  // 应用包编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除应用包响应结构
+message DeletePackageReply {}
+
+// 查询指定设备可用的应用包列表请求结构
+message ListDevicePackagesRequest {
+  // device_no
+  string device_no = 1 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 设备类型标识
+  string device_type = 2 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 应用类型标识
+  string application_type = 3 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询指定设备可用的应用包列表响应结构
+message ListDevicePackagesReply {
+  // 应用包列表
+  repeated Package items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询指定设备最近的升级记录请求结构
+message GetDeviceLatestUpgradeRecordRequest {
+  // device_no
+  string device_no = 1 [(validate.rules).string = {min_len: 1, max_len: 100}];
+}
+
+// 查询指定设备最近的升级记录响应结构
+message GetDeviceLatestUpgradeRecordReply {
+  // 升级记录
+  message UpgradeRecord {
+    // 任务记录
+    TaskRecord task_record = 1;
+    // 任务信息
+    Task task = 2;
+    // 应用包信息
+    Package package = 3;
+  }
+
+  // 最近升级记录
+  UpgradeRecord latest = 1;
+  // 当前升级记录
+  UpgradeRecord current = 2;
+}
+
+// 查询运维任务列表请求结构
+message ListTasksRequest {
+  // 编号
+  repeated uint64 ids = 1 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 设备类型编号
+  google.protobuf.UInt64Value device_type_id = 2 [(validate.rules).uint64.gt = 0];
+  // 厂商编号
+  google.protobuf.UInt64Value manufacturer_id = 3 [(validate.rules).uint64.gt = 0];
+  // 操作类型
+  repeated Task.Type type = 4 [(validate.rules).repeated = {ignore_empty: true, items {enum {defined_only: true, not_in: [-1, 0]}}}];
+  // 状态
+  repeated Task.Status status = 5 [(validate.rules).repeated = {ignore_empty: true, items {enum {defined_only: true, not_in: [-1, 0]}}}];
+  // 设备名称
+  google.protobuf.StringValue device_no = 6 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+  // 操作用户
+  google.protobuf.StringValue operator_name = 7 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+  // 开始时间
+  google.protobuf.Timestamp start_time = 8 [(validate.rules).timestamp.gte.seconds = 0];
+  // 结束时间
+  google.protobuf.Timestamp end_time = 9 [(validate.rules).timestamp.gte.seconds = 0];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询运维任务列表响应结构
+message ListTasksReply {
+  // 运维任务列表
+  repeated Task items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查看指定运维任务信息请求结构
+message GetTaskRequest {
+  // 运维任务编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 查看指定运维任务信息响应结构
+message GetTaskReply {
+  // 运维任务信息
+  Task item = 1;
+}
+
+// 新增运维任务请求结构
+message NewTaskRequest {
+  // 运维任务创建信息
+  TaskUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 新增运维任务响应结构
+message NewTaskReply {
+  // 运维任务编号
+  uint64 id = 1;
+}
+
+// 查询运维任务记录
+message ListTaskRecordsRequest {
+  // 运维任务编号
+  uint64 task_id = 1 [(validate.rules).uint64.gt = 0];
+  // 状态
+  repeated TaskRecord.Status status = 2 [(validate.rules).repeated = {ignore_empty: true, items {enum {defined_only: true, not_in: [-1, 0]}}}];
+  // 设备序号 (对应mec_no)
+  google.protobuf.UInt64Value device_id = 3 [(validate.rules).uint64.gt = 0];
+  // 设备编号 (对应mec_id)
+  google.protobuf.StringValue device_no = 4 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询运维任务记录
+message ListTaskRecordsReply {
+  // 运维任务执行统计数据
+  message Statistics {
+    // 实例总数
+    int64 total = 1;
+    // 进行中的实例数
+    int64 running = 2;
+    // 成功的实例数
+    int64 success = 3;
+    // 失败的实例数
+    int64 failure = 4;
+  }
+
+  // 运维任务记录列表
+  repeated TaskRecord items = 1;
+  // 运维任务执行统计数据
+  Statistics statistics = 2;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 取消运维任务记录请求结构
+message CancelTaskRecordRequest {
+  // Info
+  message Info {
+    // 运维任务记录编号
+    repeated uint64 ids = 1 [(validate.rules).repeated = {min_items: 1, items {uint64 {gt: 0}}}];
+  }
+
+  // Info
+  Info info = 1 [(validate.rules).message.required = true];
+}
+
+// 取消运维任务记录响应结构
+message CancelTaskRecordReply {}
+
+// 重试运维任务记录请求结构
+message RetryTaskRecordRequest {
+  // Info
+  message Info {
+    // 运维任务记录编号
+    repeated uint64 ids = 1 [(validate.rules).repeated = {min_items: 1, items {uint64 {gt: 0}}}];
+  }
+
+  // Info
+  Info info = 1 [(validate.rules).message.required = true];
+}
+
+// 重试运维任务记录响应结构
+message RetryTaskRecordReply {}
+
+// 边端OTA上报请求结构
+message NewOTAMessageCallbackRequest {
+  // 设备ID, 范围: UUIDv4格式.
+  string device_id = 1;
+  // 设备序列号，由设备厂商生成.
+  string device_sn = 2;
+  // 方法名
+  string method_name = 3;
+  // 消息内容
+  bytes method_content = 4;
+}
+
+// 边端OTA上报回复结构
+message NewOTAMessageCallbackReply {
+  // 消息内容
+  bytes content = 1;
+}
+
+// 初始化分片上传请求结构
+message InitMultipartUploadRequest {
+  // Metadata
+  message Metadata {
+    // 分块信息
+    message PartInfo {
+      // 分片编号
+      int64 part_number = 1 [(validate.rules).int64.gt = 0];
+      // 分片内容 MD5
+      string content_md5 = 2 [(validate.rules).string.min_len = 1];
+      // 分片内容长度
+      uint64 content_length = 3 [(validate.rules).uint64.gt = 0];
+      // 分片内容 MD5 BASE64 值
+      string content_md5_base64 = 4 [(validate.rules).string = {ignore_empty: true, min_len: 1}];
+      // 分片内容 SHA256 HEX
+      string content_sha256_hex = 5 [(validate.rules).string = {ignore_empty: true, min_len: 1}];
+    }
+
+    // 文件名
+    string filename = 1 [(validate.rules).string.min_len = 1];
+    // 文件大小
+    uint64 size = 2 [(validate.rules).uint64.gt = 0];
+    // 文件MD5
+    string md5 = 3 [(validate.rules).string.min_len = 1];
+    // 分块大小
+    uint64 part_size = 4 [(validate.rules).uint64.gt = 0];
+    // 分块总数
+    uint64 part_count = 5 [(validate.rules).uint64.gt = 0];
+    // 分块信息
+    repeated PartInfo parts = 6 [(validate.rules).repeated.min_items = 1];
+  }
+
+  // info
+  message Info {
+    // 分片上传元数据
+    Metadata metadata = 1 [(validate.rules).message.required = true];
+  }
+
+  // 应用包编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 请求信息
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 初始化分片上传响应结构
+message InitMultipartUploadReply {
+  // 元数据
+  Package.Metadata metadata = 1;
+}
+
+// 完成分片上传请求结构
+message CompleteMultipartUploadRequest {
+  // 应用包编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 完成分片上传响应结构
+message CompleteMultipartUploadReply {
+  // Metadata
+  Package.Metadata metadata = 1;
+}
+
+// 取消分片上传请求结构
+message AbortMultipartUploadRequest {
+  // 应用包编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 取消分片上传响应结构
+message AbortMultipartUploadReply {}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 应用版本新增/修改结构
+message PackageUpsert {
+  // 设备类型标识
+  string device_type = 1 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 应用类型标识
+  string application_type = 2  [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 厂商编号
+  uint64 manufacturer_id = 3  [(validate.rules).uint64.gt = 0];
+  // 应用名称
+  string name = 4 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 应用版本
+  string version = 5 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  // 清单
+  Package.Manifest manifest = 6;
+  // 上传进度
+  double progress = 7 [(validate.rules).double = {gte: 0}];
+  // 状态
+  Package.Status status = 8 [(validate.rules).enum = {defined_only: true, not_in: [-1]}];
+}
+
+// 运维任务新增/修改结构
+message TaskUpsert {
+  // 设备信息
+  message DeviceInfo {
+    // 设备唯一标识（对应mec_no）
+    google.protobuf.UInt64Value device_id = 1 [(validate.rules).uint64.gte = 0];
+    // 设备编号（对应mec_id）
+    string device_no = 2 [(validate.rules).string = {min_len: 1, max_len: 100}];
+    // 接入层编号
+    google.protobuf.StringValue ingress_id = 3 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+  }
+
+  // 任务类型
+  Task.Type type = 1 [(validate.rules).enum = {defined_only: true}];
+  // 设备类型标识
+  string device_type = 2 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 设备厂商编号
+  uint64 manufacturer_id = 3 [(validate.rules).uint64.gt = 0];
+  // 设备编号集合
+  string device_nos = 4 [(validate.rules).string = {min_len: 1}];
+  // 应用包编号
+  uint64 package_id = 5 [(validate.rules).uint64.gt = 0];
+  // 任务状态
+  Task.Status status = 6 [(validate.rules).enum = {defined_only: true, not_in: [-1]}];
+  // 运维任务配置
+  Task.Config config = 7;
+  // 运维人员
+  string operator_name = 8 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 设备列表
+  repeated DeviceInfo devices = 9 [(validate.rules).repeated.min_items = 1];
+}
+
+// 设备类型新增/修改结构
+message DeviceTypeUpsert {
+  // 可选 设备类型编号，若不指定，则为分布式发号器生成
+  google.protobuf.UInt64Value id = 1 [(validate.rules).uint64.gt = 0];
+  // 设备类型分类
+  int32 category = 2 [(validate.rules).int32.gt = 0];
+  // 设备类型厂商编号
+  uint64 manufacturer_id = 3 [(validate.rules).uint64.gt = 0];
+  // 设备类型标识
+  string key = 4 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 设备类型名称
+  string name = 5 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 设备类型描述
+  string description = 6 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+// 厂商新增/修改结构
+message ManufacturerUpsert {
+  // 可选 厂商编号，若不指定，则为分布式发号器生成
+  google.protobuf.UInt64Value id = 1 [(validate.rules).uint64.gt = 0];
+  // 厂商标识
+  string key = 2 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 厂商名称
+  string name = 3 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 厂商描述
+  string description = 4 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+// 应用类型新增/修改结构
+message ApplicationTypeUpsert {
+  // 可选 应用类型编号，若不指定，则为分布式发号器生成
+  google.protobuf.UInt64Value id = 1 [(validate.rules).uint64.gt = 0];
+  // 应用类型标识
+  string key = 2 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 应用类型名称
+  string name = 3 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 应用类型描述
+  string description = 4 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 厂商信息
+message Manufacturer {
+  // 编号
+  uint64 id = 1;
+  // 标识
+  string key = 2;
+  // 名称
+  string name = 3;
+  // 描述
+  string description = 4;
+}
+
+// 设备类型
+message DeviceType {
+  // 设备大类
+  enum Category {
+    // 未知
+    CATEGORY_UNKNOWN = 0;
+    // 车辆
+    CATEGORY_VEHICLE = 1;
+    // MEC
+    CATEGORY_MEC = 2;
+  }
+
+  // 编号
+  uint64 id = 1;
+  // 设备类型
+  Category category = 2;
+  // 厂商编号
+  uint64 manufacturer_id = 3;
+  // 标识
+  string key = 4;
+  // 名称
+  string name = 5;
+  // 描述
+  string description = 6;
+}
+
+// 应用类型
+message ApplicationType {
+  // 编号
+  uint64 id = 1;
+  // 标识
+  string key = 2;
+  // 名称
+  string name = 3;
+  // 描述
+  string description = 4;
+}
+
+// 组件
+message Component {
+  // 编号
+  uint64 id = 1;
+  // 设备类型
+  uint64 device_type_id = 2;
+  // 应用类型
+  uint64 application_type_id = 3;
+  // 名称
+  string name = 4;
+  // 描述
+  string description = 5;
+}
+
+// 应用包信息
+message Package {
+  // 状态
+  enum Status {
+    // 占位不用
+    STATUS_NONE = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 使用中
+    STATUS_INUSE = 1;
+    // 等待上传
+    STATUS_WAITING_UPLOAD = 2;
+    // 上传中
+    STATUS_UPLOADING = 3;
+    // 上传成功
+    STATUS_SUCCESS = 4;
+    // 上传失败
+    STATUS_FAILED = 5;
+  }
+
+  // 文件元数据
+  message Metadata {
+    // 分块信息
+    message PartInfo {
+      // 分片编号
+      int64 part_number = 1;
+      // 分片内容 MD5
+      string content_md5 = 2;
+      // 分片内容长度
+      uint64 content_length = 3;
+      // 分片内容 MD5 BASE64 值
+      string content_md5_base64 = 4;
+      // 分片内容 SHA256 HEX
+      string content_sha256_hex = 5;
+      // 是否上传完成
+      bool is_uploaded = 6;
+    }
+
+    // 上传编号
+    string upload_id = 1;
+    // 文件名
+    string filename = 2;
+    // 对象名称
+    string object_name = 3;
+    // 文件大小
+    uint64 size = 4;
+    // 文件MD5
+    string md5 = 5;
+    // 分块大小
+    uint64 part_size = 6;
+    // 分块总数
+    uint64 part_count = 7;
+    // 分块信息
+    repeated PartInfo parts = 8;
+    // 是否已经执行 complete 操作
+    bool is_completed = 9;
+  }
+
+  // Manifest
+  message Manifest {
+    // 文件信息
+    message FileInfo {
+      // 文件名
+      string filename = 1;
+      // 文件大小
+      uint64 size = 2;
+      // 文件 MD5
+      string md5 = 3;
+      // 组件
+      string component = 4;
+      // 版本
+      string version = 5;
+    }
+
+    // 应用包名称
+    string name = 1;
+    // 应用包版本
+    string version = 2;
+    // 应用包描述
+    string description = 3;
+    // 应用包文件列表
+    repeated FileInfo files = 4;
+    // 支持升级的历史版本
+    repeated string supported_versions = 5;
+  }
+
+  // Extra
+  message Extra {
+    // 是否允许更新
+    bool allow_update = 1;
+    // 是否允许删除
+    bool allow_delete = 2;
+  }
+
+  // 编号
+  uint64 id = 1;
+  // 设备类型
+  uint64 device_type_id = 2;
+  // 应用类型
+  uint64 application_type_id = 3;
+  // 厂商编号
+  uint64 manufacturer_id = 4;
+  // 应用包名称
+  string name = 5;
+  // 版本号
+  string version = 6;
+  // 应用包清单
+  Manifest manifest = 7;
+  // 应用包文件元数据
+  Metadata metadata = 8;
+  // 应用包上传进度
+  double progress = 9;
+  // 状态
+  Status status = 10;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 11;
+  // 创建人员
+  uint64 created_by = 12;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 13;
+  // 修改人员
+  uint64 updated_by = 14;
+  // 补充信息
+  Extra extra = 15;
+}
+
+// 应用包文件
+message PackageFile {
+  // 状态
+  enum Status {
+    // UNKNOWN
+    STATUS_UNKNOWN = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 使用中
+    STATUS_INUSE = 1;
+  }
+
+  // 编号
+  uint64 id = 1;
+  // 应用包编号
+  uint64 package_id = 2;
+  // 组件编号
+  uint64 component_id = 3;
+  // 应用包文件版本
+  string version = 4;
+  // 应用包文件名称
+  string filename = 5;
+  // 应用包文件大小
+  uint64 size = 6;
+  // 应用包文件MD5
+  string md5 = 7;
+  // 应用包文件路径
+  string path = 8;
+  // 状态：-1 表示被删除，0 表示未知状态，1 表示使用中
+  Status status = 9;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 10;
+  // 创建人员
+  uint64 created_by = 11;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 12;
+  // 修改人员
+  uint64 updated_by = 13;
+}
+
+// 运维任务
+message Task {
+  enum Type {
+    // 占位不用
+    TYPE_NONE = 0;
+    // 升级
+    TYPE_UPGRADE = 1;
+  }
+
+  enum Status {
+    // 占位不用
+    STATUS_NONE = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 执行中
+    STATUS_RUNNING = 1;
+    // 执行成功
+    STATUS_SUCCESS = 2;
+    // 执行失败
+    STATUS_FAILED = 3;
+  }
+
+  // 运维配置
+  message Config {
+    // MEC
+    message MecConfig {
+      // 业务信息
+      message BusinessInfo {
+        // 业务数据类型
+        enum BizDataType {
+          // undefined
+          TYPE_UNDEFINED = 0;
+          // 业务数据
+          TYPE_BIZ_DATA = 1;
+          // 系统日志
+          TYPE_SYS_LOG = 2;
+        }
+
+        // 需要删除的业务数据
+        repeated BizDataType delete = 1;
+      }
+
+      // 业务信息
+      BusinessInfo business_info = 1;
+    }
+
+    // MEC 配置
+    MecConfig mec = 1;
+  }
+
+  // 编号
+  uint64 id = 1;
+  // 运维任务类型
+  Type type = 2;
+  // 设备类型
+  uint64 device_type_id = 3;
+  // 设备厂商编号
+  uint64 manufacturer_id = 4;
+  // 设备编号集合
+  string device_nos = 5;
+  // 应用包编号
+  uint64 package_id = 6;
+  // 应用包快照
+  Package package_snapshot = 7;
+  // 运维任务配置
+  Config config = 8;
+  // 运维操作用户名称
+  string operator_name = 9;
+  // 运维任务状态
+  Status status = 10;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 11;
+  // 创建人员
+  uint64 created_by = 12;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 13;
+  // 修改人员
+  uint64 updated_by = 14;
+}
+
+// 设备运维任务执行记录
+message TaskRecord {
+  enum Status {
+    // 占位不用
+    STATUS_NONE = 0;
+    // 被删除
+    STATUS_DELETED = -1;
+    // 执行中
+    STATUS_RUNNING = 1;
+    // 执行成功
+    STATUS_SUCCESS = 2;
+    // 执行失败(包含被取消)
+    STATUS_FAILED = 3;
+  }
+
+  // 升级状态
+  enum UpgradeStatus {
+    // 占位不用，不在升级流程中
+    UPGRADE_STATUS_NONE = 0;
+    // 初始化
+    UPGRADE_STATUS_INIT = 1;
+    // 下载中
+    UPGRADE_STATUS_DOWNLOAD = 2;
+    // 安装中
+    UPGRADE_STATUS_INSTALL = 3;
+    // 升级成功
+    UPGRADE_STATUS_SUCCESS = 4;
+    // 回滚中
+    UPGRADE_STATUS_ROLLBACK = 5;
+    // 回滚完成
+    UPGRADE_STATUS_ROLLBACK_DONE = 6;
+    // 升级失败
+    UPGRADE_STATUS_FAILED = 7;
+  }
+
+  // 编号
+  uint64 id = 1;
+  // 运维任务编号
+  uint64 task_id = 2;
+  // 设备唯一标识 (对应MecNo)
+  uint64 device_id = 3;
+  // 设备编号 (对应MecID)
+  string device_no = 4;
+  // 接入层编号 (对应SymphonyID)
+  string ingress_id = 5;
+  // 进度
+  double progress = 6;
+  // 运维信息
+  string message = 7;
+  // 详细信息
+  string detail = 8;
+  // 设备运维任务执行状态
+  Status status = 9;
+  // 升级状态
+  UpgradeStatus upgrade_status = 10;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 11;
+  // 创建人员
+  uint64 created_by = 12;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 13;
+  // 修改人员
+  uint64 updated_by = 14;
+}
+
+// 应用包支持版本信息
+message PackageSupportedVersion {
+  // 状态
+  enum Status {
+    // 占位不用
+    STATUS_NONE = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 使用中
+    STATUS_INUSE = 1;
+  }
+
+  // 编号
+  uint64 id = 1;
+  // 设备类型编号
+  uint64 device_type_id = 2;
+  // 应用类型编号
+  uint64 application_type_id = 3;
+  // 支持升级的低版本
+  string supported_version = 4;
+  // 当前的版本
+  string version = 5;
+  // 应用包编号
+  uint64 package_id = 6;
+  // 状态
+  Status status = 7;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 8;
+  // 创建人员
+  uint64 created_by = 9;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 10;
+  // 修改人员
+  uint64 updated_by = 11;
+}

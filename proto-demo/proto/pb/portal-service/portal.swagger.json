@@ -1,0 +1,324 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "portal-service/portal.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "FieldTestService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/portal-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/field-test/tasks": {
+      "post": {
+        "summary": "创建/更新路测记录",
+        "operationId": "FieldTestService_UpsertFieldTestTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpsertFieldTestTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "任务内容",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1TaskUpsert"
+            }
+          },
+          {
+            "name": "nonce",
+            "description": "随机数.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "timestamp",
+            "description": "时间戳.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "sign",
+            "description": "签名.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "FieldTestService"
+        ]
+      }
+    },
+    "/v1/field-test/tasks/{id}": {
+      "delete": {
+        "summary": "删除路测记录",
+        "operationId": "FieldTestService_DeleteFieldTestTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteFieldTestTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "任务ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "nonce",
+            "description": "随机数.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "timestamp",
+            "description": "时间戳.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "sign",
+            "description": "签名.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "FieldTestService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1DeleteFieldTestTaskReply": {
+      "type": "object"
+    },
+    "v1RecordUpsert": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int64",
+          "title": "测试记录编号"
+        },
+        "date": {
+          "type": "string",
+          "title": "测试日期"
+        },
+        "start": {
+          "type": "integer",
+          "format": "int64",
+          "title": "测试开始时间"
+        },
+        "end": {
+          "type": "integer",
+          "format": "int64",
+          "title": "测试结束时间"
+        },
+        "vehicle": {
+          "type": "string",
+          "title": "测试车辆"
+        },
+        "mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "本次测试里程"
+        },
+        "frequency": {
+          "type": "integer",
+          "format": "int64",
+          "title": "测试次数"
+        },
+        "guider": {
+          "type": "string",
+          "title": "领航员"
+        },
+        "driver": {
+          "type": "string",
+          "title": "驾驶员"
+        },
+        "securityDriver": {
+          "type": "string",
+          "title": "安全员"
+        },
+        "route": {
+          "type": "string",
+          "title": "实际测试路线"
+        }
+      },
+      "title": "测试记录"
+    },
+    "v1TaskUpsert": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int64",
+          "title": "工单编号"
+        },
+        "type": {
+          "type": "string",
+          "title": "任务类型"
+        },
+        "status": {
+          "type": "string",
+          "title": "测试状态"
+        },
+        "title": {
+          "type": "string",
+          "title": "任务概要"
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "所属模块"
+        },
+        "assignee": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "对接人"
+        },
+        "creator": {
+          "type": "string",
+          "title": "创建人"
+        },
+        "create_date": {
+          "type": "string",
+          "title": "创建日期"
+        },
+        "create_time": {
+          "type": "integer",
+          "format": "int64",
+          "title": "创建时间"
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "测试线路"
+        },
+        "description": {
+          "type": "string",
+          "title": "具体描述"
+        },
+        "expectation": {
+          "type": "string",
+          "title": "预期效果"
+        },
+        "project": {
+          "type": "string",
+          "title": "任务项目"
+        },
+        "calibrations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "标定参数"
+        },
+        "test_record": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1RecordUpsert"
+          },
+          "title": "测试记录"
+        }
+      },
+      "title": "任务新增/修改结构"
+    },
+    "v1UpsertFieldTestTaskReply": {
+      "type": "object",
+      "title": "创建评价返回结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

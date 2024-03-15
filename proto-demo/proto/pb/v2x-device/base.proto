@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package com.sensetime.iag.v2x.device.base;
+
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-device/v1";
+option java_package = "com.sensetime.iag.v2x.device.base";
+option java_outer_classname = "BaseProtos";
+option java_generate_equals_and_hash = true;
+
+message ImportResultReplyVo {
+
+  message Data {
+    // 导入成功数量
+    int32 success_count = 1;
+    // 导入失败个数
+    int32 fail_count = 2;
+
+    message ImportError {
+      // sheet名称
+      string sheet_name = 1;
+      // excel表格行索引
+      int32 row_index = 2;
+      // 列名
+      string column_name = 3;
+      // 错误信息
+      string error_msg = 4;
+    }
+    // 导入失败详情描述
+    repeated ImportError error_result_list = 3;
+  }
+
+  // 数据
+  Data data = 1;
+  // 是否成功访问
+  bool success = 2;
+  // 错误码
+  string error_code = 3;
+  // 错误详情
+  string error_msg = 4;
+
+}
+
+enum Active {
+  // 不可识别，默认值
+  ACTIVE_UNSPECIFIED = 0;
+  // 未知
+  ACTIVE_UNKNOWN = 1;
+  // 离线
+  ACTIVE_OFFLINE = 2;
+  // 在线
+  ACTIVE_ONLINE = 3;
+}
+
+message Page {
+  // 可选, 开始位置, 取值>=0
+  // 返回本次请求返回的第一条记录实际位置(一般与输入一致).
+  int32 offset = 1 [(validate.rules).int32.gte = 0];
+  // 长度, 取值范围[1,100]
+  // 在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.
+  int32 limit = 2 [(validate.rules).int32 = {gte: 1, lte: 100}];
+  // 可选, 总数, 请求无须填此参数, 响应时填写.
+  int32 total = 3;
+}
+
+message Statistics {
+  // 按租户来分组
+  uint64  tenantId = 1;
+  // 所有状态为enable的设备数
+  uint64  enabledTotal = 2;
+  // 所有在线状态设备数量
+  uint64  onlineTotal = 3;
+  // 所有离线状态设备数量
+  uint64  offlineTotal = 4;
+  // 此类型设备数
+  uint64  total = 5;
+}

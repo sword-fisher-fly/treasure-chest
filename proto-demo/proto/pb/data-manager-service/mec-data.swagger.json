@@ -1,0 +1,463 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-data-manager",
+    "version": "1.0"
+  },
+  "tags": [
+    {
+      "name": "MecDataService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/matrix/v2x-data-manager",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/check-datas/by-duration": {
+      "get": {
+        "operationId": "MecDataService_CheckMecDataDuration",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceCheckMecDataDurationReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "mec_id",
+            "description": "设备业务唯一编号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "from_time",
+            "description": "查询的数据起始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "size",
+            "description": "请求的数据大小，单位MB.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "MecDataService"
+        ]
+      }
+    },
+    "/v1/check-datas/by-size": {
+      "get": {
+        "summary": "检查某段时间内 mec 的数据量",
+        "operationId": "MecDataService_CheckMecDataSize",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceCheckMecDataSizeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "mec_id",
+            "description": "设备业务唯一编号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "from_time",
+            "description": "查询的数据起始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "to_time",
+            "description": "查询的数据结束时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "tags": [
+          "MecDataService"
+        ]
+      }
+    },
+    "/v1/datas": {
+      "get": {
+        "summary": "根据条件获取 mec 数据",
+        "operationId": "MecDataService_GetMecData",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceGetMecDataReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "mec_id",
+            "description": "设备业务唯一编号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "from_time",
+            "description": "查询的数据起始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "to_time",
+            "description": "查询的数据结束时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,500]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.page_state",
+            "description": "可选, 分页查询游标.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "MecDataService"
+        ]
+      }
+    },
+    "/v1/datas/by-stream": {
+      "get": {
+        "summary": "根据条件获取 mec 数据",
+        "operationId": "MecDataService_GetMecDataByStream",
+        "responses": {
+          "200": {
+            "description": "A successful response.(streaming responses)",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "$ref": "#/definitions/data_manager_serviceGetMecDataStreamReply"
+                },
+                "error": {
+                  "$ref": "#/definitions/googlerpcStatus"
+                }
+              },
+              "title": "Stream result of data_manager_serviceGetMecDataStreamReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "mec_id",
+            "description": "设备业务唯一编号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "from_time",
+            "description": "查询的数据起始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "to_time",
+            "description": "查询的数据结束时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,500]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.page_state",
+            "description": "可选, 分页查询游标.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "MecDataService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "commonPageWithState": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,500]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        },
+        "page_state": {
+          "type": "string",
+          "title": "可选, 分页查询游标"
+        }
+      },
+      "title": "查询方式为\"上一页、下一页\"的情况下，前端使用该page"
+    },
+    "data_manager_serviceCheckMecDataDurationReply": {
+      "type": "object",
+      "properties": {
+        "from_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "查询的数据起始时间"
+        },
+        "to_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "查询的数据结束时间"
+        },
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "title": "该时间段实际的数据大小，单位MB"
+        },
+        "is_sufficient": {
+          "type": "boolean",
+          "title": "数据是否满足请求所要求的大小"
+        }
+      }
+    },
+    "data_manager_serviceCheckMecDataSizeReply": {
+      "type": "object",
+      "properties": {
+        "rsm_count": {
+          "type": "string",
+          "format": "int64",
+          "title": "rsm 文档数量"
+        },
+        "doc_count": {
+          "type": "string",
+          "format": "int64",
+          "title": "文档总数"
+        }
+      },
+      "title": "检查某段时间内 mec 的数据量响应参数"
+    },
+    "data_manager_serviceGetMecDataReply": {
+      "type": "object",
+      "properties": {
+        "mec_id": {
+          "type": "string",
+          "title": "设备业务唯一编号"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/data_manager_serviceMecData"
+          },
+          "title": "数据列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPageWithState",
+          "title": "分页信息"
+        }
+      },
+      "title": "根据条件获取 mec 数据响应参数"
+    },
+    "data_manager_serviceGetMecDataStreamReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string",
+          "format": "byte",
+          "title": "mec发送的原始数据格式"
+        },
+        "from_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "查询的数据起始时间"
+        },
+        "to_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "查询的数据结束时间"
+        }
+      },
+      "title": "根据条件获取 mec 数据响应参数"
+    },
+    "data_manager_serviceMecData": {
+      "type": "object",
+      "properties": {
+        "doc_id": {
+          "type": "string",
+          "title": "文档编号"
+        },
+        "mec_id": {
+          "type": "string",
+          "title": "设备编号"
+        },
+        "data_type": {
+          "$ref": "#/definitions/data_manager_serviceMecDataDataType",
+          "title": "数据类型"
+        },
+        "data": {
+          "type": "string",
+          "title": "数据内容"
+        },
+        "create_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "记录创建时间"
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "抓拍时间(数据时间)"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        }
+      },
+      "title": "mec原始数据"
+    },
+    "data_manager_serviceMecDataDataType": {
+      "type": "string",
+      "enum": [
+        "DATA_TYPE_UNSPECIFIED",
+        "DATA_TYPE_RSM",
+        "DATA_TYPE_RSI",
+        "DATA_TYPE_SPAT",
+        "DATA_TYPE_V2X_MAP"
+      ],
+      "default": "DATA_TYPE_UNSPECIFIED",
+      "title": "mec数据类型"
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

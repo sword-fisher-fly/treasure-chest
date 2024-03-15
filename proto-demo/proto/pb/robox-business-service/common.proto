@@ -1,0 +1,193 @@
+syntax = "proto3";
+package sensetime.beacon.app.robox.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/robox-business-service/v1";
+
+// 路线的方向
+enum Direction {
+  // 不使用该值
+  DIRECTION_UNKNOWN = 0;
+  // 上行
+  DIRECTION_UP = 1;
+  // 下行
+  DIRECTION_DOWN = 2;
+}
+
+message RouteV2 {
+  // 路线的唯一性id
+  uint64 id = 1;
+  // 路线名称
+  string name = 2;
+  // 路线类型
+  Route.Type type = 3;
+  // 路线的状态
+  Route.Status status = 4;
+  // 路线的属性
+  Route.Attribute attribute = 5;
+  // 是否需要虚拟领航员配置人数
+  bool upload_passenger_count = 9;
+  // 上下行路线信息
+  repeated DirectionRoute sub_routes = 7;
+  // 路线的方向
+  Direction direction = 8;
+  // 该数据记录的创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 该数据记录的创建者信息
+  uint64 created_by = 21;
+  // 该数据记录的更新时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 该数据记录的更新者信息
+  uint64 updated_by = 23;
+}
+
+message Route {
+  // 路线的状态
+  enum Status {
+    // 编辑中
+    STATUS_EDITING = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 有效
+    STATUS_VALID = 1;
+  }
+
+  // 路线的类型
+  enum Type {
+    // 不使用该值
+    TYPE_UNKNOWN = 0;
+    // 打车
+    TYPE_TAXI = 1;
+    // 驳车
+    TYPE_BUS = 2;
+    // 特殊路线
+    TYPE_SPECIAL = 3;
+  }
+
+  // 路线的属性
+  enum Attribute {
+    // 不使用该值
+    ATTRIBUTE_UNKNOWN = 0;
+    // 环线
+    ATTRIBUTE_LOOP = 1;
+    // 非环线
+    ATTRIBUTE_NOTLOOP = 2;
+  }
+
+  // 路线的唯一性id
+  uint64 id = 1;
+  // 路线名称
+  string name = 2;
+  // 路线类型
+  Type type = 3;
+  // 路线的状态
+  Status status = 4;
+  // 路线的属性
+  Attribute attribute = 5;
+  // 是否需要虚拟领航员配置人数
+  bool upload_passenger_count = 8;
+  // 路线内的站点信息
+  repeated Site sites = 6;
+  // 路线的方向
+  Direction direction = 7;
+  // 该数据记录的创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 该数据记录的创建者信息
+  uint64 created_by = 21;
+  // 该数据记录的更新时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 该数据记录的更新者信息
+  uint64 updated_by = 23;
+}
+
+
+message DirectionRoute {
+  // 下发的状态
+  enum SendStatus {
+    // 不使用该值
+    SEND_STATUS_UNKNOWN = 0;
+    // 发送失败/未发送
+    SEND_STATUS_FAIL = 1;
+    // 发送成功
+    SEND_STATUS_SUCCESS = 2;
+  }
+
+  // 路线的唯一性id
+  uint64 id = 1;
+  // 下发状态
+  SendStatus send_status = 2;
+  // 路线的方向
+  Direction direction = 3;
+  // 路线内的站点信息
+  repeated Site sites = 4;
+  // 该数据记录的创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 该数据记录的创建者信息
+  uint64 created_by = 21;
+  // 该数据记录的更新时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 该数据记录的更新者信息
+  uint64 updated_by = 23;
+}
+
+message Site {
+  // 站点的状态
+  enum Status {
+    // 不使用该值
+    STATUS_UNKNOWN = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 有效
+    STATUS_VALID = 1;
+  }
+
+  // 站点的类型
+  enum Type {
+    // 不使用该值
+    TYPE_UNKNOWN = 0;
+    // 虚站点
+    TYPE_VIRTUAL = 1;
+    // 实站点
+    TYPE_REAL = 2;
+    // 还车点
+    TYPE_TO_RETURN= 3;
+    // 临时停车点
+    TYPE_TO_PARK = 4;
+    // 前端画线点
+    TYPE_SHOW = 5;
+  }
+
+  // 站点的唯一性id
+  uint64 id = 1;
+  // 路线的唯一性id
+  uint64 route_id = 2;
+  // 站点类型
+  Type type = 3;
+  // 站点名称
+  string name = 4;
+  // 站点顺序
+  uint64 order = 5;
+  // 站点经度
+  double long = 6;
+  // 站点纬度
+  double lat = 7;
+  // 站点的经纬度编码
+  string geohash = 8;
+  // 站点的状态
+  Status status = 9;
+  // 站点与当前点的距离
+  double distance = 10;
+  // 站点半径
+  double radius = 11;
+  // 根据请求参数返回站点预约人数
+  uint64 order_count = 19;
+  // 该数据记录的创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 该数据记录的创建者信息
+  uint64 created_by = 21;
+  // 该数据记录的更新时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 该数据记录的更新者信息
+  uint64 updated_by = 23;
+}

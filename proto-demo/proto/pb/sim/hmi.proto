@@ -1,0 +1,117 @@
+syntax = "proto3";
+
+package sensetime.beacon.app.sim;
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/sim/v1";
+
+message HMIMessage {
+
+  message PointProto {
+    double x = 1;
+    double y = 2;
+    double z = 3;
+  }
+
+  message GPSProto {
+    double lon = 1;
+    double lat = 2;
+    double ele = 3;
+  }
+
+  message ShapeProto {
+    PointProto positionENU = 1;
+    GPSProto positionLLH = 2;
+  }
+
+  message TrajectoryProto {
+    double width = 1; // m
+    string color = 2;
+    repeated ShapeProto shape = 3;
+  }
+
+  message PtcProto {
+    string id = 1;
+    string filter = 2;
+    PointProto positionENU = 3;
+    GPSProto positionLLH = 4;
+    double yaw = 5;
+    int32 type = 6; // Vehicle = 1; Pedestrian = 2; MotorCycle = 3;
+    string shapeID = 7;
+    int32 dataSource = 8; // HOST = 0;（自车感知） OBU = 1;（路侧感知） MIXED =
+                          // 2;（车路融合数据）
+    bool highlight = 9;
+    string color = 10;
+    TrajectoryProto trajectory = 11;
+    TrajectoryProto prediction = 12;
+  }
+
+  message TextProto {
+    string id = 1;
+    string filter = 2;
+    string content = 3;
+  }
+
+  message Trafficlight {
+    string id = 1;
+    string filter = 2;
+    int32 movement = 3; // straight = 11; left = 12; right = 13;
+    int32 color =
+        4; // Green = 1; GreenFlash = 2; Yellow = 3; Red = 4; Invalid = -1;
+    int64 number = 5; // second
+  }
+
+  message RangeProto {
+    double lower = 1;
+    double higher = 2;
+  }
+
+  message SpeedSuggestionProto {
+    string id = 1;
+    string filter = 2;
+    double curSpeed =
+        3; // km/h，这里的数值不再需要做取整之类的处理，直接显示到前端即可
+    RangeProto suggested =
+        4; // km/h，这里的数值不再需要做取整之类的处理，直接显示到前端即可
+  }
+
+  message PolygonProto {
+    string id = 1;
+    string filter = 2;
+    string color = 3;
+    repeated ShapeProto shape = 4;
+  }
+
+  message Point2dProto {
+    int64 x = 1;
+    double y = 2;
+  }
+
+  message FigureProto {
+    string id = 1;
+    string filter = 2;
+    string color = 3;
+    repeated Point2dProto values = 4;
+    string label = 5;
+    string xlabel = 6;
+    string ylabel = 7;
+    repeated int64 xRange = 8;
+    repeated int64 yRange = 9;
+  }
+
+  message NotifyProto {
+    string id = 1;
+    string content = 2;
+    string filter = 3;
+  }
+
+  int64 msgCnt = 1;    // sequence number
+  int64 timeStamp = 2; // unix timestamp, ms
+  double lifeTime = 3; // second
+  repeated PtcProto ptc = 4;
+  repeated TextProto text = 5;              // HMI上文本框显示
+  repeated Trafficlight trafficLight = 6;   // HMI上信号灯显示
+  SpeedSuggestionProto speedSuggestion = 7; // HMI上速度建议显示
+  repeated PolygonProto polygon = 8;
+  repeated FigureProto figure = 9;
+  NotifyProto notify =
+      10; // HMI上弹窗提示框，这里需要用比较醒目的字体和图片提示用户当前正在进行怎样的控制策略
+}

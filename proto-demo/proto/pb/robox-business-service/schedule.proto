@@ -1,0 +1,801 @@
+syntax = "proto3";
+package sensetime.beacon.app.robox.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+import "robox-business-service/common.proto";
+import "user-service/user.proto";
+import "device-service/device.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/robox-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/robox-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service ScheduleService {
+  // 管理员创建排班计划
+  rpc NewSchedule(NewScheduleRequest) returns (NewScheduleReply) {
+    option (google.api.http) = {
+      post: "/v1/schedules"
+      body: "info"
+    };
+  }
+
+  // 管理员修改排班计划
+  rpc UpdateSchedule(UpdateScheduleRequest) returns (UpdateScheduleReply) {
+    option (google.api.http) = {
+      put: "/v1/schedules/{id}"
+      body: "info"
+    };
+  }
+
+  // 管理员删除排班计划
+  rpc DeleteSchedule(DeleteScheduleRequest) returns (DeleteScheduleReply) {
+    option (google.api.http) = {
+      delete: "/v1/schedules/{id}"
+    };
+  }
+
+  // 安全员发车（开始排班计划）
+  rpc StartSchedule(StartScheduleRequest) returns (StartScheduleReply) {
+    option (google.api.http) = {
+      put: "/v1/schedules/{id}/start"
+      body: "info"
+    };
+  }
+
+  // 定时任务检查已达到开始时间的排班
+  rpc CheckScheduleStatus(CheckScheduleStatusRequest) returns (CheckScheduleStatusReply) {
+    option (google.api.http) = {
+      put: "/v1/schedules/check-status"
+    };
+  }
+
+  // 管理员下达还车指令，进入"去还车"状态
+  rpc AdvanceReturnSchedule(AdvanceReturnScheduleRequest) returns (AdvanceReturnScheduleReply) {
+    option (google.api.http) = {
+      put: "/v1/schedules/{id}/advance-return"
+    };
+  }
+
+  // 安全员确认还车，结束排班任务
+  rpc EndSchedule(EndScheduleRequest) returns (EndScheduleReply) {
+    option (google.api.http) = {
+      put: "/v1/schedules/{id}/end"
+    };
+  }
+
+  // 安全员停止接单
+  rpc StopSchedule(StopScheduleRequest) returns (StopScheduleReply) {
+    option (google.api.http) = {
+      put: "/v1/schedules/{id}/stop"
+    };
+  }
+
+  // 获取单个排班计划详情
+  rpc GetSchedule(GetScheduleRequest) returns (GetScheduleReply) {
+    option (google.api.http) = {
+      get: "/v1/schedules/{id}"
+    };
+  }
+
+  // 获取排班计划详情列表
+  rpc ListSchedules(ListSchedulesRequest) returns (ListSchedulesReply) {
+    option (google.api.http) = {
+      get: "/v1/schedules"
+    };
+  }
+
+  // 获取单个排班计划的事件流信息
+  rpc ListScheduleEvents(ListScheduleEventsRequest) returns (ListScheduleEventsReply) {
+    option (google.api.http) = {
+      get: "/v1/schedules/{id}/events"
+    };
+  }
+
+  // 异常结束排班计划
+  rpc AbnormalEndSchedules(AbnormalEndSchedulesRequest) returns (AbnormalEndSchedulesReply) {
+    option (google.api.http) = {
+      put: "/v1/schedules/{id}/abnormal-end"
+      body: "info"
+    };
+  }
+
+  // 查询未排班的车辆信息
+  rpc GetUnscheduledInfo(GetUnscheduledInfoRequest) returns (GetUnscheduledInfoReply) {
+    option (google.api.http) = {
+      get: "/v1/schedules/unscheduled"
+    };
+  }
+
+  // 创建评论的标签
+  rpc NewScheduleCommentTag(NewScheduleCommentTagRequest) returns (NewScheduleCommentTagReply) {
+    option (google.api.http) = {
+      post: "/v1/schedules/tags"
+      body: "info"
+    };
+  }
+
+  // 查询评论标签的详情列表
+  rpc ListScheduleCommentTags(ListScheduleCommentTagsRequest) returns (ListScheduleCommentTagsReply) {
+    option (google.api.http) = {
+      get: "/v1/schedules/tags"
+    };
+  }
+
+  // 查询单个排班的评论详情列表
+  rpc ListScheduleComments(ListScheduleCommentsRequest) returns (ListScheduleCommentsReply) {
+    option (google.api.http) = {
+      get: "/v1/schedules/{id}/comments"
+    };
+  }
+
+  // 更新乘客人数记录
+  rpc UpdatePassengersNumber(UpdatePassengersNumberRequest) returns (UpdatePassengersNumberReply) {
+    option (google.api.http) = {
+      put: "/v1/schedules/{id}/passengers-number"
+      body: "info"
+    };
+  }
+
+  // 定时任务 记录排班的统计信息（车辆运营时长、运营里程等）
+  rpc UpsertScheduleStatistics(UpsertScheduleStatisticsRequest) returns (UpsertScheduleStatisticsReply) {
+    option (google.api.http) = {
+      post: "/v1/schedules/statistics"
+    };
+  }
+
+  // 查询考勤列表
+  rpc ListAttendances(ListAttendancesRequest) returns (ListAttendancesReply) {
+    option (google.api.http) = {
+      get: "/v1/attendances"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 管理员创建排班计划,请求体结构
+message NewScheduleRequest {
+  ScheduleUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 管理员创建排班计划,返回体结构
+message NewScheduleReply {
+  // 排班计划ID
+  uint64 id = 1;
+}
+
+
+// 管理员修改排班计划,请求体结构
+message UpdateScheduleRequest {
+  // 排班计划id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 登录修改信息
+  ScheduleUpsert info = 2 [(validate.rules).message.required = true];
+}
+
+// 管理员修改排班计划,返回体结构
+message UpdateScheduleReply {}
+
+// 管理员删除排班计划,请求体结构
+message DeleteScheduleRequest {
+  // 排班计划id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 管理员删除排班计划,返回体结构
+message DeleteScheduleReply {}
+
+// 安全员发车,请求体结构
+message StartScheduleRequest {
+  // 排班计划id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 安全员当前位置
+  common.Position info = 2 [(validate.rules).message.required = true];
+}
+
+// 安全员发车,返回体结构
+message StartScheduleReply {}
+
+// 定时任务下达还车指令,请求体结构
+message CheckScheduleStatusRequest {}
+
+// 定时任务下达还车指令,返回体结构
+message CheckScheduleStatusReply {}
+
+// 管理员下达还车指令,请求体结构
+message AdvanceReturnScheduleRequest {
+  // 排班计划id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 管理员下达还车指令,返回体结构
+message AdvanceReturnScheduleReply {}
+
+// 安全员确认还车，结束排班,请求体结构
+message EndScheduleRequest {
+  // 排班计划id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 安全员确认还车，结束排班,返回体结构
+message EndScheduleReply {}
+
+// 安全员停止接单,请求体结构
+message StopScheduleRequest {
+  // 排班计划id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 安全员停止接单,返回体结构
+message StopScheduleReply {}
+
+// 获取单个排班计划的详情,请求体结构
+message GetScheduleRequest {
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 获取单个排班计划的详情,返回体结构
+message GetScheduleReply {
+  Schedule item = 1;
+}
+
+// 获取排班计划详情的列表,请求体结构
+message ListSchedulesRequest {
+  // 可选，排班计划ID列表
+  repeated uint64 ids = 1 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，车辆id列表
+  repeated uint64 vehicle_ids = 2 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，路线d列表
+  repeated uint64 route_ids = 3 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，大、小排班的类型
+  repeated Schedule.CombineType combine_types = 4 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true, not_in: [0]}}}];
+  // 可选，排班的循环类型
+  repeated Schedule.ScheduleType schedule_types = 5 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true, not_in: [0]}}}];
+  // 可选，排班计划状态列表
+  repeated Schedule.Status status = 6 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true}}}];
+  // 可选，开始时间
+  google.protobuf.Timestamp start_time = 7 [(validate.rules).timestamp.gte.seconds = 0];
+  // 可选，结束时间
+  google.protobuf.Timestamp end_time = 8 [(validate.rules).timestamp.gte.seconds = 0];
+  // 可选, 筛去不查的vehicle id列表
+  repeated uint64 exclude_vehicle_ids = 9 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 可选，筛去不查的schedule id 列表
+  repeated uint64 exclude_schedule_ids = 10 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 可选，小排班所属的大排班id
+  repeated uint64 schedule_ids = 11 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选， 是否需要排班关联的订单数
+  bool need_order_count = 12;
+  // 可选，安全员id列表
+  repeated uint64 operator_ids = 13 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，租户ID
+  repeated uint64 tenant_id = 14 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 分页信息
+  common.PageWithLargerLimit page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取排班计划详情的列表,返回体结构
+message ListSchedulesReply {
+  repeated Schedule items = 1;
+  // 分页信息
+  common.PageWithLargerLimit page = 20;
+}
+
+// 获取单个排班计划的事件流信息,请求体结构
+message ListScheduleEventsRequest {
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取单个排班计划的事件流信息,返回体结构
+message ListScheduleEventsReply {
+  repeated ScheduleEvent items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 异常结束排班,请求体结构
+message AbnormalEndSchedulesRequest {
+  message Info {
+    // 评论标签
+    repeated string tags = 1 [(validate.rules).repeated = {unique: true, min_items: 1, items { string {min_len: 1, max_len: 100}}}];
+    // 评论内容
+    string comment = 2 [(validate.rules).string = {min_len: 1, max_len: 420}];
+  }
+  // 排班计划id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 请求体
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 异常结束排班,返回体结构
+message AbnormalEndSchedulesReply {}
+
+// 查询未排班的车辆信息, 请求体结构
+message GetUnscheduledInfoRequest {
+  // 查询数据类型
+  enum DataType {
+    // 不使用该值
+    TYPE_NONE = 0;
+    // 车辆类型
+    TYPE_VEHICLE = 1;
+    // 安全员类型
+    TYPE_DRIVER = 2;
+  }
+
+  // 需要获取的数据类型
+  DataType data_type = 1 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 筛选需要获取的数据类型的名称
+  google.protobuf.StringValue name = 2 [(validate.rules).string = {min_len: 0, max_len: 200}];
+  // 大、小排班类型
+  Schedule.CombineType combine_type = 3 [(validate.rules).enum = {defined_only: true}];
+  //
+  Schedule.ScheduleType schedule_type = 4 [(validate.rules).enum = {defined_only: true}];
+  // 排班开始时间
+  google.protobuf.Timestamp start_time = 5 [(validate.rules).timestamp = {required: true}];
+  // 排班结束时间
+  google.protobuf.Timestamp end_time = 6 [(validate.rules).timestamp = {required: true}];
+  // 可选 查询结果需要包含此排班信息的id列表 编辑排班必填，创建排班不填
+  repeated uint64 include_ids = 7 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询未排班的车辆/安全员的信息, 响应体结构
+message GetUnscheduledInfoReply {
+  oneof data {
+    // 未排班的车辆信息
+    Vehicles vehicle_items = 1;
+    // 未排班的人员信息
+    Operators operator_items = 2;
+  }
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 创建评论的标签,请求体结构
+message NewScheduleCommentTagRequest {
+  message TagInfos {
+    message TagInfo {
+      // 标签内容
+      repeated string tags = 1 [(validate.rules).repeated = {min_items: 1, max_items:10, items { string {min_len: 1, max_len: 8}}}];
+      // 标签类型
+      ScheduleCommentTag.Type type = 2 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+    }
+
+    repeated TagInfo tag_infos = 1 [(validate.rules).repeated = {min_items: 1, max_items: 5, items {message {required: true}}}];
+    // 租户ID 默认为当前用户所属租户ID
+    uint64 tenant_id = 2 [(validate.rules).uint64.gte = 0];
+  }
+
+  // 请求体
+  TagInfos info = 1 [(validate.rules).message.required = true];
+}
+
+// 创建评论的标签,返回体结构
+message NewScheduleCommentTagReply {}
+
+// 查询评论标签详情列表的请求结构
+message ListScheduleCommentTagsRequest {
+  // 租户ID 默认为当前用户所属租户ID
+  uint64 tenant_id = 1 [(validate.rules).uint64.gte = 0];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询评论标签详情列表的返回结构
+message ListScheduleCommentTagsReply {
+  // 评论信息列表
+  repeated ScheduleCommentTag items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询单个排班的评论,请求结构
+message ListScheduleCommentsRequest {
+  // 排班id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询单个排班的评论，返回结构
+message ListScheduleCommentsReply {
+  // 评论信息列表
+  repeated ScheduleComment items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 更新乘客人数记录,请求体结构
+message UpdatePassengersNumberRequest {
+  message Info {
+    // 乘客人数增加的数量
+    int32 passengers_number = 1 [(validate.rules).int32.gte = 0];
+  }
+
+  // 排班计划id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 请求体
+  Info info = 2 [(validate.rules).message.required = true];
+
+}
+
+// 更新乘客人数记录, 返回体结构
+message UpdatePassengersNumberReply {}
+
+// 定时任务 记录排班的统计信息,请求体结构
+message UpsertScheduleStatisticsRequest {}
+
+// 定时任务 记录排班的统计信息,返回体结构
+message UpsertScheduleStatisticsReply {}
+
+
+// 查询考勤列表请求结构
+message ListAttendancesRequest {
+  // 可选，开始时间
+  google.protobuf.Timestamp start_time = 1 [(validate.rules).timestamp.gte.seconds = 0];
+  // 可选，结束时间
+  google.protobuf.Timestamp end_time = 2 [(validate.rules).timestamp.gte.seconds = 0];
+  // 可选，路线id
+  google.protobuf.UInt64Value route_id = 3 [(validate.rules).uint64 = {ignore_empty: true, gt: 0}];
+  // 可选，安全员姓名
+  google.protobuf.StringValue operator_name = 4 [(validate.rules).string = {min_len: 0, max_len: 200}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询考勤列表返回结构
+message ListAttendancesReply {
+  // 考勤信息列表
+  repeated Attendance items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 排班计划新增/修改结构
+message ScheduleUpsert {
+  // 排班计划的循环类型
+  Schedule.ScheduleType schedule_type = 1 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 排班计划的组合类型
+  Schedule.CombineType combine_type = 2 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 一天之内的时间段
+  repeated Schedule.TimePeriods time_periods = 3 [(validate.rules).repeated = {ignore_empty: true}];
+  // 日期范围
+  Schedule.TimePeriods date_periods = 4;
+  // 周循环排班，星期数的列表
+  repeated Schedule.WorkingDay working_days = 5 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true}}}];
+  // 开始时间
+  google.protobuf.Timestamp start_time = 6 [(validate.rules).timestamp.gt_now = true];
+  // 结束时间
+  google.protobuf.Timestamp end_time = 7 [(validate.rules).timestamp.gt_now = true];
+  // 车辆id
+  uint64 vehicle_id = 8 [(validate.rules).uint64.gte = 0];
+  // 安全员id
+  uint64 operator_id = 9 [(validate.rules).uint64.gte = 0];
+  // 路线id
+  uint64 route_id = 10 [(validate.rules).uint64.gte = 0];
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+message Vehicles {
+  repeated device.v1.DeviceExtra items = 1;
+}
+
+message Operators {
+  repeated user.v1.User items = 1;
+}
+
+message Schedule {
+  // 排班计划的状态
+  enum Status {
+    // 不使用该值
+    STATUS_UNKNOWN = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 未开始
+    STATUS_NOT_STARTED = 1;
+    // 已启用车辆
+    STATUS_STARTED = 2;
+    // 已结束
+    STATUS_ENDED = 3;
+  }
+
+  // 排班的组合类型
+  enum CombineType {
+    // 不使用该值
+    COMBINE_TYPE_UNKNOWN = 0;
+    // 小排班
+    COMBINE_TYPE_SUBSCHEDULE = 1;
+    // 大排班
+    COMBINE_TYPE_SCHEDULE = 2;
+  }
+
+  // 排班的循环类型
+  enum ScheduleType {
+    // 不使用该值
+    TYPE_UNKNOWN = 0;
+    // 常规
+    TYPE_NORMAL = 1;
+    // 日循环
+    TYPE_DAILY_CYCLE = 2;
+    // 周循环
+    TYPE_WEEKLY_CYCLE = 3;
+  }
+
+  // 排班下发的状态
+  enum SendStatus {
+    // 不使用该值
+    SEND_STATUS_UNKNOWN = 0;
+    // 发送失败/未发送
+    SEND_STATUS_FAIL = 1;
+    // 发送成功
+    SEND_STATUS_SUCCESS = 2;
+  }
+
+  // 工作日的星期数
+  enum WorkingDay {
+    // 占位，不使用该值
+    WORKING_DAY_UNKNOWN = 0;
+    // 周一
+    WORKING_DAY_MON = 1;
+    // 周二
+    WORKING_DAY_TUE = 2;
+    // 周三
+    WORKING_DAY_WED = 3;
+    // 周四
+    WORKING_DAY_THU = 4;
+    // 周五
+    WORKING_DAY_FRI = 5;
+    // 周六
+    WORKING_DAY_SAT = 6;
+    // 周日
+    WORKING_DAY_SUN = 7;
+  }
+
+  message TimePeriods{
+    // 开始时间
+    google.protobuf.Timestamp start_time = 1;
+    // 结束时间
+    google.protobuf.Timestamp end_time = 2;
+    // 路线id
+    uint64 route_id = 3;
+    // 路线上下行方向
+    Direction direction = 4;
+  }
+
+  // 车辆信息
+  message Vehicle {
+    // 车型
+    string model = 1 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 车牌号
+    string license_plate = 2 [(validate.rules).string = {min_len: 0, max_len: 100}];
+    // 车辆编号
+    string name = 3 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 车辆位置
+    common.Position position = 4;
+    // 续航里程
+    google.protobuf.UInt64Value endurance_mileage = 5;
+  }
+
+  message Operator {
+    // 安全员姓名
+    string name = 1;
+    // 安全员手机号
+    string mobile = 2;
+  }
+
+  // 排班计划的唯一性id
+  uint64 id = 1;
+  // 租户编号
+  uint64 tenant_id = 19;
+  // 排班的组合类型
+  CombineType combine_type = 2;
+  // 排班的组合类型
+  ScheduleType schedule_type = 3;
+  // 一天之内的时间段
+  repeated TimePeriods time_periods = 4;
+  // 日期范围
+  TimePeriods date_periods = 5;
+  // 周循环的排班，星期数的列表
+  repeated WorkingDay working_days = 6;
+  // 排班计划的状态
+  Status status = 7;
+  // 车辆id
+  uint64 vehicle_id = 8;
+  // 车辆详情
+  Vehicle vehicle = 9;
+  // 路线id
+  uint64 route_id = 10;
+  // 路线详情
+  RouteV2 route = 11;
+  // 开始时间
+  google.protobuf.Timestamp start_time = 12;
+  // 结束时间
+  google.protobuf.Timestamp end_time = 13;
+  // 乘车人数
+  int32 passengers_number = 14;
+  // 最大乘车人数限制
+  int32 max_passengers_number = 15;
+  // 下发状态
+  SendStatus send_success = 16;
+  // 实际开始时间
+  google.protobuf.Timestamp actual_start_time = 17;
+  // 实际结束时间
+  google.protobuf.Timestamp actual_end_time = 18;
+  // 实际开始车辆运营里程
+  double actual_start_mileage = 27;
+  // 实际结束车辆运营里程
+  double actual_end_mileage = 28;
+  // 安全员id
+  uint64 operator_id = 25;
+  // 安全员信息
+  Operator operator = 26;
+  // 根据请求参数返回此排班关联的订单数
+  uint64 order_count = 24;
+  // 该数据记录的创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 该数据记录的创建者信息
+  uint64 created_by = 21;
+  // 该数据记录的更新时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 该数据记录的更新者信息
+  uint64 updated_by = 23;
+}
+
+message ScheduleEvent {
+  // 事件的唯一性id
+  uint64 id = 1;
+  // 排班计划的唯一性id
+  uint64 schedule_id = 2;
+  // 事件的描述
+  string message = 3;
+  // 排班计划的状态
+  Schedule.Status status = 4;
+  // 该数据记录的创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 该数据记录的创建者信息
+  uint64 created_by = 21;
+  // 该数据记录的更新时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 该数据记录的更新者信息
+  uint64 updated_by = 23;
+}
+
+// 评论标签信息
+message ScheduleCommentTag {
+  enum Status {
+    // 占位不用
+    STATUS_NONE = 0;
+    // 无效
+    STATUS_INVALID = -1;
+    // 有效
+    STATUS_VALID = 1;
+  }
+
+  // 评论标签的类型
+  enum Type {
+    // 不使用该值
+    TYPE_UNKNOWN = 0;
+    // 异常结束
+    TYPE_ABNORMAL_END = 1;
+  }
+
+  // 标签id
+  uint64 id = 1;
+  // 标签名称（内容）
+  repeated string tags = 2;
+  // 标签状态
+  Status status = 3;
+  // 标签类型
+  Type type = 4;
+  // 创建评论标签的人员
+  uint64 created_by = 5;
+  // 创建评论标签的时间
+  google.protobuf.Timestamp created_at = 6;
+  // 更新此评论标签的人员
+  uint64 updated_by = 7;
+  // 更新此评论标签的时间
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+// 评论信息
+message ScheduleComment {
+  enum Type {
+    // 不使用该值
+    TYPE_UNKNOWN = 0;
+    // 异常结束
+    TYPE_ABNORMAL_END = 1;
+  }
+
+  // 评论id
+  uint64 id = 1;
+  // 排班id
+  uint64 schedule_id = 2;
+  // 评论详细信息
+  string comment = 3;
+  // 评论的状态
+  Type type = 4;
+  // 评论的标签
+  repeated string tags = 5;
+  // 创建评论的人员
+  uint64 created_by = 6;
+  // 创建评论的时间
+  google.protobuf.Timestamp created_at = 7;
+  // 更新此评论的人员
+  uint64 updated_by = 8;
+  // 更新此评论的时间
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+// 考勤信息
+message Attendance {
+  // 考勤编号
+  uint64 id = 1;
+  // 租户编号
+  uint64 tenant_id = 2;
+  // 安全员编号
+  uint64 operator_id = 3;
+  // 安全员姓名
+  string operator_name = 4;
+  // 路线名称
+  repeated string route_name = 5;
+  // 车辆名称
+  repeated string device_name = 6;
+  // 日期
+  google.protobuf.Timestamp date = 7;
+  // 开始时间
+  google.protobuf.Timestamp start_time = 8;
+  // 结束时间
+  google.protobuf.Timestamp end_time = 9;
+  // 运营里程
+  float mileage = 10;
+  // 趟次
+  int64 schedule_count = 11;
+  // 创建人员
+  uint64 created_by = 20;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 21;
+  // 更新人员
+  uint64 updated_by = 22;
+  // 更新时间
+  google.protobuf.Timestamp updated_at = 23;
+}

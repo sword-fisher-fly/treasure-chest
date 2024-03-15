@@ -1,0 +1,177 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "adaptor/senseauto/robox/v2/data-manager.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "VehicleDataManager"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/dynamic/hardware": {
+      "get": {
+        "summary": "查询硬件状态数据项",
+        "operationId": "VehicleDataManager_GetHardwareDynamicData",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/virtualpilot_visualizerGetHardwareDynamicDataReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "VehicleDataManager"
+        ]
+      }
+    },
+    "/v1/dynamic/software": {
+      "get": {
+        "summary": "查询软件系统数据项",
+        "operationId": "VehicleDataManager_GetSoftwareDynamicData",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/virtualpilot_visualizerGetSoftwareDynamicDataReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "VehicleDataManager"
+        ]
+      }
+    },
+    "/v1/dynamic/vehicle": {
+      "get": {
+        "summary": "查询整车状态数据项",
+        "operationId": "VehicleDataManager_GetVehicleDynamicData",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/virtualpilot_visualizerGetVehicleDynamicDataReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "VehicleDataManager"
+        ]
+      }
+    },
+    "/v1/metadata": {
+      "get": {
+        "summary": "查询静态数据项",
+        "operationId": "VehicleDataManager_GetMetaData",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/virtualpilot_visualizerGetMetaDataReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "VehicleDataManager"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "virtualpilot_visualizerGetHardwareDynamicDataReply": {
+      "type": "object",
+      "properties": {
+        "hardware_data": {
+          "type": "string",
+          "title": "硬件数据"
+        }
+      }
+    },
+    "virtualpilot_visualizerGetMetaDataReply": {
+      "type": "object",
+      "properties": {
+        "metadata": {
+          "type": "string",
+          "title": "metadata"
+        }
+      }
+    },
+    "virtualpilot_visualizerGetSoftwareDynamicDataReply": {
+      "type": "object",
+      "properties": {
+        "software_data": {
+          "type": "string",
+          "title": "软件数据"
+        }
+      }
+    },
+    "virtualpilot_visualizerGetVehicleDynamicDataReply": {
+      "type": "object",
+      "properties": {
+        "vehicle_data": {
+          "type": "string",
+          "title": "vehicle 整车数据"
+        }
+      }
+    }
+  }
+}

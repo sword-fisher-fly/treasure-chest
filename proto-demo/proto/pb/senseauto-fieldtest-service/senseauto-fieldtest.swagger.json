@@ -1,0 +1,222 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "senseauto-fieldtest-service/senseauto-fieldtest.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "SenseAutoFieldTestService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/senseauto-fieldtest-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/overviews": {
+      "get": {
+        "summary": "查询路测概览",
+        "operationId": "SenseAutoFieldTestService_GetOverview",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetOverviewReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "SenseAutoFieldTestService"
+        ]
+      }
+    },
+    "/v1/record": {
+      "get": {
+        "summary": "查询路测记录",
+        "operationId": "SenseAutoFieldTestService_GetRecord",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetRecordReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "vehicle_name",
+            "description": "必选，设备名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "SenseAutoFieldTestService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1GetOverviewReply": {
+      "type": "object",
+      "properties": {
+        "total_mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "累计里程"
+        },
+        "total_operating_time": {
+          "type": "string",
+          "format": "int64",
+          "title": "累计测试时长"
+        },
+        "vehicle_num": {
+          "type": "integer",
+          "format": "int32",
+          "title": "车辆数"
+        },
+        "operator_num": {
+          "type": "integer",
+          "format": "int32",
+          "title": "安全员数"
+        },
+        "data_amount": {
+          "type": "number",
+          "format": "double",
+          "title": "测试数据量(TB)"
+        },
+        "license_count": {
+          "type": "integer",
+          "format": "int32",
+          "title": "测试牌照数量"
+        }
+      }
+    },
+    "v1GetRecordReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Record",
+          "title": "任务详情"
+        }
+      }
+    },
+    "v1Record": {
+      "type": "object",
+      "properties": {
+        "vehicle_name": {
+          "type": "string",
+          "title": "测试车辆的编号"
+        },
+        "vehicle_model": {
+          "type": "string",
+          "title": "测试车辆的车型"
+        },
+        "vehicle_plate": {
+          "type": "string",
+          "title": "测试车辆的车牌"
+        },
+        "task": {
+          "$ref": "#/definitions/v1Task",
+          "title": "测试记录对应任务信息"
+        }
+      },
+      "title": "测试记录"
+    },
+    "v1Task": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "integer",
+          "format": "int64",
+          "title": "任务编号"
+        },
+        "type": {
+          "type": "string",
+          "title": "任务类型"
+        },
+        "title": {
+          "type": "string",
+          "title": "任务概要"
+        },
+        "start": {
+          "type": "string",
+          "format": "date-time",
+          "title": "测试开始时间"
+        },
+        "guider": {
+          "type": "string",
+          "title": "领航员"
+        },
+        "driver": {
+          "type": "string",
+          "title": "驾驶员"
+        },
+        "security_driver": {
+          "type": "string",
+          "title": "安全员"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

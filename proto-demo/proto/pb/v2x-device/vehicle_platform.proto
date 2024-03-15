@@ -1,0 +1,254 @@
+syntax = "proto3";
+
+package com.sensetime.iag.v2x.device.vehicle;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "validate/validate.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-device/v1";
+option java_package = "com.sensetime.iag.v2x.device.vehicle.platform";
+option java_outer_classname = "VehiclePlatformProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-device";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+// 根据类型获取平台信息列表
+message ListVehiclePlatformRequest {
+    // 可选，租户id
+    repeated uint64 tenant_ids = 1 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+}
+
+enum PlatformProtocol {
+    PLATFORM_PROTOCOL_UNSPECIFIED = 0;
+    PLATFORM_PROTOCOL_TCP = 1;
+    PLATFORM_PROTOCOL_UDP = 2;
+}
+
+// 创建车辆请求参数
+message NewVehiclePlatformRequest {
+    // 平台名称：必填，字母/数字/汉字，不超过50个字符
+    string name = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 平台编号：必填，字母/数字，不超过50个字符
+    string platform_id = 2 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 厂商：必填，格式不限，不超过50个字符
+    string supplier = 3 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 传输协议：必填，单选：TCP、UDP
+    PlatformProtocol protocol = 4;
+    // 平台IP
+    string platform_ip = 5 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^((2(5[0-5]|[0-4]\\d))|[0-1]?\\d{1,2})(\\.((2(5[0-5]|[0-4]\\d))|[0-1]?\\d{1,2})){3}$"}];
+    // 端口：必填
+    int32 port = 6 [(validate.rules).int32 = {gte: 0, lte: 65535}];
+    // 用户名
+    string username = 7 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 密码
+    string password = 8 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 备注
+    string remark = 9 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+
+// 批量操作请求参数
+message OperationVehiclePlatformRequest {
+    // 平台编号
+    string platform_no = 1;
+}
+
+
+// 编辑平台信息
+message UpdateVehiclePlatformRequest {
+    // 平台名称：必填，字母/数字/汉字，不超过50个字符
+    string name = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 平台编号：必填，字母/数字，不超过50个字符
+    string platform_id = 2 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 厂商：必填，格式不限，不超过50个字符
+    string supplier = 3 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 传输协议：必填，单选：TCP、UDP
+    PlatformProtocol protocol = 4;
+    // 平台IP
+    string platform_ip = 5 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^((2(5[0-5]|[0-4]\\d))|[0-1]?\\d{1,2})(\\.((2(5[0-5]|[0-4]\\d))|[0-1]?\\d{1,2})){3}$"}];
+    // 端口：必填
+    int32 port = 6 [(validate.rules).int32 = {gte: 0, lte: 65535}];
+    // 用户名
+    string username = 7 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 密码
+    string password = 8 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 平台编号
+    string platform_no = 9 [(validate.rules).string = {min_len: 1}];
+    // 备注
+    string remark = 10 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+message UpdateVehiclePlatformReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message DeleteVehiclePlatformReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message ListVehiclePlatformReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        repeated VehiclePlatformDetail vehicle_platforms = 1;
+    }
+}
+
+message VehiclePlatformDetail {
+    // 平台名称：必填，字母/数字/汉字，不超过50个字符
+    string name = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 平台编号：必填，字母/数字，不超过50个字符
+    string platform_id = 2 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 厂商：必填，格式不限，不超过50个字符
+    string supplier = 3 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 传输协议：必填，单选：TCP、UDP
+    PlatformProtocol protocol = 4;
+    // 平台IP
+    string platform_ip = 5 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^((2(5[0-5]|[0-4]\\d))|[0-1]?\\d{1,2})(\\.((2(5[0-5]|[0-4]\\d))|[0-1]?\\d{1,2})){3}$"}];
+    // 端口：必填
+    int32 port = 6 [(validate.rules).int32 = {gte: 0, lte: 65535}];
+    // 用户名
+    string username = 7 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 密码
+    string password = 8 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 平台编号
+    string platform_no = 9 [(validate.rules).string = {min_len: 1}];
+    // 备注
+    string remark = 10 [(validate.rules).string = {min_len: 0, max_len: 200}];
+    // 使用状态：1、启用；2、停用
+    google.protobuf.Int32Value status = 11;
+
+    // 创建人
+    string creator = 17;
+    // 更新人
+    string updater = 19;
+    // 创建时间
+    google.protobuf.Timestamp create_time = 18;
+    // 更新时间
+    google.protobuf.Timestamp update_time = 20;
+    // 租户编号
+    uint64 tenant_id = 21;
+}
+
+
+message NewVehiclePlatformReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 业务层标识id
+        string platform_no = 1;
+    }
+}
+
+message GetVehiclePlatformRequest {
+    // 业务层标识id
+    string platform_no = 1 [(validate.rules).string.ignore_empty = false];
+}
+
+message GetVehiclePlatformReply {
+    // 数据
+    VehiclePlatformDetail data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+
+// 自动驾驶车辆管理相关接口
+service VehiclePlatformService {
+    // 新建平台
+    rpc NewVehicle (NewVehiclePlatformRequest) returns (NewVehiclePlatformReply) {
+        option (google.api.http) = {
+            post: "/v1/platform/vehicle",
+            body: "*"
+        };
+    };
+
+    // 编辑平台信息
+    rpc UpdateVehicle (UpdateVehiclePlatformRequest) returns (UpdateVehiclePlatformReply) {
+        option (google.api.http) = {
+            put: "/v1/platform/vehicle/{platform_no}"
+            body: "*"
+        };
+    };
+    // 获取平台信息
+    rpc GetVehiclePlatform (GetVehiclePlatformRequest) returns (GetVehiclePlatformReply) {
+        option (google.api.http) = {
+            get: "/v1/platform/vehicle/{platform_no}"
+        };
+    };
+
+    // 删除平台信息
+    rpc DeleteVehiclePlatform (OperationVehiclePlatformRequest) returns (DeleteVehiclePlatformReply) {
+        option (google.api.http) = {
+            delete: "/v1/platform/vehicle"
+            body: "*"
+        };
+    };
+    // 车辆列表检索
+    rpc ListVehicle (ListVehiclePlatformRequest) returns (ListVehiclePlatformReply) {
+        option (google.api.http) = {
+            get: "/v1/platform/vehicles"
+        };
+    };
+
+
+}
+

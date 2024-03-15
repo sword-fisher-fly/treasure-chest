@@ -1,0 +1,120 @@
+syntax = "proto3";
+package sensetime.beacon.app.device.v1;
+
+import "common/common.proto";
+import "adaptor/senseauto/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/device-service/v1";
+
+// 交通参与者
+message Ptc {
+  // 编号
+  string id = 1;
+  // 预警类型
+  string type = 2;
+  // 位置
+  common.Position position= 3;
+}
+
+message Text {
+  // 预警建议的级别
+  enum SuggestionLevel {
+    // 占位，不使用/无级别
+    STATUS_UNKNOWN = 0;
+    // 一般
+    LEVEL_NORMAL = 1;
+    // 提醒
+    LEVEL_NOTICE = 2;
+    // 紧急
+    LEVEL_URGENT = 3;
+  }
+
+  // 编号
+  string id = 1;
+  // 预警类型
+  string type = 2;
+  // 预警名称
+  string name = 3;
+  // 预警内容
+  string content = 4;
+  // 预警建议级别
+  SuggestionLevel suggestion_level = 5;
+}
+
+// 红绿灯
+message TrafficLight {
+  // 编号
+  string id = 1;
+  // 预警类型
+  string type = 2;
+  // 转向
+  int32 movement = 3;
+  // 颜色
+  int32 color = 4;
+  // 秒
+  int32 number = 5;
+}
+
+
+
+// 速度建议
+message SpeedSuggestion {
+  message Suggested {
+    // 建议速度下限
+    double lower = 1;
+    // 建议速度上限
+    double  higher = 2;
+  }
+
+  // 编号
+  string id = 1;
+  // 预警类型
+  string type = 2;
+  // 当前速度
+  double cur_speed = 3;
+  // 建议速度
+  Suggested suggested = 4;
+}
+
+// 多边形碰撞区域
+message Polygon {}
+
+// 车辆预警信息
+message Prediction {
+  // 车辆编号
+  uint64 device_id = 1;
+  // 车辆symphony_id, 目前没有
+  string symphony_id = 2;
+  // 时间戳
+  int64 timestamp = 3;
+  // 消息的生命周期，单位:秒，如果超过了life_time对应的秒数还没有收到任何数据，则所有的绘制内容都清空
+  double life_time = 4;
+  // 交通参与者
+  repeated Ptc ptc = 5;
+  // 文本信息、告警列表
+  repeated Text text = 6;
+  // 交通灯信息
+  repeated TrafficLight traffic_light = 7;
+  // 速度建议
+  SpeedSuggestion speed_suggestion = 8;
+  // 多边形碰撞区域
+  repeated Polygon polygon = 9;
+}
+
+// 超出运营区域消息内容（供数据管理服务解析）
+message OutOfRangeContent {
+  // 设备编号
+  string device_id = 1;
+  // 设备名
+  string device_name = 4;
+  // 位置数据
+  sensetime.beacon.adaptor.senseauto.v1.Location location = 2;
+  // 区域编号
+  string area_id = 3;
+  // 区域点阵
+  repeated common.Point area_points = 5;
+  // 围栏编号
+  string fence_id = 6;
+  // 围栏名称
+  string fence_name = 7;
+}

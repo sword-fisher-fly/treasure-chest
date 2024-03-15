@@ -1,0 +1,520 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "message-service/message.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "MessageService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/message-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/message-inbox/{inbox_id}": {
+      "get": {
+        "summary": "获取一个收件箱中的消息详情列表",
+        "operationId": "MessageService_ListMessages",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListMessagesReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "inbox_id",
+            "description": "收件箱编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "ids",
+            "description": "可选，消息id列表.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "template_ids",
+            "description": "可选，消息模板id列表.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "status",
+            "description": "可选，消息状态列表.\n\n - STATUS_UNKNOWN: 不使用该值\n - STATUS_DELETED: 已删除\n - STATUS_UNREAD: 未阅读\n - STATUS_READ: 已阅读",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STATUS_UNKNOWN",
+                "STATUS_DELETED",
+                "STATUS_UNREAD",
+                "STATUS_READ"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "MessageService"
+        ]
+      }
+    },
+    "/v1/message-inbox/{inbox_id}/messages": {
+      "post": {
+        "summary": "生成新的消息",
+        "operationId": "MessageService_NewMessage",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewMessageReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "inbox_id",
+            "description": "收件箱id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "消息新增结构",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1MessageUpsert"
+            }
+          },
+          {
+            "name": "tenant_id",
+            "description": "租户id.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "MessageService"
+        ]
+      }
+    },
+    "/v1/messages/status": {
+      "put": {
+        "summary": "更新消息阅读状态",
+        "operationId": "MessageService_UpdateMessageStatus",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateMessageStatusReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "消息修改信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UpdateMessageStatusRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "MessageService"
+        ]
+      }
+    },
+    "/v1/messages/{id}": {
+      "get": {
+        "summary": "获取单个消息的详情",
+        "operationId": "MessageService_GetMessage",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetMessageReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "消息编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "MessageService"
+        ]
+      },
+      "delete": {
+        "summary": "删除消息",
+        "operationId": "MessageService_DeleteMessage",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteMessageReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "消息id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "MessageService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "MessageExtra": {
+      "type": "object",
+      "properties": {
+        "source_type": {
+          "type": "string",
+          "title": "消息源的类型"
+        },
+        "source_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "消息源的id"
+        },
+        "display_type": {
+          "type": "string",
+          "title": "消息展示类型"
+        }
+      },
+      "title": "消息的额外属性参数"
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "v1DeleteMessageReply": {
+      "type": "object",
+      "title": "删除消息,返回体结构"
+    },
+    "v1GetMessageReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Message",
+          "title": "消息详情信息"
+        }
+      },
+      "title": "获取单个消息返回结构"
+    },
+    "v1GetMessageStreamStateReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Message",
+          "title": "消息详情信息"
+        }
+      },
+      "title": "获取消息的实时上报信息返回结构"
+    },
+    "v1ListMessagesReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Message"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "获取一个收件箱中的消息详情列表，返回结构"
+    },
+    "v1Message": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "消息主体id"
+        },
+        "inbox_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "收件箱id"
+        },
+        "template_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "消息模板id"
+        },
+        "title": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "消息标题"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "消息内容"
+        },
+        "extra": {
+          "$ref": "#/definitions/MessageExtra",
+          "title": "消息的额外属性参数"
+        },
+        "status": {
+          "$ref": "#/definitions/v1MessageStatus",
+          "title": "消息状态"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户id"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "该数据记录的创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "该数据记录的创建者信息"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "该数据记录的更新时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "该数据记录的更新者信息"
+        }
+      },
+      "title": "消息信息"
+    },
+    "v1MessageStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_DELETED",
+        "STATUS_UNREAD",
+        "STATUS_READ"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_UNKNOWN: 不使用该值\n - STATUS_DELETED: 已删除\n - STATUS_UNREAD: 未阅读\n - STATUS_READ: 已阅读",
+      "title": "消息的状态"
+    },
+    "v1MessageUpsert": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "消息模板id"
+        },
+        "params": {
+          "type": "string",
+          "title": "消息参数（将json转为string类型）"
+        },
+        "operator_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "消息发送者的id"
+        }
+      },
+      "title": "消息新增/修改结构"
+    },
+    "v1NewMessageReply": {
+      "type": "object",
+      "title": "新增消息返回结构"
+    },
+    "v1UpdateMessageStatusReply": {
+      "type": "object",
+      "title": "更新消息阅读状态,返回体结构"
+    },
+    "v1UpdateMessageStatusRequestInfo": {
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "消息id"
+        },
+        "read_status": {
+          "$ref": "#/definitions/v1MessageStatus",
+          "title": "消息阅读状态"
+        },
+        "update_all": {
+          "type": "boolean",
+          "title": "可选: true代表全选，false代表非全选，默认为false"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

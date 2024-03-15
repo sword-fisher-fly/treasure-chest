@@ -1,0 +1,534 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-auth-center/user_group.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "UserGroupService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/matrix/v2x-auth",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/user-groups": {
+      "get": {
+        "summary": "用户组列表查询",
+        "operationId": "UserGroupService_ListUserGroups",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/groupListUserGroupsReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "pageSize",
+            "description": "每页记录数.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pageNum",
+            "description": "当前页码.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "userGroupName",
+            "description": "用户组名（模糊查询）.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "clientSystemIds",
+            "description": "管理系统ID.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "updatedTimeStart",
+            "description": "更新起始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "updatedTimeEnd",
+            "description": "更新终止时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "userName",
+            "description": "用户名（模糊查询）.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "opts.disablePage",
+            "description": "是否禁用分页功能，默认false（true-查询全量，false-分页查询）.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "opts.enableSimplify",
+            "description": "是否启用简化查询，默认false(true-仅查询id和client_name，false-查询完整信息).",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "roleName",
+            "description": "角色名（模糊查询）.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "UserGroupService"
+        ]
+      },
+      "post": {
+        "summary": "用户组新增",
+        "operationId": "UserGroupService_NewUserGroup",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/groupNewUserGroupReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/groupNewUserGroupRequest"
+            }
+          }
+        ],
+        "tags": [
+          "UserGroupService"
+        ]
+      }
+    },
+    "/v1/user-groups/{id}": {
+      "get": {
+        "summary": "用户组详情查询",
+        "operationId": "UserGroupService_DetailUserGroup",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/groupDetailUserGroupReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "UserGroupService"
+        ]
+      },
+      "delete": {
+        "summary": "用户组删除",
+        "operationId": "UserGroupService_DeleteUserGroup",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/groupDeleteUserGroupReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "UserGroupService"
+        ]
+      },
+      "put": {
+        "summary": "用户组修改",
+        "operationId": "UserGroupService_UpdateUserGroup",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/groupUpdateUserGroupReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "主键",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "userGroupName": {
+                  "type": "string",
+                  "title": "用户组名"
+                },
+                "roleIdList": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "角色列表"
+                },
+                "userIdList": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "用户列表"
+                }
+              },
+              "title": "修改请求结构"
+            }
+          }
+        ],
+        "tags": [
+          "UserGroupService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "UserGroupVOUserVO": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "用户主键"
+        },
+        "userName": {
+          "type": "string",
+          "title": "用户名"
+        },
+        "realName": {
+          "type": "string",
+          "title": "姓名"
+        },
+        "userType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "用户类型"
+        }
+      },
+      "title": "用户信息结构体"
+    },
+    "commonEmptyData": {
+      "type": "object",
+      "title": "空结构"
+    },
+    "commonListOptions": {
+      "type": "object",
+      "properties": {
+        "disablePage": {
+          "type": "boolean",
+          "title": "是否禁用分页功能，默认false（true-查询全量，false-分页查询）"
+        },
+        "enableSimplify": {
+          "type": "boolean",
+          "title": "是否启用简化查询，默认false(true-仅查询id和client_name，false-查询完整信息)"
+        }
+      },
+      "title": "列表查询可选功能项"
+    },
+    "groupDeleteUserGroupReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/commonEmptyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "删除返回结构"
+    },
+    "groupDetailUserGroupReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/groupUserGroupVO",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "详情查询返回结构"
+    },
+    "groupListUserGroupsReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/groupListUserGroupsReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "列表查询返回结构"
+    },
+    "groupListUserGroupsReplyData": {
+      "type": "object",
+      "properties": {
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页页码"
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "title": "每页记录数"
+        },
+        "pages": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总页数"
+        },
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页数据量"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总记录数"
+        },
+        "resultList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/groupUserGroupVO"
+          },
+          "title": "结果数据集合"
+        }
+      }
+    },
+    "groupNewUserGroupReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/commonEmptyData",
+          "title": "空对象"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "新增返回结构"
+    },
+    "groupNewUserGroupRequest": {
+      "type": "object",
+      "properties": {
+        "userGroupName": {
+          "type": "string",
+          "title": "用户组名"
+        },
+        "roleIdList": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "角色列表"
+        },
+        "userIdList": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "用户列表"
+        }
+      },
+      "title": "新增请求结构"
+    },
+    "groupUpdateUserGroupReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/commonEmptyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "修改返回结构"
+    },
+    "groupUserGroupVO": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "用户组主键"
+        },
+        "userGroupName": {
+          "type": "string",
+          "title": "用户组名"
+        },
+        "updatedTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "roleList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/roleRoleVO"
+          },
+          "title": "所属客户系统名"
+        },
+        "userList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UserGroupVOUserVO"
+          },
+          "title": "所属客户系统ID"
+        }
+      },
+      "title": "用户组展示信息结构体"
+    },
+    "roleRoleVO": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "角色主键"
+        },
+        "roleName": {
+          "type": "string",
+          "title": "角色名"
+        },
+        "updatedTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "clientSystemName": {
+          "type": "string",
+          "title": "所属客户系统名"
+        },
+        "clientSystemId": {
+          "type": "string",
+          "title": "所属客户系统ID"
+        }
+      },
+      "title": "角色展示信息结构体"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-auth-center/jwt_authorize.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "JwtAuthorizeService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/matrix/v2x-auth",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/jwt/authorize/token-check": {
+      "put": {
+        "summary": "token验证",
+        "operationId": "JwtAuthorizeService_TokenCheckJwtAuthorize",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/authorizeTokenCheckJwtAuthorizeReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/authorizeTokenCheckJwtAuthorizeRequest"
+            }
+          }
+        ],
+        "tags": [
+          "JwtAuthorizeService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "TokenCheckJwtAuthorizeReplyData": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "用户主键"
+        },
+        "userName": {
+          "type": "string",
+          "title": "账号"
+        },
+        "realName": {
+          "type": "string",
+          "title": "姓名"
+        },
+        "userType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "用户类型"
+        },
+        "phone": {
+          "type": "string",
+          "title": "手机号"
+        },
+        "email": {
+          "type": "string",
+          "title": "邮箱"
+        },
+        "tenantInfo": {
+          "$ref": "#/definitions/TokenCheckJwtAuthorizeReplyTenantInfo",
+          "title": "租户信息"
+        },
+        "credentialNumber": {
+          "type": "string",
+          "title": "身份证号"
+        }
+      },
+      "title": "数据内容结构"
+    },
+    "TokenCheckJwtAuthorizeReplyTenantInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "主键"
+        },
+        "name": {
+          "type": "string",
+          "title": "租户名/企业名"
+        }
+      },
+      "title": "租户信息结构"
+    },
+    "authorizeTokenCheckJwtAuthorizeReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/TokenCheckJwtAuthorizeReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "token验证返回结构"
+    },
+    "authorizeTokenCheckJwtAuthorizeRequest": {
+      "type": "object",
+      "properties": {
+        "clientId": {
+          "type": "string",
+          "title": "客户端ID"
+        },
+        "clientSecret": {
+          "type": "string",
+          "title": "客户端密钥"
+        },
+        "grantType": {
+          "type": "string",
+          "title": "授权类型"
+        },
+        "token": {
+          "type": "string",
+          "title": "token（Bearer token字符串）"
+        }
+      },
+      "title": "token验证请求结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

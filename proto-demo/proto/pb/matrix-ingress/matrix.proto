@@ -1,0 +1,59 @@
+syntax = "proto3";
+package sensetime.beacon.app.matrix.v1;
+
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/matrix-ingress/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/matrix-ingress";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service MatrixIngress {
+  // 查询Matrix视频完整链接
+  rpc GetMatrixVideoURL (GetMatrixVideoURLRequest) returns (GetMatrixVideoURLReply) {
+    option (google.api.http) = {
+      get: "/v1/matrix/video-url"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 查询MATRIX 完整URL及token信息请求结构
+message GetMatrixVideoURLRequest {
+  string symphony_id = 1 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 需要调用的matrix URL
+  string url = 2 [(validate.rules).string = {min_len: 1, max_len: 300}];
+}
+
+// 查询MATRIX 完整URL及token信息返回结构
+message GetMatrixVideoURLReply {
+  // MATRIX接口调用URL
+  string url = 1 [(validate.rules).string = {min_len: 1, max_len: 300}];
+  // MATRIX接口调用token
+  string token = 2 [(validate.rules).string = {min_len: 1, max_len: 300}];
+}

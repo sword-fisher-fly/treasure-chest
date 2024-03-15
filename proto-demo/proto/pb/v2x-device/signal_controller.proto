@@ -1,0 +1,349 @@
+syntax = "proto3";
+
+package com.sensetime.iag.v2x.device.signal.controller;
+
+import "google/api/httpbody.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
+import "v2x-device/base.proto";
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-device/v1";
+option java_package = "com.sensetime.iag.v2x.device.signal.controller";
+option java_outer_classname = "SignalControllerProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-device";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service TrafficSignalControllerService {
+
+    // 创建交通信号机
+    rpc NewController (NewSignalControllerRequest) returns (NewSignalControllerReply) {
+        option (google.api.http) = {
+            post: "/v1/traffic-signal-controller";
+            body: "*"
+        };
+    };
+
+    // 获取交通信号机信息
+    rpc GetController (GetSignalControllerRequest) returns (GetSignalControllerReply) {
+        option (google.api.http) = {
+            get: "/v1/traffic-signal-controller/{controller_no}";
+        };
+    };
+
+    // 获取交通信号机列表
+    rpc ListController (ListSignalControllerRequest) returns (ListSignalControllerReply) {
+        option (google.api.http) = {
+            get: "/v1/traffic-signal-controllers";
+        };
+    };
+
+    // 更新交通信号机信息
+    rpc UpdateController (UpdateSignalControllerRequest) returns (UpdateSignalControllerReply) {
+        option (google.api.http) = {
+            put: "/v1/traffic-signal-controller/{controller_no}";
+            body: "*"
+        };
+    };
+
+    // 删除交通信号机信息
+    rpc DeleteController (OperationSignalControllerRequest) returns (OperationSignalControllerReply) {
+        option (google.api.http) = {
+            delete: "/v1/traffic-signal-controller";
+            body: "*"
+        };
+    };
+
+    // 启用交通信号机
+    rpc EnableController (OperationSignalControllerRequest) returns (OperationSignalControllerReply) {
+        option (google.api.http) = {
+            put: "/v1/traffic-signal-controller/enable";
+            body: "*"
+        };
+    };
+
+    // 停用交通信号机
+    rpc DisableController (OperationSignalControllerRequest) returns (OperationSignalControllerReply) {
+        option (google.api.http) = {
+            put: "/v1/traffic-signal-controller/disable";
+            body: "*"
+        };
+    };
+
+    // 导入交通信号机
+    rpc ImportControllers (google.api.HttpBody) returns (base.ImportResultReplyVo) {
+        option (google.api.http) = {
+            post: "/v1/traffic-signal-controller/import"
+            body: "*"
+        };
+    }
+
+    // 导出交通信号机
+    rpc ExportControllers (OperationSignalControllerRequest) returns (ExportSignalControllerReply) {
+        option (google.api.http) = {
+            post: "/v1/traffic-signal-controller/export"
+            body: "*"
+        };
+    }
+}
+
+message ExportSignalControllerReply {
+
+}
+
+message ListSignalControllerRequest {
+    // 交通信号机编号
+    repeated string controller_id = 1 [(validate.rules).repeated = {unique: true, items: {string: {min_len: 0, max_len: 50}}}];
+    // 交通信号机名称
+    string controller_name = 2 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 设备序列号
+    repeated string controller_sn = 3 [(validate.rules).repeated = {unique: true, items: {string: {max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}}}];
+    // 厂商
+    string supplier = 4 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 联网状态：
+    // null : 全部
+    // OFFLINE: 离线
+    // ONLINE: 在线
+    base.Active active = 5;
+    // 使用状态：
+    // 1: 启用
+    // 0: 停用
+    google.protobuf.Int32Value status = 6 [(validate.rules).int32 = {gte: 0, lte: 1}];
+    // 第几页
+    int32 page_num = 7 [(validate.rules).int32 = {gte: 1}];
+    // 每页记录数
+    int32 page_size = 8 [(validate.rules).int32 = {gte: 1, lte: 500}];
+    // 可选，租户id
+    repeated uint64 tenant_ids = 9 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+    // 是否需要返回 统计信息
+    bool need_statistic = 10;
+}
+
+message NewSignalControllerRequest {
+    // 交通信号机编号
+    string controller_id = 1 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 交通信号机名称
+    string controller_name = 2 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 序列号
+    string controller_sn = 3 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 型号
+    string model = 4 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 厂商
+    string supplier = 5 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 所属路口
+    string cross_no = 6 [(validate.rules).string = {min_len: 1}];
+    // 经度
+    double longitude = 7 [(validate.rules).double = {gte: -180, lte: 180}];
+    // 纬度
+    double latitude = 8 [(validate.rules).double = {gte: -90, lte: 90}];
+    // 备注
+    string remark = 9 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+message NewSignalControllerReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 业务唯一编号
+        string controller_no = 1;
+    }
+}
+
+message OperationSignalControllerRequest {
+    // 是否全选所有页
+    bool select_all = 1;
+    // 当selectAll=false时，当前值不为空，其中的值为交通信号机业务编号列表
+    repeated string nos = 2;
+    // 当selectAll=true时，当前值可能不为空，其中的值为取消勾选的交通信号机业务编号列表
+    repeated string excluded_nos = 3;
+    // 检索项
+    SignalControllerSearchCondition condition = 4;
+}
+
+message SignalControllerSearchCondition {
+    // 交通信号机编号
+    string controller_id = 1 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 交通信号机名称
+    string controller_name = 2 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // 序列号
+    string controller_sn = 3 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 厂商
+    string supplier = 4 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // 联网状态：
+    // null : 全部
+    // OFFLINE: 离线
+    // ONLINE: 在线
+    base.Active active = 5;
+    // 使用状态：
+    // 1: 启用
+    // 0: 停用
+    google.protobuf.Int32Value status = 6 [(validate.rules).int32 = {gte: 0, lte: 1}];
+}
+
+message UpdateSignalControllerRequest {
+    // 业务唯一编号
+    string controller_no = 1;
+    // 交通信号机编号
+    string controller_id = 2 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 交通信号机名称
+    string controller_name = 3 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 型号
+    string model = 4 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 厂商
+    string supplier = 5 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 所属路口
+    string cross_no = 6;
+    // 经度
+    double longitude = 7 [(validate.rules).double = {gte: -180, lte: 180}];
+    // 纬度
+    double latitude = 8 [(validate.rules).double = {gte: -90, lte: 90}];
+    // 备注
+    string remark = 9 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+message UpdateSignalControllerReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message GetSignalControllerRequest {
+    // 业务唯一编号
+    string controller_no = 1;
+}
+
+message GetSignalControllerReply {
+    // 数据
+    SignalControllerDetail data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+message SignalControllerDetail {
+    // 业务唯一编号
+    string controller_no = 1;
+    // 交通信号机编号
+    string controller_id = 2;
+    // 交通信号机名称
+    string controller_name = 3;
+    // 序列号
+    string controller_sn = 4;
+    // 型号
+    string model = 5;
+    // 厂商
+    string supplier = 6;
+    // 所属路口业务唯一编号
+    string cross_no = 7;
+    // 所属路口名称
+    string cross_name = 8;
+    // 经度
+    double longitude = 9;
+    // 纬度
+    double latitude = 10;
+    // 联网状态：OFFLINE： 离线ONLINE： 在线UNKNOWN： 未知
+    base.Active active = 11;
+    // 使用状态：1:启用2:禁用
+    google.protobuf.Int32Value status = 12;
+    // 备注
+    string remark = 13;
+    // 创建时间
+    google.protobuf.Timestamp create_time = 14;
+    // 更新时间
+    google.protobuf.Timestamp update_time = 15;
+    // 创建人
+    string creator = 16;
+    // 更新人
+    string updater = 17;
+    // 租户编号
+    uint64 tenant_id = 18;
+}
+
+message ListSignalControllerReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+    // 统计信息
+    repeated base.Statistics statistics = 5;
+
+    message Data {
+        // 交通信号机列表
+        repeated SignalControllerDetail signal_controllers = 1;
+        // 在线总数
+        int32 online_total = 2;
+        // 离线总数
+        int32 offline_total = 3;
+        // 第几页
+        int32 page_num = 4;
+        // 每页记录数
+        int32 page_size = 5;
+        // 当前页记录数
+        int32 size = 6;
+        // 记录总数
+        int32 total = 7;
+        // 总页数
+        int32 pages = 8;
+    }
+}
+
+message OperationSignalControllerReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 操作成功的数量
+        int32 success_count = 1;
+        // 操作失败的数量
+        int32 fail_count = 2;
+    }
+}

@@ -1,0 +1,895 @@
+syntax = "proto3";
+
+package sensetime.beacon.app.data_manager_service;
+
+import "google/protobuf/timestamp.proto";
+import "validate/validate.proto";
+
+import "adaptor/senseauto/common.proto";
+import "common/common.proto";
+import "rsu-ingress/rsu.proto";
+import "mec-ingress/mec.proto";
+import "device-service/electric_fence.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/data-manager-service;data_manager_service";
+option java_package = "com.sensetime.iag.v2x.data.schema";
+option java_outer_classname = "DataProtos";
+option java_generate_equals_and_hash = true;
+
+// 数据管理系统支持数据类型.
+enum DataType {
+  // 保留字段.
+  DATA_TYPE_NONE = 0;
+  // 车辆数据.
+
+  // 车辆CAN数据.
+  VEHICLE_CAN = 1;
+  // 车辆GPS数据/行程数据.
+  VEHICLE_TRAVEL = 2;
+
+  // 交通感知数据
+
+  // 交通参与者感知数据.
+  TRAFFIC_OBJECT = 3;
+  // 交通事件感知数据.
+  TRAFFIC_EVENT = 4;
+  // 交通参数感知数据.
+  TRAFFIC_PARAM = 5;
+
+  // RSU报文数据.
+
+  // RSM RSM报文数据.
+  RSU_RSM = 7;
+  // RSI RSI报文数据.
+  RSU_RSI = 8;
+  // SPAT报文数据.
+  RSU_SPAT = 9;
+  // BSM BSM报文数据.
+  RSU_BSM = 10;
+  // 其他.
+  DATA_TYPE_OTHER = 11;
+
+}
+
+// 网络状态
+enum NetworkState {
+  // 保留字段
+  NETWORK_STATE_NONE = 0;
+  // 在线.
+  NETWORK_STATE_ONLINE = 1;
+  // 离线.
+  NETWORK_STATE_OFFLINE = 2;
+  // 未知.
+  NETWORK_STATE_UNKNOWN = 3;
+
+}
+
+// 启动状态
+enum StartupState {
+  // 保留字段
+  VehicleData_STATE_NONE = 0;
+  // 上电
+  VehicleData_STATE_POWER_ON = 1;
+  // 启动
+  VehicleData_STATE_RUNNING = 2;
+  // 熄火
+  VehicleData_STATE_POWER_OFF = 3;
+  // unknown
+  VehicleData_STATE_UNKNOWN = 4;
+}
+
+enum Color {
+  //其他
+  OTHER = 0;
+  //灰色
+  GRAY = 1;
+  //白色
+  WHITE = 2;
+  //红色
+  RED = 3;
+  //黑色
+  BLACK = 4;
+  //蓝色
+  BLUE = 5;
+  //绿色
+  GREEN = 6;
+  //棕色
+  BROWN = 7;
+  //黄色
+  YELLOW = 8;
+  //紫色
+  PURPLE = 9;
+  //粉色
+  PINK = 10;
+}
+
+
+enum SensorType {
+  // 摄像头
+  CAMERA = 0;
+  // 车载导航
+  VEHICLE_NAVIGATION = 1;
+  // 激光雷达
+  LIDAR = 2;
+  // 超声波雷达
+  ULTRASONIC_RADAR = 3;
+  // 惯性测量单元
+  INERTIAL_MEASUREMENT_UNIT = 4;
+}
+
+enum SensorCombType {
+  // 摄像头
+  V = 0;
+  // 摄像头+激光雷达
+  VL = 1;
+  // 摄像头+毫米波雷达
+  VR = 2;
+  // 摄像头+毫米波雷达+激光雷达
+  VRL = 3;
+}
+// 机动车类型
+enum VehicleType {
+  // 保留类型.
+  VEHICLE_TYPE_NONE = 0;
+  // 救护车
+  AMBULANCE = 1;
+  // 消防车
+  FIRE_FIGHT = 2;
+  // 公检法车(警车...)
+  PUBLIC_SECURITY = 3;
+  // 三厢轿车
+  CAR = 4;
+  // 面包车/MPV
+  VAN = 5;
+  // 卡车
+  BIG_TRUCK = 6;
+  // 大客车
+  BIG_COACH = 7;
+  // 公交车
+  BIG_BUS = 8;
+  // 皮卡
+  SMALL_TRUCK = 9;
+  // 两厢轿车/SUV
+  SUV = 10;
+  // 渣土车
+  DUMP = 11;
+  // 搅拌车
+  MIXER = 12;
+  // 出租车
+  TAXI = 13;
+  // 运输车
+  CARRIER = 14;
+  // 油罐车
+  OIL_TANK = 15;
+  // 其他
+  VEHICLE_TYPE_OTHER = 16;
+
+}
+
+// 非机动车类型
+enum NonMotorVehicleType {
+  // 保留类型.
+  NON_MOTOR_TYPE_NONE = 0;
+  // 自行车
+  BICYCLE = 1;
+  // 摩托车
+  MOTOR = 2;
+  // 三轮车
+  TRICYCLE = 3;
+  // 电动车
+  EBIKE = 4;
+  // 婴儿车
+  PRAM = 5;
+  // 轮椅
+  WHEELCHAIR = 6;
+  // 斗式三轮车, 三轮车细分类
+  HOPPER = 7;
+  // 蓬式三轮车, 三轮车细分类
+  CANOPY = 8;
+  // 厢式三轮车, 三轮车细分类
+  TRUNK = 9;
+  // 其他
+  NON_MOTOR_TYPE_OTHER = 10;
+}
+
+// 交通事件类型
+enum TrafficEventType {
+  // 保留类型
+  TRAFFIC_EVENT_TYPE_NONE = 0;
+  // 交通逆行.
+  ILLEGAL_DIRECTION = 1;
+  // 交通拥堵.
+  CONGESTION = 2;
+  // 道路遗撒.
+  LITTER_DROPPING = 3;
+  // 停车.
+  PARKING = 4;
+  // 道路施工.
+  WORK_ZONE = 10;
+  // 车辆慢行.
+  LOW_SPEED = 11;
+  // 异常变道.
+  CROSS_LINE = 13;
+  // 超速.
+  HIGH_SPEED = 14;
+  // 占用应急车道.
+  OCCUPY_EMERGENCY_LANE = 15;
+  // 闯入事件17:排队超限.
+  QUEUE_OVERRUN = 16;
+  // 行人横穿(弱势交通参与者).
+  PED_CROSS = 18;
+  // 溢出事件.
+  OVERFLOW = 19;
+  // 连续变多道.
+  CHANGE_LANES = 20;
+  // 盲区事件.
+  BLIND_SPOT = 101;
+  // 交通事故.
+  ACCIDENT = 201;
+  // 行人非机动车闯入.
+  PED_CYC_INTRUDE = 202;
+  // 限行车辆闯入.
+  VEH_INTRUDE = 203;
+  // 烟火.
+  FIRE = 204;
+  // 团雾.
+  HAZE = 205;
+}
+
+// 交通参数类型.
+enum TrafficParamType {
+  // 保留类型
+  TRAFFIC_PARAM_TYPE_NONE = 0;
+  // 机动车流量
+  VEHICLE_VOLUME = 1;
+  // 小型车流量
+  SMALL_VEHICLE_VOLUME = 2;
+  // 中型车流量
+  MEDIUM_VEHICLE_VOLUME = 3;
+  // 大型车流量
+  BIG_VEHICLE_VOLUME = 4;
+  // 平均速度(km/h)
+  AVERAGE_SPEED = 5;
+  // 85位速度(km/h)
+  SPEED_85 = 6;
+  // 平均车头间距(m)
+  AVERAGE_SPACE_HEADWAY = 7;
+}
+
+// 数据来源
+enum ChannelId {
+  // MEC
+  MEC = 0;
+  // AI智算平台
+  MATRIX_PLATFORM = 1;
+}
+
+// 位置信息，对应 Elasticsearch 中 Geo-point 的表示字段 https:// www.elastic.co/guide/en/elasticsearch/reference/6.8/geo-point.html
+message Location {
+  // 纬度
+  double latitude = 1 [(validate.rules).double = {gte: -90, lte: 90}];
+  // 经度
+  double longitude = 2 [(validate.rules).double = {gte: -180, lte: 180}];
+}
+
+// 三维坐标. 兼容 Elasticsearch 中 Geo-point 的表示字段 https:// www.elastic.co/guide/en/elasticsearch/reference/6.8/geo-point.html
+message Location3D {
+  // 维度.
+  double lat = 1 [(validate.rules).double = {gte: -90, lte: 90}];
+  // 经度.
+  double lon = 2 [(validate.rules).double = {gte: -180, lte: 180}];
+  // 高度.
+  double ele = 3;
+}
+
+// 车辆CAN数据.
+message VehicleCANData {
+  // 业务唯一编号
+  string uuid = 1;
+  // 车辆编号
+  string vehicleId = 2;
+  // 车辆唯一ID[对齐接入管理]
+  string vehicleNo = 18;
+  // 事件时间 (milliseconds-since-the-epoch)
+  int64 capturedTime = 3;
+  // 累计行驶里程
+  double totalMileage = 4;
+  // 车速(km/h).
+  double velocityCAN = 5;
+  // 车辆启动状态(上电，启动，熄火，未知).
+  StartupState startupState = 6;
+  // 联网状态（在线（绿色）、离线（灰色））.
+  int32 active = 7;
+  // 加速踏板信息.
+  adaptor.senseauto.v1.VehicleData.Pedal accelPos = 8;
+  // 制动踏板信息
+  adaptor.senseauto.v1.VehicleData.Pedal brakePos = 9;
+  // 方向盘转角
+  adaptor.senseauto.v1.VehicleData.Steering steeringAngle = 10;
+  // 车灯状态
+  adaptor.senseauto.v1.VehicleData.Light lights = 11;
+  // 档位状态
+  adaptor.senseauto.v1.VehicleData.GearType tapPos = 12;
+  // 经纬度
+  Location location = 13;
+  // 车牌号.
+  string plateNumber = 14;
+  // 更新时间
+  int64 timestamp = 15;
+  // 驾驶模式
+  adaptor.senseauto.v1.VehicleData.DrivingMode driveMode = 16;
+  // 航向角
+  float heading = 17;
+  // ingress 层编号
+  string symphonyId = 19;
+  // 租户ID
+  uint64 tenantID = 99;
+}
+
+// 车辆上报时间段数据
+message VehiclePeriodData {
+  // 车辆编号
+  string vehicleId = 1;
+  // 车辆唯一ID
+  string vehicleNo = 4;
+  // 开始时间
+  int64 startTime = 2;
+  // 结束时间
+  int64 endTime = 3;
+  // 租户ID
+  uint64 tenantID = 99;
+}
+
+// GPS数据/行程数据.
+message VehicleTravelData {
+  // 业务唯一编号
+  string uuid = 1;
+  // 车辆编号
+  string vehicleId = 2;
+  // 车辆唯一ID[对齐接入管理]
+  string vehicleNo = 14;
+  // 车牌号.
+  string plateNumber = 3;
+  // 累计行驶里程
+  double totalMileage = 4;
+  // 续航里程.
+  float endurance = 5;
+  // 行程编号.
+  string travelId = 6;
+  // 行程开始时间 (milliseconds-since-the-epoch).
+  int64 beginTime = 7;
+  // 行程结束时间 (milliseconds-since-the-epoch).
+  int64 endTime = 8;
+  // 行驶距离.
+  double travelDistance = 9;
+  // 行驶时长.
+  double travelTime = 10;
+  // 平均速度.
+  double averageSpeed = 11;
+  // 上传时间 (milliseconds-since-the-epoch).
+  int64 uploadTime = 12;
+  // 用于排序和查看的时间戳.
+  google.protobuf.Timestamp timestamp = 13;
+  // 租户ID
+  uint64 tenantID = 99;
+}
+
+// 车辆状态数据
+message VehicleStatusData {
+  // 业务唯一编号
+  string uuid = 1;
+  // 车辆编号
+  string vehicleId = 16;
+  // 车辆唯一ID[对齐接入管理]
+  string vehicleNo = 2;
+  // 车牌号.
+  string plateNumber = 3;
+  // 联网状态（在线（绿色）、离线（灰色））.
+  int32 active = 4;
+  // 车辆启动状态(上电，启动，熄火，未知).
+  StartupState startupState = 5;
+  // 数据采集单元状态：正常（绿色）、异常（红色）、未知（灰色）
+  DataCollectionUnit dataCollectionUnitStatus = 6;
+  // 检测响应单元状态：正常（绿色）、异常（红色）、未知（灰色）
+  DetectionResponseUnit detectionResponseUnitStatus = 7;
+  // 数据存储单元状态：正常（绿色）、异常（红色）、未知（灰色）
+  DataStorageUnit dataStorageUnitStatus = 8;
+  // 状态分析单元状态：正常（绿色）、异常（红色）、未知（灰色）
+  StatusAnalysisUnit statusAnalysisUnitStatus = 9;
+  // 无线通信单元状态：全部、正常、未知
+  WirelessCommunicationUnit wirelessCommunicationUnitStatus = 10;
+  //CPU最高温度(℃)
+  float highestCPUTemp = 11;
+  //CPU平均温度(℃)
+  float avgCPUTemp = 12;
+  //CPU占用率
+  float cPURatio = 13;
+  //内存占用率
+  float memRatio = 14;
+  // 更新时间
+  int64 updateTime = 15;
+  // 租户ID
+  uint64 tenantID = 99;
+}
+// 数据采集单元状态：正常（绿色）、异常（红色）、未知（灰色）
+enum DataCollectionUnit {
+  // 保留类型
+  DATA_COLLECTION_UNIT_NONE = 0;
+  // 正常（绿色）
+  DATA_COLLECTION_UNIT_NORMAL = 1;
+  // 异常（红色）
+  DATA_COLLECTION_UNIT_ABNORMAL = 2;
+  // 未知（灰色）
+  DATA_COLLECTION_UNIT_UNKNOWN = 3;
+}
+
+// 检测响应单元状态：正常（绿色）、异常（红色）、未知（灰色）
+enum DetectionResponseUnit {
+  // 保留类型
+  DETECTION_RESPONSE_UNIT_NONE = 0;
+  // 正常（绿色）
+  DETECTION_RESPONSE_UNIT_NORMAL = 1;
+  // 异常（红色）
+  DETECTION_RESPONSE_UNIT_ABNORMAL = 2;
+  // 未知（灰色）
+  DETECTION_RESPONSE_UNIT_UNKNOWN = 3;
+}
+
+// 数据存储单元状态：正常（绿色）、异常（红色）、未知（灰色）
+enum DataStorageUnit {
+  // 保留类型
+  DATA_STORAGE_NONE = 0;
+  // 正常（绿色）
+  DATA_STORAGE_NORMAL = 1;
+  // 异常（红色）
+  DATA_STORAGE_ABNORMAL = 2;
+  // 未知（灰色）
+  DATA_STORAGE_UNKNOWN = 3;
+}
+
+// 状态分析单元状态：正常（绿色）、异常（红色）、未知（灰色）
+enum StatusAnalysisUnit {
+  // 保留类型
+  STATUS_ANALYSIS_NONE = 0;
+  // 正常（绿色）
+  STATUS_ANALYSIS_NORMAL = 1;
+  // 异常（红色）
+  STATUS_ANALYSIS_ABNORMAL = 2;
+  // 未知（灰色）
+  STATUS_ANALYSIS_UNKNOWN = 3;
+}
+
+// 无线通信单元状态：全部、正常、未知
+enum WirelessCommunicationUnit {
+  // 保留类型
+  WIRELESS_COMMUNICATION_UNIT_NONE = 0;
+  // 正常（绿色）
+  WIRELESS_COMMUNICATION_UNIT_NORMAL = 1;
+  // 未知（灰色）
+  WIRELESS_COMMUNICATION_UNIT_UNKNOWN = 2;
+}
+
+// 交通参与者感知数据.
+message TrafficObjectData {
+  // 参与者类型
+  common.PtcType ptcType = 1;
+  // 业务唯一编号
+  string uuid = 2;
+  // MEC编号.
+  string mecId = 3 [(validate.rules).string = {min_len: 0, max_len: 100}];
+  // 对象编号.
+  string objId = 4 [(validate.rules).string = {min_len: 0, max_len: 100}];
+  // 小图.
+  common.Image smallImage = 5;
+  // 大图.
+  common.Image bigImage = 6;
+  // 经纬度
+  Location location = 7;
+  // 高程(m).
+  double elevation = 8;
+  // 速度，单位 km/h.
+  double speed = 9;
+  // 航向角，范围为 0-360 度，正 北为 0 度，顺时针旋转.
+  double heading = 10 [(validate.rules).double = {gte: 0, lte: 360}];
+  // 检测时间 (milliseconds-since-the-epoch).
+  int64 capturedTime = 11;
+  // 车道编号.
+  string laneId = 12 [(validate.rules).string = {min_len: 0, max_len: 100}];
+
+  int64 timestamp = 13;
+
+  // 机动车.
+  Vehicle vehicle = 14;
+  // 行人.
+  Pedestrian pedestrian = 15;
+  // 非机动车.
+  NonMotorVehicle nonMotorVehicle = 16;
+  // 其他.
+  Other other = 17;
+
+  // 机动车对象专有属性.
+  message Vehicle {
+    // 车牌号.
+    string plateNumber = 18 [(validate.rules).string = {min_len: 0, max_len: 100}];
+    // 车辆类型.
+    VehicleType vehicleType = 19;
+    // 车辆品牌.
+    string vehicleBrand = 20 [(validate.rules).string = {min_len: 0, max_len: 100}];
+    // 长度（m）.
+    double length = 21 [(validate.rules).double.gte = 0];
+    // 宽度（m）.
+    double width = 22 [(validate.rules).double.gte = 0];
+    // 高度（m）.
+    double height = 23 [(validate.rules).double.gte = 0];
+    // 车身颜色.
+    Color objColor = 24;
+    // 传感器编号.
+    string sensorNo = 25 [(validate.rules).string = {min_len: 0, max_len: 100}];
+    // 传感器类型.
+    SensorType sensorType = 26;
+    // 车道编号.
+    string laneId = 27 [(validate.rules).string = {min_len: 0, max_len: 100}];
+    // 传感器组合类型.
+    SensorCombType sensorCombType = 28;
+  }
+  // 行人对象专有属性.
+  message Pedestrian {}
+  // 非机动车对象专有属性.
+  message NonMotorVehicle {
+    // 非机动车类型数据.
+    NonMotorVehicleType nonMotorVehType = 1;
+  }
+  // 其他参与者专有属性.
+  message Other {
+  }
+  // 租户ID
+  uint64 tenantID = 99;
+}
+
+// 交通事件感知数据.
+message TrafficEventData {
+  // 业务唯一编号
+  string uuid = 1;
+  // 数据来源.
+  ChannelId channelId = 2;
+  // MEC编号.
+  string mecId = 3 [(validate.rules).string = {min_len: 0, max_len: 100}];
+  // 事件编号.
+  string eventId = 4 [(validate.rules).string = {min_len: 0, max_len: 100}];
+  // 事件类型.
+  TrafficEventType eventType = 5;
+  // 小图.
+  common.Image smallImage = 6;
+  // 大图.
+  common.Image bigImage = 7;
+  // 视频.
+  string video = 8 [(validate.rules).string = {min_len: 0}];
+  // 经纬度
+  Location location = 9;
+  // 高程(m).
+  double elevation = 10;
+  // 开始时间 (milliseconds-since-the-epoch).
+  int64 beginTime = 11;
+  // 持续时间(s).
+  double duration = 12;
+  // 事件状态 0、事件触发 1、事件持续 2、事件消除.
+  int32 status = 13;
+  // 范围[0..7],从低到高表示优先级从低到 高，默认为0。
+  int32 priority = 14;
+  // 事件处理状态 0:事件未处理 1:事件已处理
+  int32 handlingStatus = 15;
+  // 用于排序和查看的时间戳.
+  int64 timestamp = 16;
+  // 事件关联的目标对象(感知目标中的目标对象)的 uuid 个数此项值为0时，不传输事件关联目标对象uuid列表。
+  int32 targetIdsLen = 17;
+  // 事件关联的目标对象 uuid 列表，规则见表 15 中 uuid 的定义当targetIdsLen值为0时，不传输此数据项。
+  repeated TargetIds targetIds = 18;
+  // 额外信息.
+  map<string, string> extraInfo = 19;
+  // 拥堵信息
+  Congestion congestion = 20;
+  // 异常停车
+  AbnormalParking abnormalParking = 21;
+  // 倒车逆行
+  IllegalDirection illegalDirection = 22;
+  // 行人非机动车闯入
+  PedCycIntrude pedCycIntrude = 23;
+  // 限行车辆闯入
+  VehIntrude vehIntrude = 24;
+  // 低速行驶
+  LowSpeed lowSpeed = 25;
+  // 超速行驶
+  HighSpeed highSpeed = 26;
+  // 路面遗撒物
+  LitterDropping litterDropping = 27;
+  // 占用应急车道
+  OccupyEmergencyLine occupyEmergencyLine = 28;
+  // 连续变道
+  ChangeLanes changeLanes = 29;
+  // 异常变道
+  CrossLine crossLine = 30;
+  // 团雾
+  Haze haze = 31;
+  // 租户ID
+  uint64 tenantID = 99;
+  message TargetIds {
+    // UUID
+    string uuid = 1;
+    // [0..65535]每个目标物在本数据中的顺序号，从0开始，最 大值65535
+    string objId = 2;
+    // 车牌号码
+    string plateNo = 3;
+    // 车牌颜色
+    string plateColor = 4;
+    // 车牌类型
+    string plateType = 5;
+    // 车辆颜色
+    string objColor = 6;
+    // 车辆类型
+    string objType = 7;
+    // 车辆品牌
+    string objBrand = 8;
+  }
+  // 拥堵
+  message Congestion {
+    // 拥堵等级
+    int32 congestionLevel = 1;
+  }
+  // 违法停车
+  message AbnormalParking {
+  }
+  // 倒车逆行
+  message IllegalDirection {
+  }
+  // 行人非机动车闯入
+  message PedCycIntrude {
+    string type = 1;
+  }
+  // 限行车辆闯入
+  message VehIntrude {
+    // 限行属性
+    string attribute = 1;
+  }
+  // 限速范围
+  message Range {
+    // 低速范围
+    double lowSpeed = 1;
+    // 高速范围
+    double highSpeed = 2;
+  }
+  // 低速行驶
+  message LowSpeed {
+    // 限速范围
+    Range range = 1;
+    // 行驶速度
+    double speed = 2;
+  }
+  // 超速行驶
+  message HighSpeed {
+    // 限速范围
+    Range range = 1;
+    // 行驶速度
+    double speed = 2;
+  }
+  // 遗撒物
+  message LitterDropping {
+    // 遗撒物类型
+    string type = 1;
+  }
+  // 占用应急车道
+  message OccupyEmergencyLine {
+  }
+  // 连续便道
+  message ChangeLanes {
+  }
+  // 异常变道
+  message CrossLine {
+  }
+  // 团雾
+  message Haze {
+    // 团雾等级
+    int32 level = 1;
+  }
+}
+
+// 交通事件大小图
+message TrafficEventImageData {
+  // 事件编号.
+  string eventId = 1 [(validate.rules).string = {min_len: 0, max_len: 100}];
+  // 小图.
+  common.Image smallImage = 2;
+  // 大图.
+  common.Image bigImage = 3;
+  // 开始时间 (milliseconds-since-the-epoch).
+  int64 beginTime = 15;
+  // 用于排序和查看的时间戳.
+  int64 timestamp = 16;
+  // 租户ID
+  uint64 tenantID = 99;
+}
+
+// 交通参数感知数据.
+message TrafficParamData {
+  // 业务唯一编号
+  string uuid = 1;
+  // MEC编号.
+  string mecId = 2 [(validate.rules).string = {min_len: 0, max_len: 100}];
+  // 路口名称
+  string crossName = 3 [(validate.rules).string = {min_len: 0, max_len: 100}];
+  // 路口编号.
+  string crossId = 4 [(validate.rules).string = {min_len: 0, max_len: 100}];
+  // 车道编号.
+  string laneId = 5 [(validate.rules).string = {min_len: 0, max_len: 100}];
+  // 参数类型.
+  TrafficParamType trafficParameterType = 6;
+  // 参数值.
+  double value = 7;
+  // 统计时间 (milliseconds-since-the-epoch).
+  int64 timestamp = 8;
+  // 统计周期(s).
+  double duration = 9;
+  // ingress 层编号
+  string symphonyId = 10;
+  // 租户ID
+  uint64 tenantID = 99;
+}
+
+// RSM报文数据.
+message RSMData {
+  // rsm ingress上报消息
+  rsu.v1.RsmMessage data = 1;
+  // 写入时间
+  google.protobuf.Timestamp timestamp = 2;
+  // 租户ID
+  uint64 tenantID = 99;
+}
+
+// RSI报文数据.
+message RSIData {
+  // rsi ingress上报消息
+  rsu.v1.RsiMessage data = 1;
+  // 写入时间
+  google.protobuf.Timestamp timestamp = 2;
+  // 租户ID
+  uint64 tenantID = 99;
+}
+
+// SPAT报文数据.
+message SPATData {
+  // spat ingress上报消息
+  rsu.v1.SpatMessage data = 1;
+  // 写入时间
+  google.protobuf.Timestamp timestamp = 2;
+  // 租户ID
+  uint64 tenantID = 99;
+}
+
+// BSM报文数据.
+message BSMData {
+  rsu.v1.BsmMessage data = 1;
+  // 写入时间
+  google.protobuf.Timestamp timestamp = 2;
+  // 租户ID
+  uint64 tenantID = 99;
+}
+
+// mec告警信息
+message MecAlert {
+  mec.v1.AlertInfo data = 1;
+  // 写入时间
+  google.protobuf.Timestamp timestamp = 2;
+  // 租户ID
+  uint64 tenantID = 99;
+}
+
+// mec设备基本信息
+message MecBasicInfo {
+  mec.v1.BasicInfo data = 1;
+  // 写入时间
+  google.protobuf.Timestamp timestamp = 2;
+  // 租户ID
+  uint64 tenantID = 99;
+}
+
+// mec运行状态信息
+message MecState {
+  mec.v1.RunningState data = 1;
+  // 写入时间
+  google.protobuf.Timestamp timestamp = 2;
+  // 租户ID
+  uint64 tenantID = 99;
+}
+
+// 摄像头数据.
+message CameraData {}
+
+// 信号灯数据.
+message SignalLightData {}
+
+
+// 电子围栏告警数据
+message ElectricFenceAlarm {
+  // 事件编号
+  string event_id = 1;
+  // 车辆编号
+  string vehicle_id = 2;
+  // 车辆名
+  string vehicle_name = 3;
+  // 异常类型
+  sensetime.beacon.app.device.v1.ElectricFenceAlarm.AnomalyType type = 4;
+  // 异常位置
+  sensetime.beacon.adaptor.senseauto.v1.Location location = 5;
+  // 区域编号
+  string area_id = 6;
+  // 区域点阵
+  repeated common.Point area_points = 7;
+  // 围栏编号
+  string fence_id = 8;
+  // 围栏名称
+  string fence_name = 9;
+  // 开始时间
+  int64 started_at = 19;
+  // 创建时间
+  int64 created_at = 20;
+  // 更新时间
+  int64 updated_at = 21;
+}
+
+// 异常记录所属车辆轨迹
+message ElectricFenceAlarmTrail {
+  // 位置信息
+  message Position {
+    // 经度
+    float longitude = 1 [(validate.rules).float = {gte: -180, lte: 180}];
+    // 纬度
+    float latitude = 2 [(validate.rules).float = {gte: -90, lte: 90}];
+  }
+
+  // 告警编号
+  uint64 event_id = 1;
+  // 车辆编号
+  uint64 vehicle_id = 2;
+  // 区域编号
+  string area_id = 3;
+  // 轨迹点
+  repeated Position positions = 4;
+  // 当前轨迹点数据集的第一条轨迹的发生时间
+  google.protobuf.Timestamp first_time = 10;
+  // 当前轨迹点数据集的最后一条轨迹的发生时间
+  google.protobuf.Timestamp last_time = 11;
+}
+
+// mec原始数据
+message MecData {
+
+  // mec数据类型
+  enum DataType {
+    DATA_TYPE_UNSPECIFIED = 0;
+    DATA_TYPE_RSM = 1;
+    DATA_TYPE_RSI = 2;
+    DATA_TYPE_SPAT = 3;
+    DATA_TYPE_V2X_MAP = 4;
+  }
+
+  // 文档编号
+  string doc_id = 1;
+  // 设备编号
+  string mec_id = 2;
+  // 数据类型
+  DataType data_type = 3;
+  // 数据内容
+  string data = 4;
+  // 记录创建时间
+  google.protobuf.Timestamp create_at = 5;
+  // 抓拍时间(数据时间)
+  google.protobuf.Timestamp captured_at = 6;
+  // 租户ID
+  uint64 tenant_id = 99;
+}
+
+message MecDataSize {
+  // 设备编号
+  string mec_id = 1;
+  // 当前设备产生数据的平均大小，单位字节
+  double avg_size = 2;
+}

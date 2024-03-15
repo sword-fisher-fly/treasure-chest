@@ -1,0 +1,101 @@
+syntax = "proto3";
+package sensetime.beacon.app.device.v1;
+import "common/common.proto";
+import "device-service/mission.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/device-service/v1";
+
+// 请求获取路线
+message GetRoutingRequest {
+  // 过程点
+  repeated common.Point points = 1;
+}
+
+// 规划路线返回
+message GetRoutingResponse {
+  // 导航线
+  repeated common.Point navigation_line = 1;
+  // 错误消息
+  string error_message = 20;
+}
+
+// 任务开始请求
+message StartMissionRequest {
+  // 任务编号
+  uint64 mission_id = 1;
+  // 任务名称
+  string mission_name = 3;
+  // 任务路线
+  repeated common.Point points = 2;
+}
+
+// 任务开始响应
+message StartMissionResponse {
+  // 任务编号
+  uint64 mission_id = 1;
+  // 导航线
+  repeated common.Point navigation_line = 2;
+  // 错误消息
+  string error_message = 20;
+}
+
+// 结束任务响应
+message StopMissionRequest {
+  // 任务编号
+  uint64 mission_id = 1;
+}
+
+// 结束任务响应
+message StopMissionResponse {
+  // 错误消息
+  string error_message = 20;
+}
+
+// 获取任务状态请求
+message GetMissionStatusRequest {
+  // 任务编号
+  uint64 mission_id = 1;
+}
+
+// 获取任务状态响应
+message GetMissionStatusResponse {
+  // 任务编号
+  uint64 mission_id = 1;
+  // 状态
+  device.v1.Mission.Status status = 2;
+  // 导航线
+  repeated common.Point navigation_line = 3;
+  // 错误消息
+  string error_message = 20;
+}
+
+// 订阅任务状态请求
+message SubMissionStatusRequest {}
+
+// 订阅任务状态响应
+message SubMissionStatusResponse {
+  // 任务编号
+  uint64 mission_id = 1;
+  // 状态
+  device.v1.Mission.Status status = 2;
+  // 规划路线计数器
+  uint64 routing_counter = 3;
+  // 错误消息
+  string error_message = 20;
+}
+
+// 执行设备端脚本请求
+message ExecuteScriptRequest {
+  // 脚本文件
+  string script = 1;
+  // 脚本参数
+  repeated string args = 2;
+}
+
+// 执行设备端脚本返回
+message ExecuteScriptResponse {
+  // 执行结果, 0 代表成功
+  int32 result = 1;
+  // 错误消息
+  string error_message = 2;
+}

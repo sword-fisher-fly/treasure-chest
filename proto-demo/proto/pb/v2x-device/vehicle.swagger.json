@@ -1,0 +1,1107 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-device/vehicle.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "VehicleService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/matrix/v2x-device",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/vehicle": {
+      "delete": {
+        "summary": "删除车辆",
+        "operationId": "VehicleService_DeleteVehicle",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/vehicleOperationVehicleReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/vehicleOperationVehicleRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VehicleService"
+        ]
+      },
+      "post": {
+        "summary": "新增车辆",
+        "operationId": "VehicleService_NewVehicle",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/vehicleNewVehicleReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/vehicleNewVehicleRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VehicleService"
+        ]
+      }
+    },
+    "/v1/vehicle/disable": {
+      "put": {
+        "summary": "停用车辆",
+        "operationId": "VehicleService_DisableVehicle",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/vehicleOperationVehicleReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/vehicleOperationVehicleRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VehicleService"
+        ]
+      }
+    },
+    "/v1/vehicle/enable": {
+      "put": {
+        "summary": "启用车辆",
+        "operationId": "VehicleService_EnableVehicle",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/vehicleOperationVehicleReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/vehicleOperationVehicleRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VehicleService"
+        ]
+      }
+    },
+    "/v1/vehicle/export": {
+      "post": {
+        "summary": "车辆导出",
+        "operationId": "VehicleService_ExportCameras",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/vehicleVehicleExportReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/vehicleOperationVehicleRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VehicleService"
+        ]
+      }
+    },
+    "/v1/vehicle/import": {
+      "post": {
+        "summary": "车辆导入",
+        "operationId": "VehicleService_ImportCameras",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/baseImportResultReplyVo"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/apiHttpBody"
+            }
+          }
+        ],
+        "tags": [
+          "VehicleService"
+        ]
+      }
+    },
+    "/v1/vehicle/{vehicleNo}": {
+      "get": {
+        "summary": "获取车辆信息",
+        "operationId": "VehicleService_GetVehicle",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/vehicleGetVehicleReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "vehicleNo",
+            "description": "业务层标识id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "VehicleService"
+        ]
+      },
+      "put": {
+        "summary": "更新车辆信息",
+        "operationId": "VehicleService_UpdateVehicle",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/vehicleUpdateVehicleReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "vehicleNo",
+            "description": "业务层标识id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "vehicleId": {
+                  "type": "string",
+                  "title": "车辆编号：必填，大小写字母+数字+符号，不超过50个字符"
+                },
+                "plateNumber": {
+                  "type": "string",
+                  "title": "车牌号"
+                },
+                "vehicleType": {
+                  "$ref": "#/definitions/vehicleVehicleType",
+                  "title": "车辆类型：必填，公交车、出租车、测试车、其他"
+                },
+                "adLevel": {
+                  "$ref": "#/definitions/vehicleAdLevel",
+                  "title": "自动驾驶等级：必填，L1/L2/L3/L4/L5"
+                },
+                "supplier": {
+                  "$ref": "#/definitions/vehicleVehicleSupplier",
+                  "title": "厂商"
+                },
+                "connectMode": {
+                  "$ref": "#/definitions/vehicleConnectMode",
+                  "title": "接入方式：必填，直连接入、平台接入"
+                },
+                "platformNo": {
+                  "type": "string",
+                  "title": "connectMode值为PLATFORM该值不为空，表示平台业务唯一编号"
+                },
+                "protocol": {
+                  "$ref": "#/definitions/vehicleVehicleProtocol",
+                  "title": "接口协议类型 STANDARD: 标准协议 PRIVATE: 私有协议"
+                },
+                "protocolVersion": {
+                  "type": "string",
+                  "title": "接口协议版本"
+                },
+                "remark": {
+                  "type": "string",
+                  "title": "备注"
+                }
+              },
+              "title": "车辆更新请求参数"
+            }
+          }
+        ],
+        "tags": [
+          "VehicleService"
+        ]
+      }
+    },
+    "/v1/vehicles": {
+      "get": {
+        "summary": "车辆列表检索",
+        "operationId": "VehicleService_ListVehicle",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/vehicleListVehicleReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "description": "车辆编号：大小写字母+数字+符号，不超过50个字符.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "vin",
+            "description": "道路车辆识别代号，包含车辆的生产厂家、生产年份、车型、车身型式及代码、发动机代码及组装地点等信息。17位.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "plateNumber",
+            "description": "车牌号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "vehicleType",
+            "description": "车型.\n\n - VEHICLE_TYPE_UNSPECIFIED: 未知类型\n - VEHICLE_TYPE_BUS: 公交车\n - VEHICLE_TYPE_TAXI: 出租车\n - VEHICLE_TYPE_TEST: 测试车\n - VEHICLE_TYPE_OTHER: 其他",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "VEHICLE_TYPE_UNSPECIFIED",
+                "VEHICLE_TYPE_BUS",
+                "VEHICLE_TYPE_TAXI",
+                "VEHICLE_TYPE_TEST",
+                "VEHICLE_TYPE_OTHER"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "adLevel",
+            "description": "自动驾驶等级.\n\n - AD_LEVEL_UNSPECIFIED: 未知\n - AD_LEVEL_L1: L1\n - AD_LEVEL_L2: L2\n - AD_LEVEL_L3: L3\n - AD_LEVEL_L4: L4\n - AD_LEVEL_L5: L5",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "AD_LEVEL_UNSPECIFIED",
+                "AD_LEVEL_L1",
+                "AD_LEVEL_L2",
+                "AD_LEVEL_L3",
+                "AD_LEVEL_L4",
+                "AD_LEVEL_L5"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "supplier",
+            "description": "厂商.\n\n - VEHICLE_SUPPLIER_UNSPECIFIED: 未知\n - VEHICLE_SUPPLIER_SENSETIME: 商汤",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "VEHICLE_SUPPLIER_UNSPECIFIED",
+                "VEHICLE_SUPPLIER_SENSETIME"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "active",
+            "description": "联网状态：\nOFFLINE: 离线\nONLINE: 在线\nUNKNOWN: 未知.\n\n - ACTIVE_UNSPECIFIED: 不可识别，默认值\n - ACTIVE_UNKNOWN: 未知\n - ACTIVE_OFFLINE: 离线\n - ACTIVE_ONLINE: 在线",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "ACTIVE_UNSPECIFIED",
+              "ACTIVE_UNKNOWN",
+              "ACTIVE_OFFLINE",
+              "ACTIVE_ONLINE"
+            ],
+            "default": "ACTIVE_UNSPECIFIED"
+          },
+          {
+            "name": "status",
+            "description": "使用状态：1: 启用, 0: 停用.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "vehicleNos",
+            "description": "车辆序号列表.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "ingressIds",
+            "description": "ingress编号.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "pageNum",
+            "description": "第几页.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pageSize",
+            "description": "每页记录数.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "order",
+            "description": "排序规则.\n\n - VEHICLE_LIST_REQUEST_ORDER_UNSPECIFIED: 未指定\n - VEHICLE_LIST_REQUEST_ORDER_BY_ACTIVE_AND_UPDATETIME_DESC: 对车辆状态排序，再对更新时间排序",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "VEHICLE_LIST_REQUEST_ORDER_UNSPECIFIED",
+              "VEHICLE_LIST_REQUEST_ORDER_BY_ACTIVE_AND_UPDATETIME_DESC"
+            ],
+            "default": "VEHICLE_LIST_REQUEST_ORDER_UNSPECIFIED"
+          },
+          {
+            "name": "tenantIds",
+            "description": "可选，租户id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "needStatistic",
+            "description": "是否需要返回 统计信息.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "VehicleService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "DataImportError": {
+      "type": "object",
+      "properties": {
+        "sheetName": {
+          "type": "string",
+          "title": "sheet名称"
+        },
+        "rowIndex": {
+          "type": "integer",
+          "format": "int32",
+          "title": "excel表格行索引"
+        },
+        "columnName": {
+          "type": "string",
+          "title": "列名"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误信息"
+        }
+      }
+    },
+    "apiHttpBody": {
+      "type": "object",
+      "properties": {
+        "contentType": {
+          "type": "string",
+          "description": "The HTTP Content-Type header value specifying the content type of the body."
+        },
+        "data": {
+          "type": "string",
+          "format": "byte",
+          "description": "The HTTP request/response body as raw binary."
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          },
+          "description": "Application specific response metadata. Must be set in the first response\nfor streaming APIs."
+        }
+      },
+      "description": "Message that represents an arbitrary HTTP body. It should only be used for\npayload formats that can't be represented as JSON, such as raw binary or\nan HTML page.\n\n\nThis message can be used both in streaming and non-streaming API methods in\nthe request as well as the response.\n\nIt can be used as a top-level request field, which is convenient if one\nwants to extract parameters from either the URL or HTTP template into the\nrequest fields and also want access to the raw HTTP body.\n\nExample:\n\n    message GetResourceRequest {\n      // A unique request id.\n      string request_id = 1;\n\n      // The raw HTTP body is bound to this field.\n      google.api.HttpBody http_body = 2;\n\n    }\n\n    service ResourceService {\n      rpc GetResource(GetResourceRequest)\n        returns (google.api.HttpBody);\n      rpc UpdateResource(google.api.HttpBody)\n        returns (google.protobuf.Empty);\n\n    }\n\nExample with streaming methods:\n\n    service CaldavService {\n      rpc GetCalendar(stream google.api.HttpBody)\n        returns (stream google.api.HttpBody);\n      rpc UpdateCalendar(stream google.api.HttpBody)\n        returns (stream google.api.HttpBody);\n\n    }\n\nUse of this type only changes how the request and response bodies are\nhandled, all other features will continue to work unchanged."
+    },
+    "baseActive": {
+      "type": "string",
+      "enum": [
+        "ACTIVE_UNSPECIFIED",
+        "ACTIVE_UNKNOWN",
+        "ACTIVE_OFFLINE",
+        "ACTIVE_ONLINE"
+      ],
+      "default": "ACTIVE_UNSPECIFIED",
+      "title": "- ACTIVE_UNSPECIFIED: 不可识别，默认值\n - ACTIVE_UNKNOWN: 未知\n - ACTIVE_OFFLINE: 离线\n - ACTIVE_ONLINE: 在线"
+    },
+    "baseImportResultReplyVo": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/baseImportResultReplyVoData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "baseImportResultReplyVoData": {
+      "type": "object",
+      "properties": {
+        "successCount": {
+          "type": "integer",
+          "format": "int32",
+          "title": "导入成功数量"
+        },
+        "failCount": {
+          "type": "integer",
+          "format": "int32",
+          "title": "导入失败个数"
+        },
+        "errorResultList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataImportError"
+          },
+          "title": "导入失败详情描述"
+        }
+      }
+    },
+    "baseStatistics": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "format": "uint64",
+          "title": "按租户来分组"
+        },
+        "enabledTotal": {
+          "type": "string",
+          "format": "uint64",
+          "title": "所有状态为enable的设备数"
+        },
+        "onlineTotal": {
+          "type": "string",
+          "format": "uint64",
+          "title": "所有在线状态设备数量"
+        },
+        "offlineTotal": {
+          "type": "string",
+          "format": "uint64",
+          "title": "所有离线状态设备数量"
+        },
+        "total": {
+          "type": "string",
+          "format": "uint64",
+          "title": "此类型设备数"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string",
+          "description": "A URL/resource name that uniquely identifies the type of the serialized\nprotocol buffer message. This string must contain at least\none \"/\" character. The last segment of the URL's path must represent\nthe fully qualified name of the type (as in\n`path/google.protobuf.Duration`). The name should be in a canonical form\n(e.g., leading \".\" is not accepted).\n\nIn practice, teams usually precompile into the binary all types that they\nexpect it to use in the context of Any. However, for URLs which use the\nscheme `http`, `https`, or no scheme, one can optionally set up a type\nserver that maps type URLs to message definitions as follows:\n\n* If no scheme is provided, `https` is assumed.\n* An HTTP GET on the URL must yield a [google.protobuf.Type][]\n  value in binary format, or produce an error.\n* Applications are allowed to cache lookup results based on the\n  URL, or have them precompiled into a binary to avoid any\n  lookup. Therefore, binary compatibility needs to be preserved\n  on changes to types. (Use versioned type names to manage\n  breaking changes.)\n\nNote: this functionality is not currently available in the official\nprotobuf release, and it is not used for type URLs beginning with\ntype.googleapis.com.\n\nSchemes other than `http`, `https` (or the empty scheme) might be\nused with implementation specific semantics."
+        }
+      },
+      "additionalProperties": {},
+      "description": "`Any` contains an arbitrary serialized protocol buffer message along with a\nURL that describes the type of the serialized message.\n\nProtobuf library provides support to pack/unpack Any values in the form\nof utility functions or additional generated methods of the Any type.\n\nExample 1: Pack and unpack a message in C++.\n\n    Foo foo = ...;\n    Any any;\n    any.PackFrom(foo);\n    ...\n    if (any.UnpackTo(\u0026foo)) {\n      ...\n    }\n\nExample 2: Pack and unpack a message in Java.\n\n    Foo foo = ...;\n    Any any = Any.pack(foo);\n    ...\n    if (any.is(Foo.class)) {\n      foo = any.unpack(Foo.class);\n    }\n\nExample 3: Pack and unpack a message in Python.\n\n    foo = Foo(...)\n    any = Any()\n    any.Pack(foo)\n    ...\n    if any.Is(Foo.DESCRIPTOR):\n      any.Unpack(foo)\n      ...\n\nExample 4: Pack and unpack a message in Go\n\n     foo := \u0026pb.Foo{...}\n     any, err := anypb.New(foo)\n     if err != nil {\n       ...\n     }\n     ...\n     foo := \u0026pb.Foo{}\n     if err := any.UnmarshalTo(foo); err != nil {\n       ...\n     }\n\nThe pack methods provided by protobuf library will by default use\n'type.googleapis.com/full.type.name' as the type URL and the unpack\nmethods only use the fully qualified type name after the last '/'\nin the type URL, for example \"foo.bar.com/x/y.z\" will yield type\nname \"y.z\".\n\n\nJSON\n\nThe JSON representation of an `Any` value uses the regular\nrepresentation of the deserialized, embedded message, with an\nadditional field `@type` which contains the type URL. Example:\n\n    package google.profile;\n    message Person {\n      string first_name = 1;\n      string last_name = 2;\n    }\n\n    {\n      \"@type\": \"type.googleapis.com/google.profile.Person\",\n      \"firstName\": \u003cstring\u003e,\n      \"lastName\": \u003cstring\u003e\n    }\n\nIf the embedded message type is well-known and has a custom JSON\nrepresentation, that representation will be embedded adding a field\n`value` which holds the custom JSON in addition to the `@type`\nfield. Example (for message [google.protobuf.Duration][]):\n\n    {\n      \"@type\": \"type.googleapis.com/google.protobuf.Duration\",\n      \"value\": \"1.212s\"\n    }"
+    },
+    "vehicleAdLevel": {
+      "type": "string",
+      "enum": [
+        "AD_LEVEL_UNSPECIFIED",
+        "AD_LEVEL_L1",
+        "AD_LEVEL_L2",
+        "AD_LEVEL_L3",
+        "AD_LEVEL_L4",
+        "AD_LEVEL_L5"
+      ],
+      "default": "AD_LEVEL_UNSPECIFIED",
+      "description": "- AD_LEVEL_UNSPECIFIED: 未知\n - AD_LEVEL_L1: L1\n - AD_LEVEL_L2: L2\n - AD_LEVEL_L3: L3\n - AD_LEVEL_L4: L4\n - AD_LEVEL_L5: L5",
+      "title": "自动驾驶等级"
+    },
+    "vehicleConnectMode": {
+      "type": "string",
+      "enum": [
+        "CONNECT_MODE_UNSPECIFIED",
+        "CONNECT_MODE_VEHICLE",
+        "CONNECT_MODE_PLATFORM"
+      ],
+      "default": "CONNECT_MODE_UNSPECIFIED",
+      "description": "- CONNECT_MODE_UNSPECIFIED: 未知\n - CONNECT_MODE_VEHICLE: 直连接入\n - CONNECT_MODE_PLATFORM: 平台接入",
+      "title": "接入方式"
+    },
+    "vehicleGetVehicleReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/vehicleVehicleDetail",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "vehicleListVehicleReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/vehicleListVehicleReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        },
+        "statistics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/baseStatistics"
+          },
+          "title": "统计信息"
+        }
+      }
+    },
+    "vehicleListVehicleReplyData": {
+      "type": "object",
+      "properties": {
+        "vehicleList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/vehicleVehicleDetail"
+          },
+          "title": "车辆信息列表"
+        },
+        "onlineTotal": {
+          "type": "integer",
+          "format": "int32",
+          "title": "在线总数"
+        },
+        "offlineTotal": {
+          "type": "integer",
+          "format": "int32",
+          "title": "离线总数"
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "第几页"
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "title": "每页记录数"
+        },
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页记录数"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "记录总数"
+        },
+        "pages": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总页数"
+        }
+      }
+    },
+    "vehicleNewVehicleReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/vehicleNewVehicleReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "vehicleNewVehicleReplyData": {
+      "type": "object",
+      "properties": {
+        "vehicleNo": {
+          "type": "string",
+          "title": "业务层标识id"
+        }
+      }
+    },
+    "vehicleNewVehicleRequest": {
+      "type": "object",
+      "properties": {
+        "vehicleId": {
+          "type": "string",
+          "title": "车辆编号：必填，大小写字母+数字+符号，不超过50个字符"
+        },
+        "vin": {
+          "type": "string",
+          "title": "VIN码：必填，车辆识别代号(车辆身份证)，包含车辆的生产厂家/生产年份/车型及代码/发动机代码及组装地点等信息，\neg：LUAU2AUB3GE383467。校验规则：17位数字+大写字母"
+        },
+        "plateNumber": {
+          "type": "string",
+          "title": "车牌号"
+        },
+        "vehicleType": {
+          "$ref": "#/definitions/vehicleVehicleType",
+          "title": "车辆类型：必填，公交车、出租车、测试车、其他"
+        },
+        "adLevel": {
+          "$ref": "#/definitions/vehicleAdLevel",
+          "title": "自动驾驶等级：必填，L1/L2/L3/L4/L5"
+        },
+        "supplier": {
+          "$ref": "#/definitions/vehicleVehicleSupplier",
+          "title": "厂商"
+        },
+        "connectMode": {
+          "$ref": "#/definitions/vehicleConnectMode",
+          "title": "接入方式：必填，直连接入、平台接入"
+        },
+        "platformNo": {
+          "type": "string",
+          "title": "connectMode值为PLATFORM该值不为空，表示平台业务唯一编号"
+        },
+        "protocol": {
+          "$ref": "#/definitions/vehicleVehicleProtocol",
+          "title": "接口协议类型\nSTANDARD: 标准协议\nPRIVATE: 私有协议"
+        },
+        "protocolVersion": {
+          "type": "string",
+          "title": "接口协议版本"
+        },
+        "remark": {
+          "type": "string",
+          "title": "备注"
+        }
+      },
+      "title": "创建车辆请求参数"
+    },
+    "vehicleOperationVehicleReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/vehicleOperationVehicleReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "vehicleOperationVehicleReplyData": {
+      "type": "object",
+      "properties": {
+        "successCount": {
+          "type": "integer",
+          "format": "int32",
+          "title": "成功数量"
+        },
+        "failCount": {
+          "type": "integer",
+          "format": "int32",
+          "title": "失败数量"
+        }
+      }
+    },
+    "vehicleOperationVehicleRequest": {
+      "type": "object",
+      "properties": {
+        "selectAll": {
+          "type": "boolean",
+          "title": "是否全选所有页"
+        },
+        "nos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "当selectAll=false时，当前值不为空，其中的值为车辆业务编号列表"
+        },
+        "excludedNos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "当selectAll=true时，当前值可能不为空，其中的值为取消勾选的车辆业务编号列表"
+        },
+        "condition": {
+          "$ref": "#/definitions/vehicleVehicleSearchCondition",
+          "title": "检索项"
+        }
+      },
+      "title": "批量操作请求参数"
+    },
+    "vehicleUpdateVehicleReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/vehicleUpdateVehicleReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "vehicleUpdateVehicleReplyData": {
+      "type": "object"
+    },
+    "vehicleVehicleDetail": {
+      "type": "object",
+      "properties": {
+        "vehicleNo": {
+          "type": "string",
+          "title": "业务层标识id"
+        },
+        "vehicleId": {
+          "type": "string",
+          "title": "编号"
+        },
+        "vin": {
+          "type": "string",
+          "title": "道路车辆识别代号，包含车辆的生产厂家、生产年份、车型、车身型式及代码、发动机代码及组装地点等信息。17位"
+        },
+        "plateNumber": {
+          "type": "string",
+          "title": "车牌号"
+        },
+        "vehicleType": {
+          "$ref": "#/definitions/vehicleVehicleType",
+          "title": "车型"
+        },
+        "adLevel": {
+          "$ref": "#/definitions/vehicleAdLevel",
+          "title": "自动驾驶等级"
+        },
+        "supplier": {
+          "$ref": "#/definitions/vehicleVehicleSupplier",
+          "title": "厂商"
+        },
+        "connectMode": {
+          "$ref": "#/definitions/vehicleConnectMode",
+          "title": "接入方式"
+        },
+        "platformName": {
+          "type": "string",
+          "title": "connectMode值为PLATFORM该值不为空，表示平台名称"
+        },
+        "platformNo": {
+          "type": "string",
+          "title": "connectMode值为PLATFORM该值不为空，表示平台业务唯一编号"
+        },
+        "active": {
+          "$ref": "#/definitions/baseActive",
+          "title": "联网状态：\nOFFLINE: 离线\nONLINE: 在线\nUNKNOWN: 未知"
+        },
+        "protocol": {
+          "$ref": "#/definitions/vehicleVehicleProtocol",
+          "title": "接口协议类型 STANDARD: 标准协议 PRIVATE: 私有协议"
+        },
+        "protocolVersion": {
+          "type": "string",
+          "title": "接口协议版本"
+        },
+        "remark": {
+          "type": "string",
+          "title": "备注"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "使用状态：1: 启用, 0: 停用"
+        },
+        "symphonyId": {
+          "type": "string",
+          "title": "symphonyId"
+        },
+        "creator": {
+          "type": "string",
+          "title": "创建人"
+        },
+        "createTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "updater": {
+          "type": "string",
+          "title": "更新人"
+        },
+        "updateTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新时间"
+        },
+        "activeTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "状态更新时间"
+        },
+        "tenantId": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户编号"
+        },
+        "faultState": {
+          "type": "string",
+          "format": "int64",
+          "title": "故障状态"
+        }
+      }
+    },
+    "vehicleVehicleExportReply": {
+      "type": "object"
+    },
+    "vehicleVehicleListRequestOrder": {
+      "type": "string",
+      "enum": [
+        "VEHICLE_LIST_REQUEST_ORDER_UNSPECIFIED",
+        "VEHICLE_LIST_REQUEST_ORDER_BY_ACTIVE_AND_UPDATETIME_DESC"
+      ],
+      "default": "VEHICLE_LIST_REQUEST_ORDER_UNSPECIFIED",
+      "title": "- VEHICLE_LIST_REQUEST_ORDER_UNSPECIFIED: 未指定\n - VEHICLE_LIST_REQUEST_ORDER_BY_ACTIVE_AND_UPDATETIME_DESC: 对车辆状态排序，再对更新时间排序"
+    },
+    "vehicleVehicleProtocol": {
+      "type": "string",
+      "enum": [
+        "VEHICLE_PROTOCOL_UNSPECIFIED",
+        "VEHICLE_PROTOCOL_STANDARD",
+        "VEHICLE_PROTOCOL_PRIVATE"
+      ],
+      "default": "VEHICLE_PROTOCOL_UNSPECIFIED",
+      "description": "- VEHICLE_PROTOCOL_STANDARD: 标准协议\n - VEHICLE_PROTOCOL_PRIVATE: 私有协议",
+      "title": "接口协议类型"
+    },
+    "vehicleVehicleSearchCondition": {
+      "type": "object",
+      "properties": {
+        "vehicleId": {
+          "type": "string",
+          "title": "车辆编号：必填，大小写字母+数字+符号，不超过50个字符"
+        },
+        "vehicleNo": {
+          "type": "string",
+          "title": "业务层标识id"
+        },
+        "plateNumber": {
+          "type": "string",
+          "title": "车牌号"
+        },
+        "vehicleType": {
+          "$ref": "#/definitions/vehicleVehicleType",
+          "title": "车辆类型：必填，公交车、出租车、测试车、其他"
+        },
+        "adLevel": {
+          "$ref": "#/definitions/vehicleAdLevel",
+          "title": "自动驾驶等级：必填，L1/L2/L3/L4/L5"
+        },
+        "supplier": {
+          "$ref": "#/definitions/vehicleVehicleSupplier",
+          "title": "厂商"
+        },
+        "active": {
+          "$ref": "#/definitions/baseActive",
+          "title": "联网状态：\nOFFLINE: 离线\nONLINE: 在线\nUNKNOWN: 未知"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "使用状态：1: 启用, 0: 停用"
+        }
+      },
+      "title": "检索项"
+    },
+    "vehicleVehicleSupplier": {
+      "type": "string",
+      "enum": [
+        "VEHICLE_SUPPLIER_UNSPECIFIED",
+        "VEHICLE_SUPPLIER_SENSETIME"
+      ],
+      "default": "VEHICLE_SUPPLIER_UNSPECIFIED",
+      "description": "- VEHICLE_SUPPLIER_UNSPECIFIED: 未知\n - VEHICLE_SUPPLIER_SENSETIME: 商汤",
+      "title": "车辆供应商"
+    },
+    "vehicleVehicleType": {
+      "type": "string",
+      "enum": [
+        "VEHICLE_TYPE_UNSPECIFIED",
+        "VEHICLE_TYPE_BUS",
+        "VEHICLE_TYPE_TAXI",
+        "VEHICLE_TYPE_TEST",
+        "VEHICLE_TYPE_OTHER"
+      ],
+      "default": "VEHICLE_TYPE_UNSPECIFIED",
+      "description": "- VEHICLE_TYPE_UNSPECIFIED: 未知类型\n - VEHICLE_TYPE_BUS: 公交车\n - VEHICLE_TYPE_TAXI: 出租车\n - VEHICLE_TYPE_TEST: 测试车\n - VEHICLE_TYPE_OTHER: 其他",
+      "title": "车辆类型"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

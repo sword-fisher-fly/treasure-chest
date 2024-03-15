@@ -1,0 +1,499 @@
+syntax = "proto3";
+package sensetime.viper.object_storage_gateway;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package="gitlab.senseauto.com/beacon/app/proto/api/viper/infra-object-storage-gateway";
+
+option java_package = "com.sensetime.beacon.app.viper.infra.object.storage.gateway";
+option java_outer_classname = "InfraObjectStorageGatewayProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    info: {
+        title: "infra object storage gateway"
+        version: "v3.0.0"
+    }
+};
+
+// Bucket 表示一个存储空间, 管理一组 `ObjectInfo` 对象.
+// [EN] Bucket represents a storage space and manages a set of `ObjectInfo` objects.
+message BucketInfo {
+  // 空间名称, 长度为[3-64)之间, 必须符合正则表达式“^[A-Za-z0-9][A-Za-z0-9\\.\\_]{1,61}[A-Za-z0-9]$”.
+  // [EN] Bucket name, length is between [3-64], must match to regular expression “^[A-Za-z0-9][A-Za-z0-9\\.\\_]{1,61}[A-Za-z0-9]$”.
+  string name = 1;
+  // 可选, 空间创建时间, 使用UTC时区.
+  // [EN] Optional, bucket creation time, UTC time zone.
+  google.protobuf.Timestamp creation_time = 2;
+  //保存时间 [SINCE v1.4.0].
+  // [EN] Save days [SINCE v1.4.0].
+  int32 save_days = 3;
+  // 是否已经删除 [SINCE v2.1.0].
+  // [EN] Is bucket deleted [SINCE v2.1.0].
+  bool is_deleted = 4;
+  // 是否单对象打散存储 [SINCE v3.0.0].
+  // [EN] Is single object flatten stored [SINCE v3.0.0].
+  bool is_flattened = 5;
+  // 加密算法 [SINCE v3.0.0].
+  // [EN] Encryption method for this bucket [SINCE v3.0.0].
+  EncryptionMethod encryption_method = 6;
+  // 划分partition的时间维度,小时维度仅支持posix存储的非flattened bucket [SINCE v5.2.0].
+  // [EN] The time dimension of partition is divided. Only supports non flattened buckets stored in posix [SINCE v5.2.0].
+  PartitionTimeDimension partition_time_dimension = 7;
+  // 是否支持异步压缩 [SINCE v5.2.0].
+  // [EN] compressable bucket
+  bool compressible = 8;
+}
+
+// 加密算法 [SINCE v3.0.0].
+// [EN] encryption method [SINCE v3.0.0].
+enum EncryptionMethod {
+  ENCRYPTION_METHOD_AES128 = 0;
+  ENCRYPTION_METHOD_NONE = 1;
+}
+
+// partition划分时间维度 [SINCE v5.2.0].
+// [EN] partition time dimension [SINCE v5.2.0].
+enum PartitionTimeDimension {
+  PARTITION_TIME_DAY = 0;
+  PARTITION_TIME_HOUR = 1;
+}
+
+message MetaData{
+  // 对象数据大小, 单位为 byte.
+  // 取值范围: (0, 1024*1024*15].
+  // [EN] Object data size, unit: byte. Size range: (0, 1024*1024*15].
+  int32 size = 1;
+  // 可选, 对象数据 md5 校验值, 如: aa41efe0a1b3eeb9bf303e4561ff8392, 一般情况下建议提供此参数用于数据进行端对端的校验.
+  // [EN] Optional, object data is md5 check value, such as:  aa41efe0a1b3eeb9bf303e4561ff8392. 
+  // Generally, it is recommended to provide this parameter for end-to-end check of data.
+  string etag = 2;
+  // 可选, 指定数据内容类型.
+  // 取值范围参考: https://en.wikipedia.org/wiki/Media_type.
+  // 如: image/jpeg.
+  // [EN] Optional, specify the data content type. The value range reference: https://en.wikipedia.org/wiki/Media_type. For example: image/jpeg.
+  string content_type = 3;
+  // 可选, 对象创建时间, 使用UTC时区.
+  // [EN] Optional, object creation time, UTC time zone.
+  google.protobuf.Timestamp creation_time = 4;
+  // 可选, 一组 KV 数据, 可放入相关业务信息, 范围: 任意, 如 { 'camera_id': '123' }.
+  // [EN] Optional, a group of KV data, can store busines informations. Value range: any, such as { 'camera_id': '123' }.
+  map<string, string> attrs = 5;
+}
+
+// ObjectInfo 表示一个对象元信息.
+// [EN] ObjectInfo represents an object metadata.
+message ObjectInfo {
+  // 对象名称, 格式为："yyyyMMDD-xxxxxxxx-xxxxxxxxxxxxxx-xxxxxxxx-xxxxxxxx".
+  // 正则表达式: "^(\\d{8})-([[:xdigit:]]{8})-([[:xdigit:]]{14})-([[:xdigit:]]{8})-([[:xdigit:]]{8})$".
+  // [EN] Object name and format: "yyyyMMDD-xxxxxxxx-xxxxxxxxxxxx-xxxxxxxx-xxxxxxxx".
+  // Match regular expression: "^(\\d{8})-([[:xdigit:]]{8})-([[:xdigit:]]{14})-([[:xdigit:]]{8})-([[:xdigit:]]{8})$".
+  string key = 1;
+  // 对象的元数据信息, 包含已知的固定元数据和用户自定义元数据信息.
+  // [EN] Metadatas, includes both known fixed metadata and user-defined metadata.
+  MetaData metadata = 2;
+}
+
+// Object 表示一个对象元信息及对象数据.
+// [EN] Object represents an object metadata and object data.
+message Object {
+  // 对象元信息.
+  // [EN] Object metadat.
+  ObjectInfo info = 1;
+  // 对象数据.
+  // [EN] Object data.
+  bytes blob = 2;
+}
+
+message CreateBucketRequest {
+  // Bucket 空间信息.
+  // [EN] Bucket information.
+  BucketInfo bucket_info = 1;
+}
+
+message CreateBucketResponse {
+  // Bucket 空间信息.
+  // [EN] Bucket information.
+  BucketInfo bucket_info = 1;
+}
+
+message UpdateBucketRequest {
+  string bucket_name = 1;
+  int32 save_days = 2;
+  EncryptionMethod encryption_method = 3;
+  bool compressible = 4;
+}
+
+message UpdateBucketResponse {
+  string bucket_name = 1;
+  int32 save_days = 2;
+  EncryptionMethod encryption_method = 3;
+  bool compressible = 4;
+}
+
+message ListBucketsRequest {
+}
+
+message ListBucketsResponse {
+  // Bucket 空间信息.
+  // [EN] Bucket information.
+  repeated BucketInfo buckets = 1;
+}
+
+message DeleteBucketRequest {
+  // 空间名称, 参考 `BucketInfo`.
+  // [EN] Bucket name, refer to `BucketInfo`.
+  string bucket_name = 1;
+  //可选, True 表示可删除非空 bucket, False表示不可删除非空bucket.
+  // [EN] Optional, True means forcely delete non-empty bucket; False means donot delete non-empty bucket.
+  bool force = 2;
+}
+
+message DeleteBucketResponse {
+}
+
+message ListObjectsRequest {
+  // 空间名称, 参考 `BucketInfo`.
+  // [EN] Bucket name, refer to `BucketInfo`.
+  string bucket_name = 1;
+  // 可选, 指定某一天查询, 格式为 '20171113'.
+  // [EN] Optional, query objects in a certain day, date format is like '20171113'.
+  string date = 2;
+  // 可选, 表示查询起始位置, 可代入最后一次调用 `ListObjects` 范围的 `ListObjectsResponse.next_marker` 得到, 用于翻页功能.
+  // [EN] Optional, start marker of this query, can set to last response of `ListObject`, specificlly the `ListObjectsResponse.next_marker`; 
+  // Used when paging.
+  string marker = 3;
+  // 请求对象个数, 范围: (0, 5000].
+  // [EN] limit the number of objects, range: (0,5000].
+  int32 limit = 4;
+}
+
+message ListObjectsResponse {
+  // 返回一组对象元信息.
+  // [EN] A list of object metadata.
+  repeated ObjectInfo object_info = 1;
+  // 返回是否结束查询.
+  // [EN] Whether this query is truncated. when query is truncated, means no enough data returned.
+  bool truncated = 2;
+  // 返回下次查询位置.
+  // [EN] Return the next query marker.
+  string next_marker = 3;
+}
+
+message ScanObjectsRequest {
+  // 空间名称, 参考 `BucketInfo`.
+  // [EN] Bucket name, refer to `BucketInfo`.
+  string bucket_name = 1;
+  // 参考 ListObjectsRequest.
+  // [EN] Refer to ListObjectsRequest.
+  string date = 2;
+  // 参考 ListObjectsRequest.
+  // [EN] Refer to ListObjectsRequest.
+  string marker = 3;
+  // 参考 ListObjectsRequest.
+  // [EN] Refer to ListObjectsRequest.
+  int32 limit = 4;
+}
+
+message ScanObjectsResponse {
+  // 返回一组对象数据.
+  // [EN] Return a list of object data.
+  repeated Object objects = 1;
+  // 参考 ListObjectsResponse.
+  // [EN] Refer to ListObjectsResponse.
+  bool truncated = 2;
+  // 参考 ListObjectsResponse.
+  // [EN] Refer to ListObjectsResponse.
+  string next_marker = 3;
+}
+
+message PutObjectRequest {
+  // 空间名称, 参考 `BucketInfo`.
+  // [EN] Bucket name, refer to `BucketInfo`.
+  string bucket_name = 1;
+  // 对象元信息, 参考 `ObjectInfo`.
+  // [EN] Object metadat, refer to `ObjectInfo`.
+  ObjectInfo object_info = 2;
+  // 对象数据, 范围: 任意二进制数据, 不能为空.
+  // [EN] Object data, any binary datas, non-empty.
+  bytes blob = 3;
+}
+
+message PutObjectResponse {
+  // 返回对象元信息.
+  // [EN] Return object meta information.
+  ObjectInfo object_info = 1;
+}
+
+message ReserveObjectKeysRequest {
+  // 空间名称, 参考 `BucketInfo`.
+  // [EN] Bucket name, refer to `BucketInfo`.
+  string bucket_name = 1;
+  // 对象数.
+  // [EN] Object count.
+  int32 object_count = 2;
+}
+
+message ReserveObjectKeysResponse {
+  // 返回对象元信息.
+  // [EN] Return object meta information.
+  repeated ObjectInfo object_infos = 1;
+  // 失效时间, 使用UTC时区.
+  // [EN] expire time, UTC time zone.
+  google.protobuf.Timestamp expiration_time = 2;
+}
+
+message GetObjectRequest {
+  // 空间名称, 参考 `BucketInfo`.
+  // [EN] Bucket name, refer to `BucketInfo`.
+  string bucket_name = 1;
+  // 对象名称, 参考 `ObjectInfo`.
+  // [EN] Object name, refer to `ObjectInfo`.
+  string object_key = 2;
+  // 优先级, 最高优先级为0
+  // [EN] Priority 
+  int32 priority = 3;
+}
+
+message GetObjectResponse {
+  // 返回对象元信息.
+  // [EN] Return object meta information.
+  ObjectInfo object_info = 1;
+  // 返回对象数据, 参考 `Object`.
+  // [EN] Return object data, refer to `Object`.
+  bytes blob = 2;
+}
+
+message DeleteObjectRequest {
+  // 空间名称, 参考 `BucketInfo`.
+  // [EN] Bucket name, refer to `BucketInfo`.
+  string bucket_name = 1;
+  // 对象名称, 参考 `ObjectInfo`.
+  // [EN] Object name, refer to `ObjectInfo`.
+  string object_key = 2;
+}
+
+message DeleteObjectResponse {
+
+}
+
+message DeleteObjectsByDateRequest {
+  // 空间名称, 参考 `BucketInfo`.
+  // [EN] Bucket name, refer to `BucketInfo`.
+  string bucket_name = 1;
+  // 参考 ListObjectsRequest.
+  // [EN] Refer to ListObjectsRequest.
+  string date = 2;
+}
+
+message DeleteObjectsByDateResponse {
+  //[DEPRECATED] 返回总删除对象个数.
+  // [EN] [DEPRECATED] Return the total number of deleted objects.
+  int32 deleted_objects = 1;
+  //[DEPRECATED] 返回总删除大小, 单位为 byte.
+  // [EN] [DEPRECATED] Return the total deletion size, unit: byte.
+  int64 deleted_total_size = 2;
+}
+
+message DeleteObjectsBeforeDateRequest {
+  // 空间名称, 参考 `BucketInfo`.
+  // [EN] Bucket name, refer to `BucketInfo`.
+  string bucket_name = 1;
+  // 参考 ListObjectsRequest.
+  // [EN] Refer to ListObjectsRequest.
+  string date = 2;
+}
+
+message DeleteObjectsBeforeDateResponse {
+}
+
+message DeleteObjectsBeforeTimeRequest {
+  // 空间名称, 参考 `BucketInfo`.
+  // [EN] Bucket name, refer to `BucketInfo`.
+  string bucket_name = 1;
+  // UTC时间戳.
+  // [EN] UTC timestamp.
+  google.protobuf.Timestamp time = 2;
+}
+
+message DeleteObjectsBeforeTimeResponse {
+}
+
+message GetSystemInfoRequest {
+}
+
+message BucketSummary {
+  // 空间名称
+  // [EN] Bucket name
+  string name = 1;
+  // 空间占用存储空间大小, 单位 Byte.
+  // [EN] The bucket consumed storage size, in bytes.
+  int64 total_used_bytes = 2;
+  string earliest_date = 3;
+}
+
+message NASSummary {
+  // nas 槽位.
+  // [EN] nas slot number.
+  int32 slot = 1;
+  // nas 已经使用的字节数.
+  // [EN] nas already used bytes.
+  int64 total_used_bytes = 2;
+  // nas 总共的字节数.
+  // [EN] nas total bytes.
+  int64 total_bytes = 3;
+  // nas 在容器内的挂载地址.
+  // [EN] nas mount path.
+  string path = 4;
+}
+
+
+message GetSystemInfoResponse {
+  // 各个bucket空间占用大小.
+  // [EN] Consumed storage size of each bucket.
+  repeated BucketSummary bucket_summaries = 1;
+  // 已使用的总空间大小.
+  // [EN] Total used bytes.
+  int64 total_used_bytes = 2;
+  // 系统总存储容量.
+  // [EN] The total storage capacity of the system.
+  int64 total_bytes = 3;
+  repeated NASSummary nas_summaries = 4;
+  // 系统支持的加密算法列表 [SINCE v3.0.0].
+  // [EN] All encryption methods supported by the system [SINCE v3.0.0].
+  repeated EncryptionMethod supported_encryption_methods = 5;
+}
+
+
+// ObjectStorageGateway 接口:
+//
+// 所有的接口均同步执行, RPC 返回时操作结果或错误信息.
+// 错误码:
+// - GRPC: 使用GRPC标准定义的错误码
+//   https://github.com/grpc/grpc/blob/master/doc/statuscodes.md
+// - HTTP: 返回码与GRPC返回码的映射关系
+//   https://github.com/grpc-ecosystem/grpc-gateway/blob/master/runtime/errors.go#L15
+//
+// 不同类型的 Bucket 所支持的功能略有不同, 说明如下:
+// | 功能                         |
+// |------------------------------|
+// | PutObject(Fixed key)         |
+// | PutObject(Autogenereted key) |
+// | GetObject                    |
+// | DeleteObject                 |
+// | ListObjects                  |
+// | DeleteObjectsByDate          |
+// | ScanObjects                  |
+// ---
+// ObjectStorageGateway 功能说明请查阅:
+// http://gitlab.sz.sensetime.com/viper/infra/infra-docs/blob/master/object-store-gateway.md
+service ObjectStorageGateway {
+  // 创建 Bucket 空间 [Internal].
+  // [EN] Create Bucket [Internal].
+  rpc CreateBucket(CreateBucketRequest) returns (CreateBucketResponse) {
+    option (google.api.http) = {
+      put: "/v1"
+      body: "*"
+    };
+  }
+  // 列出当前所有 Bucket 空间 [Internal].
+  // [EN] List all Buckets [Internal].
+  rpc ListBuckets(ListBucketsRequest) returns (ListBucketsResponse) {
+    option (google.api.http) = {
+      get: "/v1"
+    };
+  }
+  // 删除 Bucket 空间 [Internal].
+  // [EN] Delete Bucket [Internal].
+  rpc DeleteBucket(DeleteBucketRequest) returns (DeleteBucketResponse) {
+    option (google.api.http) = {
+      delete: "/v1/{bucket_name}"
+    };
+  }
+  // 获取 Object 对象.
+  // [EN] Get Object.
+  rpc GetObject(GetObjectRequest) returns (GetObjectResponse) {
+    option (google.api.http) = {
+      get: "/v1/{bucket_name}/{object_key}"
+    };
+  }
+  // 查询 Object 对象 [Internal].
+  // [EN] Query Objects [Internal].
+  rpc ListObjects(ListObjectsRequest) returns (ListObjectsResponse) {
+    option (google.api.http) = {
+      get: "/v1/{bucket_name}"
+    };
+  }
+  // 上传 Object 对象 [Internal].
+  // [EN] Upload Object [Internal].
+  rpc PutObject(PutObjectRequest) returns (PutObjectResponse) {
+    option (google.api.http) = {
+      post: "/v1/{bucket_name}/put_object"
+      body: "*"
+    };
+  }
+  // 申请Object 对象Key [Internal].
+  // [EN] Apply Object Keys [Internal].
+  rpc ReserveObjectKeys(ReserveObjectKeysRequest) returns (ReserveObjectKeysResponse) {
+    option (google.api.http) = {
+      post: "/v1/{bucket_name}/reserve_object_keys"
+      body: "*"
+    };
+  }
+  // 删除 Object 对象.
+  // [EN] Delete Object.
+  rpc DeleteObject(DeleteObjectRequest) returns (DeleteObjectResponse) {
+    option (google.api.http) = {
+      delete: "/v1/{bucket_name}/{object_key}"
+    };
+  }
+  // 扫描 Object 对象数据 [Internal].
+  // [EN] Scan Object data [Internal].
+  rpc ScanObjects(ScanObjectsRequest) returns (ScanObjectsResponse) {
+    option (google.api.http) = {
+      post: "/v1/{bucket_name}/scan_object"
+      body: "*"
+    };
+  }
+  // 按时间删除 Object 对象数据 [Internal].
+  // [EN] Delete Object data by time [Internal].
+  rpc DeleteObjectsByDate(DeleteObjectsByDateRequest) returns (DeleteObjectsByDateResponse) {
+    option (google.api.http) = {
+      post: "/v1/{bucket_name}/delete_by_date"
+      body: "*"
+    };
+  }
+  // 删除某一日期之前的数据.
+  // [EN] Delete Object data before time [Internal].
+  rpc DeleteObjectsBeforeDate(DeleteObjectsBeforeDateRequest) returns (DeleteObjectsBeforeDateResponse) {
+    option (google.api.http) = {
+      post: "/v1/{bucket_name}/delete_before_date"
+      body: "*"
+    };
+  }
+  // 删除某一时间之前的数据. 最小时间粒度:小时,仅支持posix存储的非flattened bucket [SINCE v5.2.0] [Internal]. 
+  // [EN] Delete Object data before time. The minimum time granularity is hours. Only the non flattened buckets stored in posix are supported [SINCE v5.2.0] [Internal].
+  rpc DeleteObjectsBeforeTime(DeleteObjectsBeforeTimeRequest) returns (DeleteObjectsBeforeTimeResponse) {
+    option (google.api.http) = {
+      post: "/v1/{bucket_name}/delete_before_time"
+      body: "*"
+    };
+  }
+  // 获取系统用量信息 [Internal].
+  // [EN] Get system usage information [Internal].
+  rpc GetSystemInfo(GetSystemInfoRequest) returns (GetSystemInfoResponse) {
+    option (google.api.http) = {
+      post: "/v1/get_system_info"
+    };
+  }
+  // 更新bucket元信息 [SINCE v1.4.0] [Internal].
+  // [EN] Update bucket meta information [SINCE v1.4.0] [Internal].
+  rpc UpdateBucket(UpdateBucketRequest) returns (UpdateBucketResponse) {
+    option (google.api.http) = {
+      put: "/v1/{bucket_name}"
+      body: "*"
+    };
+  }
+}

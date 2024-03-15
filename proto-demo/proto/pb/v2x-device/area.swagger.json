@@ -1,0 +1,708 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-device/area.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "AreaService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/matrix/v2x-device",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/area": {
+      "post": {
+        "summary": "添加区域信息",
+        "operationId": "AreaService_NewAreaInfo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/areaNewAreaReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/areaNewAreaRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AreaService"
+        ]
+      }
+    },
+    "/v1/area/all": {
+      "get": {
+        "summary": "区域列表页面，所有区域同时在一张图上呈现",
+        "operationId": "AreaService_GetAllArea",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/areaGetAllAreaReply"
+            }
+          }
+        },
+        "tags": [
+          "AreaService"
+        ]
+      }
+    },
+    "/v1/area/names": {
+      "get": {
+        "summary": "区域下拉列表",
+        "operationId": "AreaService_ListAreaNames",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/areaListAreaNamesReply"
+            }
+          }
+        },
+        "tags": [
+          "AreaService"
+        ]
+      }
+    },
+    "/v1/area/{areaNo}": {
+      "get": {
+        "summary": "查看区域信息详情",
+        "operationId": "AreaService_GetArea",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/areaGetAreaReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "areaNo",
+            "description": "区域业务唯一编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AreaService"
+        ]
+      },
+      "delete": {
+        "summary": "删除区域信息",
+        "operationId": "AreaService_DeleteArea",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/areaDeleteAreaReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "areaNo",
+            "description": "区域业务唯一编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AreaService"
+        ]
+      },
+      "put": {
+        "summary": "更新区域信息",
+        "operationId": "AreaService_UpdateArea",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/areaUpdateAreaReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "areaNo",
+            "description": "区域业务唯一编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "areaId": {
+                  "type": "string",
+                  "title": "区域编号：当该区域被路段/路口/点位或设备选择为所属关联时，不可更改区域编号"
+                },
+                "areaName": {
+                  "type": "string",
+                  "title": "区域名称"
+                },
+                "areaZone": {
+                  "type": "string",
+                  "title": "经纬度范围"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "AreaService"
+        ]
+      }
+    },
+    "/v1/area/{areaNo}/cross-list": {
+      "get": {
+        "summary": "根据区域id查询路口列表",
+        "operationId": "AreaService_ListCrossByAreaId",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/areaAreaCrossReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "areaNo",
+            "description": "区域业务唯一编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AreaService"
+        ]
+      }
+    },
+    "/v1/areas": {
+      "get": {
+        "summary": "获取区域列表信息",
+        "operationId": "AreaService_List",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/areaListAreaReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "pageNum",
+            "description": "第几页.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pageSize",
+            "description": "每页记录数.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "tenantIds",
+            "description": "可选，租户id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          }
+        ],
+        "tags": [
+          "AreaService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "areaAllAreaInfoVo": {
+      "type": "object",
+      "properties": {
+        "areaNo": {
+          "type": "string",
+          "title": "区域No:必填，大小写字母+数字+符号，不超过50个字符"
+        },
+        "areaId": {
+          "type": "string",
+          "title": "区域编号:必填，大小写字母+数字+符号，不超过50个字符"
+        },
+        "areaName": {
+          "type": "string",
+          "title": "区域名称:必填，大小写字母+数字+符号，不超过50个字符"
+        },
+        "areaZone": {
+          "type": "string",
+          "title": "经纬度范围"
+        }
+      }
+    },
+    "areaAreaCrossReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/areaAreaCrossReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "areaAreaCrossReplyData": {
+      "type": "object",
+      "properties": {
+        "crosses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/crossCrossDetail"
+          },
+          "title": "区域下的所有路口信息"
+        }
+      }
+    },
+    "areaAreaDetail": {
+      "type": "object",
+      "properties": {
+        "areaNo": {
+          "type": "string",
+          "title": "区域业务唯一编号"
+        },
+        "areaId": {
+          "type": "string",
+          "title": "区域编号：当该区域被路段/路口/点位或设备选择为所属关联时，不可更改区域编号"
+        },
+        "areaName": {
+          "type": "string",
+          "title": "区域名称"
+        },
+        "areaZone": {
+          "type": "string",
+          "title": "经纬度范围"
+        },
+        "creator": {
+          "type": "string",
+          "title": "创建人"
+        },
+        "updater": {
+          "type": "string",
+          "title": "更新人"
+        },
+        "createTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "updateTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新时间"
+        },
+        "tenantId": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户编号"
+        }
+      }
+    },
+    "areaAreaName": {
+      "type": "object",
+      "properties": {
+        "areaNo": {
+          "type": "string",
+          "title": "业务唯一编号"
+        },
+        "areaName": {
+          "type": "string",
+          "title": "区域名称"
+        }
+      }
+    },
+    "areaDeleteAreaReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/areaDeleteAreaReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "删除区域接口返回参数"
+    },
+    "areaDeleteAreaReplyData": {
+      "type": "object"
+    },
+    "areaGetAllAreaReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/areaGetAllAreaReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "areaGetAllAreaReplyData": {
+      "type": "object",
+      "properties": {
+        "areaInfoVoList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/areaAllAreaInfoVo"
+          },
+          "title": "区域地图列表"
+        }
+      }
+    },
+    "areaGetAreaReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/areaAreaDetail",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "areaListAreaNamesReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/areaListAreaNamesReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "areaListAreaNamesReplyData": {
+      "type": "object",
+      "properties": {
+        "areaList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/areaAreaName"
+          },
+          "title": "区域下拉列表"
+        }
+      }
+    },
+    "areaListAreaReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/areaListAreaReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "areaListAreaReplyData": {
+      "type": "object",
+      "properties": {
+        "areaList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/areaAreaDetail"
+          },
+          "title": "区域列表"
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "第几页"
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "title": "每页记录数"
+        },
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页记录数"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "记录总数"
+        },
+        "pages": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总页数"
+        }
+      }
+    },
+    "areaNewAreaReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/areaNewAreaReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "areaNewAreaReplyData": {
+      "type": "object",
+      "properties": {
+        "areaNo": {
+          "type": "string",
+          "title": "业务唯一编号"
+        }
+      }
+    },
+    "areaNewAreaRequest": {
+      "type": "object",
+      "properties": {
+        "areaId": {
+          "type": "string",
+          "title": "区域编号必填，必填，大小写字母+数字+符号，不超过50个字符"
+        },
+        "areaName": {
+          "type": "string",
+          "title": "区域名称:必填，大小写字母+数字+符号，不超过50个字符"
+        },
+        "areaZone": {
+          "type": "string",
+          "title": "经纬度范围"
+        }
+      }
+    },
+    "areaUpdateAreaReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/areaUpdateAreaReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "更新区域信息响应参数"
+    },
+    "areaUpdateAreaReplyData": {
+      "type": "object"
+    },
+    "crossCrossDetail": {
+      "type": "object",
+      "properties": {
+        "crossNo": {
+          "type": "string",
+          "title": "唯一编号"
+        },
+        "crossId": {
+          "type": "string",
+          "title": "路口编号,不超过50个字符"
+        },
+        "crossName": {
+          "type": "string",
+          "title": "路口名称,不超过50个字符"
+        },
+        "crossType": {
+          "$ref": "#/definitions/crossCrossType",
+          "title": "路口类型:\nTEN_CROSS:  十字路口\nT_CROSS:  T字路口\nY_CROSS:   Y字路口\nONE_CROSS:  一字路口\nANNULUS_CROSS:  环形路口\nOTHER:  其他"
+        },
+        "areaNo": {
+          "type": "string",
+          "title": "所属区域 来自区域管理-区域"
+        },
+        "areaName": {
+          "type": "string",
+          "title": "区域名称"
+        },
+        "roadNo": {
+          "type": "string",
+          "title": "所属路段"
+        },
+        "roadName": {
+          "type": "string",
+          "title": "所属路段"
+        },
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        },
+        "creator": {
+          "type": "string",
+          "title": "创建人"
+        },
+        "updater": {
+          "type": "string",
+          "title": "更新人"
+        },
+        "createTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "updateTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新时间"
+        },
+        "tenantId": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户编号"
+        }
+      }
+    },
+    "crossCrossType": {
+      "type": "string",
+      "enum": [
+        "CROSS_TYPE_UNSPECIFIED",
+        "CROSS_TYPE_UNKNOWN",
+        "CROSS_TYPE_TEN_CROSS",
+        "CROSS_TYPE_T_CROSS",
+        "CROSS_TYPE_Y_CROSS",
+        "CROSS_TYPE_L_CROSS",
+        "CROSS_TYPE_ONE_CROSS",
+        "CROSS_TYPE_ANNULUS_CROSS",
+        "CROSS_TYPE_OTHER"
+      ],
+      "default": "CROSS_TYPE_UNSPECIFIED",
+      "title": "- CROSS_TYPE_UNKNOWN: 未知\n - CROSS_TYPE_TEN_CROSS: 十字路口\n - CROSS_TYPE_T_CROSS: T字路口\n - CROSS_TYPE_Y_CROSS: Y字路口\n - CROSS_TYPE_L_CROSS: L字路口\n - CROSS_TYPE_ONE_CROSS: 一字路口\n - CROSS_TYPE_ANNULUS_CROSS: 环形路口\n - CROSS_TYPE_OTHER: 其他"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

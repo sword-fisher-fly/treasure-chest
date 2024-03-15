@@ -1,0 +1,2509 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "operation-service/ota/ota_manager.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "OTAMonitorService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/operation-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/ops/application-types": {
+      "get": {
+        "summary": "查询应用类型列表",
+        "operationId": "OTAMonitorService_ListApplicationTypes",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListApplicationTypesReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "OTAMonitorService"
+        ]
+      },
+      "post": {
+        "summary": "新增应用类型",
+        "operationId": "OTAMonitorService_NewApplicationType",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewApplicationTypeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "设备类型创建信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ApplicationTypeUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/application-types/{id}": {
+      "delete": {
+        "summary": "删除应用类型",
+        "operationId": "OTAMonitorService_DeleteApplicationType",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteApplicationTypeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/components": {
+      "get": {
+        "summary": "查询组件列表",
+        "operationId": "OTAMonitorService_ListComponents",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListComponentsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ids",
+            "description": "组件编号.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "device_type_id",
+            "description": "设备类型编号.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "application_type_id",
+            "description": "应用类型编号.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "name",
+            "description": "组件名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/device-types": {
+      "get": {
+        "summary": "查询设备类型列表",
+        "operationId": "OTAMonitorService_ListDeviceTypes",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListDeviceTypesReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "OTAMonitorService"
+        ]
+      },
+      "post": {
+        "summary": "查询设备类型列表",
+        "operationId": "OTAMonitorService_NewDeviceType",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewDeviceTypeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "设备类型创建信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1DeviceTypeUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/device-types/{id}": {
+      "delete": {
+        "summary": "删除设备类型",
+        "operationId": "OTAMonitorService_DeleteDeviceType",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteDeviceTypeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/devices/{device_no}/packages": {
+      "get": {
+        "summary": "查询指定设备可用的应用包列表",
+        "operationId": "OTAMonitorService_ListDevicePackages",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListDevicePackagesReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "device_no",
+            "description": "device_no",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "device_type",
+            "description": "设备类型标识.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "application_type",
+            "description": "应用类型标识.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/devices/{device_no}/upgrade-records/latest": {
+      "get": {
+        "summary": "查询指定设备最近的升级记录",
+        "operationId": "OTAMonitorService_GetDeviceLatestUpgradeRecord",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDeviceLatestUpgradeRecordReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "device_no",
+            "description": "device_no",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/manufacturers": {
+      "get": {
+        "summary": "查询厂商列表",
+        "operationId": "OTAMonitorService_ListManufacturers",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListManufacturersReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "OTAMonitorService"
+        ]
+      },
+      "post": {
+        "summary": "新增厂商信息",
+        "operationId": "OTAMonitorService_NewManufacturer",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewManufacturerReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "设备类型创建信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ManufacturerUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/manufacturers/{id}": {
+      "delete": {
+        "summary": "删除厂商信息",
+        "operationId": "OTAMonitorService_DeleteManufacturer",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteManufacturerReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/multipart-upload/packages/{id}/abort": {
+      "post": {
+        "summary": "取消分片上传",
+        "operationId": "OTAMonitorService_AbortMultipartUpload",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1AbortMultipartUploadReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "应用包编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/multipart-upload/packages/{id}/complete": {
+      "post": {
+        "summary": "完成分片上传",
+        "operationId": "OTAMonitorService_CompleteMultipartUpload",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CompleteMultipartUploadReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "应用包编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/multipart-upload/packages/{id}/init": {
+      "post": {
+        "summary": "初始化分片上传",
+        "operationId": "OTAMonitorService_InitMultipartUpload",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1InitMultipartUploadReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "应用包编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "请求信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1InitMultipartUploadRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/packages": {
+      "get": {
+        "summary": "查询应用包列表",
+        "operationId": "OTAMonitorService_ListPackages",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListPackagesReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ids",
+            "description": "编号.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "device_type",
+            "description": "设备类型标识.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "application_type",
+            "description": "应用类型标识.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "manufacturer_id",
+            "description": "厂商编号.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "name",
+            "description": "应用名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "version",
+            "description": "应用版本.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "start_time",
+            "description": "开始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "end_time",
+            "description": "结束时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "status",
+            "description": "状态.\n\n - STATUS_NONE: 占位不用\n - STATUS_DELETED: 已删除\n - STATUS_INUSE: 使用中\n - STATUS_WAITING_UPLOAD: 等待上传\n - STATUS_UPLOADING: 上传中\n - STATUS_SUCCESS: 上传成功\n - STATUS_FAILED: 上传失败",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STATUS_NONE",
+                "STATUS_DELETED",
+                "STATUS_INUSE",
+                "STATUS_WAITING_UPLOAD",
+                "STATUS_UPLOADING",
+                "STATUS_SUCCESS",
+                "STATUS_FAILED"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      },
+      "post": {
+        "summary": "新增应用包",
+        "operationId": "OTAMonitorService_NewPackage",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewPackageReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "应用包创建信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1PackageUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/packages/{id}": {
+      "get": {
+        "summary": "查看指定应用包信息",
+        "operationId": "OTAMonitorService_GetPackage",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetPackageReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "应用包编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      },
+      "delete": {
+        "summary": "删除应用包",
+        "operationId": "OTAMonitorService_DeletePackage",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeletePackageReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "应用包编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      },
+      "put": {
+        "summary": "修改应用包",
+        "operationId": "OTAMonitorService_UpdatePackage",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdatePackageReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "应用包编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "应用包修改信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1PackageUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/task-records": {
+      "get": {
+        "summary": "查询运维任务记录",
+        "operationId": "OTAMonitorService_ListTaskRecords",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListTaskRecordsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "task_id",
+            "description": "运维任务编号.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "status",
+            "description": "状态.\n\n - STATUS_NONE: 占位不用\n - STATUS_DELETED: 被删除\n - STATUS_RUNNING: 执行中\n - STATUS_SUCCESS: 执行成功\n - STATUS_FAILED: 执行失败(包含被取消)",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STATUS_NONE",
+                "STATUS_DELETED",
+                "STATUS_RUNNING",
+                "STATUS_SUCCESS",
+                "STATUS_FAILED"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "device_id",
+            "description": "设备序号 (对应mec_no).",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "device_no",
+            "description": "设备编号 (对应mec_id).",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/task-records/cancel": {
+      "post": {
+        "summary": "取消运维任务",
+        "operationId": "OTAMonitorService_CancelTaskRecord",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CancelTaskRecordReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "Info",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CancelTaskRecordRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/task-records/retry": {
+      "post": {
+        "summary": "重试运维任务",
+        "operationId": "OTAMonitorService_RetryTaskRecord",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RetryTaskRecordReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "Info",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1RetryTaskRecordRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/tasks": {
+      "get": {
+        "summary": "查询运维任务列表",
+        "operationId": "OTAMonitorService_ListTasks",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListTasksReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ids",
+            "description": "编号.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "device_type_id",
+            "description": "设备类型编号.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "manufacturer_id",
+            "description": "厂商编号.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "type",
+            "description": "操作类型.\n\n - TYPE_NONE: 占位不用\n - TYPE_UPGRADE: 升级",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "TYPE_NONE",
+                "TYPE_UPGRADE"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "status",
+            "description": "状态.\n\n - STATUS_NONE: 占位不用\n - STATUS_DELETED: 已删除\n - STATUS_RUNNING: 执行中\n - STATUS_SUCCESS: 执行成功\n - STATUS_FAILED: 执行失败",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STATUS_NONE",
+                "STATUS_DELETED",
+                "STATUS_RUNNING",
+                "STATUS_SUCCESS",
+                "STATUS_FAILED"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "device_no",
+            "description": "设备名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "operator_name",
+            "description": "操作用户.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "start_time",
+            "description": "开始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "end_time",
+            "description": "结束时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      },
+      "post": {
+        "summary": "新增运维任务",
+        "operationId": "OTAMonitorService_NewTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "运维任务创建信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1TaskUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ops/tasks/{id}": {
+      "get": {
+        "summary": "查询运维任务详情",
+        "operationId": "OTAMonitorService_GetTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "运维任务编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    },
+    "/v1/ota/msg/callback": {
+      "post": {
+        "summary": "边端设备上报的OTA消息",
+        "operationId": "OTAMonitorService_NewOTAMessageCallback",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewOTAMessageCallbackReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1NewOTAMessageCallbackRequest"
+            }
+          }
+        ],
+        "tags": [
+          "OTAMonitorService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "BusinessInfoBizDataType": {
+      "type": "string",
+      "enum": [
+        "TYPE_UNDEFINED",
+        "TYPE_BIZ_DATA",
+        "TYPE_SYS_LOG"
+      ],
+      "default": "TYPE_UNDEFINED",
+      "description": "- TYPE_UNDEFINED: undefined\n - TYPE_BIZ_DATA: 业务数据\n - TYPE_SYS_LOG: 系统日志",
+      "title": "业务数据类型"
+    },
+    "ConfigMecConfig": {
+      "type": "object",
+      "properties": {
+        "business_info": {
+          "$ref": "#/definitions/MecConfigBusinessInfo",
+          "title": "业务信息"
+        }
+      },
+      "title": "MEC"
+    },
+    "DeviceTypeCategory": {
+      "type": "string",
+      "enum": [
+        "CATEGORY_UNKNOWN",
+        "CATEGORY_VEHICLE",
+        "CATEGORY_MEC"
+      ],
+      "default": "CATEGORY_UNKNOWN",
+      "description": "- CATEGORY_UNKNOWN: 未知\n - CATEGORY_VEHICLE: 车辆\n - CATEGORY_MEC: MEC",
+      "title": "设备大类"
+    },
+    "GetDeviceLatestUpgradeRecordReplyUpgradeRecord": {
+      "type": "object",
+      "properties": {
+        "task_record": {
+          "$ref": "#/definitions/v1TaskRecord",
+          "title": "任务记录"
+        },
+        "task": {
+          "$ref": "#/definitions/v1Task",
+          "title": "任务信息"
+        },
+        "package": {
+          "$ref": "#/definitions/v1Package",
+          "title": "应用包信息"
+        }
+      },
+      "title": "升级记录"
+    },
+    "ListTaskRecordsReplyStatistics": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "string",
+          "format": "int64",
+          "title": "实例总数"
+        },
+        "running": {
+          "type": "string",
+          "format": "int64",
+          "title": "进行中的实例数"
+        },
+        "success": {
+          "type": "string",
+          "format": "int64",
+          "title": "成功的实例数"
+        },
+        "failure": {
+          "type": "string",
+          "format": "int64",
+          "title": "失败的实例数"
+        }
+      },
+      "title": "运维任务执行统计数据"
+    },
+    "ManifestFileInfo": {
+      "type": "object",
+      "properties": {
+        "filename": {
+          "type": "string",
+          "title": "文件名"
+        },
+        "size": {
+          "type": "string",
+          "format": "uint64",
+          "title": "文件大小"
+        },
+        "md5": {
+          "type": "string",
+          "title": "文件 MD5"
+        },
+        "component": {
+          "type": "string",
+          "title": "组件"
+        },
+        "version": {
+          "type": "string",
+          "title": "版本"
+        }
+      },
+      "title": "文件信息"
+    },
+    "MecConfigBusinessInfo": {
+      "type": "object",
+      "properties": {
+        "delete": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/BusinessInfoBizDataType"
+          },
+          "title": "需要删除的业务数据"
+        }
+      },
+      "title": "业务信息"
+    },
+    "PackageExtra": {
+      "type": "object",
+      "properties": {
+        "allow_update": {
+          "type": "boolean",
+          "title": "是否允许更新"
+        },
+        "allow_delete": {
+          "type": "boolean",
+          "title": "是否允许删除"
+        }
+      },
+      "title": "Extra"
+    },
+    "PackageManifest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "应用包名称"
+        },
+        "version": {
+          "type": "string",
+          "title": "应用包版本"
+        },
+        "description": {
+          "type": "string",
+          "title": "应用包描述"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ManifestFileInfo"
+          },
+          "title": "应用包文件列表"
+        },
+        "supported_versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "支持升级的历史版本"
+        }
+      },
+      "title": "Manifest"
+    },
+    "TaskConfig": {
+      "type": "object",
+      "properties": {
+        "mec": {
+          "$ref": "#/definitions/ConfigMecConfig",
+          "title": "MEC 配置"
+        }
+      },
+      "title": "运维配置"
+    },
+    "TaskRecordUpgradeStatus": {
+      "type": "string",
+      "enum": [
+        "UPGRADE_STATUS_NONE",
+        "UPGRADE_STATUS_INIT",
+        "UPGRADE_STATUS_DOWNLOAD",
+        "UPGRADE_STATUS_INSTALL",
+        "UPGRADE_STATUS_SUCCESS",
+        "UPGRADE_STATUS_ROLLBACK",
+        "UPGRADE_STATUS_ROLLBACK_DONE",
+        "UPGRADE_STATUS_FAILED"
+      ],
+      "default": "UPGRADE_STATUS_NONE",
+      "description": "- UPGRADE_STATUS_NONE: 占位不用，不在升级流程中\n - UPGRADE_STATUS_INIT: 初始化\n - UPGRADE_STATUS_DOWNLOAD: 下载中\n - UPGRADE_STATUS_INSTALL: 安装中\n - UPGRADE_STATUS_SUCCESS: 升级成功\n - UPGRADE_STATUS_ROLLBACK: 回滚中\n - UPGRADE_STATUS_ROLLBACK_DONE: 回滚完成\n - UPGRADE_STATUS_FAILED: 升级失败",
+      "title": "升级状态"
+    },
+    "TaskUpsertDeviceInfo": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备唯一标识（对应mec_no）"
+        },
+        "device_no": {
+          "type": "string",
+          "title": "设备编号（对应mec_id）"
+        },
+        "ingress_id": {
+          "type": "string",
+          "title": "接入层编号"
+        }
+      },
+      "title": "设备信息"
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "v1AbortMultipartUploadReply": {
+      "type": "object",
+      "title": "取消分片上传响应结构"
+    },
+    "v1ApplicationType": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "编号"
+        },
+        "key": {
+          "type": "string",
+          "title": "标识"
+        },
+        "name": {
+          "type": "string",
+          "title": "名称"
+        },
+        "description": {
+          "type": "string",
+          "title": "描述"
+        }
+      },
+      "title": "应用类型"
+    },
+    "v1ApplicationTypeUpsert": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "可选 应用类型编号，若不指定，则为分布式发号器生成"
+        },
+        "key": {
+          "type": "string",
+          "title": "应用类型标识"
+        },
+        "name": {
+          "type": "string",
+          "title": "应用类型名称"
+        },
+        "description": {
+          "type": "string",
+          "title": "应用类型描述"
+        }
+      },
+      "title": "应用类型新增/修改结构"
+    },
+    "v1CancelTaskRecordReply": {
+      "type": "object",
+      "title": "取消运维任务记录响应结构"
+    },
+    "v1CancelTaskRecordRequestInfo": {
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "运维任务记录编号"
+        }
+      },
+      "title": "Info"
+    },
+    "v1CompleteMultipartUploadReply": {
+      "type": "object",
+      "properties": {
+        "metadata": {
+          "$ref": "#/definitions/v1PackageMetadata",
+          "title": "Metadata"
+        }
+      },
+      "title": "完成分片上传响应结构"
+    },
+    "v1Component": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "编号"
+        },
+        "device_type_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备类型"
+        },
+        "application_type_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "应用类型"
+        },
+        "name": {
+          "type": "string",
+          "title": "名称"
+        },
+        "description": {
+          "type": "string",
+          "title": "描述"
+        }
+      },
+      "title": "组件"
+    },
+    "v1DeleteApplicationTypeReply": {
+      "type": "object",
+      "title": "删除应用类型返回结构"
+    },
+    "v1DeleteDeviceTypeReply": {
+      "type": "object",
+      "title": "删除设备类型返回结构"
+    },
+    "v1DeleteManufacturerReply": {
+      "type": "object",
+      "title": "删除厂商信息返回结构"
+    },
+    "v1DeletePackageReply": {
+      "type": "object",
+      "title": "删除应用包响应结构"
+    },
+    "v1DeviceType": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "编号"
+        },
+        "category": {
+          "$ref": "#/definitions/DeviceTypeCategory",
+          "title": "设备类型"
+        },
+        "manufacturer_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "厂商编号"
+        },
+        "key": {
+          "type": "string",
+          "title": "标识"
+        },
+        "name": {
+          "type": "string",
+          "title": "名称"
+        },
+        "description": {
+          "type": "string",
+          "title": "描述"
+        }
+      },
+      "title": "设备类型"
+    },
+    "v1DeviceTypeUpsert": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "可选 设备类型编号，若不指定，则为分布式发号器生成"
+        },
+        "category": {
+          "type": "integer",
+          "format": "int32",
+          "title": "设备类型分类"
+        },
+        "manufacturer_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备类型厂商编号"
+        },
+        "key": {
+          "type": "string",
+          "title": "设备类型标识"
+        },
+        "name": {
+          "type": "string",
+          "title": "设备类型名称"
+        },
+        "description": {
+          "type": "string",
+          "title": "设备类型描述"
+        }
+      },
+      "title": "设备类型新增/修改结构"
+    },
+    "v1GetDeviceLatestUpgradeRecordReply": {
+      "type": "object",
+      "properties": {
+        "latest": {
+          "$ref": "#/definitions/GetDeviceLatestUpgradeRecordReplyUpgradeRecord",
+          "title": "最近升级记录"
+        },
+        "current": {
+          "$ref": "#/definitions/GetDeviceLatestUpgradeRecordReplyUpgradeRecord",
+          "title": "当前升级记录"
+        }
+      },
+      "title": "查询指定设备最近的升级记录响应结构"
+    },
+    "v1GetPackageReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Package",
+          "title": "应用包信息"
+        }
+      },
+      "title": "查看指定应用包信息响应结构"
+    },
+    "v1GetTaskReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Task",
+          "title": "运维任务信息"
+        }
+      },
+      "title": "查看指定运维任务信息响应结构"
+    },
+    "v1InitMultipartUploadReply": {
+      "type": "object",
+      "properties": {
+        "metadata": {
+          "$ref": "#/definitions/v1PackageMetadata",
+          "title": "元数据"
+        }
+      },
+      "title": "初始化分片上传响应结构"
+    },
+    "v1InitMultipartUploadRequestInfo": {
+      "type": "object",
+      "properties": {
+        "metadata": {
+          "$ref": "#/definitions/v1InitMultipartUploadRequestMetadata",
+          "title": "分片上传元数据"
+        }
+      },
+      "title": "info"
+    },
+    "v1InitMultipartUploadRequestMetadata": {
+      "type": "object",
+      "properties": {
+        "filename": {
+          "type": "string",
+          "title": "文件名"
+        },
+        "size": {
+          "type": "string",
+          "format": "uint64",
+          "title": "文件大小"
+        },
+        "md5": {
+          "type": "string",
+          "title": "文件MD5"
+        },
+        "part_size": {
+          "type": "string",
+          "format": "uint64",
+          "title": "分块大小"
+        },
+        "part_count": {
+          "type": "string",
+          "format": "uint64",
+          "title": "分块总数"
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1InitMultipartUploadRequestMetadataPartInfo"
+          },
+          "title": "分块信息"
+        }
+      },
+      "title": "Metadata"
+    },
+    "v1InitMultipartUploadRequestMetadataPartInfo": {
+      "type": "object",
+      "properties": {
+        "part_number": {
+          "type": "string",
+          "format": "int64",
+          "title": "分片编号"
+        },
+        "content_md5": {
+          "type": "string",
+          "title": "分片内容 MD5"
+        },
+        "content_length": {
+          "type": "string",
+          "format": "uint64",
+          "title": "分片内容长度"
+        },
+        "content_md5_base64": {
+          "type": "string",
+          "title": "分片内容 MD5 BASE64 值"
+        },
+        "content_sha256_hex": {
+          "type": "string",
+          "title": "分片内容 SHA256 HEX"
+        }
+      },
+      "title": "分块信息"
+    },
+    "v1ListApplicationTypesReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1ApplicationType"
+          },
+          "title": "应用类型列表"
+        }
+      },
+      "title": "查询应用类型列表响应结构"
+    },
+    "v1ListComponentsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Component"
+          },
+          "title": "组件列表"
+        }
+      },
+      "title": "查询组件列表响应结构"
+    },
+    "v1ListDevicePackagesReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Package"
+          },
+          "title": "应用包列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询指定设备可用的应用包列表响应结构"
+    },
+    "v1ListDeviceTypesReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1DeviceType"
+          },
+          "title": "设备类型列表"
+        }
+      },
+      "title": "查询设备类型列表响应结构"
+    },
+    "v1ListManufacturersReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Manufacturer"
+          },
+          "title": "厂商列表"
+        }
+      },
+      "title": "查询厂商列表响应结构"
+    },
+    "v1ListPackagesReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Package"
+          },
+          "title": "MEC设备列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询指定设备类型的应用版本列表响应结构"
+    },
+    "v1ListTaskRecordsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1TaskRecord"
+          },
+          "title": "运维任务记录列表"
+        },
+        "statistics": {
+          "$ref": "#/definitions/ListTaskRecordsReplyStatistics",
+          "title": "运维任务执行统计数据"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询运维任务记录"
+    },
+    "v1ListTasksReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Task"
+          },
+          "title": "运维任务列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询运维任务列表响应结构"
+    },
+    "v1Manufacturer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "编号"
+        },
+        "key": {
+          "type": "string",
+          "title": "标识"
+        },
+        "name": {
+          "type": "string",
+          "title": "名称"
+        },
+        "description": {
+          "type": "string",
+          "title": "描述"
+        }
+      },
+      "title": "厂商信息"
+    },
+    "v1ManufacturerUpsert": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "可选 厂商编号，若不指定，则为分布式发号器生成"
+        },
+        "key": {
+          "type": "string",
+          "title": "厂商标识"
+        },
+        "name": {
+          "type": "string",
+          "title": "厂商名称"
+        },
+        "description": {
+          "type": "string",
+          "title": "厂商描述"
+        }
+      },
+      "title": "厂商新增/修改结构"
+    },
+    "v1NewApplicationTypeReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "应用类型编号"
+        }
+      },
+      "title": "新增应用类型返回结构"
+    },
+    "v1NewDeviceTypeReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备类型编号"
+        }
+      },
+      "title": "新增设备类型返回结构"
+    },
+    "v1NewManufacturerReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "厂商编号"
+        }
+      },
+      "title": "新增厂商返回结构"
+    },
+    "v1NewOTAMessageCallbackReply": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string",
+          "format": "byte",
+          "title": "消息内容"
+        }
+      },
+      "title": "边端OTA上报回复结构"
+    },
+    "v1NewOTAMessageCallbackRequest": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "description": "设备ID, 范围: UUIDv4格式."
+        },
+        "device_sn": {
+          "type": "string",
+          "description": "设备序列号，由设备厂商生成."
+        },
+        "method_name": {
+          "type": "string",
+          "title": "方法名"
+        },
+        "method_content": {
+          "type": "string",
+          "format": "byte",
+          "title": "消息内容"
+        }
+      },
+      "title": "边端OTA上报请求结构"
+    },
+    "v1NewPackageReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "应用包编号"
+        }
+      },
+      "title": "新增应用包响应结构"
+    },
+    "v1NewTaskReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "运维任务编号"
+        }
+      },
+      "title": "新增运维任务响应结构"
+    },
+    "v1Package": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "编号"
+        },
+        "device_type_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备类型"
+        },
+        "application_type_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "应用类型"
+        },
+        "manufacturer_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "厂商编号"
+        },
+        "name": {
+          "type": "string",
+          "title": "应用包名称"
+        },
+        "version": {
+          "type": "string",
+          "title": "版本号"
+        },
+        "manifest": {
+          "$ref": "#/definitions/PackageManifest",
+          "title": "应用包清单"
+        },
+        "metadata": {
+          "$ref": "#/definitions/v1PackageMetadata",
+          "title": "应用包文件元数据"
+        },
+        "progress": {
+          "type": "number",
+          "format": "double",
+          "title": "应用包上传进度"
+        },
+        "status": {
+          "$ref": "#/definitions/v1PackageStatus",
+          "title": "状态"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        },
+        "extra": {
+          "$ref": "#/definitions/PackageExtra",
+          "title": "补充信息"
+        }
+      },
+      "title": "应用包信息"
+    },
+    "v1PackageMetadata": {
+      "type": "object",
+      "properties": {
+        "upload_id": {
+          "type": "string",
+          "title": "上传编号"
+        },
+        "filename": {
+          "type": "string",
+          "title": "文件名"
+        },
+        "object_name": {
+          "type": "string",
+          "title": "对象名称"
+        },
+        "size": {
+          "type": "string",
+          "format": "uint64",
+          "title": "文件大小"
+        },
+        "md5": {
+          "type": "string",
+          "title": "文件MD5"
+        },
+        "part_size": {
+          "type": "string",
+          "format": "uint64",
+          "title": "分块大小"
+        },
+        "part_count": {
+          "type": "string",
+          "format": "uint64",
+          "title": "分块总数"
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1PackageMetadataPartInfo"
+          },
+          "title": "分块信息"
+        },
+        "is_completed": {
+          "type": "boolean",
+          "title": "是否已经执行 complete 操作"
+        }
+      },
+      "title": "文件元数据"
+    },
+    "v1PackageMetadataPartInfo": {
+      "type": "object",
+      "properties": {
+        "part_number": {
+          "type": "string",
+          "format": "int64",
+          "title": "分片编号"
+        },
+        "content_md5": {
+          "type": "string",
+          "title": "分片内容 MD5"
+        },
+        "content_length": {
+          "type": "string",
+          "format": "uint64",
+          "title": "分片内容长度"
+        },
+        "content_md5_base64": {
+          "type": "string",
+          "title": "分片内容 MD5 BASE64 值"
+        },
+        "content_sha256_hex": {
+          "type": "string",
+          "title": "分片内容 SHA256 HEX"
+        },
+        "is_uploaded": {
+          "type": "boolean",
+          "title": "是否上传完成"
+        }
+      },
+      "title": "分块信息"
+    },
+    "v1PackageStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_NONE",
+        "STATUS_DELETED",
+        "STATUS_INUSE",
+        "STATUS_WAITING_UPLOAD",
+        "STATUS_UPLOADING",
+        "STATUS_SUCCESS",
+        "STATUS_FAILED"
+      ],
+      "default": "STATUS_NONE",
+      "description": "- STATUS_NONE: 占位不用\n - STATUS_DELETED: 已删除\n - STATUS_INUSE: 使用中\n - STATUS_WAITING_UPLOAD: 等待上传\n - STATUS_UPLOADING: 上传中\n - STATUS_SUCCESS: 上传成功\n - STATUS_FAILED: 上传失败",
+      "title": "状态"
+    },
+    "v1PackageUpsert": {
+      "type": "object",
+      "properties": {
+        "device_type": {
+          "type": "string",
+          "title": "设备类型标识"
+        },
+        "application_type": {
+          "type": "string",
+          "title": "应用类型标识"
+        },
+        "manufacturer_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "厂商编号"
+        },
+        "name": {
+          "type": "string",
+          "title": "应用名称"
+        },
+        "version": {
+          "type": "string",
+          "title": "应用版本"
+        },
+        "manifest": {
+          "$ref": "#/definitions/PackageManifest",
+          "title": "清单"
+        },
+        "progress": {
+          "type": "number",
+          "format": "double",
+          "title": "上传进度"
+        },
+        "status": {
+          "$ref": "#/definitions/v1PackageStatus",
+          "title": "状态"
+        }
+      },
+      "title": "应用版本新增/修改结构"
+    },
+    "v1RetryTaskRecordReply": {
+      "type": "object",
+      "title": "重试运维任务记录响应结构"
+    },
+    "v1RetryTaskRecordRequestInfo": {
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "运维任务记录编号"
+        }
+      },
+      "title": "Info"
+    },
+    "v1Task": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "编号"
+        },
+        "type": {
+          "$ref": "#/definitions/v1TaskType",
+          "title": "运维任务类型"
+        },
+        "device_type_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备类型"
+        },
+        "manufacturer_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备厂商编号"
+        },
+        "device_nos": {
+          "type": "string",
+          "title": "设备编号集合"
+        },
+        "package_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "应用包编号"
+        },
+        "package_snapshot": {
+          "$ref": "#/definitions/v1Package",
+          "title": "应用包快照"
+        },
+        "config": {
+          "$ref": "#/definitions/TaskConfig",
+          "title": "运维任务配置"
+        },
+        "operator_name": {
+          "type": "string",
+          "title": "运维操作用户名称"
+        },
+        "status": {
+          "$ref": "#/definitions/v1TaskStatus",
+          "title": "运维任务状态"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        }
+      },
+      "title": "运维任务"
+    },
+    "v1TaskRecord": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "编号"
+        },
+        "task_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "运维任务编号"
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备唯一标识 (对应MecNo)"
+        },
+        "device_no": {
+          "type": "string",
+          "title": "设备编号 (对应MecID)"
+        },
+        "ingress_id": {
+          "type": "string",
+          "title": "接入层编号 (对应SymphonyID)"
+        },
+        "progress": {
+          "type": "number",
+          "format": "double",
+          "title": "进度"
+        },
+        "message": {
+          "type": "string",
+          "title": "运维信息"
+        },
+        "detail": {
+          "type": "string",
+          "title": "详细信息"
+        },
+        "status": {
+          "$ref": "#/definitions/v1TaskRecordStatus",
+          "title": "设备运维任务执行状态"
+        },
+        "upgrade_status": {
+          "$ref": "#/definitions/TaskRecordUpgradeStatus",
+          "title": "升级状态"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        }
+      },
+      "title": "设备运维任务执行记录"
+    },
+    "v1TaskRecordStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_NONE",
+        "STATUS_DELETED",
+        "STATUS_RUNNING",
+        "STATUS_SUCCESS",
+        "STATUS_FAILED"
+      ],
+      "default": "STATUS_NONE",
+      "title": "- STATUS_NONE: 占位不用\n - STATUS_DELETED: 被删除\n - STATUS_RUNNING: 执行中\n - STATUS_SUCCESS: 执行成功\n - STATUS_FAILED: 执行失败(包含被取消)"
+    },
+    "v1TaskStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_NONE",
+        "STATUS_DELETED",
+        "STATUS_RUNNING",
+        "STATUS_SUCCESS",
+        "STATUS_FAILED"
+      ],
+      "default": "STATUS_NONE",
+      "title": "- STATUS_NONE: 占位不用\n - STATUS_DELETED: 已删除\n - STATUS_RUNNING: 执行中\n - STATUS_SUCCESS: 执行成功\n - STATUS_FAILED: 执行失败"
+    },
+    "v1TaskType": {
+      "type": "string",
+      "enum": [
+        "TYPE_NONE",
+        "TYPE_UPGRADE"
+      ],
+      "default": "TYPE_NONE",
+      "title": "- TYPE_NONE: 占位不用\n - TYPE_UPGRADE: 升级"
+    },
+    "v1TaskUpsert": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/v1TaskType",
+          "title": "任务类型"
+        },
+        "device_type": {
+          "type": "string",
+          "title": "设备类型标识"
+        },
+        "manufacturer_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备厂商编号"
+        },
+        "device_nos": {
+          "type": "string",
+          "title": "设备编号集合"
+        },
+        "package_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "应用包编号"
+        },
+        "status": {
+          "$ref": "#/definitions/v1TaskStatus",
+          "title": "任务状态"
+        },
+        "config": {
+          "$ref": "#/definitions/TaskConfig",
+          "title": "运维任务配置"
+        },
+        "operator_name": {
+          "type": "string",
+          "title": "运维人员"
+        },
+        "devices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TaskUpsertDeviceInfo"
+          },
+          "title": "设备列表"
+        }
+      },
+      "title": "运维任务新增/修改结构"
+    },
+    "v1UpdatePackageReply": {
+      "type": "object",
+      "title": "修改应用包响应结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

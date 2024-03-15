@@ -1,0 +1,312 @@
+syntax = "proto3";
+
+package com.sensetime.iag.v2x.device.area;
+
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "v2x-device/cross.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-device/v1";
+option java_package = "com.sensetime.iag.v2x.device.area";
+option java_outer_classname = "AreaProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-device";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+// 区域管理相关接口
+service AreaService {
+    // 获取区域列表信息
+    rpc List (ListAreaRequest) returns (ListAreaReply) {
+        option (google.api.http) = {
+            get: "/v1/areas"
+        };
+    }
+
+    // 添加区域信息
+    rpc NewAreaInfo (NewAreaRequest) returns (NewAreaReply) {
+        option (google.api.http) = {
+            post: "/v1/area"
+            body: "*"
+        };
+    }
+
+    // 删除区域信息
+    rpc DeleteArea (DeleteAreaRequest) returns (DeleteAreaReply) {
+        option (google.api.http) = {
+            delete: "/v1/area/{area_no}"
+        };
+    }
+
+    // 更新区域信息
+    rpc UpdateArea (UpdateAreaRequest) returns (UpdateAreaReply) {
+        option (google.api.http) = {
+            put: "/v1/area/{area_no}"
+            body: "*"
+        };
+    }
+
+    // 查看区域信息详情
+    rpc GetArea (GetAreaRequest) returns (GetAreaReply) {
+        option (google.api.http) = {
+            get: "/v1/area/{area_no}"
+        };
+    }
+
+    // 区域列表页面，所有区域同时在一张图上呈现
+    rpc GetAllArea (GetAllAreaRequest) returns (GetAllAreaReply) {
+        option (google.api.http) = {
+            get: "/v1/area/all"
+        };
+    }
+
+    // 区域下拉列表
+    rpc ListAreaNames (ListAreaNamesRequest) returns (ListAreaNamesReply) {
+        option (google.api.http) = {
+            get: "/v1/area/names"
+        };
+    }
+
+    // 根据区域id查询路口列表
+    rpc ListCrossByAreaId (AreaCrossRequest) returns (AreaCrossReply) {
+        option (google.api.http) = {
+            get: "/v1/area/{area_no}/cross-list"
+        };
+    }
+}
+
+message ListAreaRequest {
+    // 第几页
+    int32 page_num = 1 [(validate.rules).int32 = {ignore_empty: true, gte: 1}];
+    // 每页记录数
+    int32 page_size = 2 [(validate.rules).int32 = {ignore_empty: true, gte: 1, lte: 500}];
+    // 可选，租户id
+    repeated uint64 tenant_ids = 3 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+}
+
+// 更新区域信息响应参数
+message UpdateAreaReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+// 删除区域接口返回参数
+message DeleteAreaReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message GetAllAreaRequest {}
+
+message ListAreaNamesRequest {}
+
+message AreaCrossRequest {
+    // 区域业务唯一编号
+    string area_no = 1;
+}
+
+message DeleteAreaRequest {
+    // 区域业务唯一编号
+    string area_no = 1;
+}
+
+message GetAreaRequest {
+    // 区域业务唯一编号
+    string area_no = 1;
+}
+
+message AllAreaInfoVo {
+    // 区域No:必填，大小写字母+数字+符号，不超过50个字符
+    string area_no = 1;
+    // 区域编号:必填，大小写字母+数字+符号，不超过50个字符
+    string area_id = 2;
+    // 区域名称:必填，大小写字母+数字+符号，不超过50个字符
+    string area_name = 3;
+    // 经纬度范围
+    string area_zone = 4;
+}
+
+message AreaDetail {
+    // 区域业务唯一编号
+    string area_no = 1;
+    // 区域编号：当该区域被路段/路口/点位或设备选择为所属关联时，不可更改区域编号
+    string area_id = 2;
+    // 区域名称
+    string area_name = 3;
+    // 经纬度范围
+    string area_zone = 4;
+    // 创建人
+    string creator = 5;
+    // 更新人
+    string updater = 6;
+    // 创建时间
+    google.protobuf.Timestamp create_time = 7;
+    // 更新时间
+    google.protobuf.Timestamp update_time = 8;
+    // 租户编号
+    uint64 tenant_id = 9;
+}
+
+message NewAreaRequest {
+    // 区域编号必填，必填，大小写字母+数字+符号，不超过50个字符
+    string area_id = 1 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 区域名称:必填，大小写字母+数字+符号，不超过50个字符
+    string area_name = 2 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 经纬度范围
+    string area_zone = 3 [(validate.rules).string = {min_len: 1}];
+}
+
+message UpdateAreaRequest {
+    // 区域编号：当该区域被路段/路口/点位或设备选择为所属关联时，不可更改区域编号
+    string area_id = 1 [(validate.rules).string = {min_len: 1, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 区域名称
+    string area_name = 2 [(validate.rules).string = {min_len: 1}];
+    //区域业务唯一编号
+    string area_no = 3 [(validate.rules).string = {min_len: 1}];
+    // 经纬度范围
+    string area_zone = 4 [(validate.rules).string = {min_len: 1}];
+}
+
+message GetAllAreaReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 区域地图列表
+        repeated AllAreaInfoVo area_info_vo_list = 1;
+    }
+}
+
+message AreaCrossReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 区域下的所有路口信息
+        repeated cross.CrossDetail crosses = 1;
+    }
+}
+
+message GetAreaReply {
+    // 数据
+    AreaDetail data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+message ListAreaReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 区域列表
+        repeated AreaDetail area_list = 1;
+        // 第几页
+        int32 page_num = 2;
+        // 每页记录数
+        int32 page_size = 3;
+        // 当前页记录数
+        int32 size = 4;
+        // 记录总数
+        int32 total = 5;
+        // 总页数
+        int32 pages = 6;
+    }
+}
+
+message AreaName {
+    // 业务唯一编号
+    string area_no = 1;
+    // 区域名称
+    string area_name = 2;
+}
+
+message ListAreaNamesReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 区域下拉列表
+        repeated AreaName area_list = 1;
+    }
+}
+
+message NewAreaReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 业务唯一编号
+        string area_no = 1;
+    }
+}

@@ -1,0 +1,886 @@
+syntax = "proto3";
+package sensetime.beacon.app.mec.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "common/common.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/mec-ingress/v1";
+option java_package = "com.sensetime.iag.v2x.mec";
+option java_outer_classname = "MecProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/mec-ingress";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service MECIngress {
+  // 查询MEC设备列表
+  rpc ListMECs (ListMECsRequest) returns (ListMECsReply) {
+    option (google.api.http) = {
+      get: "/v1/mec"
+    };
+  }
+
+  // 查询指定MEC设备信息
+  rpc GetMEC (GetMECRequest) returns (GetMECReply) {
+    option (google.api.http) = {
+      get: "/v1/mec/{id}"
+    };
+  }
+
+  // 新增MEC设备
+  rpc NewMEC(NewMECRequest) returns (NewMECReply) {
+    option (google.api.http) = {
+      post: "/v1/mec"
+      body: "info"
+    };
+  }
+
+  // 修改MEC设备
+  rpc UpdateMEC(UpdateMECRequest) returns (UpdateMECReply) {
+    option (google.api.http) = {
+      put: "/v1/mec/{id}"
+      body: "info"
+    };
+  }
+
+  // 禁用MEC设备
+  rpc DisableMEC(DisableMECRequest) returns (DisableMECReply) {
+    option (google.api.http) = {
+      put: "/v1/mec/{id}/disable"
+    };
+  }
+
+  // 启用MEC设备
+  rpc EnableMEC(EnableMECRequest) returns (EnableMECReply) {
+    option (google.api.http) = {
+      put: "/v1/mec/{id}/enable"
+    };
+  }
+
+  // 删除MEC设备
+  rpc DeleteMEC(DeleteMECRequest) returns (DeleteMECReply) {
+    option (google.api.http) = {
+      delete: "/v1/mec/{id}"
+    };
+  }
+
+  // 获取注册相关的地址信息
+  rpc GetRegistry (GetRegistryRequest) returns (GetRegistryReply) {
+    option (google.api.http) = {
+      get: "/v1/mec/registry"
+    };
+  }
+
+  // 向MEC设备下发路侧信息
+  rpc SendOTAMessage(SendOTAMessageRequest) returns (SendOTAMessageReply) {
+    option (google.api.http) = {
+      post: "/v1/mec/ota/down"
+      body: "info"
+    };
+  }
+
+  // 更新存储策略
+  rpc UpdateStoragePolicy(UpdateStoragePolicyRequest) returns (UpdateStoragePolicyReply) {
+    option (google.api.http) = {
+      put: "/v1/mec/storage/policy"
+      body: "info"
+    };
+  }
+
+  // 获取存储策略
+  rpc GetStoragePolicy(GetStoragePolicyRequest) returns (GetStoragePolicyReply) {
+    option (google.api.http) = {
+      get: "/v1/mec/storage/policy"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 查询MEC设备列表请求结构
+message ListMECsRequest {
+  // 位置筛选范围
+  message Scope {
+    // 距离(单位：米)
+    int32 distance = 1;
+    // 范围位置中心的经纬度
+    common.Position center = 2;
+  }
+
+  // 可选，MEC设备id
+  repeated uint64 ids = 1 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，不需要查询的MEC设备id
+  repeated uint64 exclude_ids = 2 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，MEC设备SN编码
+  repeated string device_sns = 3 [(validate.rules).repeated = {ignore_empty: true, unique: true, min_items: 1, items {string {min_len: 1, max_len: 100}}}];
+  // 可选，设备名称
+  google.protobuf.StringValue name = 4 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，公司名称
+  google.protobuf.StringValue company = 5 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，设备制造商
+  google.protobuf.StringValue manufacturer = 6 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，设备型号
+  google.protobuf.StringValue model = 7 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，状态: -1=被删除，0=未激活，1=在线，2=离线，3=启用，4=禁用
+  repeated MECExtra.Status status = 8 [(validate.rules).repeated = {ignore_empty: true, items {enum {defined_only: true}}}];
+  // 可选，查询结果排列索引
+  repeated string order_by = 9  [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 1, max_len: 50}}}];
+  // 可选, MEC的位置筛选范围
+  Scope scope = 10;
+  // 可选，如果没有设备，则以证书为主
+  bool certificate_based = 11;
+
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询MEC设备列表返回结构
+message ListMECsReply {
+  // MEC设备列表
+  repeated MECExtra items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询指定MEC设备信息请求结构
+message GetMECRequest {
+  // MEC设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 查询指定MEC设备信息返回结构
+message GetMECReply {
+  // MEC设备信息
+  MECExtra item = 1;
+}
+
+// 创建MEC设备信息请求结构
+message NewMECRequest {
+  // MEC设备创建信息
+  MECUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 创建MEC设备信息返回结构
+message NewMECReply {
+  // MEC设备编号
+  uint64 id = 1;
+}
+
+// 修改MEC设备信息请求结构
+message UpdateMECRequest {
+  // MEC设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // MEC设备修改信息
+  MECUpsert info = 2 [(validate.rules).message.required = true];
+}
+
+// 修改MEC设备信息返回结构
+message UpdateMECReply {}
+
+// 禁用MEC设备请求结构
+message DisableMECRequest {
+  // MEC设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 禁用MEC设备返回结构
+message DisableMECReply {}
+
+// 启用MEC设备请求结构
+message EnableMECRequest {
+  // MEC设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 启用MEC设备返回结构
+message EnableMECReply {}
+
+// 删除MEC设备信息请求结构
+message DeleteMECRequest {
+  // MEC设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除MEC设备信息返回结构
+message DeleteMECReply {}
+
+// 获取注册相关地址请求结构
+message GetRegistryRequest {
+  // 设备序列号
+  string device_sn = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+}
+
+// 获取注册相关地址返回结构
+message GetRegistryReply {
+  // MQTT 连接地址
+  string mqtt_url = 1;
+  // 设备证书开放下载地址
+  string cert_url = 2;
+}
+
+// MEC下发消息OTA请求结构
+message SendOTAMessageRequest {
+  message Info {
+    // MEC设备编号
+    uint64 id = 1 [(validate.rules).uint64.gt = 0];
+    // 请求名
+    string req_name = 2 [(validate.rules).string = {min_len: 1, max_len: 100}];
+    // 请求数据内容，base64编码
+    bytes content = 3;
+    // 确认
+    bool ack = 4;
+  }
+
+  Info info = 1 [(validate.rules).message.required = true];
+}
+
+// MEC下发消息OTA返回结构
+message SendOTAMessageReply {
+  // 返回内容
+  bytes content = 1;
+}
+
+// 更新存储策略请求
+message UpdateStoragePolicyRequest {
+  StoragePolicy info = 1 [(validate.rules).message.required = true];
+}
+
+// 更新存储策略返回
+message UpdateStoragePolicyReply {
+}
+
+
+// 获取存储策略请求
+message GetStoragePolicyRequest {
+
+}
+
+// 获取存储策略返回
+message GetStoragePolicyReply {
+  StoragePolicy info = 1;
+}
+
+
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// MEC设备新增/修改结构
+message MECUpsert {
+  // 设备序列号
+  google.protobuf.StringValue device_sn = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+  // 可选，设备名称
+  google.protobuf.StringValue name = 2 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，设备所属公司的名称
+  google.protobuf.StringValue company = 3 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，设备制造商
+  google.protobuf.StringValue manufacturer = 4 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，设备类型
+  google.protobuf.StringValue model = 5 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，设备描述信息
+  google.protobuf.StringValue description = 6 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 200}];
+  // 可选，设备位置经度
+  double longitude = 7 [(validate.rules).double = {ignore_empty: true, gte: -180, lte: 180}];
+  // 可选，设备位置纬度
+  double latitude = 8 [(validate.rules).double = {ignore_empty: true, gte: -90, lte: 90}];
+  // 可选，设备状态
+  MECExtra.Status status = 11 [(validate.rules).enum = {defined_only: true, not_in: [-1]}];
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+message MECExtra {
+  // MEC状态
+  enum Status {
+    // 占位不用
+    STATUS_NONE = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 已启用
+    STATUS_ENABLED = 1;
+    // 已禁用
+    STATUS_DISABLED = 2;
+  }
+
+  // MEC运行状态
+  enum RunningState {
+    // 离线
+    RUNNING_STATE_OFFLINE = 0;
+    // 在线
+    RUNNING_STATE_ONLINE = 1;
+    // 故障
+    RUNNING_STATE_FAULT = 2;
+  }
+
+  // 设备编号
+  uint64 id = 1;
+  // 设备序列号
+  string device_sn = 2;
+  // 设备名称
+  string name = 3;
+  // 设备所属公司的名称
+  string company = 4;
+  // 设备制造商
+  string manufacturer = 5;
+  // 设备型号
+  string model = 6;
+  // 设备描述信息
+  string description = 7;
+  // 设备位置经度
+  double longitude = 8;
+  // 设备位置纬度
+  double latitude = 9;
+  // 设备状态
+  Status status = 12;
+  // 运行状态
+  RunningState running_state = 13;
+  // 设备数据来源或接入插件
+  string source = 14;
+  // 证书状态
+  common.CertificateStatus certificate_status = 15;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 创建人员
+  uint64 created_by = 21;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 修改人员
+  uint64 updated_by = 23;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 交互相关数据结构
+//
+// ////////////////////////////////////////////////////////////
+
+// MEC交通事件信息结构
+message TrafficData {
+  message Info {
+    repeated common.TrafficData infos = 1 [(validate.rules).repeated = {ignore_empty: true}];
+  }
+
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// MEC设备基本信息结构
+message BasicInfo {
+  // 位置
+  message Location {
+    // 经度
+    double lon = 1;
+    // 纬度
+    double lat = 2;
+  }
+
+  // 分辨率信息
+  message Resolution {
+    // 横轴dpi
+    int32 X = 1;
+    // 纵轴dpi
+    int32 Y = 2;
+  }
+
+  message AuthorizationData {
+    // 版本信息
+    string Version = 1;
+    // 授权类型，枚举值待定义
+    int32 Type = 2;
+    // 到期日期
+    string Expiration = 3;
+    // 授权项
+    repeated string Item = 4;
+  }
+
+  message Statics {
+    // 总数
+    int32 Total = 1;
+    // 运行数量
+    int32 Running = 2;
+    // 异常数量
+    int32 Abnormal = 3;
+  }
+
+  // MEC 外接设备信息
+  message DeviceInfo {
+    // 设备编号
+    string DeviceId = 1;
+    // 设备名称
+    string DeviceName = 2;
+    // 硬件类型
+    int32 Type = 3;
+    // 设备厂商
+    int32 OEM = 4;
+    // 传输协议
+    int32 Protocol = 5;
+    // 数据格式
+    int32 DataType = 6;
+    // 状态信息
+    int32 Status = 7;
+    // ipv4地址
+    string IPV4 = 8;
+    // ipv6地址
+    string IPV6 = 9;
+    // 端口号
+    int32 Port = 10;
+    // 设备型号
+    string Model = 11;
+    // 位置信息
+    Location Location = 12;
+    // 位置信息
+    Resolution Resolution = 13;
+    // 其他信息
+    string Extra = 14;
+  }
+
+  // MEC 软件信息
+  message ServiceInfo {
+    // 服务
+    int32 Service = 1;
+    // 服务状态
+    int32 Status = 2;
+    // 服务名称
+    string Name = 3;
+    // 服务版本号
+    string Version = 4;
+  }
+
+  // MEC 编号
+  string MecNo = 1;
+  // MEC 所在区域
+  string RegionId = 2;
+  // MEC 所属组织
+  string Department = 3;
+  // MEC 状态, 遗弃，参考SoftwareStatus, HardwareStatus
+  string Status = 4;
+  // MEC ipv4地址
+  string IPV4 = 5;
+  // MEC ipv6地址
+  string IPV6 = 6;
+  // MEC mac地址
+  string MAC = 7;
+  // 授权信息
+  AuthorizationData Authorization = 8;
+  // MEC 外接设备列表
+  repeated DeviceInfo DeviceList = 9;
+  // MEC 软件列表
+  repeated ServiceInfo ServiceList = 10;
+  // 数据上报时间
+  int64 Timestamp = 11;
+  // 其他信息
+  string Extra = 12;
+  // 数据上报时间
+  google.protobuf.Timestamp updated_at = 20;
+  // 路口数
+  int32 IntersectionNums = 31;
+  // v2x数
+  int32 V2xNum = 32;
+  // mec硬件状态, 0:正常，1：异常
+  int32 HardwareStatus = 33;
+  // mec依赖服务状态, 0:正常，1：异常
+  int32 SoftwareStatus = 34;
+  // 硬件状态码
+  //--------------------------------------
+  //  "HardWare0x001": "主板异常",
+  //  "HardWare0x002": "CPU故障",
+  //  "HardWare0x003": "CPU温度过高",
+  //  "HardWare0x004": "内存卡异常",
+  //  "HardWare0x005": "内存空间不足",
+  //  "HardWare0x006": "磁盘故障",
+  //  "HardWare0x007": "磁盘空间不足",
+  //  "HardWare0x008": "显卡故障",
+  //  "HardWare0x009": "显卡温度过高",
+  //  "HardWare0x00A": "显卡空间不足",
+  //  "HardWare0x00B": "网卡故障",
+  //  "HardWare0x00C": "网络链接异常",
+  //  "HardWare0x00D": "电源异常",
+  repeated string HardwareCode = 35;
+  // CPU信息
+  string CpuModel = 36;
+  // GPU信息
+  string GpuModel = 37;
+  // 传感器组统计信息
+  Statics SensorGroupStatics = 38;
+  // 传感器统计信息
+  Statics SensorStatics = 39;
+}
+
+// MEC设备运行状态信息
+message RunningState {
+  // CPU信息
+  message CPUInfo {
+    // CPU 温度
+    float Temperature = 1;
+    // CPU 利用率
+    float Ratio = 2;
+    // CPU 使用率Metric
+    repeated Metric RatioMetrics = 3;
+  }
+
+  // 内存信息
+  message MEMInfo {
+    // 总容量
+    float Capacity = 1;
+    // 已使用容量
+    float Used = 2;
+    // 内存 温度
+    float Temperature = 3;
+    // 内存 使用率Metric
+    repeated Metric UsedMetrics = 4;
+  }
+
+  // 磁盘信息
+  message DiskInfo {
+    // 总容量
+    float Capacity = 1;
+    // 已使用容量
+    float Used = 2;
+    // 温度
+    float Temperature = 3;
+    // 磁盘使用率
+    repeated Metric UsedMetrics = 4;
+  }
+
+  // 显存信息
+  message GPUInfo {
+    // 总容量
+    float Capacity = 1;
+    // 已使用容量
+    float Used = 2;
+    // 温度
+    float Temperature = 3;
+    // GPU 利用率
+    float Ratio = 4;
+    // 显存利用率
+    repeated Metric MemMetrics = 5;
+    // GPU利用率
+    repeated Metric RatioMetrics = 6;
+  }
+
+  message KeyServiceMetric {
+    // 服务名称
+    string Service  = 1;
+    // CPU使用率
+    repeated Metric CpuUsedRatio = 2;
+    // 内存使用率
+    repeated Metric MemUsedRatio = 3;
+  }
+
+  message Metric {
+    // 时间戳，单位秒
+    int64 Timestamp = 1;
+    // 指标值
+    float Value = 2;
+  }
+
+  // MEC 编号
+  string MecNo = 1;
+  // 数据上报时间
+  int64 Timestamp = 2;
+  // MEC 硬件状态
+  string Status = 3;
+  // CPU
+  repeated CPUInfo CPU = 4;
+  // 内存
+  MEMInfo MEM = 5;
+  // 磁盘
+  repeated DiskInfo Disks = 6;
+  // 显存
+  repeated GPUInfo GPU = 7;
+  // 关键服务信息
+  repeated KeyServiceMetric  KeyServices = 8;
+  // 时间坐标开始时间，秒时间戳
+  int64 StartTime = 9;
+  // 时间坐标结束时间，秒时间戳
+  int64 EndTime = 10;
+  // [MEC 2.0] 空调箱内部的环境温度
+  int32  Temperature  = 11;
+  // 数据上报时间
+  google.protobuf.Timestamp updated_at = 20;
+}
+
+message AlertInfos {
+  repeated AlertInfo Alerts = 1;
+}
+
+// 告警信息
+message AlertInfo {
+  // 告警编号
+  string AlertId = 1;
+  // MEC 编号
+  string MecNo = 2;
+  // 告警类型：0-未定义；1-设备告警；2-软件告警
+  int32 Type = 3;
+  // 告警级别：0-常规；1-严重
+  int32 Level = 4;
+  // 设备类型：0-未定义；1-摄像头；2-激光雷达；3-毫米波雷达；4-rsu；5-信号机； 6-cpu；7-gpu；8-内存；9-硬盘；
+  int32 ObjectType = 5;
+  // 设备id
+  string ObjectNo = 6;
+  // 设备名称
+  string ObjectName = 7;
+  // 告警详情
+  string Detail = 8;
+  // 告警开始时间, 当StartTime不为0时，表示开始
+  int64 StartTime = 9;
+  // 告警结束时间，当EndTime不为0，表示结束
+  int64 EndTime = 10;
+}
+
+// 存储策略
+message StoragePolicy {
+
+  // 策略值定义
+  enum PolicyValue {
+    // 存储全部
+    POLICY_ALL_STORE = 0;
+    // 不存储
+    POLICY_NO_STORE = 1;
+    // 自定义
+    POLICY_CUSTOM = 2;
+  }
+
+  // 自定义策略
+  message CustomPolicy {
+    // 交通事件策略值
+    PolicyValue event_policy = 1 [(validate.rules).enum = {in: [0, 1]}];
+    // 交通参与者策略值
+    PolicyValue object_policy = 2 [(validate.rules).enum = {in: [0, 1]}];
+  }
+
+  // 策略定义
+  message Policy {
+    // 策略值
+    PolicyValue policy = 1  [(validate.rules).enum = {defined_only: true}];
+    // 自定义策略
+    CustomPolicy custom_policy = 2;
+  }
+
+  // 图片存储策略
+  Policy image_storage_policy = 1;
+
+  // 视频存储策略
+  Policy video_storage_policy = 2;
+}
+
+
+//------------------------------------------------------------------------------
+// MEC定义的事件结构，Common.TrafficData 是Ingress定义的通用事件结构
+
+message CloudTraffic {
+  repeated TrafficInfo info = 1 [json_name = "Info"];
+}
+
+message TrafficInfo {
+  // 2011交通参与者，object_info有效
+  // 2012交通事件，event_info有效
+  // 2101交通流量，flow_info有效
+  // 2013障碍物，obstacle_info有效
+  int32      msg_type          = 1 [json_name = "MsgType"];
+  string     dev_no            = 2 [json_name = "DevNo"];
+  string     radar_no          = 3 [json_name = "RadarNo"];
+  string     lidar_no          = 4 [json_name = "LidarNo"];
+  string     mec_no            = 5 [json_name = "MecNo"];
+  string     event_id          = 6 [json_name = "EventId"];
+  string     object_id         = 7 [json_name = "ObjectId"];
+  ObjectInfo object_info       = 8 [json_name = "ObjectInfo"];
+  EventInfo  event_info        = 9 [json_name = "EventInfo"];
+  FlowInfo   flow_info         = 10 [json_name = "FlowInfo"];
+  string     sensor_group_type = 11 [json_name = "SensorGroupType"];
+  ObstacleInfo obstacle_info     = 12 [json_name = "ObstacleInfo"];
+}
+
+enum MsgType {
+  UNKNOWN_MsgType = 0;
+  OBJECT          = 2011;
+  EVENT           = 2012;
+  FLOW            = 2101;
+  OBSTACLE        = 2013;
+}
+
+message ObstacleInfo {
+  // id 暂时无效
+  string       id                = 1 [json_name = "Id"];
+  string       image_name        = 2 [json_name = "ImageName"];
+  string       portrait_img_name = 3 [json_name = "PortraitImgName"];
+  string       captured_time     = 4 [json_name = "CapturedTime"];
+  string       lane_no           = 5 [json_name = "LaneNo"];
+  double       obs_l             = 6 [json_name = "ObsL"];
+  double       obs_w             = 7 [json_name = "ObsW"];
+  double       obs_h             = 8 [json_name = "ObsH"];
+  double       obs_lon           = 9 [json_name = "ObsLon"];
+  double       obs_lat           = 10 [json_name = "ObsLat"];
+  double       obs_ele           = 11 [json_name = "ObsEle"];
+  // obs_speed 暂时无效
+  double       obs_speed         = 12 [json_name = "ObsSpeed"];
+  // obs_heading 暂时无效
+  double       obs_heading       = 13 [json_name = "ObsHeading"];
+  int64        timestamp         = 14 [json_name = "Timestamp"];
+  ObstacleType obs_type          = 15 [json_name = "ObsType"];
+}
+
+// http://v2x.sensetime.com/d3l_det/essos/v0.2.4/
+enum ObstacleType {
+  UNKNOWN_OBSTACLE      = 0;
+  // [MEC 1.1.1] 落石
+  STONE                 = 403;
+  // [MEC 1.1.1] 动物
+  ANIMALS               = 404;
+  // [MEC 1.1.1] 交通锥
+  TRAFFIC_CONE          = 405;
+  // [MEC 1.1.1] 道路路障(包括道路施工围栏、防撞路墩、固定警示柱、球形石墩、梯形路墩、马架式路拦、铁马)
+  ROAD_OBSTACLES        = 406;
+  // [MEC 2.0] 货物撒落(包括纸箱、泡沫箱板、蛇皮袋)
+  ROAD_DEBRIS           = 407;
+  // [MEC 2.0] 三角警示牌（包括异常停车三角牌)
+  TRIANGLE_WARNING      = 408;
+  // [MEC 2.0] 井盖缺失(暂不实现)
+  MANHOLE_COVER_MISSING = 409;
+  // [MEC 2.0] 滑坡(暂不实现)
+  LANDSLIDE             = 410;
+}
+
+message ObjectInfo {
+  int64  timestamp              = 1 [json_name = "Timestamp"];
+  int32  ptc_type               = 2 [json_name = "PtcType"];
+  double veh_l                  = 3 [json_name = "VehL"];
+  double veh_w                  = 4 [json_name = "VehW"];
+  double veh_h                  = 5 [json_name = "VehH"];
+  double ptc_lon                = 6 [json_name = "PtcLon"];
+  double ptc_lat                = 7 [json_name = "PtcLat"];
+  double ptc_ele                = 8 [json_name = "PtcEle"];
+  double ptc_speed              = 9 [json_name = "PtcSpeed"];
+  double ptc_heading            = 10 [json_name = "PtcHeading"];
+  int32  veh_type               = 11 [json_name = "VehType"];
+  int32  non_motor_vehicle_type = 12 [json_name = "NonMotorVehicleType"];
+  string plate_num              = 13 [json_name = "PlateNum"];
+  string brand                  = 14 [json_name = "Brand"];
+  string image                  = 15 [json_name = "Image"];
+  string image_name             = 20 [json_name = "ImageName"];
+  int32 image_size              = 22 [json_name = "ImageSize"];
+  string portrait_img           = 16 [json_name = "PortraitImg"];
+  string portrait_img_name      = 21 [json_name = "PortraitImgName"];
+  int32 portrait_img_size       = 23 [json_name = "PortraitImgSize"];
+  string lane_no                = 17 [json_name = "LaneNo"];
+  string captured_time          = 18 [json_name = "CapturedTime"];
+  int32  color                  = 19 [json_name = "Color"];
+}
+
+message EventInfo {
+
+  message XY {
+    double x = 1 [json_name = "x"];
+    double y = 2 [json_name = "y"];
+  }
+
+  int64    timestamp         = 1 [json_name = "Timestamp"];
+  int64    evt_start_time    = 2 [json_name = "EvtStartTime"];
+  int32    evt_status        = 3 [json_name = "EvtStatus"];
+  int32    evt_type          = 4 [json_name = "EvtType"];
+  double   lon               = 5 [json_name = "Lon"];
+  double   lat               = 6 [json_name = "Lat"];
+  string   image             = 7 [json_name = "Image"];
+  string   image_name        = 14 [json_name = "ImageName"];
+  int32    image_size        = 16 [json_name = "ImageSize"];
+  string   portrait_img      = 8 [json_name = "PortraitImg"];
+  string   portrait_img_name = 15 [json_name = "PortraitImgName"];
+  int32    portrait_img_size = 17 [json_name = "PortraitImgSize"];
+  double   veh_l             = 9 [json_name = "VehL"];
+  double   veh_w             = 10 [json_name = "VehW"];
+  double   veh_h             = 11 [json_name = "VehH"];
+  repeated XY roi            = 12 [json_name = "Roi"];
+  int64    save_time         = 13 [json_name = "SaveTime"];
+}
+
+message FlowInfo {
+
+  message FlowsCoil {
+    int32  meas_no                 = 1 [json_name = "MeasNo"];
+    int32  coil_no                 = 2 [json_name = "CoilNo"];
+    int32  volume                  = 3 [json_name = "Volume"];
+    int32  volume1                 = 4 [json_name = "Volume1"];
+    int32  volume2                 = 5 [json_name = "Volume2"];
+    int32  volume3                 = 6 [json_name = "Volume3"];
+    int32  volume4                 = 7 [json_name = "Volume4"];
+    int32  volume5                 = 8 [json_name = "Volume5"];
+    float  av_speed                = 9 [json_name = "AVSpeed"];
+    string lane_no                 = 10 [json_name = "LaneNo"];
+    float  pcu                     = 11 [json_name = "PCU"];
+    float  gap                     = 12 [json_name = "Gap"];
+    float  speed_85                = 13 [json_name = "Speed_85"];
+    float  occupancy               = 14 [json_name = "Occupancy"];
+    float  headway                 = 15 [json_name = "Headway"];
+    double lane_av_queue_len       = 16 [json_name = "LaneAvQueueLen"];
+    float  time_saturation_headway = 17 [json_name = "TimeSaturationHeadway"];
+  }
+
+  int64              timestamp = 1 [json_name = "Timestamp"];
+  int32              cycle     = 2 [json_name = "Cycle"];
+  int32              coil_num  = 3 [json_name = "CoilNum"];
+  repeated FlowsCoil coil_list = 4 [json_name = "Coil_List"];
+}
+
+// CloudResource MEC上传的资源
+message CloudResource {
+  // 资源类型
+  enum ResourceType {
+    // 未知
+    RESOURCE_TYPE_UNKNOWN = 0;
+    // 图片
+    RESOURCE_TYPE_IMAGE = 1;
+    // 视频
+    RESOURCE_TYPE_VIDEO = 2;
+    // 音频
+    RESOURCE_TYPE_AUDIO = 3;
+  }
+
+  // 资源信息
+  message ResourceInfo {
+    // 资源名
+    string name = 1 [json_name = "Name", (validate.rules).string = {min_len: 1, max_len: 256}];
+    // 资源大小
+    int32 size = 2 [json_name = "Size", (validate.rules).int32 = {ignore_empty: true, gt: 0}];
+    // 资源数据
+    bytes data = 3 [json_name = "Data", (validate.rules).bytes = {min_len: 1}];
+  }
+
+  // 资源信息
+  ResourceInfo info = 1 [json_name = "Info", (validate.rules).message.required = true];
+  // 资源类型
+  ResourceType type = 2 [json_name = "Type", (validate.rules).enum = {in: [1,2,3]}];
+  // 时间戳
+  int64 timestamp  = 3 [json_name = "Timestamp", (validate.rules).int64 = {ignore_empty: true, gt: 0}];
+}

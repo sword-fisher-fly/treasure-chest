@@ -1,0 +1,207 @@
+syntax = "proto3";
+package sensetime.beacon.app.user.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/user-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/user-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service FunctionService {
+  // 查看单个功能
+  rpc GetFunction(GetFunctionRequest) returns (GetFunctionReply) {
+    option (google.api.http) = {
+      get: "/v1/functions/{id}"
+    };
+  }
+
+  // 查看功能列表
+  rpc ListFunctions(ListFunctionsRequest) returns (ListFunctionsReply) {
+    option (google.api.http) = {
+      get: "/v1/functions"
+    };
+  }
+
+  // 新增功能
+  rpc NewFunction(NewFunctionRequest) returns (NewFunctionReply) {
+    option (google.api.http) = {
+      post: "/v1/functions"
+      body: "info"
+    };
+  }
+
+  // 更新功能
+  rpc UpdateFunction(UpdateFunctionRequest) returns (UpdateFunctionReply) {
+    option (google.api.http) = {
+      put: "/v1/functions/{id}"
+      body: "info"
+    };
+  }
+
+  // 删除功能
+  rpc DeleteFunction(DeleteFunctionRequest) returns (DeleteFunctionReply) {
+    option (google.api.http) = {
+      delete: "/v1/functions/{id}"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 查看单个功能请求结构
+message GetFunctionRequest {
+  // 功能编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 查看单个功能返回结构
+message GetFunctionReply {
+  // 功能信息
+  Function item = 1;
+}
+
+// 查看功能列表请求结构
+message ListFunctionsRequest {
+  // 可选，功能列表id
+  repeated uint64 ids = 1 [(validate.rules).repeated = {min_items: 0, items: {uint64: {gt: 0}}}];
+  // 可选，功能对应接口名
+  google.protobuf.StringValue grpc = 2 [(validate.rules).string = {ignore_empty: true}];
+  // 可选，功能所属平台
+  common.Platform platform = 3 [(validate.rules).enum = {defined_only: true}];
+}
+
+// 查看功能列表返回结构
+message ListFunctionsReply {
+  // 租户信息列表
+  repeated Function items = 1;
+}
+
+// 新增功能请求结构
+message NewFunctionRequest {
+  // 是否通知重新生成权限文件
+  bool not_regen = 1;
+  // 租户新增信息
+  FunctionUpsert info = 2 [(validate.rules).message.required = true];
+}
+
+// 新增功能返回结构
+message NewFunctionReply {
+  // 租户编号
+  uint64 id = 1;
+}
+
+// 更新功能请求结构
+message UpdateFunctionRequest {
+  // 功能编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 是否通知重新生成权限文件
+  bool not_regen = 2;
+  // 租户新增信息
+  FunctionUpsert info = 3 [(validate.rules).message.required = true];
+}
+
+// 更新功能返回结构
+message UpdateFunctionReply {}
+
+// 删除功能请求结构
+message DeleteFunctionRequest {
+  // 功能编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 是否通知重新生成权限文件
+  bool not_regen = 2;
+}
+
+// 删除功能返回结构
+message DeleteFunctionReply {}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 角色新增/修改结构
+message Privilege {
+  // 对应接口URL
+  string url = 1 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 对应http接口
+  string method = 2 [(validate.rules).string = {min_len: 1, max_len: 10}];
+  // 是否为匿名接口
+  bool anonymous = 3;
+  // 是否为内部调用接口
+  bool internal = 4;
+  // 接口对应规则
+  repeated string rules = 5 [(validate.rules).repeated = {ignore_empty: true, items: {string: {min_len: 1, max_len: 200}}}];
+}
+
+message FunctionUpsert {
+  // 可选，功能ID，若不指定则由发号器生成
+  uint64 id = 1 [(validate.rules).uint64.gte = 0];
+  // 功能名称
+  string name = 2 [(validate.rules).string = {min_len: 1, max_len: 60}];
+  // 功能对应平台
+  common.Platform platform = 3 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 功能对应接口名
+  string grpc = 4 [(validate.rules).string = {min_len: 1, max_len: 300}];
+  // 功能权限描述
+  Privilege privilege = 5 [(validate.rules).message.required = true];
+}
+
+message Function {
+  enum Status {
+    // 占位，不用
+    STATUS_UNKNOWN = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 可用
+    STATUS_VALID = 1;
+  }
+  // 功能信息id
+  uint64 id = 1;
+  // 功能名称
+  string name = 2;
+  // 功能对应接口名称
+  string grpc = 3;
+  // 功能对应的使用平台
+  common.Platform platform = 4;
+  // 此功能对应接口名
+  Privilege privilege = 5;
+  // 功能状态
+  Status status = 6;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 创建人员
+  google.protobuf.UInt64Value created_by = 21;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 修改人员
+  google.protobuf.UInt64Value updated_by = 23;
+}

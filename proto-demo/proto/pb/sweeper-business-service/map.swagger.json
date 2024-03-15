@@ -1,0 +1,616 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "sweeper-business-service/map.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "MapService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/sweeper-business-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/maps": {
+      "get": {
+        "summary": "查询地图详情的列表",
+        "operationId": "MapService_ListMaps",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListMapsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ids",
+            "description": "可选，地图id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "map_keys",
+            "description": "可选，车-云地图匹配码.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "data_ids",
+            "description": "可选，车-云地图匹配码.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "status",
+            "description": "可选，地图状态.\n\n - STATUS_EDITING: 编辑中\n - STATUS_DELETED: 已删除\n - STATUS_VALID: 有效",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STATUS_EDITING",
+                "STATUS_DELETED",
+                "STATUS_VALID"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "name",
+            "description": "可选，地图名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "MapService"
+        ]
+      },
+      "post": {
+        "summary": "创建新地图",
+        "operationId": "MapService_NewMap",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewMapReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "地图新增结构",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1MapUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "MapService"
+        ]
+      }
+    },
+    "/v1/maps/{id}": {
+      "get": {
+        "summary": "获取单个地图的详情",
+        "operationId": "MapService_GetMap",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetMapReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "地图id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "MapService"
+        ]
+      },
+      "delete": {
+        "summary": "删除地图",
+        "operationId": "MapService_DeleteMap",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteMapReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "地图id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "MapService"
+        ]
+      },
+      "put": {
+        "summary": "修改地图",
+        "operationId": "MapService_UpdateMap",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateMapReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "地图id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "地图新增结构",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1MapUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "MapService"
+        ]
+      }
+    },
+    "/v1/maps/{id}/disable": {
+      "put": {
+        "summary": "禁用地图",
+        "operationId": "MapService_DisableMap",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DisableMapReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "地图id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "MapService"
+        ]
+      }
+    },
+    "/v1/maps/{id}/enable": {
+      "put": {
+        "summary": "启用地图",
+        "operationId": "MapService_EnableMap",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1EnableMapReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "地图id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "MapService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "v1DeleteMapReply": {
+      "type": "object",
+      "title": "删除地图返回结构"
+    },
+    "v1DisableMapReply": {
+      "type": "object",
+      "title": "禁用地图返回结构"
+    },
+    "v1EnableMapReply": {
+      "type": "object",
+      "title": "启用地图返回结构"
+    },
+    "v1GetMapReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Map"
+        }
+      },
+      "title": "获取单个地图返回结构"
+    },
+    "v1ListMapsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Map"
+          },
+          "title": "地图详情的列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "获取地图详情的列表,返回体结构"
+    },
+    "v1Map": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "地图id"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户id"
+        },
+        "name": {
+          "type": "string",
+          "title": "名称"
+        },
+        "status": {
+          "$ref": "#/definitions/v1MapStatus",
+          "title": "状态"
+        },
+        "url": {
+          "type": "string",
+          "title": "地图数据/图片存放地址"
+        },
+        "data_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "地图数据/图片特征标识码"
+        },
+        "map_key": {
+          "type": "string",
+          "format": "uint64",
+          "title": "地图数据/图片特征标识码"
+        },
+        "message": {
+          "type": "string",
+          "title": "地图描述"
+        },
+        "md5": {
+          "type": "string",
+          "title": "地图MD5值"
+        },
+        "width": {
+          "type": "string",
+          "format": "uint64",
+          "title": "地图宽度"
+        },
+        "height": {
+          "type": "string",
+          "format": "uint64",
+          "title": "地图高度"
+        },
+        "scale": {
+          "type": "number",
+          "format": "double",
+          "title": "地图比例（一像素对应多少米）"
+        },
+        "base_station_x": {
+          "type": "number",
+          "format": "double",
+          "title": "基站坐标x"
+        },
+        "base_station_y": {
+          "type": "number",
+          "format": "double",
+          "title": "基站坐标y"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        }
+      },
+      "description": "相关主结构\n\n////////////////////////////////////////////////////////////\n地图信息",
+      "title": "////////////////////////////////////////////////////////////"
+    },
+    "v1MapStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_EDITING",
+        "STATUS_DELETED",
+        "STATUS_VALID"
+      ],
+      "default": "STATUS_EDITING",
+      "description": "- STATUS_EDITING: 编辑中\n - STATUS_DELETED: 已删除\n - STATUS_VALID: 有效",
+      "title": "地图的状态"
+    },
+    "v1MapUpsert": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "名称"
+        },
+        "map_key": {
+          "type": "string",
+          "format": "uint64",
+          "title": "车-云地图匹配码"
+        },
+        "data_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "地图数据唯一标识码"
+        },
+        "url": {
+          "type": "string",
+          "title": "地图数据的存储路径"
+        },
+        "message": {
+          "type": "string",
+          "title": "地图描述信息"
+        },
+        "md5": {
+          "type": "string",
+          "title": "地图MD5值"
+        },
+        "width": {
+          "type": "string",
+          "format": "uint64",
+          "title": "地图宽度"
+        },
+        "height": {
+          "type": "string",
+          "format": "uint64",
+          "title": "地图高度"
+        },
+        "scale": {
+          "type": "number",
+          "format": "double",
+          "title": "地图比例（一像素对应多少米）"
+        },
+        "base_station_x": {
+          "type": "number",
+          "format": "double",
+          "title": "基站坐标x"
+        },
+        "base_station_y": {
+          "type": "number",
+          "format": "double",
+          "title": "基站坐标y"
+        }
+      },
+      "title": "地图新增/修改结构"
+    },
+    "v1NewMapReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "地图id"
+        },
+        "map": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "地图内容"
+        }
+      },
+      "title": "新增地图返回结构"
+    },
+    "v1UpdateMapReply": {
+      "type": "object",
+      "title": "修改地图返回结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

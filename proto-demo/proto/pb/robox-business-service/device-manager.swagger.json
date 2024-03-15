@@ -1,0 +1,593 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "robox-business-service/device-manager.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "ElectronicFencesService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/robox-business-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/electronic-fences": {
+      "get": {
+        "summary": "查询电子围栏列表",
+        "operationId": "ElectronicFencesService_ListElectronicFences",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListElectronicFencesReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ids",
+            "description": "可选，编号.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "name",
+            "description": "可选，电子围栏名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "ElectronicFencesService"
+        ]
+      },
+      "post": {
+        "summary": "新增电子围栏",
+        "operationId": "ElectronicFencesService_NewElectronicFence",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewElectronicFenceReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "电子围栏创建信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ElectronicFenceUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "ElectronicFencesService"
+        ]
+      }
+    },
+    "/v1/electronic-fences/alarms": {
+      "get": {
+        "summary": "查询异常记录列表",
+        "operationId": "ElectronicFencesService_ListOperationAlarm",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListOperationAlarmReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "description": "可选，车辆编号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "ElectronicFencesService"
+        ]
+      }
+    },
+    "/v1/electronic-fences/{id}": {
+      "get": {
+        "summary": "查询指定电子围栏信息",
+        "operationId": "ElectronicFencesService_GetElectronicFence",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetElectronicFenceReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "ElectronicFencesService"
+        ]
+      },
+      "delete": {
+        "summary": "删除电子围栏",
+        "operationId": "ElectronicFencesService_DeleteElectronicFence",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteElectronicFenceReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "电子围栏编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "ElectronicFencesService"
+        ]
+      },
+      "put": {
+        "summary": "修改电子围栏",
+        "operationId": "ElectronicFencesService_UpdateElectronicFence",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateElectronicFenceReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "电子围栏修改信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ElectronicFenceUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "ElectronicFencesService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "LocationCoordinateSystemType": {
+      "type": "string",
+      "enum": [
+        "COORDINATE_SYSTEM_UNKNOWN",
+        "COORDINATE_SYSTEM_LLA",
+        "COORDINATE_SYSTEM_ENU",
+        "COORDINATE_SYSTEM_LOCAL",
+        "COORDINATE_SYSTEM_OTHER"
+      ],
+      "default": "COORDINATE_SYSTEM_UNKNOWN",
+      "description": "- COORDINATE_SYSTEM_LLA: 经纬高\n - COORDINATE_SYSTEM_ENU: 东北天\n - COORDINATE_SYSTEM_LOCAL: Local\n - COORDINATE_SYSTEM_OTHER: OTHER",
+      "title": "坐标系类型"
+    },
+    "OperationAlarmAnomalyType": {
+      "type": "string",
+      "enum": [
+        "ANOMALY_TYPE_UNKNOWN",
+        "ANOMALY_TYPE_OUTSIDE_AREA"
+      ],
+      "default": "ANOMALY_TYPE_UNKNOWN",
+      "description": "- ANOMALY_TYPE_UNKNOWN: 未知\n - ANOMALY_TYPE_OUTSIDE_AREA: 超出区域",
+      "title": "运营异常类型"
+    },
+    "OperationAlarmAnomlayStatus": {
+      "type": "string",
+      "enum": [
+        "ANOMALY_STATUS_INVALID",
+        "ANOMALY_STATUS_ONGOING",
+        "ANOMALY_STATUS_STOPPED"
+      ],
+      "default": "ANOMALY_STATUS_INVALID",
+      "description": "- ANOMALY_STATUS_INVALID: 未知\n - ANOMALY_STATUS_ONGOING: 进行中\n - ANOMALY_STATUS_STOPPED: 已停止",
+      "title": "异常状态"
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "senseautov1Location": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/LocationCoordinateSystemType",
+          "title": "坐标系类型"
+        },
+        "coordinate_system": {
+          "type": "string",
+          "title": "其他坐标系或地图名称"
+        },
+        "x": {
+          "type": "number",
+          "format": "double",
+          "title": "坐标系x值（LLA-经度）"
+        },
+        "y": {
+          "type": "number",
+          "format": "double",
+          "title": "坐标系y值 (LLA-维度)"
+        },
+        "z": {
+          "type": "number",
+          "format": "double",
+          "title": "坐标系z值 (LLA-高度)"
+        }
+      },
+      "title": "位置数据定义"
+    },
+    "v1DeleteElectronicFenceReply": {
+      "type": "object",
+      "title": "删除电子围栏返回结构"
+    },
+    "v1ElectronicFence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "电子围栏编号"
+        },
+        "name": {
+          "type": "string",
+          "title": "电子围栏名称"
+        },
+        "area_no": {
+          "type": "string",
+          "title": "区域业务编号"
+        },
+        "area_name": {
+          "type": "string",
+          "title": "区域名称"
+        },
+        "vehicle_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "授权车辆编号"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        }
+      },
+      "title": "电子围栏"
+    },
+    "v1ElectronicFenceUpsert": {
+      "type": "object",
+      "properties": {
+        "area_no": {
+          "type": "string",
+          "title": "区域编号"
+        },
+        "name": {
+          "type": "string",
+          "title": "电子围栏名称"
+        },
+        "vehicle_nos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "车辆编号"
+        }
+      },
+      "title": "电子围栏新增/修改结构"
+    },
+    "v1GetElectronicFenceReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1ElectronicFence",
+          "title": "电子围栏信息"
+        }
+      },
+      "title": "查询指定电子围栏返回结构"
+    },
+    "v1ListElectronicFencesReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1ElectronicFence"
+          },
+          "title": "电子围栏列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询电子围栏列表返回结构"
+    },
+    "v1ListOperationAlarmReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1OperationAlarm"
+          },
+          "title": "异常告警列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询异常记录列表返回结构"
+    },
+    "v1NewElectronicFenceReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备编号"
+        }
+      },
+      "title": "创建电子围栏返回结构"
+    },
+    "v1OperationAlarm": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "告警编号"
+        },
+        "vehicle_id": {
+          "type": "string",
+          "title": "车辆编号"
+        },
+        "vehicle_no": {
+          "type": "string",
+          "title": "车辆业务编号"
+        },
+        "type": {
+          "$ref": "#/definitions/OperationAlarmAnomalyType",
+          "title": "异常类型"
+        },
+        "location": {
+          "$ref": "#/definitions/senseautov1Location",
+          "title": "异常位置"
+        },
+        "status": {
+          "$ref": "#/definitions/OperationAlarmAnomlayStatus",
+          "title": "异常状态"
+        },
+        "area_no": {
+          "type": "string",
+          "title": "区域业务编号"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "开始时间"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新时间"
+        }
+      },
+      "title": "异常记录"
+    },
+    "v1UpdateElectronicFenceReply": {
+      "type": "object",
+      "title": "更新电子围栏返回结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

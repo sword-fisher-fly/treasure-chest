@@ -1,0 +1,936 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "adaptor/senseauto/robox/adaptor-manager.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "AdaptorManagerService"
+    }
+  ],
+  "host": "127.0.0.1:8087",
+  "basePath": "/",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/devices/info": {
+      "get": {
+        "summary": "获取设备信息",
+        "operationId": "AdaptorManagerService_GetDeviceInfo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roboxGetDeviceInfoReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "AdaptorManagerService"
+        ]
+      }
+    },
+    "/v1/events/up": {
+      "post": {
+        "summary": "Adaptor 事件上报接口",
+        "operationId": "AdaptorManagerService_ReportEvent",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roboxReportEventReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/commonTrafficData"
+            }
+          }
+        ],
+        "tags": [
+          "AdaptorManagerService"
+        ]
+      }
+    },
+    "/v1/passengers_number/up": {
+      "post": {
+        "summary": "Adaptor 乘客人数上报接口",
+        "operationId": "AdaptorManagerService_ReportPassengersNumber",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roboxReportPassengersNumberReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/roboxReportPassengersNumberRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "AdaptorManagerService"
+        ]
+      }
+    },
+    "/v1/routes": {
+      "get": {
+        "summary": "Adaptor 获取全部路线接口",
+        "operationId": "AdaptorManagerService_ListRoutes",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roboxListRoutesReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "AdaptorManagerService"
+        ]
+      }
+    },
+    "/v1/schdeules/attendance": {
+      "post": {
+        "summary": "Adaptor 安全员签到接口",
+        "operationId": "AdaptorManagerService_NewScheduleAttendance",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roboxNewScheduleAttendanceReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "AdaptorManagerService"
+        ]
+      }
+    },
+    "/v1/vehicles/status": {
+      "get": {
+        "summary": "Adaptor 车辆异常状态查询接口",
+        "operationId": "AdaptorManagerService_GetVehicleStatus",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roboxGetVehicleStatusReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "AdaptorManagerService"
+        ]
+      },
+      "post": {
+        "summary": "Adaptor 车辆异常状态上报接口",
+        "operationId": "AdaptorManagerService_ReportVehicleStatus",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roboxReportVehicleStatusReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/roboxReportVehicleStatusRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "AdaptorManagerService"
+        ]
+      }
+    },
+    "/v1/vehicles/status/cancel": {
+      "put": {
+        "summary": "Adaptor 解除车辆异常状态",
+        "operationId": "AdaptorManagerService_CancelVehicleStatus",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roboxCancelVehicleStatusReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "AdaptorManagerService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "RouteMidPoint": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "format": "double"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "RouteStation": {
+      "type": "object",
+      "properties": {
+        "station_name": {
+          "type": "string"
+        },
+        "longitude": {
+          "type": "number",
+          "format": "double"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double"
+        },
+        "altitude": {
+          "type": "number",
+          "format": "double"
+        },
+        "fence": {
+          "type": "number",
+          "format": "double"
+        },
+        "mid_points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RouteMidPoint"
+          }
+        }
+      }
+    },
+    "TrafficDataEvent": {
+      "type": "object",
+      "properties": {
+        "ObjId": {
+          "type": "string",
+          "title": "事件触发的交通参与者 ID"
+        },
+        "ID": {
+          "type": "string",
+          "title": "事件编号*，ASCII 字符串，长度 41，格式:1 位大写字母 E +17 位 YYYYMMDDhhmmssmmm 毫秒级时间字符串+20 位唯一设备编号+3 位(000~999 轮转编 号)"
+        },
+        "EvtStatus": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件状态 0:事件触发 1:事件持续 2:事件消除"
+        },
+        "EvtType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "路侧单元检测到的事件类型。 不确定:0 1:交通逆行 2:交通拥堵 3:道路遗撒 4:停车 10:道路施工 11:车辆慢行 13:异常变道 14:超速 15:占用应急车道 16:闯入事件\n17:排队超限 18:行人横穿(弱势交通参与者) 19:溢出事件 20:连续变多道 101:盲区事件"
+        },
+        "EvtLevel": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件等级 1、严重  2、中度  3、轻度"
+        },
+        "Lon": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，经度。若事件有终点，该位置 为事件起点，若无，则为按照质心给出坐标位置"
+        },
+        "Lat": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，纬度。若事件有终点，该位置 为事件起点，若无，则为按照质心给出坐标位置"
+        },
+        "Ele": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，海拔。若事件有终点，该位置 为事件起点，若无，则为按照质心给出坐标位置"
+        },
+        "VehL": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者长度（m）"
+        },
+        "VehW": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者宽度（m）"
+        },
+        "VehH": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者高度（m）"
+        },
+        "Image": {
+          "type": "string",
+          "title": "事件图片"
+        },
+        "ImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "图片字节数"
+        },
+        "Video": {
+          "type": "string",
+          "title": "事件视频"
+        },
+        "EvtStartTime": {
+          "type": "string",
+          "format": "int64",
+          "title": "事件开始时间"
+        },
+        "SaveTime": {
+          "type": "string",
+          "format": "int64",
+          "title": "事件优化时间：目前仅针对公交优先事件使用"
+        },
+        "Roi": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrafficDataRoi"
+          },
+          "title": "图片分析区域"
+        },
+        "HandlingStatus": {
+          "type": "string",
+          "format": "int64",
+          "title": "事件处理状态 0:事件未处理 1:事件已处理"
+        },
+        "PortraitImage": {
+          "type": "string",
+          "title": "小图"
+        },
+        "PortraitImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "小图字节数"
+        }
+      },
+      "title": "交通事件信息"
+    },
+    "TrafficDataFlowInfo": {
+      "type": "object",
+      "properties": {
+        "Timestamp": {
+          "type": "string",
+          "format": "int64"
+        },
+        "Cycle": {
+          "type": "integer",
+          "format": "int32",
+          "title": "统计周期 s"
+        },
+        "CoilNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "车道数"
+        },
+        "CoilList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrafficDataFlowsCoil"
+          },
+          "title": "车道统计数据"
+        }
+      }
+    },
+    "TrafficDataFlowsCoil": {
+      "type": "object",
+      "properties": {
+        "MeasNo": {
+          "type": "integer",
+          "format": "int32",
+          "title": "检测线编号Int"
+        },
+        "LaneNo": {
+          "type": "string",
+          "title": "类型改为 string，车道编号"
+        },
+        "CoilNo": {
+          "type": "integer",
+          "format": "int32",
+          "title": "线圈编号"
+        },
+        "Volume": {
+          "type": "integer",
+          "format": "int32",
+          "title": "不区分车型机动车总流量"
+        },
+        "Volume1": {
+          "type": "integer",
+          "format": "int32",
+          "title": "行人流量"
+        },
+        "Volume2": {
+          "type": "integer",
+          "format": "int32",
+          "title": "非机动车流量"
+        },
+        "Volume3": {
+          "type": "integer",
+          "format": "int32",
+          "title": "小车流量"
+        },
+        "Volume4": {
+          "type": "integer",
+          "format": "int32",
+          "title": "中车流量"
+        },
+        "Volume5": {
+          "type": "integer",
+          "format": "int32",
+          "title": "大车流量"
+        },
+        "PCU": {
+          "type": "number",
+          "format": "double",
+          "title": "交通当量（pcu）"
+        },
+        "AvSpeed": {
+          "type": "number",
+          "format": "double",
+          "title": "平均速度（km/h）"
+        },
+        "Occupancy": {
+          "type": "number",
+          "format": "double",
+          "title": "时间占有率"
+        },
+        "HeadWay": {
+          "type": "number",
+          "format": "double"
+        },
+        "Gap": {
+          "type": "number",
+          "format": "double",
+          "title": "平均车头间距（s）"
+        },
+        "Speed85": {
+          "type": "number",
+          "format": "double",
+          "title": "85 位速度（km/h）"
+        },
+        "LaneAvQueueLen": {
+          "type": "number",
+          "format": "double",
+          "title": "平均排队长度（m）"
+        },
+        "TimeSaturationHeadway": {
+          "type": "string",
+          "format": "int64",
+          "title": "饱和车头时距（m）"
+        }
+      }
+    },
+    "TrafficDataObject": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "title": "交通参与者ID"
+        },
+        "Name": {
+          "type": "string",
+          "title": "交通参与者名称"
+        },
+        "PtcType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "路侧单元检测到的交通参与者类型"
+        },
+        "VehL": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者长度（m）"
+        },
+        "VehW": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者宽度（m）"
+        },
+        "VehH": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者高度（m）"
+        },
+        "PtcLon": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，经度。(按照质心给出 坐标位置)"
+        },
+        "PtcLat": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，纬度。(按照质心给出 坐标位置)"
+        },
+        "PtcEle": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，海拔。(按照质心给出 坐标位置)"
+        },
+        "PtcSpeed": {
+          "type": "number",
+          "format": "double",
+          "title": "传感器坐标系内车辆速度，单位 km/h"
+        },
+        "PtcHeading": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者航向角，范围为 0-360 度，正 北为 0 度，顺时针旋转"
+        },
+        "LaneNo": {
+          "type": "string",
+          "title": "交通参与者所在车道编号"
+        },
+        "VehType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "机动车类型:比如救护车、警车 救护车:1 消防车:2 警车:3 轿车:4 面包车:5 卡车:6 大巴车:7"
+        },
+        "NonMotorVehicleType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "非机动车类型:自行车:1 摩托车:2 三轮车:3"
+        },
+        "PlateNum": {
+          "type": "string",
+          "title": "车牌"
+        },
+        "Brand": {
+          "type": "string",
+          "title": "车辆品牌"
+        },
+        "Image": {
+          "type": "string",
+          "title": "交通参与者图片"
+        },
+        "ImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "图片字节数"
+        },
+        "CapturedTime": {
+          "type": "string",
+          "title": "检出时间"
+        },
+        "PortraitImage": {
+          "type": "string",
+          "title": "小图"
+        },
+        "PortraitImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "小图字节数"
+        },
+        "Color": {
+          "type": "integer",
+          "format": "int32",
+          "title": "MEC v1.1.1 新增  机动车颜色：车身颜色  非机动车：车身颜色  行人： 上装颜色"
+        }
+      },
+      "title": "交通参与者"
+    },
+    "TrafficDataObstacleInfo": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string",
+          "title": "障碍物ID"
+        },
+        "LaneNo": {
+          "type": "string",
+          "title": "车道序号"
+        },
+        "ObsL": {
+          "type": "number",
+          "format": "double",
+          "title": "障碍物尺寸（长）"
+        },
+        "ObsW": {
+          "type": "number",
+          "format": "double",
+          "title": "障碍物尺寸（宽）"
+        },
+        "ObsH": {
+          "type": "number",
+          "format": "double",
+          "title": "障碍物尺寸（高）"
+        },
+        "ObsLon": {
+          "type": "number",
+          "format": "double",
+          "title": "位置信息（经度）"
+        },
+        "ObsLat": {
+          "type": "number",
+          "format": "double",
+          "title": "位置信息（纬度）"
+        },
+        "ObsEle": {
+          "type": "number",
+          "format": "double",
+          "title": "位置信息（海拔）"
+        },
+        "ObsSpeed": {
+          "type": "number",
+          "format": "double",
+          "title": "obs_speed"
+        },
+        "ObsHeading": {
+          "type": "number",
+          "format": "double",
+          "title": "obs_heading"
+        },
+        "Image": {
+          "type": "string",
+          "title": "图片"
+        },
+        "ImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "图片字节数"
+        },
+        "PortraitImage": {
+          "type": "string",
+          "title": "小图"
+        },
+        "PortraitImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "小图字节数"
+        },
+        "CapturedTime": {
+          "type": "string",
+          "title": "截图时间"
+        },
+        "Timestamp": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间"
+        },
+        "ObsType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "障碍物类型"
+        }
+      }
+    },
+    "TrafficDataRoi": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "format": "double"
+        },
+        "y": {
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "title": "图片分析区域"
+    },
+    "commonTrafficData": {
+      "type": "object",
+      "properties": {
+        "MsgType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "消息类型\n2012交通事件类型，12012为自定义的消息类型表示robox生成的交通事件类型\n2011交通参与者\n2101交通参数\n2013交通障碍物"
+        },
+        "DevNo": {
+          "type": "string",
+          "title": "对应相机编号"
+        },
+        "RadarNo": {
+          "type": "string",
+          "title": "对应毫米波雷达编号"
+        },
+        "LidarNo": {
+          "type": "string",
+          "title": "对应激光雷达编号"
+        },
+        "MecNo": {
+          "type": "string",
+          "title": "MEC编号"
+        },
+        "Timestamp": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间戳"
+        },
+        "ObjList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrafficDataObject"
+          },
+          "title": "交通参与者信息列表"
+        },
+        "EvtList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrafficDataEvent"
+          },
+          "title": "事件类信息列表"
+        },
+        "FlowList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrafficDataFlowInfo"
+          },
+          "title": "交通参数列表"
+        },
+        "SenseorGroupType": {
+          "type": "string",
+          "title": "MEC v1.1.1 新增 传感器组合形态"
+        },
+        "ObstacleList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrafficDataObstacleInfo"
+          },
+          "title": "交通障碍物"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "roboxCancelVehicleStatusReply": {
+      "type": "object",
+      "title": "解除车辆异常状态返回结构"
+    },
+    "roboxGetDeviceInfoReply": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备编号，分布式发号器生成"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户编号"
+        },
+        "symphony_id": {
+          "type": "string",
+          "title": "symphony 设备编号"
+        },
+        "device_type": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备类型"
+        },
+        "device_sn": {
+          "type": "string",
+          "title": "设备序列号，由厂家生成，对于车辆而言，使用 VIN"
+        },
+        "extra_sn": {
+          "type": "string",
+          "title": "设备额外编号，具有唯一性，对车辆而言是指车牌"
+        },
+        "name": {
+          "type": "string",
+          "title": "设备名称"
+        },
+        "company": {
+          "type": "string",
+          "title": "公司名称，主要是设备所归属的公司，比如激光雷达是禾赛科技的，但是设备是由商汤购买，这里的公司名称就是商汤科技"
+        },
+        "manufacturer": {
+          "type": "string",
+          "title": "设备制造（生产）厂商"
+        },
+        "model": {
+          "type": "string",
+          "title": "设备型号，比如车辆是林肯的MKZ，相机是 Sony IMX390"
+        },
+        "description": {
+          "type": "string",
+          "title": "设备描述信息"
+        }
+      },
+      "title": "获取设备信息返回结构"
+    },
+    "roboxGetVehicleStatusReply": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "format": "int64",
+          "title": "车辆异常状态"
+        }
+      },
+      "title": "车辆异常状态查询接口返回结构"
+    },
+    "roboxListRoutesReply": {
+      "type": "object",
+      "properties": {
+        "routes_list": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/roboxRoute"
+          }
+        }
+      },
+      "title": "获取全部路线返回结构"
+    },
+    "roboxNewScheduleAttendanceReply": {
+      "type": "object",
+      "title": "安全员签到接口返回结构"
+    },
+    "roboxReportEventReply": {
+      "type": "object",
+      "title": "事件上报返回结构"
+    },
+    "roboxReportPassengersNumberReply": {
+      "type": "object",
+      "title": "乘客人数上报返回结构"
+    },
+    "roboxReportPassengersNumberRequestInfo": {
+      "type": "object",
+      "properties": {
+        "passengers_number": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "roboxReportVehicleStatusReply": {
+      "type": "object",
+      "title": "车辆异常状态上报接口返回结构"
+    },
+    "roboxReportVehicleStatusRequestInfo": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "format": "int64",
+          "title": "车辆异常状态"
+        }
+      }
+    },
+    "roboxRoute": {
+      "type": "object",
+      "properties": {
+        "route_id": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "route_name": {
+          "type": "string"
+        },
+        "direction": {
+          "type": "string"
+        },
+        "upload_passenger_count": {
+          "type": "boolean"
+        },
+        "station_list": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RouteStation"
+          }
+        }
+      },
+      "title": "虚拟领航员 路线"
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

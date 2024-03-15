@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package sensetime.beacon.app.sim;
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/sim/v1";
+
+message RSI {
+
+  message GPSProto {
+    double Longitude = 1;
+    double Latitude = 2;
+    double Elevation = 3;
+  }
+
+  message PolygonPoint { GPSProto Position = 1; }
+
+  message Event {
+    string ID = 1;
+    uint32 Type = 2;
+    uint32 Source = 3;
+    GPSProto Position = 4;
+    repeated PolygonPoint Polygon = 5;
+    string Description = 6;
+    uint64 StartTime = 7;
+    double LifeTime = 8;
+    uint32 Priority = 9;
+    double Confidence = 10;
+  }
+
+  message Sign {
+    string ID = 1;
+    uint32 Type = 2;
+    GPSProto Position = 3;
+    string Description = 4;
+    uint64 StartTime = 5;
+    double LifeTime = 6;
+    uint32 Priority = 7;
+  }
+
+  string ProtocolVersion = 1;
+  uint64 SeqNo = 2;
+  uint64 Timestamp = 3;
+  repeated Event Events = 4;
+  repeated Sign Signs = 5;
+}

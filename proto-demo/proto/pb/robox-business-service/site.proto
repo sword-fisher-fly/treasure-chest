@@ -1,0 +1,333 @@
+syntax = "proto3";
+package sensetime.beacon.app.robox.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+import "robox-business-service/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/robox-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/robox-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service SiteService {
+  // 创建站点
+  rpc NewSite(NewSiteRequest) returns (NewSiteReply) {
+    option (google.api.http) = {
+      post: "/v1/routes/{id}/sites"
+      body: "info"
+    };
+  }
+
+  // 编辑站点
+  rpc UpdateSite(UpdateSiteRequest) returns (UpdateSiteReply) {
+    option (google.api.http) = {
+      put: "/v1/sites/{id}"
+      body: "info"
+    };
+  }
+
+  //  删除站点
+  rpc DeleteSite(DeleteSiteRequest) returns (DeleteSiteReply) {
+    option (google.api.http) = {
+      delete: "/v1/sites/{id}"
+    };
+  }
+
+  // 查询单个站点详情
+  rpc GetSite(GetSiteRequest) returns (GetSiteReply) {
+    option (google.api.http) = {
+      get: "/v1/sites/{id}"
+    };
+  }
+
+  // 查询单个路线的站点详情列表
+  rpc ListRouteSites(ListRouteSitesRequest) returns (ListRouteSitesReply) {
+    option (google.api.http) = {
+      get: "/v1/routes/{id}/sites"
+    };
+  }
+
+  // 获取最近的站点和对应路线
+  rpc GetClosestSites(GetClosestSitesRequest) returns (GetClosestSitesReply) {
+    option (google.api.http) = {
+      get: "/v1/sites/closest-sites"
+    };
+  }
+
+  // 查询全部站点详情的列表
+  rpc ListSites(ListSitesRequest) returns (ListSitesReply) {
+    option (google.api.http) = {
+      get: "/v1/sites"
+    };
+  }
+
+  // 获取车辆的特殊站点
+  rpc GetDeviceSpecialSites(GetDeviceSpecialSitesRequest) returns (GetDeviceSpecialSitesReply) {
+    option (google.api.http) = {
+      get: "/v1/devices/{id}/sites"
+    };
+  }
+
+  // 编辑车辆的特殊站点
+  rpc UpdateDeviceSpecialSites(UpdateDeviceSpecialSitesRequest) returns (UpdateDeviceSpecialSitesReply) {
+    option (google.api.http) = {
+      put: "/v1/devices/{id}/sites"
+      body: "info"
+    };
+  }
+
+  // 查询按时间先后顺序到达某站点的车辆列表
+  rpc ListIncomingVehicles(ListIncomingVehiclesRequest) returns (ListIncomingVehiclesReply) {
+    option (google.api.http) = {
+      get: "/v1/sites/{id}/incoming-vehicles"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 创建站点,请求体结构
+message NewSiteRequest {
+  // 路线id
+  uint64 id = 1;
+  // 创建站点的请求体
+  SiteUpsert info = 2 [(validate.rules).message.required = true];
+}
+
+// 创建站点,返回体结构
+message NewSiteReply {
+  // 站点id
+  uint64 id = 1;
+}
+
+// 修改站点,请求体结构
+message UpdateSiteRequest {
+  // 站点id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 修改信息
+  SiteUpsert info = 2 [(validate.rules).message.required = true];
+}
+
+// 修改站点,返回体结构
+message UpdateSiteReply {}
+
+// 删除站点,请求体结构
+message DeleteSiteRequest {
+  // 站点id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除站点,返回体结构
+message DeleteSiteReply {}
+
+// 获取单个站点的详情,请求体结构
+message GetSiteRequest {
+  // 站点id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 获取单个站点的详情,返回体结构
+message GetSiteReply {
+  // 单个站点的详情
+  Site item = 1;
+}
+
+// 获取站点详情的列表,请求体结构
+message ListRouteSitesRequest {
+  // 可选，站点名称
+  google.protobuf.StringValue name = 1 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  // 可选，站点id
+  repeated uint64 ids = 2 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，站点顺序
+  repeated uint64 order = 3 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，站点类型
+  repeated Site.Type types = 4 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true, not_in: [0]}}}];
+  // 可选，站点状态
+  repeated Site.Status status = 5 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true, not_in: [0]}}}];
+  // 必选，路线id
+  uint64 id = 6 [(validate.rules).uint64.gte = 0];
+  // 可选，起始站点的id（查询的站点结果会以该站点为起点进行展示）
+  uint64 start_id = 7;
+  // 可选，计算站点距离的基准位置点
+  common.Position position = 8;
+  // 分页信息
+  common.PageWithLargerLimit page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取站点详情的列表,返回体结构
+message ListRouteSitesReply {
+  // 站点详情的列表
+  repeated Site items = 1;
+  // 分页信息
+  common.PageWithLargerLimit page = 20;
+}
+
+// 获取最近的站点和对应路线,请求体结构
+message GetClosestSitesRequest {
+  // 当前所在的位置经纬度
+  common.Position position = 1 [(validate.rules).message.required = true];
+  // 站点所属的路线类型（至少填写一种类型）
+  repeated Route.Type route_types = 2 [(validate.rules).repeated = {min_items: 1, unique: true, items {enum {defined_only: true, not_in: [0]}}}];
+}
+
+// 获取最近的站点和对应路线,返回体结构
+message GetClosestSitesReply {
+  message Info {
+    // 最近站点信息
+    Site site = 1;
+    // 最近站点所属路线的信息列表
+    repeated Route routes = 2;
+  }
+
+  repeated Info items = 1;
+
+}
+
+// 获取路线详情的列表,请求体结构
+message ListSitesRequest {
+  message DistanceOrderParams {
+    // 是否需要按照与当前位置的距离由近到远排序站点，默认为false
+    bool enable = 1;
+    // 当前所在的位置经纬度，当enable=true时该值有效，当enable=false时该值无效
+    common.Position position = 2;
+  }
+
+  // 可选，站点id
+  repeated uint64 site_ids = 1 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，站点类型
+  repeated Site.Type site_types = 2 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true, not_in: [0]}}}];
+  // 可选，站点状态
+  repeated Site.Status site_status = 3 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true, not_in: [0]}}}];
+  // 可选，路线id
+  repeated uint64 route_ids = 4 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，路线属性
+  repeated Route.Attribute attributes = 5 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true, not_in: [0]}}}];
+  // 可选，路线类型
+  repeated Route.Type route_types = 6 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true, not_in: [0]}}}];
+  // 可选，路线状态
+  repeated Route.Status route_status = 7 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true}}}];
+  // 可选，站点名称
+  google.protobuf.StringValue name = 9 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  // 可选, 按距离排序的请求参数
+  DistanceOrderParams distance_order = 8;
+
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取路线详情的列表,返回体结构
+message ListSitesReply {
+  // 路线详情的列表
+  repeated Site items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 获取车辆的特殊站点请求结构
+message GetDeviceSpecialSitesRequest {
+  // 车辆id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 获取车辆的特殊站点返回结构
+message GetDeviceSpecialSitesReply {
+  DeviceSite item = 1;
+}
+
+// 编辑车辆的特殊站点请求结构
+message UpdateDeviceSpecialSitesRequest {
+  message Info {
+    repeated DeviceSiteUpsert device_sites = 1 [(validate.rules).repeated = {ignore_empty: true, min_items: 0, max_items: 2}];
+  }
+  // 车辆id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 修改信息
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 编辑车辆的特殊站点返回结构
+message UpdateDeviceSpecialSitesReply {}
+
+// 查询按时间先后顺序到达某站点的车辆列表,请求体结构
+message ListIncomingVehiclesRequest {
+  // 站点id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询按时间先后顺序到达某站点的车辆列表,返回体结构
+message ListIncomingVehiclesReply {
+  message Item {
+    // 车辆id
+    uint64 device_id = 1;
+    // 距离目标站点的行驶距离（单位：km）
+    float distance = 2;
+    // 距离目标站点的站点个数
+    int32 sites_num = 3;
+  }
+
+  repeated Item items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 站点的新增/修改结构
+message SiteUpsert {
+  // 站点类型
+  Site.Type type = 1 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 站点名称
+  google.protobuf.StringValue name = 2 [(validate.rules).string = {min_len: 0, max_len: 30}];
+  // 站点经度
+  double long = 4 [(validate.rules).double = {gte:-180, lte:180}];
+  // 站点纬度
+  double lat = 5 [(validate.rules).double = {gte:-90, lte:90}];
+  // 可选，站点半径，特殊点需要填写
+  google.protobuf.DoubleValue radius = 3 [(validate.rules).double = {gte:0, lte:100}];
+}
+
+// 车辆、定点映射关系的新增/修改结构
+message DeviceSiteUpsert {
+  // 站点类型
+  Site.Type type = 1 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 站点ID
+  uint64 id = 2 [(validate.rules).uint64.gt = 0];
+}
+
+// 查询车辆的定点列表的返回结构
+message DeviceSite {
+  uint64 device_id = 1;
+  repeated Site site = 2;
+}

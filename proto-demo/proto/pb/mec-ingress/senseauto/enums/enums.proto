@@ -1,0 +1,250 @@
+syntax = "proto3";
+
+package mec.enums;
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/mec-ingress/v1/senseauto";
+
+enum TransportProtocol {
+  TCP = 0;
+  UDP = 1;
+  HTTP = 2;
+  RTSP = 3;
+  WebSocket = 4;
+}
+
+enum SoftWareStatus {
+  // 在线状态
+  Software_OnLine = 0;
+
+  // 离线状态
+  Software_OffLine = 1;
+
+  // 异常状态
+  Software_Abnormal = 3;
+}
+
+enum HardWareStatus {
+  // 开机状态
+  Hardware_PowerOn = 0;
+
+  // 关机状态
+  Hardware_PowerOff = 1;
+
+  // 异常状态
+  Hardware_Abnormal = 2;
+}
+
+enum VideoOEM {
+  // 华为
+  Video_Huawei = 0;
+
+  // 大华
+  Video_Dahua = 1;
+
+  // 海康
+  Video_HikVision = 2;
+
+  // 宇视
+  Video_Uniview = 3;
+}
+
+enum LidarOEM {
+  // 速腾
+  Lidar_RoboSense = 0;
+
+  // 图达通
+  Lidar_Innovusion = 1;
+
+  // 雷神
+  Lidar_Leishen = 2;
+
+  // 北醒
+  Lidar_Benewake = 3;
+}
+
+enum RadarOEM {
+  // 华为
+  Radar_Huawei = 0;
+
+  // 慧尔视
+  Radar_Hurys = 1;
+
+  // 川速
+  Radar_Tsmtc = 2;
+
+  // 雷科
+  Radar_LeiKe = 3;
+
+  // 海康
+  Radar_HikVision = 4;
+
+  // 行易道
+  Radar_AutoRoad = 5;
+}
+
+enum Service {
+  // mec控制台
+  MecController = 0;
+  VPS = 1;
+  Pusher = 2;
+  Previewer = 3;
+}
+
+enum DataType {
+  DataType_JSON = 0;
+  DataType_XML = 1;
+  DataType_Binary = 2;
+}
+
+enum IntersectionType {
+  // 直路
+  Straight = 0;
+
+  // 十字路口
+  Cross = 1;
+
+  // L型路口
+  LShaped = 2;
+
+  // T型路口
+  TShaped = 3;
+}
+
+enum LogModule {
+  // 未定义
+  LogModuleUndefined = 0;
+  // 路口管理
+  LogModuleIntersection = 1;
+  // 地图管理
+  LogModuleMap = 2;
+  // 传感器管理
+  LogModuleSensor = 3;
+  // 传感器组管理
+  LogModuleSensorGroup = 4;
+  // V2X设施接入
+  LogModuleV2X = 5;
+  // MEC时钟同步
+  LogModuleTimeSync = 6;
+  // 应用列表
+  LogModuleApplication = 7;
+  // roi标注
+  LogModuleROI = 8;
+  // 空调箱
+  LogModuleAirCondition = 9;
+  LogModuleStorageConfig = 10;
+}
+
+enum LogOperationType {
+  LogOperationUndefined = 0;
+  // 添加
+  LogOperationAdd = 1;
+  // 编辑
+  LogOperationEdit = 2;
+  // 删除
+  LogOperationDelete = 3;
+  // 渠化配置
+  LogOperationEditLane = 4;
+  // 导入
+  LogOperationImport = 5;
+  // 启动
+  LogOperationStartup = 6;
+  // 停止
+  LogOperationShutdown = 7;
+  // 融合
+  LogOperationMerge = 8;
+  // 新建
+  LogOperationNew = 9;
+  // 提交标注
+  LogOperationCommitROI = 10;
+  // 接入
+  LogOperationAccess = 11;
+  // 断开
+  LogOperationToBreakOff = 12;
+  // 开启
+  LogOperationTurnOn = 13;
+  // 关闭
+  LogOperationTurnOff = 14;
+  // 清空
+  LogOperationFlush = 15;
+}
+
+// 告警模块: 告警级别枚举
+enum AlertLevel {
+  // 常规
+  Normal = 0;
+
+  // 严重
+  Error = 1;
+}
+
+// 告警模块: 告警类型枚举
+// (告警类型：0-未定义；1-设备告警；2-服务告警；4-应用告警; 5-硬件告警)
+enum AlertType {
+  // 未定义
+  AlertUndefined = 0;
+
+  // 设备告警
+  AlertDevice = 1;
+
+  // 软件告警
+  AlertSoftware = 2;
+
+  // 应用告警
+  AlertApplication = 4;
+
+  // MEC硬件告警
+  AlertMecHardware = 5;
+}
+
+// 告警模块: 告警设备枚举
+enum DeviceType {
+  // 未定义
+  DeviceUndefined = 0;
+  // 视频设备
+  DeviceVideo = 1;
+  // 激光雷达
+  DeviceLidar = 2;
+  // 毫米波雷达
+  DeviceRadar = 3;
+  // RSU
+  DeviceRSU = 4;
+  // 信号机
+  DeviceSemaphore = 5;
+  // CPU
+  DeviceCPU = 6;
+  // GPU
+  DeviceGPU = 7;
+  // 内存
+  DeviceMemory = 8;
+  // 磁盘
+  DeviceDisk = 9;
+  // 空调箱
+  DeviceAirCondition = 10;
+}
+
+// 业务数据类型，用于升级时进行业务数据处理
+//[EN]business data enums, used for upgrade in general
+enum BizDataType {
+  // 未定义
+  //[EN] undefined
+  BizDataUndefined = 0;
+  // 业务数据
+  //[EN]business data
+  BizDataBizData = 1;
+  // 系统日志
+  //[EN]system log
+  BizDataSystemLog = 2;
+}
+
+// 空调箱工作状态
+enum AirConditionStatus {
+  // 未连接
+  NotConnected = 0;
+  // 离线
+  Offline = 1;
+  // 制冷中
+  Cooling = 2;
+  // 制热中
+  Heating = 3;
+  // 待机中
+  Standby = 4;
+}

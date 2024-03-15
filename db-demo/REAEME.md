@@ -1,3 +1,5 @@
+# 关系型数据库
+
 ## 基础操作
 
 |                              | mysql                                                     | postgres                                                                                                                           |
@@ -43,9 +45,44 @@
 |                          |       |                   |
 |                          |       |                   |
 
+### [导出Schema](./mysql/mysql2postgre)
+```
+mysqldump -h 127.0.0.1 -P 3306 -uroot -p9N0UJ-XNTH --no-create-db --skip-quote-names --skip-add-drop-table --skip-add-locks --skip-comments --skip-disable-keys --compact --skip-set-charset --ignore-table app_video.schema_migrations --no-set-names --no-data --databases app_device > ../sql/app_device_schema.sql
+
+# 参数描述：
+# no-create-db: 只导出数据，而不添加CREATE DATABASE 语句
+# skip-quote-names: 不使用（`）引起表和列名
+# skip-add-drop-table: 取消每个数据表创建之前添加drop数据表语句
+# skip-add-locks： 取消在每个表导出之前增加LOCK TABLES并且之后UNLOCK TABLE语句
+# skip-comments: 取消附加注释信息
+# skip-disable-keys: 取消对每个表使用/*!40000 ALTER TABLE tbl_name DISABLE KEYS */;和/*!40000 ALTER TABLE tbl_name ENABLE KEYS */;
+# compact: 导出更少的输出信息(用于调试)，去掉注释和头尾等结构
+# skip-set-charset: 不添加'SET NAMES  default_character_set'
+# ignore-table: 不导出指定表
+# no-data: 不导出任何数据，只导出数据库表结构
+# no-create-info: 只导出数据，而不添加CREATE TABLE 语句
+```
+
+### [导出数据](./mysql/mysql2postgre/README.md)
+```
+mysqldump -h 127.0.0.1 -P 3306 -uroot -p9N0UJ-XNTH --no-create-db --skip-quote-names --skip-add-drop-table --skip-add-locks --skip-comments --skip-disable-keys --compact --skip-set-charset --ignore-table app_video.schema_migrations --no-set-names  --no-create-info --databases app_device > ../sql/app_device_data.sql
+```
+
 ## 备份与恢复
 
 |            | mysql | postgres |
 | ---------- | ----- | -------- |
 | 备份数据库 |       |          |
 | 恢复数据库 |       |          |
+
+## 架构设计
+https://www.jianshu.com/p/4f640003027e
+
+
+
+# NoSQL
+
+
+# 大数据
+
+boltDB、levelDB

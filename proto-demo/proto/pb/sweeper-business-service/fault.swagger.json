@@ -1,0 +1,677 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "sweeper-business-service/fault.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "FaultService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/sweeper-business-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/faults": {
+      "get": {
+        "summary": "故障列表",
+        "operationId": "FaultService_ListFaults",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListFaultsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "type",
+            "description": "必填 故障类型,.\n\n - FAULT_UNKNOWN: 占位，不用\n - FAULT_WATER: 水量告警\n - FAULT_ELECTRIC: 电量告警\n - FAULT_SOFTWARE_HARDWARE: 软硬件故障\n - FAULT_GARBAGE: 垃圾容量告警",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "FAULT_UNKNOWN",
+                "FAULT_WATER",
+                "FAULT_ELECTRIC",
+                "FAULT_SOFTWARE_HARDWARE",
+                "FAULT_GARBAGE"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "start_time",
+            "description": "可选，开始时间,默认为七天前.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "end_time",
+            "description": "可选，结束时间，默认为当前时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "device_name",
+            "description": "可选，设备名称，支持模糊查询.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "description": "可选，故障状态: 进行中，已结束，默认都有.\n\n - STATUS_UNKNOWN: 占位，不用\n - STATUS_PROCESSING: 进行中\n - STATUS_FINISH: 已结束",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STATUS_UNKNOWN",
+                "STATUS_PROCESSING",
+                "STATUS_FINISH"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "level",
+            "description": "选填，故障级别，默认查所有级别.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "FaultService"
+        ]
+      }
+    },
+    "/v1/faults/sms-notification": {
+      "get": {
+        "summary": "故障信息通知关系查询",
+        "operationId": "FaultService_ListSMSBindInfo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListSMSBindInfoReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "FaultService"
+        ]
+      },
+      "delete": {
+        "summary": "故障信息通知关系删除",
+        "operationId": "FaultService_DeleteSMSBindInfo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteSMSBindInfoReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "sweeper_id",
+            "description": "清扫员ID.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "FaultService"
+        ]
+      },
+      "post": {
+        "summary": "故障信息通知关系写入/更新",
+        "operationId": "FaultService_NewSMSBindInfo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewSMSBindInfoReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1SMSBindUpsertInfo"
+            }
+          }
+        ],
+        "tags": [
+          "FaultService"
+        ]
+      }
+    },
+    "/v1/faults/{id}": {
+      "get": {
+        "summary": "故障详情",
+        "operationId": "FaultService_GetFault",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetFaultReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "故障ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "FaultService"
+        ]
+      }
+    },
+    "/v1/faults/{id}/comments": {
+      "post": {
+        "summary": "新增故障备注信息",
+        "operationId": "FaultService_NewFaultComment",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewFaultCommentReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "故障ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "备注内容",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1NewFaultCommentRequestCommentInfo"
+            }
+          }
+        ],
+        "tags": [
+          "FaultService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "FaultInfoSendMessageStatus": {
+      "type": "string",
+      "enum": [
+        "SMS_STATUS_UNKNOWN",
+        "SMS_STATUS_UNSENT",
+        "SMS_STATUS_SEND"
+      ],
+      "default": "SMS_STATUS_UNKNOWN",
+      "title": "- SMS_STATUS_UNKNOWN: 占位，不用\n - SMS_STATUS_UNSENT: 短信未发送\n - SMS_STATUS_SEND: 短信已发送"
+    },
+    "SMSBindUpsertInfoBindInfo": {
+      "type": "object",
+      "properties": {
+        "device": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "车辆ID组"
+        },
+        "sweeper": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "清扫员ID组"
+        }
+      }
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "sweeperv1CommentInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "备注ID"
+        },
+        "fault_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "故障ID"
+        },
+        "operator_name": {
+          "type": "string",
+          "title": "操作人姓名"
+        },
+        "message": {
+          "type": "string",
+          "title": "备注内容"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        }
+      },
+      "title": "备注信息"
+    },
+    "v1DeleteSMSBindInfoReply": {
+      "type": "object",
+      "title": "故障信息通知关系删除返回结构"
+    },
+    "v1FaultInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "故障ID"
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "车辆ID"
+        },
+        "device_name": {
+          "type": "string",
+          "title": "车辆名称"
+        },
+        "type": {
+          "$ref": "#/definitions/v1FaultInfoType",
+          "title": "故障类型"
+        },
+        "code": {
+          "type": "string",
+          "title": "故障码"
+        },
+        "level": {
+          "type": "integer",
+          "format": "int64",
+          "title": "故障级别"
+        },
+        "description": {
+          "type": "string",
+          "title": "故障描述"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "开始时间"
+        },
+        "end_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "结束时间"
+        },
+        "status": {
+          "$ref": "#/definitions/v1FaultInfoStatus",
+          "title": "故障状态"
+        },
+        "send_status": {
+          "$ref": "#/definitions/FaultInfoSendMessageStatus",
+          "title": "短信发送状态"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        }
+      },
+      "title": "故障信息"
+    },
+    "v1FaultInfoStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_PROCESSING",
+        "STATUS_FINISH"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "title": "- STATUS_UNKNOWN: 占位，不用\n - STATUS_PROCESSING: 进行中\n - STATUS_FINISH: 已结束"
+    },
+    "v1FaultInfoType": {
+      "type": "string",
+      "enum": [
+        "FAULT_UNKNOWN",
+        "FAULT_WATER",
+        "FAULT_ELECTRIC",
+        "FAULT_SOFTWARE_HARDWARE",
+        "FAULT_GARBAGE"
+      ],
+      "default": "FAULT_UNKNOWN",
+      "title": "- FAULT_UNKNOWN: 占位，不用\n - FAULT_WATER: 水量告警\n - FAULT_ELECTRIC: 电量告警\n - FAULT_SOFTWARE_HARDWARE: 软硬件故障\n - FAULT_GARBAGE: 垃圾容量告警"
+    },
+    "v1GetFaultReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1FaultInfo",
+          "title": "单个故障详情"
+        },
+        "comments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/sweeperv1CommentInfo"
+          },
+          "title": "备注列表"
+        }
+      },
+      "title": "故障详情返回结构"
+    },
+    "v1ListFaultsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1FaultInfo"
+          },
+          "title": "故障列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "故障列表返回结构"
+    },
+    "v1ListSMSBindInfoReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1SMSBindInfo"
+          },
+          "title": "故障列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "故障信息通知关系查询返回结构"
+    },
+    "v1NewFaultCommentReply": {
+      "type": "object",
+      "title": "新增故障备注信息返回结构"
+    },
+    "v1NewFaultCommentRequestCommentInfo": {
+      "type": "object",
+      "properties": {
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    "v1NewSMSBindInfoReply": {
+      "type": "object",
+      "title": "故障信息通知关系写入/更新 返回结构"
+    },
+    "v1SMSBindInfo": {
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "关联记录ID"
+        },
+        "device": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "车辆ID组"
+        },
+        "sweeper": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "清扫员ID组"
+        }
+      },
+      "title": "短信管理关联关系信息"
+    },
+    "v1SMSBindUpsertInfo": {
+      "type": "object",
+      "properties": {
+        "bind_info": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SMSBindUpsertInfoBindInfo"
+          }
+        }
+      },
+      "title": "故障信息通知关系写入结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

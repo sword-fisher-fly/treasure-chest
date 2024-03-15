@@ -1,0 +1,185 @@
+syntax = "proto3";
+package sensetime.beacon.app.operation.v1;
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/operation-service/v1";
+
+import "operation-service/mec/mec_run_monitoring.proto";
+
+// GetUpgradePackagesRequest 获取可升级的应用包列表请求
+message GetUpgradePackagesRequest {
+  // 设备类型标识
+  string device_type = 1 [json_name = "device_type"];
+  // 应用类型标识
+  string application_type = 2 [json_name = "application_type"];
+}
+
+// GetUpgradePackagesReply 获取可升级的应用包列表响应
+message GetUpgradePackagesReply {
+  // 未升级版本
+  PackageData undone_package = 1 [json_name = "undone_package"];
+  // 可升级版本
+  repeated PackageData upgradeable_package = 2 [json_name = "upgradeable_package"];
+}
+
+// ReportOTAUpgradeRecordReq 上报应用升级记录请求
+message ReportUpgradeRecordRequest {
+  // 设备类型标识
+  string device_type = 1 [json_name = "device_type"];
+  // 应用包编号
+  uint64 package_id = 2 [json_name = "package_id"];
+  // 升级配置信息
+  UpgradeConfig config = 3 [json_name = "config"];
+}
+
+// ReportUpgradeRecordReply 上报应用升级记录响应
+message ReportUpgradeRecordReply {
+  // 运维任务记录编号
+  uint64 record_id = 1 [json_name = "record_id"];
+}
+
+// GetPackageDownloadInfoRequest 获取应用升级包下载信息请求
+message GetPackageDownloadInfoRequest {
+  // 应用包编号
+  repeated uint64 package_ids = 1 [json_name = "package_ids"];
+}
+
+// GetPackageDownloadInfoReply 获取应用升级包下载信息响应
+message GetPackageDownloadInfoReply {
+  // DownloadInfo 应用包下载信息
+  message DownloadInfo {
+    // 应用包编号
+    uint64 package_id = 1 [json_name = "package_id"];
+    // 文件名称
+    string filename = 2 [json_name = "filename"];
+    // 下载地址
+    string download_url = 3  [json_name = "download_url"];
+    // 应用包下载校验码
+    string md5 = 4 [json_name = "md5"];
+    // 应用包上传清单
+    PackageData.Manifest manifest = 5 [json_name = "manifest"];
+  }
+
+  // 应用包下载信息
+  repeated DownloadInfo items = 1 [json_name = "items"];
+}
+
+
+// ReportUpgradeProgressRequest 上报OTA升级过程中下载、升级的实时进展请求
+message ReportUpgradeProgressRequest {
+  // 升级记录编号
+  uint64 record_id = 1     [json_name = "record_id"];
+  // 升级序号
+  string serial_number = 2 [json_name = "serial_number"];
+  // 升级状态
+  int32 status = 3 [json_name = "status"];
+  // 下载/升级进度
+  double progress = 4 [json_name = "progress"];
+  // 升级状态信息
+  string message = 5 [json_name = "message"];
+  // 升级详细信息
+  string Detail = 6 [json_name = "detail"];
+}
+
+// ReportUpgradeProgressReply 上报OTA升级过程中下载、升级的实时进展响应
+message ReportUpgradeProgressReply {}
+
+//------------------------------------------------------------------------------
+// NotifyUpgrade
+
+// NotifyUpgradeRequest 云端下发的升级通知
+message NotifyUpgradeRequest {
+  // 升级记录编号
+  uint64 record_id = 1 [json_name = "record_id"];
+  // 时间戳
+  int64 timestamp = 2 [json_name = "timestamp"];
+  // 升级应用包列表
+  repeated PackageData packages = 3 [json_name = "packages"];
+}
+
+// NotifyUpgradeReply 云端下发的升级通知的响应
+message NotifyUpgradeReply {}
+
+// NotifyUpgradeCancelRequest 云端下发的取消升级通知
+message NotifyUpgradeCancelRequest {
+  // 升级记录编号
+  uint64 record_id = 1 [json_name = "record_id"];
+  // 时间戳
+  int64 timestamp = 2 [json_name = "timestamp"];
+}
+
+// NotifyUpgradeCancelReply 云端下发的取消升级通知的响应
+message NotifyUpgradeCancelReply {}
+
+// PackageData 应用包数据
+message PackageData {
+  // Manifest 应用包上传清单
+  message Manifest {
+    // 应用包名称
+    string name = 1 [json_name = "name"];
+    // 应用包版本
+    string version = 2 [json_name = "version"];
+    // 应用包描述
+    string description = 3 [json_name = "description"];
+    // 支持升级的历史版本
+    repeated string supported_versions = 5 [json_name = "supported_versions"];
+  }
+
+  // 应用包编号
+  uint64 id = 1 [json_name = "id"];
+  // 应用包名称
+  string name = 2 [json_name = "name"];
+  // 应用包版本
+  string version = 3 [json_name = "version"];
+  // 应用包描述
+  string description = 4 [json_name = "description"];
+  // 应用包上传清单
+  Manifest manifest = 5 [json_name = "manifest"];
+  // 升级配置信息
+  UpgradeConfig config = 6 [json_name = "config"];
+}
+
+// UpgradeConfig 升级配置信息
+message UpgradeConfig {
+  // 业务信息
+  message BusinessInfo {
+    // 需要删除的数据类型
+    repeated int32 delete = 1 [json_name = "delete"];
+  }
+
+  // 业务信息
+  BusinessInfo business_info = 1 [json_name = "business_info"];
+};
+
+// ReportConfigRequest 上报设备配置数据请求
+message ReportConfigRequest {
+  // MEC编号
+  string mec_no = 1 [json_name = "mecNo"];
+  // MEC版本
+  string mec_version = 2 [json_name = "mecVersion"];
+  // 配置版本
+  int64 version = 3 [json_name = "version"];
+  // 其他配置信息，暂不解析
+}
+
+// ReportConfigReply 上报设备配置数据响应
+message ReportConfigReply {
+  // 上报结果
+  bool result = 1 [json_name = "result"];
+  // 时间戳
+  int64 timestamp = 2 [json_name = "timestamp"];
+}
+
+// GetConfigRequest 获取设备配置数据请求
+message GetConfigRequest {
+  // 设备编号
+  string device_no = 1 [json_name = "device_no"];
+}
+
+// GetMecListRequest 获取MEC列表请求
+message GetMecListRequest {}
+
+// GetMecListReply 获取MEC列表响应
+message GetMecListReply {
+  // MEC列表
+  repeated DeviceMEC items = 1 [json_name = "items"];
+}

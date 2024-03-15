@@ -1,0 +1,29 @@
+syntax = "proto3";
+package senseV2X.msg.common;
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-msg-service/common/v1";
+
+message PutMessageData {
+  enum DataType {
+    real_time = 0;
+    reliable = 1;
+  }
+
+  string topic = 1;
+  string key = 2;
+  bytes value = 3;
+
+  uint64 timestamp_ns = 4;
+  uint64 timeout_ns = 5;
+  DataType data_type = 6;
+
+  string device_id = 7;
+}
+
+enum PutMessageTarget {
+  TARGET_UNKNOWN = 0;
+  TARGET_UU = 1;
+  TARGET_PC5 = 2;
+  TARGET_MQ = 3;
+  TARGET_CAR_APP = 4;
+}

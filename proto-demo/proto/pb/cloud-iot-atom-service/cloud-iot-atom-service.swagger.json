@@ -1,0 +1,175 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "cloud-iot-atom-service",
+    "version": "v0.1.0"
+  },
+  "tags": [
+    {
+      "name": "IoTAtomService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/cloud-iot-atom-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/registries/{registry_id}/devices/{device_id}/call_device": {
+      "post": {
+        "summary": "RPC 调用端.\n[EN] Cloud-to-Edge RPC call.",
+        "operationId": "IoTAtomService_RPCCallDevice",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/iot_atomRPCCallDeviceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "registry_id",
+            "description": "关联设备从属的 registry ID.\n[EN] The registry of the associated device.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "device_id",
+            "description": "设备 ID, 范围: SHA256({COMPANY_NAME}-{PRODUCT_NAME}-{DEVICE_SN}).\n[EN] Device ID: SHA256({COMPANY_NAME}-{PRODUCT_NAME}-{DEVICE_SN}).",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "description": "RPC 提供方.\n[EN] RPC method provider."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "RPC 调用名称.\n[EN] RPC method name."
+                },
+                "kind": {
+                  "$ref": "#/definitions/coreRPCKind",
+                  "description": "RPC 调用类型.\n[EN] kind of RPC request."
+                },
+                "deadline": {
+                  "type": "string",
+                  "format": "int64",
+                  "description": "RPC 超时时长. 0代表使用默认超时时间.\n[EN] RPC request deadline. 0 means using default deadline."
+                },
+                "content": {
+                  "type": "string",
+                  "format": "byte",
+                  "description": "请求消息体, 可选.\n[EN] Request body, optional."
+                }
+              },
+              "description": "RPC 调用端请求.\n[EN] request of RPC call to device."
+            }
+          }
+        ],
+        "tags": [
+          "IoTAtomService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "commonStatusCode": {
+      "type": "string",
+      "enum": [
+        "SC_OK",
+        "SC_SC_CANCELLED",
+        "SC_UNKNOWN",
+        "SC_INVALID_ARGUMENT",
+        "SC_DEADLINE_EXCEEDED",
+        "SC_NOT_FOUND",
+        "SC_ALREADY_EXISTS",
+        "SC_PERMISSION_DENIED",
+        "SC_UNAUTHENTICATED",
+        "SC_RESOURCE_EXHAUSTED",
+        "SC_FAILED_PRECONDITION",
+        "SC_ABORTED",
+        "SC_OUT_OF_RANGE",
+        "SC_UNIMPLEMENTED",
+        "SC_INTERNAL",
+        "SC_UNAVAILABLE",
+        "SC_DATA_LOSS",
+        "SC_DEVICE_UNREACHABLE",
+        "SC_DEVICE_TIME_NOT_SYNC"
+      ],
+      "default": "SC_OK"
+    },
+    "coreRPCKind": {
+      "type": "string",
+      "enum": [
+        "RPC_BIDIRECTION",
+        "RPC_ONEWAY"
+      ],
+      "default": "RPC_BIDIRECTION",
+      "description": "RPC 请求类型.\n[EN] RPC request kind.\n\n - RPC_BIDIRECTION: 双向请求.\n[EN] Bidieractional RPC request.\n - RPC_ONEWAY: 单向请求, 不需要返回.\n[EN] One-way RPC request."
+    },
+    "iot_atomRPCCallDeviceResponse": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "$ref": "#/definitions/commonStatusCode",
+          "description": "请求返回码.\n[EN] Status code of RPC request."
+        },
+        "content": {
+          "type": "string",
+          "format": "byte",
+          "description": "返回消息体, 可选.\n[EN] Response body, optional."
+        }
+      },
+      "description": "RPC 调用端返回.\n[EN] response of RPC call to device."
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

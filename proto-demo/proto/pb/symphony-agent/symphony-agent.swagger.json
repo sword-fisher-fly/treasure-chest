@@ -1,0 +1,223 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "symphony-agent/symphony-agent.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "AgentService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/devices/serial_number": {
+      "get": {
+        "summary": "获取产品序列号.\n[EN] Get product serial number.",
+        "operationId": "AgentService_SerialNumberGet",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/agentSerialNumberGetResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "AgentService"
+        ]
+      }
+    },
+    "/v1/rpc/call": {
+      "post": {
+        "summary": "从边缘调用云侧函数.\n[EN] Send RPC request to Cloud and waiting for response.",
+        "operationId": "AgentService_RPCCallCloud",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/agentRPCCallCloudResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/agentRPCCallCloudRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AgentService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "agentRPCCallCloudRequest": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "$ref": "#/definitions/coreRPCRequestHeader",
+          "description": "RPC消息头.\n[EN] RPC Message Header."
+        },
+        "data": {
+          "type": "string",
+          "format": "byte",
+          "description": "请求消息体, 可选.\n[EN] Request body, optional."
+        }
+      },
+      "description": "RPC从边缘发到云侧的请求.\n[EN] RPC request from Edge to Cloud."
+    },
+    "agentRPCCallCloudResponse": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "$ref": "#/definitions/coreRPCResponseHeader",
+          "description": "RPC消息头.\n[EN] RPC Message Header."
+        },
+        "data": {
+          "type": "string",
+          "format": "byte",
+          "description": "返回消息体, 可选.\n[EN] Response body, optional."
+        }
+      },
+      "description": "RPC从边缘到云侧的回复.\n[EN] RPC response from Cloud to Edge."
+    },
+    "agentSerialNumberGetResponse": {
+      "type": "object",
+      "properties": {
+        "sn": {
+          "type": "string",
+          "description": "产品序列号."
+        }
+      }
+    },
+    "commonStatusCode": {
+      "type": "string",
+      "enum": [
+        "SC_OK",
+        "SC_SC_CANCELLED",
+        "SC_UNKNOWN",
+        "SC_INVALID_ARGUMENT",
+        "SC_DEADLINE_EXCEEDED",
+        "SC_NOT_FOUND",
+        "SC_ALREADY_EXISTS",
+        "SC_PERMISSION_DENIED",
+        "SC_UNAUTHENTICATED",
+        "SC_RESOURCE_EXHAUSTED",
+        "SC_FAILED_PRECONDITION",
+        "SC_ABORTED",
+        "SC_OUT_OF_RANGE",
+        "SC_UNIMPLEMENTED",
+        "SC_INTERNAL",
+        "SC_UNAVAILABLE",
+        "SC_DATA_LOSS",
+        "SC_DEVICE_UNREACHABLE",
+        "SC_DEVICE_TIME_NOT_SYNC"
+      ],
+      "default": "SC_OK"
+    },
+    "coreRPCKind": {
+      "type": "string",
+      "enum": [
+        "RPC_BIDIRECTION",
+        "RPC_ONEWAY"
+      ],
+      "default": "RPC_BIDIRECTION",
+      "description": "RPC 请求类型.\n[EN] RPC request kind.\n\n - RPC_BIDIRECTION: 双向请求.\n[EN] Bidieractional RPC request.\n - RPC_ONEWAY: 单向请求, 不需要返回.\n[EN] One-way RPC request."
+    },
+    "coreRPCRequestHeader": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "description": "请求 id. 格式: UUID v4.\n[EN] request id of RPC request. Format: UUID v4."
+        },
+        "provider": {
+          "type": "string",
+          "description": "RPC 提供方.\n[EN] RPC method provider."
+        },
+        "caller": {
+          "type": "string",
+          "description": "RPC 调用方, 预留字段, 暂时放空.\n[EN] RPC method caller. Reserved. Leave empty for now."
+        },
+        "name": {
+          "type": "string",
+          "description": "RPC 调用名称.\n[EN] RPC method name."
+        },
+        "kind": {
+          "$ref": "#/definitions/coreRPCKind",
+          "description": "RPC 调用类型.\n[EN] kind of RPC request."
+        },
+        "deadline": {
+          "type": "string",
+          "format": "int64",
+          "description": "RPC 超时时长. 0代表使用默认超时时间.\n[EN] RPC request deadline. 0 means using default deadline."
+        }
+      },
+      "description": "RPC 请求头.\n[EN] header of rpc request."
+    },
+    "coreRPCResponseHeader": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "description": "请求 id. 格式: UUID v4.\n[EN] request id of RPC request. Format: UUID v4."
+        },
+        "code": {
+          "$ref": "#/definitions/commonStatusCode",
+          "description": "请求返回码.\n[EN] Status code of RPC request."
+        }
+      },
+      "description": "RPC 请求返回头.\n[EN] header of rpc response."
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

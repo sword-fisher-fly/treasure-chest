@@ -1,0 +1,150 @@
+syntax = "proto3";
+package sensetime.beacon.app.robox.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/robox-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/robox-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service VoiceMessageService {
+  // 创建语音播报信息
+  rpc NewVoiceMessage(NewVoiceMessageRequest) returns (NewVoiceMessageReply) {
+    option (google.api.http) = {
+      post: "/v1/voice-messages"
+      body: "info"
+    };
+  }
+
+  //  删除语音播报信息
+  rpc DeleteVoiceMessage(DeleteVoiceMessageRequest) returns (DeleteVoiceMessageReply) {
+    option (google.api.http) = {
+      delete: "/v1/voice-messages/{id}"
+    };
+  }
+
+  // 查询语音播报列表
+  rpc ListVoiceMessages(ListVoiceMessagesRequest) returns (ListVoiceMessagesReply) {
+    option (google.api.http) = {
+      get: "/v1/voice-messages"
+    };
+  }
+
+  // 向车端发送语音播报消息
+  rpc SendVoiceMessage(SendVoiceMessageRequest) returns (SendVoiceMessageReply) {
+    option (google.api.http) = {
+      post: "/v1/devices/{id}/voice-messages"
+      body: "info"
+    };
+  }
+}
+
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 创建语音播报信息请求结构
+message NewVoiceMessageRequest {
+  // 新增语音播报信息结构
+  VoiceMessageUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 创建语音播报信息返回结构
+message NewVoiceMessageReply {
+  // 语音播报信息id
+  uint64 id = 1;
+}
+
+// 删除语音播报信息请求结构
+message DeleteVoiceMessageRequest {
+  // 语音播报信息id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除语音播报信息返回结构
+message DeleteVoiceMessageReply {}
+
+// 查询语音播报列表请求结构
+message ListVoiceMessagesRequest {
+  // 分页信息
+  common.Page page = 1 [(validate.rules).message.required = true];
+}
+
+// 查询语音播报列表返回结构
+message ListVoiceMessagesReply {
+  // 路线详情的列表
+  repeated VoiceMessage items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 向车端发送语音播报消息请求结构
+message SendVoiceMessageRequest {
+  message MsgInfo {
+    // 语音播报信息
+    string msg = 1 [(validate.rules).string = {min_len: 1, max_len: 20}];
+  }
+
+  // 车辆id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 新增语音播报信息结构
+  MsgInfo info = 2 [(validate.rules).message.required = true];
+}
+
+// 向车端发送语音播报消息返回结构
+message SendVoiceMessageReply {}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+message VoiceMessageUpsert {
+  string msg = 1 [(validate.rules).string = {min_len: 1, max_len: 20}];
+}
+
+message VoiceMessage {
+  // 语音播报信息ID
+  uint64 id = 1;
+  // 语音播报信息
+  string msg = 2;
+  // 租户ID
+  uint64 tenant_id = 3;
+  // 创建人员
+  uint64 created_by = 17;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 18;
+  // 更新人员
+  uint64 updated_by = 19;
+  // 更新时间
+  google.protobuf.Timestamp updated_at = 20;
+}
+
+

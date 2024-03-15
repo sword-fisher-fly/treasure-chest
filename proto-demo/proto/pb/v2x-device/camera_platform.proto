@@ -1,0 +1,285 @@
+syntax = "proto3";
+
+package com.sensetime.iag.v2x.device.camera.platform;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-device/v1";
+option java_package = "com.sensetime.iag.v2x.device.camera.platform";
+option java_outer_classname = "CameraPlatformProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-device";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service CameraPlatformService {
+    // 新建平台
+    rpc NewCamera (NewGb28181PlatformRequest) returns (NewGb28181PlatformReply) {
+        option (google.api.http) = {
+            post: "/v1/platform/camera"
+            body: "*"
+        };
+    }
+
+    // 更新摄像头平台信息
+    rpc UpdateCamera (UpdateGb28181PlatformRequest) returns (UpdateGb28181PlatformReply) {
+        option (google.api.http) = {
+            put: "/v1/platform/camera/{platform_no}"
+            body: "*"
+        };
+    }
+
+    // 删除摄像头平台
+    rpc DeleteCameras (OperationCameraPlatformRequest) returns (DeleteGb28181PlatformReply) {
+        option (google.api.http) = {
+            delete: "/v1/platform/camera/{platform_no}"
+        };
+    }
+
+    // 获取平台信息
+    rpc GetCamera (GetGb28181CameraPlatformRequest) returns (GetGb28181PlatformReply) {
+        option (google.api.http) = {
+            get: "/v1/platform/camera/{platform_no}"
+        };
+    }
+
+    // 获取平台列表
+    rpc ListCamera (ListGb28181CameraPlatformRequest) returns (ListGb28181CameraPlatformReply) {
+        option (google.api.http) = {
+            get: "/v1/platform/cameras"
+        };
+    }
+}
+
+message ListGb28181CameraPlatformRequest {
+    // 可选，租户id
+    repeated uint64 tenant_ids = 1 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+}
+
+message NewGb28181PlatformReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 业务层标识id
+        string platform_no = 1;
+    }
+}
+
+message GetGb28181PlatformReply {
+    // 数据
+    Gb28181PlatformDetail data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+message OperationCameraPlatformRequest {
+    // 平台编号
+    string platform_no = 1;
+}
+
+message GetGb28181CameraPlatformRequest {
+    // 平台编号
+    string platform_no = 1;
+}
+
+message ListGb28181CameraPlatformReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        repeated Gb28181PlatformDetail gb28181_platform = 1;
+    }
+}
+
+message DeleteGb28181PlatformReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message UpdateGb28181PlatformReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message NewGb28181PlatformRequest {
+    // 平台编号：必填,不超过50个字符
+    string platform_id = 1 [(validate.rules).string = {min_len: 0, max_len: 50}];
+
+    // 平台名称：必填，字母/数字/汉字，不超过50个字符
+    string name = 2 [(validate.rules).string = {min_len: 0, max_len: 50}];
+
+    // 传输协议
+    Gb28181Protocol protocol = 3;
+
+    // 厂商：必填，格式不限，不超过50个字符
+    string supplier = 4 [(validate.rules).string = {min_len: 0, max_len: 50}];
+
+    // 平台IP
+    string platform_ip = 5 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^((2(5[0-5]|[0-4]\\d))|[0-1]?\\d{1,2})(\\.((2(5[0-5]|[0-4]\\d))|[0-1]?\\d{1,2})){3}$"}];
+
+    // 端口：必填
+    int32 port = 6 [(validate.rules).int32 = {gte: 0, lte: 65535}];
+
+    // 用户名
+    string username = 7 [(validate.rules).string = {min_len: 0, max_len: 50}];
+
+    // 密码
+    string password = 8 [(validate.rules).string = {min_len: 0, max_len: 50}];
+
+    // 备注
+    string remark = 9 [(validate.rules).string = {min_len: 0, max_len: 200}];
+
+    // 平台类型：必填，GB28181
+    CameraPlatformType type = 10;
+}
+
+message UpdateGb28181PlatformRequest {
+    // 平台编号：必填,不超过50个字符
+    string platform_id = 1 [(validate.rules).string = {min_len: 0, max_len: 50}];
+
+    // 平台名称：必填，字母/数字/汉字，不超过50个字符
+    string name = 2 [(validate.rules).string = {min_len: 0, max_len: 50}];
+
+    // 传输协议
+    Gb28181Protocol protocol = 3;
+
+    // 厂商：必填，格式不限，不超过50个字符
+    string supplier = 4 [(validate.rules).string = {min_len: 0, max_len: 50}];
+
+    // 平台IP
+    string platform_ip = 5 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^((2(5[0-5]|[0-4]\\d))|[0-1]?\\d{1,2})(\\.((2(5[0-5]|[0-4]\\d))|[0-1]?\\d{1,2})){3}$"}];
+
+    // 端口：必填
+    int32 port = 6 [(validate.rules).int32 = {gte: 0, lte: 65535}];
+
+    // 用户名
+    string username = 7 [(validate.rules).string = {min_len: 0, max_len: 50}];
+
+    // 密码
+    string password = 8 [(validate.rules).string = {min_len: 0, max_len: 50}];
+
+    // 备注
+    string remark = 9 [(validate.rules).string = {min_len: 0, max_len: 200}];
+
+    // 平台类型：必填，GB28181
+    CameraPlatformType type = 10;
+
+    // 平台编号
+    string platform_no = 11;
+}
+
+
+message Gb28181PlatformDetail {
+    // 平台编号：必填,不超过50个字符
+    string platform_id = 1 [(validate.rules).string = {min_len: 0, max_len: 50}];
+
+    // 平台名称：必填，字母/数字/汉字，不超过50个字符
+    string name = 2 [(validate.rules).string = {min_len: 0, max_len: 50}];
+
+    // 传输协议
+    Gb28181Protocol protocol = 3;
+
+    // 厂商：必填，格式不限，不超过50个字符
+    string supplier = 4 [(validate.rules).string = {min_len: 0, max_len: 50}];
+
+    // 平台IP
+    string platform_ip = 5 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^((2(5[0-5]|[0-4]\\d))|[0-1]?\\d{1,2})(\\.((2(5[0-5]|[0-4]\\d))|[0-1]?\\d{1,2})){3}$"}];
+
+    // 端口：必填
+    int32 port = 6 [(validate.rules).int32 = {gte: 0, lte: 65535}];
+
+    // 用户名
+    string username = 7 [(validate.rules).string = {min_len: 0, max_len: 50}];
+
+    // 密码
+    string password = 8 [(validate.rules).string = {min_len: 0, max_len: 50}];
+
+    // 备注
+    string remark = 9 [(validate.rules).string = {min_len: 0, max_len: 200}];
+
+    // 平台类型：必填，GB28181
+    CameraPlatformType type = 10;
+
+    // 平台编号
+    string platform_no = 11;
+
+    // 使用状态：1、启用；2、停用
+    google.protobuf.Int32Value status = 12;
+
+    // 创建人
+    string creator = 13;
+    // 更新人
+    string updater = 14;
+    // 创建时间
+    google.protobuf.Timestamp create_time = 15;
+    // 更新时间
+    google.protobuf.Timestamp update_time = 16;
+    // 租户编号
+    uint64 tenant_id = 17;
+}
+
+enum Gb28181Protocol {
+    GB28181_PROTOCOL_UNSPECIFIED = 0;
+    GB28181_PROTOCOL_TCP = 1;
+    GB28181_PROTOCOL_UDP = 2;
+}
+
+enum CameraPlatformType {
+    CAMERA_PLATFORM_TYPE_UNSPECIFIED = 0;
+    CAMERA_PLATFORM_TYPE_GB28181 = 1;
+}

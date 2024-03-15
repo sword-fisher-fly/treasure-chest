@@ -1,0 +1,255 @@
+syntax = "proto3";
+package sensetime.beacon.app.simcase.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/simcase-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/api/simcase-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service CaseGroupService {
+  // 获取单个场景集
+  rpc GetCaseGroup(GetCaseGroupRequest) returns (GetCaseGroupReply) {
+    option (google.api.http) = {
+      get: "/v1/case-groups/{id}"
+    };
+  }
+
+  // 获取场景集列表
+  rpc ListCaseGroups(ListCaseGroupsRequest) returns (ListCaseGroupsReply) {
+    option (google.api.http) = {
+      get: "/v1/case-groups"
+    };
+  }
+
+  // 新增场景集
+  rpc NewCaseGroup(NewCaseGroupRequest) returns (NewCaseGroupReply) {
+    option (google.api.http) = {
+      post: "/v1/case-groups"
+      body: "info"
+    };
+  }
+
+  // 修改场景集
+  rpc UpdateCaseGroup(UpdateCaseGroupRequest) returns (UpdateCaseGroupReply) {
+    option (google.api.http) = {
+      put: "/v1/case-groups/{id}"
+      body: "info"
+    };
+  }
+
+  // 添加场景集中场景实例
+  rpc AddCaseGroupCases(AddCaseGroupCasesRequest) returns (AddCaseGroupCasesReply) {
+    option (google.api.http) = {
+      put: "/v1/case-groups/{id}/add-cases"
+      body: "info"
+    };
+  }
+
+  // 删除场景集中场景实例
+  rpc DeleteCaseGroupCases(DeleteCaseGroupCasesRequest) returns (DeleteCaseGroupCasesReply) {
+    option (google.api.http) = {
+      put: "/v1/case-groups/{id}/delete-cases"
+      body: "info"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 请求和响应结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 获取单个场景集请求结构
+message GetCaseGroupRequest {
+  // 场景集编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 获取单个场景集返回结构
+message GetCaseGroupReply {
+  // 场景集信息
+  CaseGroup item = 1;
+}
+
+
+// 获取场景集列表请求结构
+message ListCaseGroupsRequest {
+  message QueryOptions{
+    // 是否只查询id/name/case_count信息，默认给出全量结构信息
+    bool enable_simple = 1;
+    // 是否全量查询，默认执行分页查询
+    bool enable_all = 2;
+  }
+
+  // 场景集名称，模糊检索
+  string name = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 修改起始时间
+  google.protobuf.Timestamp updated_at_start = 2 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  // 修改终止时间
+  google.protobuf.Timestamp updated_at_end = 3 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  // 可选，查询选项
+  QueryOptions opts = 4;
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取场景集列表返回结构
+message ListCaseGroupsReply {
+  // 场景集信息列表
+  repeated CaseGroup items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 新增场景集请求结构
+message NewCaseGroupRequest {
+  CaseGroupInsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 新增场景集返回结构
+message NewCaseGroupReply {
+  // 任务编号
+  uint64 id = 1;
+}
+
+// 修改场景集请求结构
+message UpdateCaseGroupRequest {
+  // id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 修改内容
+  CaseGroupUpdate info = 2 [(validate.rules).message.required = true];
+}
+
+// 修改场景集返回结构
+message UpdateCaseGroupReply {}
+
+// 添加场景集中场景实例请求结构
+message AddCaseGroupCasesRequest {
+  // 场景集编号，等于0表示新增
+  uint64 id = 1 [(validate.rules).uint64.gte = 0];
+  // 场景集-场景实例关联关系修改结构
+  CaseGroupCasesUpdate info = 2 [(validate.rules).message.required = true];
+}
+
+// 添加场景集中场景实例响应结构
+message AddCaseGroupCasesReply {
+  // 场景实例选择页ID
+  uint64 select_page_id = 1;
+  // 场景集中场景实例数量
+  uint32 case_count = 2;
+}
+
+// 删除场景集中场景实例请求结构
+message DeleteCaseGroupCasesRequest {
+  // 场景集编号
+  uint64 id = 1 [(validate.rules).uint64.gte = 0];
+  // 场景集-场景实例关联关系修改结构
+  CaseGroupCasesUpdate info = 2 [(validate.rules).message.required = true];
+}
+
+// 删除场景集中场景实例响应结构
+message DeleteCaseGroupCasesReply {
+  // 场景实例选择页ID
+  uint64 select_page_id = 1;
+  // 场景集中场景实例数量
+  uint32 case_count = 2;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 场景集新增结构
+message CaseGroupInsert {
+  // 场景集名称
+  string name = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+  // 场景集描述
+  string description = 2 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  // 场景实例选择页ID
+  uint64 select_page_id = 3;
+}
+
+// 场景集修改结构
+message CaseGroupUpdate {
+  // 场景集描述
+  string description = 1 [(validate.rules).string = {min_len: 1, max_len: 200}];
+}
+
+// 场景集-场景实例关联关系修改结构
+message CaseGroupCasesUpdate {
+  // 场景实例筛选页编号
+  uint64 select_page_id = 1;
+  // 场景实例选择器
+  CaseSelect case_select = 2 [(validate.rules).message.required = true];
+}
+
+// 场景集信息结构
+message CaseGroup {
+  // 场景集ID
+  uint64 id = 1;
+  // 场景集名称
+  string name = 2;
+  // 场景集描述
+  string description = 3;
+  // 场景集中包含场景数量
+  uint32 case_count = 4;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 5;
+  // 创建人员
+  string created_by = 6;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 7;
+  // 修改人员
+  string updated_by = 8;
+}
+
+// 场景集中包含的场景实例选择条件或编号集
+message CaseSelect{
+  // 检索条件
+  message SearchCondition{
+    // 场景标签
+    repeated uint64 tag_ids = 1 [(validate.rules).repeated = {unique: true, ignore_empty: true}];
+    // 场景数据源名称，模糊检索
+    string device_name = 2 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+    // 生成起始时间
+    google.protobuf.Timestamp generate_at_start = 3 [(validate.rules).timestamp.gte.seconds = 1691737898];
+    // 生成终止时间
+    google.protobuf.Timestamp generate_at_end = 4 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  }
+
+  // 是否全选所有页
+  bool selectAll = 1;
+  // 当selectAll=false时，当前值不为空，其中的值为场景id列表
+  repeated uint64 nos = 2;
+  // 当selectAll=true时，当前值可能不为空，其中的值为取消勾选的场景id列表
+  repeated uint64 excludedNos = 3;
+  // 当selectAll=true时，根据此条件到库中查询符合条件的场景实例
+  SearchCondition condition = 4;
+}

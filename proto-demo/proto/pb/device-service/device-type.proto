@@ -1,0 +1,206 @@
+syntax = "proto3";
+package sensetime.beacon.app.device.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/device-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/device-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service DeviceTypeService {
+  // 查询设备类型列表
+  rpc ListDeviceTypes (ListDeviceTypesRequest) returns (ListDeviceTypesReply) {
+    option (google.api.http) = {
+      get: "/v1/device_types"
+    };
+  }
+
+  // 查询指定设备类型信息
+  rpc GetDeviceType (GetDeviceTypeRequest) returns (GetDeviceTypeReply) {
+    option (google.api.http) = {
+      get: "/v1/device_types/{id}"
+    };
+  }
+
+  // 新增设备类型
+  rpc NewDeviceType(NewDeviceTypeRequest) returns (NewDeviceTypeReply) {
+    option (google.api.http) = {
+      post: "/v1/device_types"
+      body: "info"
+    };
+  }
+
+  // 修改设备类型
+  rpc UpdateDeviceType(UpdateDeviceTypeRequest) returns (UpdateDeviceTypeReply) {
+    option (google.api.http) = {
+      put: "/v1/device_types/{id}"
+      body: "info"
+    };
+  }
+
+  // 删除设备类型
+  rpc DeleteDeviceType(DeleteDeviceTypeRequest) returns (DeleteDeviceTypeReply) {
+    option (google.api.http) = {
+      delete: "/v1/device_types/{id}"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 查询设备类型列表请求结构
+message ListDeviceTypesRequest {
+  // 可选，编号
+  repeated uint64 ids = 1 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 可选，父类目编号
+  repeated uint64 parent_ids = 2 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 可选，类目等级
+  google.protobuf.UInt32Value level = 3 [(validate.rules).uint32 = {ignore_empty: true, gt: 0}];
+  // 可选，设备类目名称
+  google.protobuf.StringValue name = 4 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，状态
+  repeated DeviceType.Status status = 5 [(validate.rules).repeated = {ignore_empty: true, items {enum {defined_only: true}}}];
+  // 可选 对应路径下的类型
+  repeated string path_code = 6 [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 3, max_len: 100}}}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询设备类型列表返回结构
+message ListDeviceTypesReply {
+  // 设备类型列表
+  repeated DeviceType items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询指定设备类型请求结构
+message GetDeviceTypeRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 查询指定设备类型返回结构
+message GetDeviceTypeReply {
+  // 设备类型信息
+  DeviceType item = 1;
+}
+
+// 创建设备类型请求结构
+message NewDeviceTypeRequest {
+  // 设备类型创建信息
+  DeviceTypeUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 创建设备类型返回结构
+message NewDeviceTypeReply {
+  // 设备编号
+  uint64 id = 1;
+}
+
+// 更新设备类型请求结构
+message UpdateDeviceTypeRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 设备类型修改信息
+  DeviceTypeUpsert info = 2 [(validate.rules).message.required = true];
+}
+
+// 更新设备类型返回结构
+message UpdateDeviceTypeReply {}
+
+// 删除设备类型请求结构
+message DeleteDeviceTypeRequest {
+  // 设备类型编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除设备类型返回结构
+message DeleteDeviceTypeReply {}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 设备类型新增/修改结构
+message DeviceTypeUpsert {
+  // 可选 设备类型编号，若不指定，则为分布式发号器生成
+  google.protobuf.UInt64Value id =1 [(validate.rules).uint64.gt = 0];
+  // 父类型编号
+  uint64 parent_id = 2 [(validate.rules).uint64.gte = 0];
+  // 设备类目名称
+  string name = 3 [(validate.rules).string = {min_len: 1, max_len: 50}];
+  // 设备类型描述
+  string description = 4 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 设备类型
+message DeviceType {
+  enum Status {
+    // 占位不用
+    STATUS_NONE = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 已启用
+    STATUS_INUSE = 1;
+  }
+
+  // 设备类型编号
+  uint64 id = 1;
+  // 父类型编号，一级类目为 0
+  uint64 parent_id = 2;
+  // 类目路径码
+  string path_code = 3;
+  // 类目等级
+  uint32 level = 4;
+  // 设备类目名称
+  string name = 5;
+  // 设备类型描述
+  string description = 6;
+  // 用户状态
+  Status status = 7;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 创建人员
+  uint64 created_by = 21;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 修改人员
+  uint64 updated_by = 23;
+}

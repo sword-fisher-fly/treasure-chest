@@ -1,0 +1,487 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-device/vehicle_platform.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "VehiclePlatformService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/matrix/v2x-device",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/platform/vehicle": {
+      "delete": {
+        "summary": "删除平台信息",
+        "operationId": "VehiclePlatformService_DeleteVehiclePlatform",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/vehicleDeleteVehiclePlatformReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/vehicleOperationVehiclePlatformRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VehiclePlatformService"
+        ]
+      },
+      "post": {
+        "summary": "新建平台",
+        "operationId": "VehiclePlatformService_NewVehicle",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/vehicleNewVehiclePlatformReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/vehicleNewVehiclePlatformRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VehiclePlatformService"
+        ]
+      }
+    },
+    "/v1/platform/vehicle/{platformNo}": {
+      "get": {
+        "summary": "获取平台信息",
+        "operationId": "VehiclePlatformService_GetVehiclePlatform",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/vehicleGetVehiclePlatformReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "platformNo",
+            "description": "业务层标识id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "VehiclePlatformService"
+        ]
+      },
+      "put": {
+        "summary": "编辑平台信息",
+        "operationId": "VehiclePlatformService_UpdateVehicle",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/vehicleUpdateVehiclePlatformReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "platformNo",
+            "description": "平台编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "title": "平台名称：必填，字母/数字/汉字，不超过50个字符"
+                },
+                "platformId": {
+                  "type": "string",
+                  "title": "平台编号：必填，字母/数字，不超过50个字符"
+                },
+                "supplier": {
+                  "type": "string",
+                  "title": "厂商：必填，格式不限，不超过50个字符"
+                },
+                "protocol": {
+                  "$ref": "#/definitions/vehiclePlatformProtocol",
+                  "title": "传输协议：必填，单选：TCP、UDP"
+                },
+                "platformIp": {
+                  "type": "string",
+                  "title": "平台IP"
+                },
+                "port": {
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "端口：必填"
+                },
+                "username": {
+                  "type": "string",
+                  "title": "用户名"
+                },
+                "password": {
+                  "type": "string",
+                  "title": "密码"
+                },
+                "remark": {
+                  "type": "string",
+                  "title": "备注"
+                }
+              },
+              "title": "编辑平台信息"
+            }
+          }
+        ],
+        "tags": [
+          "VehiclePlatformService"
+        ]
+      }
+    },
+    "/v1/platform/vehicles": {
+      "get": {
+        "summary": "车辆列表检索",
+        "operationId": "VehiclePlatformService_ListVehicle",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/vehicleListVehiclePlatformReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenantIds",
+            "description": "可选，租户id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          }
+        ],
+        "tags": [
+          "VehiclePlatformService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "vehicleDeleteVehiclePlatformReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/vehicleDeleteVehiclePlatformReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "vehicleDeleteVehiclePlatformReplyData": {
+      "type": "object"
+    },
+    "vehicleGetVehiclePlatformReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/vehicleVehiclePlatformDetail",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "vehicleListVehiclePlatformReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/vehicleListVehiclePlatformReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "vehicleListVehiclePlatformReplyData": {
+      "type": "object",
+      "properties": {
+        "vehiclePlatforms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/vehicleVehiclePlatformDetail"
+          }
+        }
+      }
+    },
+    "vehicleNewVehiclePlatformReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/vehicleNewVehiclePlatformReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "vehicleNewVehiclePlatformReplyData": {
+      "type": "object",
+      "properties": {
+        "platformNo": {
+          "type": "string",
+          "title": "业务层标识id"
+        }
+      }
+    },
+    "vehicleNewVehiclePlatformRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "平台名称：必填，字母/数字/汉字，不超过50个字符"
+        },
+        "platformId": {
+          "type": "string",
+          "title": "平台编号：必填，字母/数字，不超过50个字符"
+        },
+        "supplier": {
+          "type": "string",
+          "title": "厂商：必填，格式不限，不超过50个字符"
+        },
+        "protocol": {
+          "$ref": "#/definitions/vehiclePlatformProtocol",
+          "title": "传输协议：必填，单选：TCP、UDP"
+        },
+        "platformIp": {
+          "type": "string",
+          "title": "平台IP"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int32",
+          "title": "端口：必填"
+        },
+        "username": {
+          "type": "string",
+          "title": "用户名"
+        },
+        "password": {
+          "type": "string",
+          "title": "密码"
+        },
+        "remark": {
+          "type": "string",
+          "title": "备注"
+        }
+      },
+      "title": "创建车辆请求参数"
+    },
+    "vehicleOperationVehiclePlatformRequest": {
+      "type": "object",
+      "properties": {
+        "platformNo": {
+          "type": "string",
+          "title": "平台编号"
+        }
+      },
+      "title": "批量操作请求参数"
+    },
+    "vehiclePlatformProtocol": {
+      "type": "string",
+      "enum": [
+        "PLATFORM_PROTOCOL_UNSPECIFIED",
+        "PLATFORM_PROTOCOL_TCP",
+        "PLATFORM_PROTOCOL_UDP"
+      ],
+      "default": "PLATFORM_PROTOCOL_UNSPECIFIED"
+    },
+    "vehicleUpdateVehiclePlatformReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/vehicleUpdateVehiclePlatformReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "vehicleUpdateVehiclePlatformReplyData": {
+      "type": "object"
+    },
+    "vehicleVehiclePlatformDetail": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "平台名称：必填，字母/数字/汉字，不超过50个字符"
+        },
+        "platformId": {
+          "type": "string",
+          "title": "平台编号：必填，字母/数字，不超过50个字符"
+        },
+        "supplier": {
+          "type": "string",
+          "title": "厂商：必填，格式不限，不超过50个字符"
+        },
+        "protocol": {
+          "$ref": "#/definitions/vehiclePlatformProtocol",
+          "title": "传输协议：必填，单选：TCP、UDP"
+        },
+        "platformIp": {
+          "type": "string",
+          "title": "平台IP"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int32",
+          "title": "端口：必填"
+        },
+        "username": {
+          "type": "string",
+          "title": "用户名"
+        },
+        "password": {
+          "type": "string",
+          "title": "密码"
+        },
+        "platformNo": {
+          "type": "string",
+          "title": "平台编号"
+        },
+        "remark": {
+          "type": "string",
+          "title": "备注"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "使用状态：1、启用；2、停用"
+        },
+        "creator": {
+          "type": "string",
+          "title": "创建人"
+        },
+        "updater": {
+          "type": "string",
+          "title": "更新人"
+        },
+        "createTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "updateTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新时间"
+        },
+        "tenantId": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户编号"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

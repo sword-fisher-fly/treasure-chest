@@ -1,0 +1,327 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Bussiness Device Register HTTP Callback",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "DeviceRegisterCallbackService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/cloud-device-manager-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/auth/devices": {
+      "post": {
+        "summary": "设备注册业务回调.",
+        "operationId": "DeviceRegisterCallbackService_DeviceRegisterCallbackService",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/register_callbackDeviceRegisterCallbackResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/register_callbackDeviceRegisterCallbackRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DeviceRegisterCallbackService"
+        ]
+      }
+    },
+    "/v1/status/callback": {
+      "post": {
+        "summary": "设备上下线回调.",
+        "operationId": "DeviceRegisterCallbackService_DeviceStatusChangeCallbackService",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/register_callbackDeviceStatusChangeResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/register_callbackDeviceStatusChangeRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DeviceRegisterCallbackService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "commonDevice": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "description": "设备ID, 由SHA256({COMPANY_NAME}-{PRODUCT_NAME}-{DEVICE_SN})生成;[a-f0-9]{64}."
+        },
+        "device_sn": {
+          "type": "string",
+          "description": "设备序列号，由厂家生成, 没有的设备可不填."
+        },
+        "company_name": {
+          "type": "string",
+          "description": "公司名称."
+        },
+        "product_name": {
+          "type": "string",
+          "description": "产品名称."
+        },
+        "type": {
+          "$ref": "#/definitions/commonDeviceType",
+          "description": "设备类型."
+        },
+        "device_kind": {
+          "type": "string",
+          "description": "产品型号."
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "设备静态属性,最多128个键值对; key:[a-zA-Z][a-zA-Z0-9-_.+~%]+,length \u003c 128bytes; value: size \u003c 32KB."
+        },
+        "description": {
+          "type": "string",
+          "description": "设备描述信息.\n[EN] Device property description information."
+        },
+        "extra_info": {
+          "type": "string",
+          "format": "byte",
+          "description": "拓展附加信息."
+        }
+      }
+    },
+    "commonDeviceStatus": {
+      "type": "string",
+      "enum": [
+        "DS_UNACTIVED",
+        "DS_ACTIVED",
+        "DS_ONLINE",
+        "DS_OFFLINE",
+        "DS_DISABLED"
+      ],
+      "default": "DS_UNACTIVED",
+      "description": "设备的状态.\n[EN] status of device.\n\n - DS_UNACTIVED: 未激活状态.\n - DS_ACTIVED: 已激活状态.\n - DS_ONLINE: 在线状态.\n - DS_OFFLINE: 离线状态.\n - DS_DISABLED: 禁用状态."
+    },
+    "commonDeviceType": {
+      "type": "string",
+      "enum": [
+        "TT_UNKNOWN",
+        "TT_EDGE_GATEWAY",
+        "TT_EDGE_DEVICE",
+        "TT_END_SUBDEVICE"
+      ],
+      "default": "TT_UNKNOWN"
+    },
+    "commonResult": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32",
+          "description": "通用服务、系统错误码, 对应HTTP错误及语义见系统标准错误表.\n若为业务特定错误, code应返回0, 详情见status及对应错误."
+        },
+        "error": {
+          "type": "string",
+          "description": "错误详细描述."
+        },
+        "status": {
+          "$ref": "#/definitions/commonStatusCode",
+          "description": "业务错误码."
+        }
+      },
+      "description": "通用处理结果返回. 通常在Batch类请求中返回每个子请求的错误状态."
+    },
+    "commonStatusCode": {
+      "type": "string",
+      "enum": [
+        "SC_OK",
+        "SC_SC_CANCELLED",
+        "SC_UNKNOWN",
+        "SC_INVALID_ARGUMENT",
+        "SC_DEADLINE_EXCEEDED",
+        "SC_NOT_FOUND",
+        "SC_ALREADY_EXISTS",
+        "SC_PERMISSION_DENIED",
+        "SC_UNAUTHENTICATED",
+        "SC_RESOURCE_EXHAUSTED",
+        "SC_FAILED_PRECONDITION",
+        "SC_ABORTED",
+        "SC_OUT_OF_RANGE",
+        "SC_UNIMPLEMENTED",
+        "SC_INTERNAL",
+        "SC_UNAVAILABLE",
+        "SC_DATA_LOSS",
+        "SC_DEVICE_UNREACHABLE",
+        "SC_DEVICE_TIME_NOT_SYNC"
+      ],
+      "default": "SC_OK"
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "register_callbackDeviceRegisterCallbackRequest": {
+      "type": "object",
+      "properties": {
+        "registry_id": {
+          "type": "string",
+          "description": "可选, 租户Registry编号.\n[EN] Optional, Registry ID."
+        },
+        "username": {
+          "type": "string",
+          "title": "用户名.\n[EN] Username;"
+        },
+        "password": {
+          "type": "string",
+          "title": "用户密码,业务可复用改字段填写token.\n[EN] User password;"
+        },
+        "device_sn": {
+          "type": "string",
+          "description": "设备序列号.\n[EN] Device serial numbers."
+        },
+        "product_name": {
+          "type": "string",
+          "description": "产品名称, 与设备类型名称对应.\n[EN] Product name, match with device kind name."
+        },
+        "company_name": {
+          "type": "string",
+          "description": "公司名称.\n[EN] company name."
+        },
+        "soft_version": {
+          "type": "string",
+          "description": "版本号."
+        },
+        "extra_info": {
+          "type": "string",
+          "description": "可选，设备注册上来的其它信息.\n[EN] Optional, Extra info."
+        }
+      }
+    },
+    "register_callbackDeviceRegisterCallbackResponse": {
+      "type": "object",
+      "properties": {
+        "registry_id": {
+          "type": "string",
+          "description": "租户Registry编号.\n[EN] Registry ID."
+        },
+        "device_name": {
+          "type": "string",
+          "description": "设备名称.\n[EN] Device name."
+        },
+        "metadata": {
+          "$ref": "#/definitions/commonDevice",
+          "description": "设备元信息，其中device_sn(业务可指定ldid)、company_name、product_name为必填项."
+        },
+        "rom_uuid": {
+          "type": "string",
+          "description": "可选, rom 唯一ID，用于android设备.\n[EN] Optional, Rom ID for android device."
+        },
+        "result": {
+          "$ref": "#/definitions/commonResult",
+          "description": "返回码和错误信息,注意: 授权成功时 result.Status需设置为SC_OK(0).\n授权失败需设置为SC_PERMISSION_DENIED(7),symphony会返回403,并透传result返回给设备."
+        },
+        "extra_info": {
+          "type": "string",
+          "description": "可选, 业务回传给设备的其它信息.\n[EN] Optional, Extra info."
+        }
+      }
+    },
+    "register_callbackDeviceStatusChangeRequest": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "description": "设备ID, 范围: UUIDv4格式.\n[EN] Device id. Format: UUID v4."
+        },
+        "device_sn": {
+          "type": "string",
+          "description": "设备序列号，由设备厂商生成.\n[EN] Device serial number, generated by manufacturer."
+        },
+        "device_status": {
+          "$ref": "#/definitions/commonDeviceStatus",
+          "description": "设备的状态(online/offline).\n[EN] Status of device."
+        },
+        "changed_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "设备状态变化时间.\n[EN] Status of device change time."
+        },
+        "disconnect_reason": {
+          "type": "string",
+          "description": "可选, 设备离线原因.\n[EN] Optional, Device disconnect reason."
+        }
+      },
+      "description": "设备状态发生变化消息请求.\n[EN] Device status change of  device."
+    },
+    "register_callbackDeviceStatusChangeResponse": {
+      "type": "object"
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

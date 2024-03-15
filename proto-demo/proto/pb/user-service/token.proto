@@ -1,0 +1,181 @@
+syntax = "proto3";
+package sensetime.beacon.app.user.v1;
+
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "user-service/user.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/user-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/user-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service TokenService {
+    // 用于小程序切换租户， 请求跨云的指定的租户，及对应的cloud_url
+    // 调用GetUserFromRemote接口，获取切换前cloud的用户信息，如果切换后的cloud
+    // 没有注册过此用户信息，那么在切换后的租户上注册并生成token通过heder返回前端
+    rpc SwitchToken(SwitchTokenRequest) returns (SwitchTokenReply) {
+        option (google.api.http) = {
+          post: "/v1/token/switch"
+          body: "info"
+        };
+    }
+
+    // 获取指定cloud的用户信息
+    // 由SwitchToken接口进行调用，部署在对应的cloud上，返回对应的用户信息
+    rpc GetUserFromRemote(GetUserFromRemoteRequest) returns (GetUserFromRemoteReply) {
+        option (google.api.http) = {
+          get: "/v1/remote/authentication"
+        };
+    }
+
+    // 获取（跨云的）指定租户的管理员token
+    // 由前端调用，返回对应请求环境（租户）的token，以请求头Authorization返回
+    rpc GetTenantToken(GetTenantTokenRequest) returns (GetTenantTokenReply) {
+      option (google.api.http) = {
+        get: "/v1/tenants/{tenant_name}/token"
+      };
+    }
+
+    // 获取指定用户的token
+    // 由GetTenantToken接口调用，返回指定username的token
+    rpc GetUserTokenFromRemote(GetUserTokenFromRemoteRequest) returns (GetUserTokenFromRemoteReply) {
+      option (google.api.http) = {
+        get: "/v1/remote/user-token"
+      };
+    }
+
+  // TokenCheck 由 auth-service Auth 接口调用，返回 token 对应的用户信息
+  rpc TokenCheck(TokenCheckRequest) returns (TokenCheckReply) {
+    option (google.api.http) = {
+      get: "/v1/token/check"
+    };
+  }
+}
+
+// Token以X-Sensetime-Switch-Token放在HTTP头部
+message SwitchTokenRequest {
+    message Info {
+      // 切换环境名称
+      string current_cloud = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+      // 主环境的URL
+      string source_url = 2 [(validate.rules).string = {min_len: 1, max_len: 200}];
+      // 切换的项目对应租户ID
+      uint64 current_tenant_id = 3 [(validate.rules).uint64.gt = 0];
+    }
+    Info info = 1;
+  }
+   
+// Header以Authorization头返回JWT令牌
+message SwitchTokenReply {
+    uint64 login_id = 1;
+}
+
+message GetUserFromRemoteRequest {
+  // 该请求签名的时间戳，服务端设置过期时间，如1分钟后该请求请求则判定为过期
+  uint64 timestamp= 1 [(validate.rules).uint64.gt = 1616032546000];
+  // 随机数
+  uint64 nonce = 2 [(validate.rules).uint64.gt = 0];
+  // 请求参数的签名hex格式，具体见后文签名算法，待补充
+  string signature = 3 [(validate.rules).string = {min_len: 1, max_len: 1000}];
+  // 指定RSA签名密钥对应的云环境,前端调用SwitchToken接口传过来cloud值,再在服务间访问传递cloud值
+  string source_cloud = 4 [(validate.rules).string = {min_len: 1, max_len: 50}];
+}
+ 
+message GetUserFromRemoteReply {
+    // 电话号码
+    string phone_number = 1;
+    // 身份证，姓名必填，其他可选补充
+    string real_name = 2;
+    // 证件号码
+    string credential_number = 3;
+    // 证件类型
+    User.CredentialType credential_type = 4;
+    // 可选
+    // 账号名
+    string user_name = 5;
+    // 邮箱
+    string email = 6;
+    // 公司
+    string company = 7;
+    // 职位
+    string position = 8;
+}
+
+// 获取跨云的管理员token请求结构
+message GetTenantTokenRequest {
+  string tenant_name = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+}
+
+// Header以Authorization头返回JWT令牌
+message GetTenantTokenReply {
+  // token对应的登录ID
+  uint64 login_id = 1;
+  // token对应的租户ID
+  uint64 tenant_id = 2;
+}
+
+// 获取用户的token请求结构
+message GetUserTokenFromRemoteRequest {
+  // 该请求签名的时间戳，服务端设置过期时间，如1分钟后该请求请求则判定为过期
+  uint64 timestamp= 1 [(validate.rules).uint64.gt = 1616032546000];
+  // 随机数
+  uint64 nonce = 2 [(validate.rules).uint64.gt = 0];
+  // 请求参数的签名hex格式，具体见后文签名算法，待补充
+  string signature = 3 [(validate.rules).string = {min_len: 1, max_len: 1000}];
+  // 请求登录账号名称
+  string user_name = 4 [(validate.rules).string = {min_len: 1, max_len: 50}];
+  // 指定登录平台
+  common.Platform platform = 5 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+}
+
+// Header以Authorization头返回JWT令牌
+message GetUserTokenFromRemoteReply {
+  // token对应的登录ID
+  uint64 login_id = 1;
+  // token对应的租户ID
+  uint64 tenant_id = 2;
+}
+
+// token验证请求结构
+message TokenCheckRequest {
+  // token（Bearer token字符串）
+  string token = 1 [(validate.rules).string = {min_len: 8}];
+  bool   anonymous = 2;
+}
+
+// token验证返回结构
+message TokenCheckReply {
+  // 登录ID
+  uint64 login_id = 1;
+  // 会话ID
+  uint64 session_id = 2;
+  // 租户id
+  uint64 tenant_id = 3;
+  // 签发token所属租户ID
+  uint64 origin_tenant_id = 4;
+  // 用户id
+  string user_id = 5;
+  // 平台编号
+  common.Platform platform = 6 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+}

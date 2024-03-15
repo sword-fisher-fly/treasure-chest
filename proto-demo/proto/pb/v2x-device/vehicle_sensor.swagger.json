@@ -1,0 +1,594 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-device/vehicle_sensor.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "SensorService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/matrix/v2x-device",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/vehicle/sensor": {
+      "post": {
+        "summary": "传感器新增",
+        "operationId": "SensorService_NewSensor",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/sensorNewSensorReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/sensorNewSensorRequest"
+            }
+          }
+        ],
+        "tags": [
+          "SensorService"
+        ]
+      }
+    },
+    "/v1/vehicle/sensor/{vehicleSensorNo}": {
+      "get": {
+        "summary": "获取传感器信息",
+        "operationId": "SensorService_GetSensor",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/sensorGetSensorReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "vehicleSensorNo",
+            "description": "传感器业务编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "SensorService"
+        ]
+      },
+      "delete": {
+        "summary": "删除传感器",
+        "operationId": "SensorService_DeleteSensor",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/sensorDeleteSensorReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "vehicleSensorNo",
+            "description": "传感器业务编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "SensorService"
+        ]
+      },
+      "put": {
+        "summary": "更新传感器信息",
+        "operationId": "SensorService_UpdateSensor",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/sensorUpdateSensorReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "vehicleSensorNo",
+            "description": "传感器业务编号 路径参数",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "vehicleSensorId": {
+                  "type": "string",
+                  "title": "传感器编号：必填，不超过50个字符"
+                },
+                "vehicleSensorName": {
+                  "type": "string",
+                  "title": "传感器编名称,不超过50个字符"
+                },
+                "vehicleSensorType": {
+                  "$ref": "#/definitions/sensorSensorType",
+                  "title": "传感器类型:摄像头、车载导航、激光雷达、超声波雷达、惯性测量单元,必填"
+                },
+                "position": {
+                  "$ref": "#/definitions/sensorSensorPosition",
+                  "title": "安装位置:前、后、左、右;必填"
+                },
+                "supplier": {
+                  "type": "string",
+                  "title": "厂商,不超过50个字符"
+                },
+                "remark": {
+                  "type": "string",
+                  "title": "备注,不超过200个字符"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "SensorService"
+        ]
+      }
+    },
+    "/v1/vehicle/sensors": {
+      "get": {
+        "summary": "传感器列表检索",
+        "operationId": "SensorService_ListSensors",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/sensorListSensorReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "vehicleSensorId",
+            "description": "传感器编号：不超过50个字符.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "vehicleSensorName",
+            "description": "传感器编名称,不超过50个字符.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "vehicleSensorType",
+            "description": "传感器类型:摄像头、车载导航、激光雷达、超声波雷达、惯性测量单元.\n\n - SENSOR_TYPE_UNSPECIFIED: The zero value enum should have the suffix UNSPECIFIED",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SENSOR_TYPE_UNSPECIFIED",
+                "SENSOR_TYPE_CAMERA",
+                "SENSOR_TYPE_VEHICLE_NAVIGATION",
+                "SENSOR_TYPE_LIDAR",
+                "SENSOR_TYPE_ULTRASONIC_RADAR",
+                "SENSOR_TYPE_INERTIAL_MEASUREMENT_UNIT"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "vehicleNo",
+            "description": "车辆唯一编号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "pageNum",
+            "description": "第几页.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pageSize",
+            "description": "每页记录数.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "tenantIds",
+            "description": "可选，租户id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          }
+        ],
+        "tags": [
+          "SensorService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "baseStatistics": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "format": "uint64",
+          "title": "按租户来分组"
+        },
+        "enabledTotal": {
+          "type": "string",
+          "format": "uint64",
+          "title": "所有状态为enable的设备数"
+        },
+        "onlineTotal": {
+          "type": "string",
+          "format": "uint64",
+          "title": "所有在线状态设备数量"
+        },
+        "offlineTotal": {
+          "type": "string",
+          "format": "uint64",
+          "title": "所有离线状态设备数量"
+        },
+        "total": {
+          "type": "string",
+          "format": "uint64",
+          "title": "此类型设备数"
+        }
+      }
+    },
+    "sensorDeleteSensorReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/sensorDeleteSensorReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "sensorDeleteSensorReplyData": {
+      "type": "object"
+    },
+    "sensorGetSensorReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/sensorSensorDetail",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "sensorListSensorReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/sensorListSensorReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        },
+        "statistics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/baseStatistics"
+          },
+          "title": "统计信息"
+        }
+      }
+    },
+    "sensorListSensorReplyData": {
+      "type": "object",
+      "properties": {
+        "sensorList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/sensorSensorDetail"
+          },
+          "title": "车辆信息列表"
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "第几页"
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "title": "每页记录数"
+        },
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页记录数"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "记录总数"
+        },
+        "pages": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总页数"
+        }
+      }
+    },
+    "sensorNewSensorReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/sensorNewSensorReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "sensorNewSensorReplyData": {
+      "type": "object",
+      "properties": {
+        "vehicleSensorNo": {
+          "type": "string",
+          "title": "传感器业务编号"
+        }
+      }
+    },
+    "sensorNewSensorRequest": {
+      "type": "object",
+      "properties": {
+        "vehicleNo": {
+          "type": "string",
+          "title": "车辆编号：必填，大小写字母+数字+符号，不超过50个字符"
+        },
+        "vehicleSensorId": {
+          "type": "string",
+          "title": "传感器编号：必填，不超过50个字符"
+        },
+        "vehicleSensorName": {
+          "type": "string",
+          "title": "传感器编名称,不超过50个字符"
+        },
+        "vehicleSensorSn": {
+          "type": "string",
+          "title": "序列号：必填，不超过50个字符"
+        },
+        "vehicleSensorType": {
+          "$ref": "#/definitions/sensorSensorType",
+          "title": "传感器类型:摄像头、车载导航、激光雷达、超声波雷达、惯性测量单元,必填"
+        },
+        "position": {
+          "$ref": "#/definitions/sensorSensorPosition",
+          "title": "安装位置:前、后、左、右;必填"
+        },
+        "supplier": {
+          "type": "string",
+          "title": "厂商,不超过50个字符"
+        },
+        "remark": {
+          "type": "string",
+          "title": "备注,不超过200个字符"
+        }
+      }
+    },
+    "sensorSensorDetail": {
+      "type": "object",
+      "properties": {
+        "vehicleNo": {
+          "type": "string",
+          "title": "车辆业务编号"
+        },
+        "vehicleId": {
+          "type": "string",
+          "title": "车辆编号"
+        },
+        "vehicleSensorId": {
+          "type": "string",
+          "title": "传感器编号"
+        },
+        "vehicleSensorNo": {
+          "type": "string",
+          "title": "业务id"
+        },
+        "vehicleSensorName": {
+          "type": "string",
+          "title": "传感器编名称"
+        },
+        "vehicleSensorSn": {
+          "type": "string",
+          "title": "序列号"
+        },
+        "vehicleSensorType": {
+          "$ref": "#/definitions/sensorSensorType",
+          "title": "传感器类型:摄像头、车载导航、激光雷达、超声波雷达、惯性测量单元,必填"
+        },
+        "position": {
+          "$ref": "#/definitions/sensorSensorPosition",
+          "title": "安装位置:前、后、左、右,必填"
+        },
+        "supplier": {
+          "type": "string",
+          "title": "厂商"
+        },
+        "remark": {
+          "type": "string",
+          "title": "备注"
+        },
+        "creator": {
+          "type": "string",
+          "title": "创建人"
+        },
+        "createTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间(毫秒时间戳)"
+        },
+        "updater": {
+          "type": "string",
+          "title": "更新人"
+        },
+        "updateTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新时间(毫秒时间戳)"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "使用状态： 1: 启用 0: 停用"
+        },
+        "tenantId": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户编号"
+        }
+      }
+    },
+    "sensorSensorPosition": {
+      "type": "string",
+      "enum": [
+        "SENSOR_POSITION_UNSPECIFIED",
+        "SENSOR_POSITION_FRONT",
+        "SENSOR_POSITION_BACKEND",
+        "SENSOR_POSITION_LEFT",
+        "SENSOR_POSITION_RIGHT"
+      ],
+      "default": "SENSOR_POSITION_UNSPECIFIED",
+      "title": "- SENSOR_POSITION_UNSPECIFIED: The zero value enum should have the suffix UNSPECIFIED"
+    },
+    "sensorSensorType": {
+      "type": "string",
+      "enum": [
+        "SENSOR_TYPE_UNSPECIFIED",
+        "SENSOR_TYPE_CAMERA",
+        "SENSOR_TYPE_VEHICLE_NAVIGATION",
+        "SENSOR_TYPE_LIDAR",
+        "SENSOR_TYPE_ULTRASONIC_RADAR",
+        "SENSOR_TYPE_INERTIAL_MEASUREMENT_UNIT"
+      ],
+      "default": "SENSOR_TYPE_UNSPECIFIED",
+      "title": "- SENSOR_TYPE_UNSPECIFIED: The zero value enum should have the suffix UNSPECIFIED"
+    },
+    "sensorUpdateSensorReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/sensorUpdateSensorReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "sensorUpdateSensorReplyData": {
+      "type": "object"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

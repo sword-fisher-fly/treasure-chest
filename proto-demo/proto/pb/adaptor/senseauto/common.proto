@@ -1,0 +1,704 @@
+syntax = "proto3";
+package sensetime.beacon.adaptor.senseauto.v1;
+
+import "google/protobuf/timestamp.proto";
+import "video-service/video-service.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/adaptor/senseauto/v1";
+option java_package = "com.sensetime.iag.v2x.senseauto.adaptor";
+option java_outer_classname = "SenseAutoAdaptorProtos";
+option java_generate_equals_and_hash = true;
+
+// 静态数据
+message Metadata {
+  // 传感器配置
+  message SensorConfig {
+    // 相机配置
+    message CameraConfig {
+      // 编号
+      uint32 id = 1;
+      // 名称
+      string name = 2;
+      // topic
+      string topic = 3;
+      // 视频帧率
+      uint32 freq_hz = 4;
+      // 图像高度
+      uint32 image_height = 5;
+      // 图像宽度
+      uint32 image_width = 6;
+      // 相机型号
+      string camera_type = 7;
+    }
+
+    // 相机图像配置
+    repeated CameraConfig camera_config = 1;
+  }
+
+  // 传感器配置
+  SensorConfig sensor_config = 1;
+  // 数据更新时间
+  google.protobuf.Timestamp updated_at = 50;
+}
+
+// 整车数据
+message VehicleData {
+  // 车辆启动状态
+  enum StartupState {
+    // unknown
+    STATE_UNKNOWN = 0;
+    // 上电
+    STATE_POWER_ON = 1;
+    // 启动
+    STATE_RUNNING = 2;
+    // 熄火
+    STATE_POWER_OFF = 3;
+  }
+
+  // 驾驶模式类型
+  enum DrivingMode {
+    // unknown
+    MODE_UNKNOWN = 0;
+    // 人工驾驶
+    MODE_MANUAL = 1;
+    // 单车自动驾驶
+    MODE_AUTONOMOUS = 2;
+    // 云端支持下的人工驾驶
+    MODE_MANUAL_WITH_CLOUD = 3;
+    // 云端支持下的自动驾驶
+    MODE_AUTONOMOUS_WITH_CLOUD = 4;
+    // 脱离(非 AD 行程自动结束下的接管)
+    MODE_TAKE_OVER = 6;
+    // 远程驾驶(非现场人工驾驶)
+    MODE_REMOTE = 7;
+    // 未处于任何驾驶模式
+    MODE_NONE = 8;
+    // 其他未定义状态
+    MODE_OTHER = 9;
+  }
+
+  // 速度
+  message Speed {
+    // 纵向速度（前进速度）
+    double speed_x = 1;
+    // 横向速度
+    double speed_y = 2;
+    // 垂直速度
+    double speed_z = 3;
+  }
+
+  // 加速度/惯性测量信息
+  message Acceleration {
+    // 车体方向加速度（前进加速度）
+    double accel_x = 1;
+    // 车体横向加速度
+    double accel_y = 2;
+    // 纵向加速度
+    double accel_z = 3;
+  }
+
+  // 角速度
+  message AngularVelocity {
+    // 横向角速度
+    double angular_velocity_x = 1;
+    // 纵向角速度
+    double angular_velocity_y = 2;
+    // 垂直角速度
+    double angular_velocity_z = 3;
+  }
+
+  // 档位类别
+  enum GearType {
+    // UNKNOWN
+    GEAR_UNKNOWN = 0;
+    // P档
+    GEAR_PARK = 1;
+    // R档
+    GEAR_REVERSE = 2;
+    // N档
+    GEAR_NEUTRAL = 3;
+    // D档
+    GEAR_DRIVE = 4;
+    // L档
+    GEAR_LOW = 5;
+    // S档
+    GEAR_SPORT = 6;
+    // 1档
+    GEAR_1 = 7;
+    // 2档
+    GEAR_2 = 8;
+    // 3档
+    GEAR_3 = 9;
+    // 4档
+    GEAR_4 = 10;
+    // 5档
+    GEAR_5 = 11;
+  }
+
+  // 车门状态信息
+  message Door {
+    // 左前门
+    bool front_left = 1;
+    // 右前门
+    bool front_right = 2;
+    // 左后门
+    bool rear_left = 3;
+    // 右后门
+    bool rear_right = 4;
+    // 后备箱
+    bool trunk = 5;
+    // 引擎盖
+    bool hood = 6;
+  }
+
+  // 车灯状态信息
+  message Light {
+    // 刹车灯
+    bool brake_light = 1;
+    // 左转向灯
+    bool turn_left_signal_light = 2;
+    // 右转向灯
+    bool turn_right_signal_light = 3;
+    // 近光灯
+    bool low_beam = 4;
+    // 远光灯
+    bool high_beam = 5;
+    // 前雾灯
+    bool front_fog_light = 7;
+    // 后雾灯
+    bool rear_fog_light = 8;
+    // 示廓灯
+    bool clearance_light = 9;
+    // 危险信号灯
+    bool danger_signal_light = 10;
+  }
+
+  // 踏板状态
+  message Pedal {
+    // 踏板行程值
+    double percentage = 1;
+  }
+
+  // 车身姿态 (倾斜)
+  message Posture {
+    // 车身前后倾斜角
+    double posture_x = 1;
+    // 车身左右倾斜角
+    double posture_y = 2;
+    // 车头方向
+    double posture_z = 3;
+  }
+
+  // 方向盘信息
+  message Steering {
+    // 方向盘转角
+    double steering_wheel_angle = 1;
+  }
+
+  // 车轮状态
+  message Wheel {
+    // 底盘速度
+    double chassis_speed = 1;
+    // 左前轮轮速
+    double fl_wheel_speed = 2;
+    // 右前轮轮速
+    double fr_wheel_speed = 3;
+    // 左后轮轮速
+    double rl_wheel_speed = 4;
+    // 右后轮轮速
+    double rr_wheel_speed = 5;
+  }
+
+  // 工作时长统计
+  message WorkTimeStatistic {
+    // 当日工作时长
+    int64 today_work_time = 1;
+    // 累计工作时长
+    int64 total_work_time = 2;
+  }
+
+  // 里程统计
+  message MileageStatistic {
+    // 当日行驶里程
+    double today_mileage = 1;
+    // 当日自动驾驶里程
+    double today_auto_mileage = 2;
+    // 累计自动驾驶里程
+    double total_auto_mileage = 3;
+    // 累计行驶里程
+    double total_mileage = 4;
+    // 剩余可行驶里程（续航里程）
+    double remaining_mileage = 5;
+  }
+
+  // 行程信息
+  message Trip {
+    // 行程编号
+    string trip_id = 1;
+    // 行程开始时间
+    int64 start_time = 2;
+    // 行程结束时间
+    int64 end_time = 3;
+    // 行驶距离 精确到小数点后三位，单位：km
+    double distance = 4;
+    // 行驶时间 精确到秒，格式：hh:mm:ss
+    string duration = 5;
+    // 平均速度 精确到小数点后两位，单位：km/h
+    double average_speed = 6;
+    // 累计里程 精确到小数点后三位，单位：km
+    double total_mileage = 7;
+  }
+
+  // 能源信息
+  message Energy {
+    // 剩余油量
+    double remaining_gasoline = 1;
+    // 剩余油量百分比
+    double remaining_gasoline_percent = 2;
+    // 剩余电量
+    double remaining_power = 3;
+    // 剩余电量百分比
+    double remaining_power_percent = 4;
+    // 电压
+    double voltage = 5;
+  }
+
+  // 任务信息
+  message Mission {
+    // 任务编号
+    uint64 mission_id = 11;
+  }
+
+  // 视频流信息
+  message Video {
+    // 单视频流信息
+    message StreamInfo {
+      // 推流状态
+      enum Status {
+        // 未知状态
+        STATUS_UNKNOWN = 0;
+        // 推流中
+        STATUS_PUSHING = 1;
+        // 已关闭
+        STATUS_CLOSED = 2;
+      }
+
+      // 流名称
+      string name = 1;
+      // topic
+      string topic = 2;
+      // 推流状态
+      Status status = 3;
+      // 推流开关配置
+      app.video.v1.TopicInfo.Status topic_status = 4;
+    }
+
+    repeated StreamInfo streams = 1;
+  }
+
+  // 补充信息
+  message Extra {
+    // 计算属性
+    message Computed {
+      // 定位移动速度
+      double speed_by_frame = 1;
+      // 会话ID
+      uint64 session_id = 2;
+    }
+
+    Computed computed = 1;
+  }
+
+  // 故障状态定义
+  enum FaultStatus {
+    // 未知状态
+    STATUS_UNKNOWN = 0;
+    // 正常
+    STATUS_NORMAL = 1;
+    // 事故
+    STATUS_ACCIDENT = 2;
+    // 故障
+    STATUS_FAULT = 3;
+  }
+
+  // 定位信号强度
+  enum NavStatus {
+    // invalid
+    INVALID = 0;
+    // initializing, only as system is starting
+    INITIALIZING = 1;
+    // fatal accuracy, location is divergent
+    FATAL_ACCURACY = 2;
+    // low accuracy, road level localization accuracy
+    LOW_ACCURACY = 3;
+    // middle accuracy, lane level localization accuracy
+    MID_ACCURACY = 4;
+    // high accuracy, 10cm level localization accuracy
+    HIGH_ACCURACY = 5;
+  }
+
+  // 启动状态
+  StartupState startup_state = 1;
+  // 驾驶模式
+  DrivingMode driving_mode = 2;
+  // 速度
+  Speed speed = 3;
+  // 加速度
+  Acceleration acceleration = 4;
+  // 角速度
+  AngularVelocity angular_velocity = 5;
+  // 档位
+  GearType gear_type = 6;
+  // 车灯状态
+  Light light = 7;
+  // 车门状态
+  Door door = 8;
+  // 刹车踏板
+  Pedal brake_pedal = 9;
+  // 加速踏板
+  Pedal accelerator_pedal = 10;
+  // 方向盘数据
+  Steering steering = 11;
+  // 车身倾斜姿态
+  Posture posture = 12;
+  // 车轮状态
+  Wheel wheel = 13;
+  // 定位信息（经纬度）
+  Location location = 14;
+  // 行程信息
+  Trip trip = 15;
+  // 工作时长统计
+  WorkTimeStatistic work_time_statistic = 16;
+  // 里程统计
+  MileageStatistic mileage_statistic = 17;
+  // 能源信息
+  Energy energy = 18;
+  // 定位信号强度
+  NavStatus nav_status = 19;
+  // 故障状态
+  FaultStatus fault_status = 46;
+  // 任务信息
+  Mission mission = 47;
+  // 视频流信息
+  Video video = 48;
+  // 补充信息
+  Extra extra = 49;
+  // 数据更新时间
+  google.protobuf.Timestamp updated_at = 50;
+
+  // ////////////////////////////////////////////////////////////
+  //
+  // 以下可增加特种车辆的整车数据项，序号以 51 开头
+  //
+  // ////////////////////////////////////////////////////////////
+
+}
+
+// 硬件数据
+message VehicleHardwareData {
+  // 工控机或车载主机状态
+  message Computer {
+    // CPU
+    message CPU {
+      // CPU ID
+      string cpu_id = 1;
+      // CPU 温度
+      double temperature = 2;
+      // CPU 使用率
+      double cpu_usage_percent = 3;
+    }
+
+    // Memory
+    message Memory {
+      // 使用率
+      double usage = 1;
+    }
+
+    // Network
+    message Network {
+      // 上行通信速率
+      double upstream_rate = 1;
+      // 下行通信速率
+      double downstream_rate = 2;
+    }
+
+    // GPU
+    message GPU {
+      // GPU ID
+      string gpu_id = 1;
+      // GPU 总显存(MB)
+      int32 gpu_total_mb = 2;
+      // GPU 已使用显存(MB)
+      int32 gpu_used_mb = 3;
+      // GPU 使用率(%)
+      double gpu_usage_percent = 4;
+    }
+
+    // 主机名称
+    string name = 1;
+    // CPU
+    repeated CPU cpu = 2;
+    // GPU
+    repeated GPU gpu = 3;
+    // Memory
+    Memory memory = 4;
+    // Network
+    Network network = 5;
+  }
+
+  // 传感器
+  message Sensor {
+    // 传感器状态
+    enum State {
+      // unknown
+      SENSOR_UNKNOWN = 0;
+      // 未使用
+      SENSOR_UNUSED = 1;
+      // 正常运行中
+      SENSOR_RUNNING = 2;
+      // 异常
+      SENSOR_ERROR = 3;
+    }
+    // GPS状态
+    enum GPSStatus {
+      // unknown
+      UNKNOWN = 0;
+      // 没有信号
+      NO_SIGNAL = 1;
+      // 信号差
+      BAD_SIGNAL = 2;
+      // 信号好
+      GOOD_SIGNAL = 3;
+    }
+
+    // 相机状态
+    message Camera {
+      // 编号
+      uint64 id = 1;
+      // 名称
+      string name = 2;
+      // 状态
+      State state = 3;
+    }
+
+    // 激光雷达状态
+    message Lidar {
+      // 编号
+      uint64 id = 1;
+      // 名称
+      string name = 2;
+      // 状态
+      State state = 3;
+    }
+
+    // 毫米波雷达状态
+    message Radar {
+      // 编号
+      uint64 id = 1;
+      // 名称
+      string name = 2;
+      // 状态
+      State state = 3;
+    }
+
+    // GPS 状态
+    message GPS {
+      // 编号
+      uint64 id = 1;
+      // 名称
+      string name = 2;
+      // 状态
+      State state = 3;
+      // 方位角
+      double azimuth = 4;
+      // 速度
+      double speed = 5;
+      // GNSS状态
+      GPSStatus gps_status = 6;
+    }
+
+    // 超声波雷达 Ultrasonic Sensor
+    message USS {
+      // 类型
+      enum Type {
+        // 长距
+        TYPE_LONG = 0;
+        // 短距
+        TYPE_SHORT = 1;
+      }
+
+      // 编号
+      uint64 id = 1;
+      // 名称
+      string name = 2;
+      // 状态
+      State state = 3;
+      // 类型
+      Type type = 4;
+      // 接收时间
+      uint64 recv_time = 5;
+      // 回波距离, 单位厘米, 按顺序分别对应一次回波距离、二次回波距离
+      repeated double distance = 6;
+    }
+
+    // 相机
+    repeated Camera camera = 1;
+    // 激光雷达
+    repeated Lidar lidar = 2;
+    // 毫米波雷达
+    repeated Radar radar = 3;
+    // GPS
+    repeated GPS gps = 4;
+    // 超声波雷达
+    repeated USS uss = 5;
+  }
+
+  // 工控机或车载主机状态
+  repeated Computer computer = 1;
+  // 传感器数据
+  Sensor sensor = 2;
+  // 数据更新时间
+  google.protobuf.Timestamp updated_at = 50;
+
+  // ////////////////////////////////////////////////////////////
+  //
+  // 以下可增加特种车辆的硬件数据项，序号以 51 开头
+  //
+  // ////////////////////////////////////////////////////////////
+}
+
+// 软件数据
+message VehicleSoftwareData {
+  // 系统节点数据
+  message NodeStatus {
+    // 节点状态
+    enum Status {
+      // 等待中
+      STATUS_WAITING = 0;
+      // 启动中
+      STATUS_STARTING = 1;
+      // 运行中
+      STATUS_RUNNING = 2;
+      // 关闭中
+      STATUS_STOPPING = 3;
+      // 已关闭
+      STATUS_STOPPED = 4;
+      // 异常
+      STATUS_FAILED = 5;
+      // 就绪
+      STATUS_READY = 6;
+      // 重置中
+      STATUS_RESET = 7;
+      // 未知状态
+      STATUS_UNKNOWN = 8;
+    }
+    // 节点名称
+    string name = 1;
+    // 节点状态
+    Status status = 2;
+  }
+
+  // 软件版本信息
+  message SoftwareVersion {
+    // 版本信息
+    message VersionInfo {
+      // 模块名称
+      string name = 1;
+      // 模块版本
+      string version = 2;
+    }
+
+    // 系统版本
+    string system_version = 1;
+    // 模块版本列表（多版本）
+    repeated VersionInfo module_versions = 2;
+    // 地图版本列表（多版本）
+    repeated VersionInfo map_versions = 3;
+    // 激活的模块版本列表
+    repeated VersionInfo active_module_versions = 4;
+    // 激活的地图版本列表
+    repeated VersionInfo active_map_versions = 5;
+    // 固件版本
+    string firmware_version = 6;
+  }
+
+  // 车辆模块信息
+  message VehicleModuleInfo {
+    // 状态
+    enum Status {
+      // unknown
+      STATUS_UNKNOWN = 0;
+      // 正常
+      STATUS_NORMAL = 1;
+      // 异常
+      STATUS_ABNORMAL = 2;
+      // 自检中
+      STATUS_CHECKING = 3;
+      // 初始化中
+      STATUS_INITIALIZING = 4;
+    }
+
+    // 数据采集单元
+    Status data_collection_unit = 1;
+    // 检测响应单元
+    Status detection_response_unit = 2;
+    // 数据存储单元
+    Status data_storage_unit = 3;
+    // 状态分析单元
+    Status status_analysis_unit = 4;
+    // 无线通信单元
+    Status wireless_communication_unit = 5;
+    // 车辆自检状态
+    Status self_check_unit = 6;
+    // 车辆融合状态
+    Status vehicle_fusion_unit = 7;
+  }
+
+  // 系统节点状态
+  repeated NodeStatus node_status = 1;
+  // 软件版本信息
+  SoftwareVersion software_version = 2;
+  // 车辆模块信息
+  VehicleModuleInfo vehicle_module_info = 3;
+  // 数据更新时间
+  google.protobuf.Timestamp updated_at = 50;
+
+  // ////////////////////////////////////////////////////////////
+  //
+  // 以下可增加特种车辆的软件数据项，序号以 51 开头
+  //
+  // ////////////////////////////////////////////////////////////
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 公用基础数据结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 位置数据定义
+message Location {
+  // 坐标系类型
+  enum CoordinateSystemType {
+    COORDINATE_SYSTEM_UNKNOWN = 0;
+    // 经纬高
+    COORDINATE_SYSTEM_LLA = 1;
+    // 东北天
+    COORDINATE_SYSTEM_ENU = 2;
+    // Local
+    COORDINATE_SYSTEM_LOCAL = 3;
+    // OTHER
+    COORDINATE_SYSTEM_OTHER = 4;
+  }
+
+  // 坐标系类型
+  CoordinateSystemType type = 1;
+  // 其他坐标系或地图名称
+  string coordinate_system = 2;
+  // 坐标系x值（LLA-经度）
+  double x = 3;
+  // 坐标系y值 (LLA-维度)
+  double y = 4;
+  // 坐标系z值 (LLA-高度)
+  double z = 5;
+}

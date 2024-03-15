@@ -1,0 +1,65 @@
+syntax = "proto3";
+package sensetime.beacon.app.accessory.v1;
+
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/accessory-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/accessory-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service DeviceAccessoryService {
+  // 禁用设备
+  rpc DisableDevice(DisableDeviceRequest) returns (DisableDeviceReply) {
+    option (google.api.http) = {
+      put: "/v1/devices/{id}/disable"
+    };
+  }
+
+  // 删除设备
+  rpc DeleteDevice(DeleteDeviceRequest) returns (DeleteDeviceReply) {
+    option (google.api.http) = {
+      delete: "/v1/devices/{id}"
+    };
+  }
+}
+
+// 禁用设备请求结构
+message DisableDeviceRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 禁用设备返回结构
+message DisableDeviceReply {}
+
+
+// 删除设备信息请求结构
+message DeleteDeviceRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除设备信息返回结构
+message DeleteDeviceReply {}
+

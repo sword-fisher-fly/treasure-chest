@@ -1,0 +1,291 @@
+syntax = "proto3";
+
+package com.senseauto.iag.v2x.auth.role;
+
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "v2x-auth-center/auth_common.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-auth-center/v1";
+option java_package = "com.senseauto.iag.v2x.auth.center.client.grpc";
+option java_outer_classname = "RoleProto";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-auth";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service RoleService {
+    // 角色列表查询
+    rpc ListRoles(ListRolesRequest) returns (ListRolesReply) {
+        option (google.api.http) = {
+            get: "/v1/roles"
+        };
+    }
+
+    // 角色详情查询
+    rpc DetailRole(DetailRoleRequest) returns (DetailRoleReply) {
+        option (google.api.http) = {
+            get: "/v1/roles/{id}"
+        };
+    }
+
+    // 角色新增
+    rpc NewRole(NewRoleRequest) returns (NewRoleReply) {
+        option (google.api.http) = {
+            post: "/v1/roles"
+            body: "*"
+        };
+    }
+
+    // 角色修改
+    rpc UpdateRole(UpdateRoleRequest) returns (UpdateRoleReply) {
+        option (google.api.http) = {
+            put: "/v1/roles/{id}"
+            body: "*"
+        };
+    }
+
+    // 角色删除
+    rpc DeleteRole(DeleteRoleRequest) returns (DeleteRoleReply) {
+        option (google.api.http) = {
+            delete: "/v1/roles/{id}"
+        };
+    }
+
+    // 查看当前角色的功能列表 (从 auth-service role.proto 迁移 )
+    rpc ListRoleMenus(ListRoleMenusRequest) returns (ListRoleMenusReply) {
+        option (google.api.http) = {
+            get: "/v1/roles/{id}/menus"
+        };
+    }
+
+    // 修改当前角色的功能列表
+    rpc UpdateRoleMenus(UpdateRoleMenusRequest) returns (UpdateRoleMenusReply) {
+        option (google.api.http) = {
+            put: "/v1/roles/{id}/menus"
+            body: "*"
+        };
+    }
+}
+
+// 修改角色菜单请求结构
+message UpdateRoleMenusRequest {
+    // 角色编号
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 32}];
+    // 角色菜单修改信息
+    repeated string menus = 2 [(validate.rules).repeated = {ignore_empty: true, items: {string: {min_len: 1, max_len: 32}}}];
+}
+
+// 修改角色菜单返回结构
+message UpdateRoleMenusReply {
+    // 数据
+    auth.common.EmptyData data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 查看功能列表请求结构
+message ListRoleMenusRequest {
+    // 角色编号
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 32}];
+    // 可选，菜单列表id
+    repeated string menu_ids = 2  [(validate.rules).repeated = {ignore_empty: true, items: {string: {min_len: 1, max_len: 32}}}];
+    // 可选，菜单对应key
+    google.protobuf.StringValue key = 3 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+// 查看功能列表返回结构(从 auth-service role.proto 迁移 )
+message ListRoleMenusReply {
+    // 菜单信息列表
+    repeated Menu data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+    // (从 auth-service menu.proto 迁移 )
+    message Menu {
+        // 菜单对应平台
+        sensetime.beacon.app.common.Platform platform = 1;
+        // 菜单ID
+        string id = 2;
+        // 菜单名称
+        string name = 3;
+        // 菜单Key
+        string key = 4;
+        // 菜单关联的系统功能ID
+        repeated string functions = 5;
+        // 此菜单对应的菜单路径
+        string menu_path = 6;
+        // 菜单的父菜单ID
+        string parent_id = 7;
+        // 此菜单对应的菜单级别
+        int32 level = 8;
+    }
+}
+
+// 列表查询请求结构
+message ListRolesRequest {
+    // 每页记录数
+    int32 page_size = 1 [(validate.rules).int32 = {gte: 1}];
+    // 当前页码
+    int32 page_num = 2 [(validate.rules).int32 = {gte: 1}];
+    // 角色名（模糊查询）
+    string role_name = 3 [(validate.rules).string = {ignore_empty: true, max_len: 64}];
+    // 管理系统ID
+    repeated string client_system_ids = 4 [(validate.rules).repeated = { ignore_empty: true, unique: true }];
+    // 更新起始时间
+    uint64 updated_time_start = 5 [(validate.rules).uint64 = {ignore_empty: true, gt: 0}];
+    // 更新终止时间
+    uint64 updated_time_end = 6 [(validate.rules).uint64 = {ignore_empty: true, gt: 0}];
+    // 列表查询可选功能项
+    auth.common.ListOptions opts = 7;
+    // 管理系统
+    string client_id = 8 [(validate.rules).string = {ignore_empty: true, max_len: 64}];
+}
+
+// 列表查询返回结构
+message ListRolesReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 当前页页码
+        int32 page_num = 1;
+        // 每页记录数
+        int32 page_size = 2;
+        // 总页数
+        int32 pages = 3;
+        // 当前页数据量
+        int32 size = 4;
+        // 总记录数
+        int32 total = 5;
+        // 结果数据集合
+        repeated RoleVO result_list = 6;
+    }
+}
+
+// 详情查询请求结构
+message DetailRoleRequest {
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 32}];
+}
+
+// 详情查询返回结构
+message DetailRoleReply {
+    // 数据
+    RoleVO data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 新增请求结构
+message NewRoleRequest {
+    // 角色名
+    string role_name = 1 [(validate.rules).string = {min_len: 1}];
+    // 所属客户系统编号
+    string client_system_id = 2 [(validate.rules).string = {min_len: 1, max_len: 32}];
+    // 角色可以使用的功能列表
+    repeated string menus = 4 [(validate.rules).repeated = {ignore_empty: true, items: {string: {min_len: 1, max_len: 32}}}];
+}
+
+// 新增返回结构
+message NewRoleReply {
+    // 空对象
+    auth.common.EmptyData data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 修改请求结构
+message UpdateRoleRequest {
+    // 主键
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 32}];
+    // 角色名
+    string role_name = 2 [(validate.rules).string = {min_len: 1}];
+    // 所属客户系统编号
+    string client_system_id = 3 [(validate.rules).string = {min_len: 1, max_len: 32}];
+}
+
+// 修改返回结构
+message UpdateRoleReply {
+    // 数据
+    auth.common.EmptyData data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 删除请求结构
+message DeleteRoleRequest {
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 32}];
+}
+
+// 删除返回结构
+message DeleteRoleReply {
+    // 数据
+    auth.common.EmptyData data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 角色展示信息结构体
+message RoleVO {
+    // 角色主键
+    string id = 1;
+    // 角色名
+    string role_name = 2;
+    // 修改时间
+    google.protobuf.Timestamp updated_time = 3;
+    // 所属客户系统名
+    string client_system_name = 4;
+    // 所属客户系统ID
+    string client_system_id = 5;
+}

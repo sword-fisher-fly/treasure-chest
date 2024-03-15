@@ -1,0 +1,75 @@
+syntax = "proto3";
+package sensetime.beacon.app.simcase.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/simcase-business-service/v1";
+
+// 挖掘任务通知消息体
+// 挖掘任务变更时，发送kafka消息通知关联系统
+message DigTaskNotifyMessage{
+  // 数据源/设备信息
+  repeated DeviceInfo items = 1;
+}
+
+// 数据源信息结构体
+message DeviceInfo{
+  // 设备ID，对应接入管理系统mecNo字段
+  uint64 device_id = 1;
+  // 设备所属槽位
+  uint64 device_slot = 2;
+  // 任务id
+  uint64 task_id = 3;
+  // 执行状态
+  Status status = 4;
+  // 消息时间戳
+  google.protobuf.Timestamp created_at = 5;
+
+  // 任务状态
+  enum Status {
+    // 占位，不用
+    STATUS_UNKNOWN = 0;
+    // 运行中
+    STATUS_RUNNING = 1;
+    // 停用
+    STATUS_TERMINATED = 2;
+  }
+}
+
+// 挖掘结果通知消息体
+// 挖掘服务挖掘到的数据，发送kafka消息通知关联系统
+message DigResultNotifyMessage{
+  // 仿真case的信息
+  message CaseDetail {
+    // 挖掘场景码，比如VF,VL
+    string type_code = 1;
+    // 仿真场景包oss存储地址
+    string oss_path = 2;
+    // HMI访问文件地址
+    string hmi_path = 3;
+  }
+  // 挖掘状态
+  Status status = 1;
+  // 状态为异常时，异常原因描述
+  string fault_status = 2;
+  // 场景挖掘结论产出时间
+  google.protobuf.Timestamp generate_at = 3;
+  // 设备ID，对应接入管理系统mecNo字段
+  uint64 device_id = 4;
+  // 任务id
+  uint64 task_id = 5;
+  // 仿真case详情
+  repeated CaseDetail case_details = 6;
+  // 消息时间戳
+  google.protobuf.Timestamp created_at = 7;
+
+  // 任务状态
+  enum Status {
+    // 占位，不用
+    STATUS_UNKNOWN = 0;
+    // 挖掘成功
+    STATUS_SUCCESS = 1;
+    // 挖掘异常
+    STATUS_ABNORMAL = 3;
+  }
+}

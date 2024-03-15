@@ -1,0 +1,111 @@
+syntax = "proto3";
+package sensetime.beacon.app.operation.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "common/common.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/operation-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/operation-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service MecConfigService {
+  // 获取MEC设备配置数据列表
+  rpc ListMecConfigs (ListMecConfigsRequest) returns (ListMecConfigsReply) {
+    option (google.api.http) = {
+      get: "/v1/ops/mecs/configs"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 获取MEC设备配置数据列表请求结构
+message ListMecConfigsRequest {
+  // 设备编号
+  google.protobuf.StringValue device_no = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+  // 设备名称
+  google.protobuf.StringValue device_name = 2 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+  // 状态 0:未上报 -1:已删除 1:已更新
+  google.protobuf.Int32Value status = 3 [(validate.rules).int32 = {ignore_empty: true, gt: 0}];
+  // 更新时间范围查询的开始时间
+  google.protobuf.Timestamp start_time = 4 [(validate.rules).timestamp.gte.seconds = 0];
+  // 更新时间范围查询的结束时间
+  google.protobuf.Timestamp end_time = 5 [(validate.rules).timestamp.gte.seconds = 0];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取MEC设备配置数据列表返回结构
+message ListMecConfigsReply {
+  // MEC 设备配置数据列表
+  repeated DeviceConfig items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+// MEC 设备配置数据
+message DeviceConfig {
+  // 更新状态
+  enum Status {
+    // 未上报
+    STATUS_UNREPORTED = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 已更新
+    STATUS_UPDATED = 1;
+  }
+
+  // 设备序号
+  uint64 device_id = 1;
+  // 设备编号
+  string device_no = 2;
+  // 设备名称
+  string device_name = 3;
+  // 设备序列号
+  string device_sn = 4;
+  // 接入层编号
+  string ingress_id = 5;
+  // 配置数据
+  bytes config = 6;
+  // 配置版本
+  int64 version = 7;
+  // 状态 0:未上报 -1:已删除 1:已更新
+  int32 status = 8;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 9;
+  // 更新时间
+  google.protobuf.Timestamp updated_at = 10;
+}

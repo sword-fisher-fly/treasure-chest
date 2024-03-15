@@ -1,0 +1,465 @@
+syntax = "proto3";
+
+package com.sensetime.iag.v2x.device.rsu;
+
+import "google/protobuf/timestamp.proto";
+import "google/api/httpbody.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "v2x-device/base.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-device/v1";
+option java_package = "com.sensetime.iag.v2x.device.rsu";
+option java_outer_classname = "RsuProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-device";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service RsuService {
+    // 创建RSU信息
+    rpc NewRsu (NewRsuRequest) returns (NewRsuReply) {
+        option (google.api.http) = {
+            post: "/v1/rsu"
+            body: "*"
+        };
+    }
+    // 获取RSU信息
+    rpc GetRsu (GetRsuRequest) returns (GetRsuReply) {
+        option (google.api.http) = {
+            get: "/v1/rsu/{rsu_no}"
+        };
+    }
+
+    // 编辑RSU信息
+    rpc UpdateRsu (UpdateRsuRequest) returns (UpdateRsuReply) {
+        option (google.api.http) = {
+            put: "/v1/rsu/{rsu_no}"
+            body: "*"
+        };
+    }
+
+    // 删除RSU信息
+    rpc DeleteRsu (OperationRsuRequest) returns (OperationRsuReply) {
+        option (google.api.http) = {
+            delete: "/v1/rsu"
+            body: "*"
+        };
+    }
+
+    // 获取RSU设备列表
+    rpc ListRsu (ListRsuRequest) returns (ListRsuReply) {
+        option (google.api.http) = {
+            get: "/v1/rsus"
+        };
+    }
+
+
+    // 启用RSU设备
+    rpc EnableRsu (OperationRsuRequest) returns (OperationRsuReply) {
+        option (google.api.http) = {
+            put: "/v1/rsu/enable"
+            body: "*"
+        };
+    }
+
+    // 停用RSU设备
+    rpc DisableRsu (OperationRsuRequest) returns (OperationRsuReply) {
+        option (google.api.http) = {
+            put: "/v1/rsu/disable"
+            body: "*"
+        };
+    }
+
+    // 导入rsu设备
+    rpc ImportRsus (google.api.HttpBody) returns (base.ImportResultReplyVo) {
+        option (google.api.http) = {
+            post: "/v1/rsu/import"
+            body: "*"
+        };
+    }
+
+    // 导出rsu设备
+    rpc ExportRsus (OperationRsuRequest) returns (RsuExportReply) {
+        option (google.api.http) = {
+            post: "/v1/rsu/export"
+            body: "*"
+        };
+    }
+
+    // 生成证书
+    rpc DownloadCert (DownloadCertRequest) returns (google.api.HttpBody) {
+        option (google.api.http) = {
+            get: "/v1/rsu/{rsu_no}/cert/download"
+        };
+    };
+
+    // 撤销证书
+    rpc RevokeCert (RevokeCertRequest) returns (CertRevokeReply) {
+        option (google.api.http) = {
+            delete: "/v1/rsu/{rsu_no}/cert/revoke"
+        };
+    };
+
+    // 根据地理位置信息查询rsu设备
+    rpc SearchRsuByGeo (RsuGeoRequest) returns (RsuGeoReply) {
+        option (google.api.http) = {
+            get: "/v1/rsu/get-by-location"
+        };
+    };
+}
+
+message RsuExportReply {
+}
+
+message DownloadCertRequest {
+    string rsu_no = 1;
+}
+
+message RevokeCertRequest {
+    string rsu_no = 1;
+}
+
+message CertRevokeReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+
+message GetRsuRequest {
+    // 业务唯一编号
+    string rsu_no = 1;
+}
+
+message UpdateRsuReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message RsuGeoRequest {
+    // 经度
+    double longitude = 1 [(validate.rules).double = {gte: -180, lte: 180}];
+    // 纬度
+    double latitude = 2 [(validate.rules).double = {gte: -90, lte: 90}];
+    // 半径,单位是米
+    double distance = 3 [(validate.rules).double = {gte: 0}];
+}
+
+message ListRsuRequest {
+    // RSU名称：格式不限，不超过50个字符
+    string rsu_name = 1 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // RSU编号：大小写字母/数字/符号，不超过50个字符
+    repeated string rsu_id = 2 [(validate.rules).repeated = {items: {string: {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}}}];
+    // 序列号：即设备SN码，大小写字母/数字/符号，不超过50个字符
+    repeated string rsu_sn = 3 [(validate.rules).repeated = {items: {string: {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}}}];
+    // 厂商：
+    // SENSETIME: 商汤
+    // GAO_HONG: 大唐高鸿
+    // NEBULA_LINK: 星云互联
+    repeated RsuSupplier supplier = 4;
+    // 联网状态：
+    // OFFLINE: 离线
+    // ONLINE: 在线
+    base.Active active = 5;
+    // 使用状态：
+    // 1: 启用
+    // 0: 停用
+    google.protobuf.Int32Value status = 6;
+    // 所属点位：选填
+    string place_no = 7 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 所属区域：选填
+    string area_no = 8 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // rsu序号列表
+    repeated string rsu_nos = 9;
+    // ingress编号
+    repeated string ingress_ids = 10;
+    // 第几页
+    int32 page_num = 11 [(validate.rules).int32 = {gte: 1}];
+    // 每页记录数
+    int32 page_size = 12 [(validate.rules).int32 = {gte: 1, lte: 500}];
+    // 可选，租户id
+    repeated uint64 tenant_ids = 13 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+    // 是否需要返回 统计信息
+    bool need_statistic = 15;
+}
+
+enum RsuSupplier {
+    RSU_SUPPLIER_UNSPECIFIED = 0;
+    // 未知
+    RSU_SUPPLIER_UNKNOWN = 1;
+    // 商汤
+    RSU_SUPPLIER_SENSETIME = 2;
+    // 大唐高鸿
+    RSU_SUPPLIER_GAO_HONG = 3;
+    // 星云互联
+    RSU_SUPPLIER_NEBULA_LINK = 4;
+}
+
+message NewRsuRequest {
+    // RSU编号：必填，大小写字母/数字/符号，不超过50个字符
+    string rsu_id = 1 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // RSU名称：选填，格式不限，不超过50个字符
+    string rsu_name = 2 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 序列号：必填，即设备SN码，大小写字母/数字/符号，不超过50个字符
+    string rsu_sn = 3 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 型号：选填，格式无限制，不超过50个字符
+    string model = 4 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 厂商：
+    // SENSETIME: 商汤
+    // GAO_HONG: 大唐高鸿
+    // NEBULA_LINK: 星云互联
+    RsuSupplier supplier = 5;
+    // 接口协议版本：必填，格式无限制，不超过50个字符
+    string protocol_version = 6 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 经度
+    double longitude = 7 [(validate.rules).double = {gte: -180, lte: 180}];
+    // 纬度
+    double latitude = 8 [(validate.rules).double = {gte: -90, lte: 90}];
+    // 备注：选填，不超过200个字符
+    string remark = 9 [(validate.rules).string = {min_len: 0, max_len: 200}];
+    // 所属点位：下拉框选择，选项来自<基础信息管理-点位管理>
+    string place_no = 10 [(validate.rules).string = {min_len: 1, max_len: 50}];
+}
+
+message OperationRsuRequest {
+    // 是否全选所有页
+    bool select_all = 1;
+    // 当selectAll=false时，当前值不为空，其中的值为rsu设备业务序号列表
+    repeated string nos = 2;
+    // 当selectAll=true时，当前值可能不为空，其中的值为取消勾选的rsu设备业务编号列表
+    repeated string exclude_rsu_nos = 3;
+    // 检索项
+    RsuSearchCondition condition = 4;
+}
+
+message RsuSearchCondition {
+    // RSU名称：格式不限，不超过50个字符
+    string rsu_name = 1 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // RSU编号：大小写字母/数字/符号，不超过50个字符
+    string rsu_id = 2 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 序列号：即设备SN码，大小写字母/数字/符号，不超过50个字符
+    string rsu_sn = 3 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 厂商：
+    // SENSETIME: 商汤
+    // GAO_HONG: 大唐高鸿
+    // NEBULA_LINK: 星云互联
+    RsuSupplier supplier = 4;
+    // 联网状态：
+    // OFFLINE: 离线
+    // ONLINE: 在线
+    base.Active active = 5;
+    // 使用状态：
+    // 1: 启用
+    // 0: 停用
+    google.protobuf.Int32Value status = 6;
+}
+
+message UpdateRsuRequest {
+    // 业务唯一编号
+    string rsu_no = 1;
+    // RSU编号：必填，大小写字母/数字/符号，不超过50个字符
+    string rsu_id = 2 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // RSU名称：选填，格式不限，不超过50个字符
+    string rsu_name = 3 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 型号：选填，格式无限制，不超过50个字符
+    string model = 4 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 厂商：
+    // SENSETIME: 商汤
+    // GAO_HONG: 大唐高鸿
+    // NEBULA_LINK: 星云互联
+    RsuSupplier supplier = 5;
+    // 接口协议版本：必填，格式无限制，不超过50个字符
+    string protocol_version = 6 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 经度
+    double longitude = 7 [(validate.rules).double = {gte: -180, lte: 180}];
+    // 纬度
+    double latitude = 8 [(validate.rules).double = {gte: -90, lte: 90}];
+    // 备注：选填，不超过200个字符
+    string remark = 9 [(validate.rules).string = {min_len: 0, max_len: 200}];
+    // 所属点位：下拉框选择，选项来自<基础信息管理-点位管理>
+    string place_no = 10 [(validate.rules).string = {min_len: 1, max_len: 50}];
+}
+
+
+message GetRsuReply {
+    // 数据
+    RsuDetail data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+}
+
+message RsuDetail {
+    // 业务唯一编号
+    string rsu_no = 1;
+    // RSU编号
+    string rsu_id = 2;
+    // RSU名称
+    string rsu_name = 3;
+    // 序列号：即设备SN码
+    string rsu_sn = 4;
+    // 型号
+    string model = 5;
+    // 厂商：
+    // SENSETIME: 商汤
+    // GAO_HONG: 大唐高鸿
+    // NEBULA_LINK: 星云互联
+    RsuSupplier supplier = 6;
+    // 接口协议版本
+    string protocol_version = 7;
+    // 经度
+    double longitude = 8;
+    // 纬度
+    double latitude = 9;
+    // 备注
+    string remark = 10;
+    // 所属点位：选项来自<基础信息管理-点位管理>
+    string place_no = 11;
+    // 所属点位名称
+    string place_name = 12;
+    // 联网状态：
+    // OFFLINE: 离线
+    // ONLINE: 在线
+    base.Active active = 13;
+    // 使用状态：
+    // 1: 启用
+    // 0: 停用
+    google.protobuf.Int32Value status = 14;
+    // 是否已经生成证书
+    bool have_cert = 15;
+    // symphonyId
+    string symphony_id = 16;
+    // 创建时间
+    google.protobuf.Timestamp create_time = 17;
+    // 更新时间
+    google.protobuf.Timestamp update_time = 18;
+    // 创建人
+    string creator = 19;
+    // 更新人
+    string updater = 20;
+    // 租户编号
+    uint64 tenant_id = 21;
+}
+
+message RsuGeoReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // rsu设备列表
+        repeated RsuDetail rsus = 1;
+    }
+}
+
+message ListRsuReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+    // 统计信息
+    repeated base.Statistics statistics = 5;
+
+    message Data {
+        // rsu设备列表
+        repeated RsuDetail rsus = 1;
+        // 在线总数
+        int32 online_total = 2;
+        // 离线总数
+        int32 offline_total = 3;
+        // 第几页
+        int32 page_num = 4;
+        // 每页记录数
+        int32 page_size = 5;
+        // 当前页记录数
+        int32 size = 6;
+        // 记录总数
+        int32 total = 7;
+        // 总页数
+        int32 pages = 8;
+    }
+}
+
+message NewRsuReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 业务唯一编号
+        string rsu_no = 1;
+    }
+}
+
+message OperationRsuReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 操作成功的数量
+        int32 success_count = 1;
+        // 操作失败的数量
+        int32 fail_count = 2;
+    }
+}
+

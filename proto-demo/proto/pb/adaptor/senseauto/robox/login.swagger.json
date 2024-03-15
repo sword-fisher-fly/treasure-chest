@@ -1,0 +1,252 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "adaptor/senseauto/robox/login.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "LoginService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/login/mobile/prepare": {
+      "post": {
+        "summary": "短信登录-预处理\n如果返回的`capthca_pic`中有值，就表示需要进行图形验证码验证；如果为空，就表示不需要图形验证码验证。",
+        "operationId": "LoginService_PrepareMobileLogin",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roboxPrepareMobileLoginReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/roboxPrepareMobileLoginRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "LoginService"
+        ]
+      }
+    },
+    "/v1/login/mobile/sms": {
+      "post": {
+        "summary": "短信登录-短信验证",
+        "operationId": "LoginService_VerifyMobileLoginBySMS",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roboxVerifyMobileLoginBySMSReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/roboxVerifyMobileLoginBySMSRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "LoginService"
+        ]
+      }
+    },
+    "/v1/logout": {
+      "post": {
+        "summary": "退出登录",
+        "operationId": "LoginService_Logout",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roboxLogoutReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/roboxLogoutRequest"
+            }
+          }
+        ],
+        "tags": [
+          "LoginService"
+        ]
+      }
+    },
+    "/v1/users": {
+      "get": {
+        "summary": "获取单个用户信息",
+        "operationId": "LoginService_GetUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roboxGetUserReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "LoginService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "roboxGetUserReply": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "用户姓名"
+        },
+        "mobile": {
+          "type": "string",
+          "title": "用户手机号"
+        },
+        "is_expired": {
+          "type": "boolean",
+          "title": "是否过期"
+        }
+      },
+      "title": "获取单个用户信息返回结构"
+    },
+    "roboxLogoutReply": {
+      "type": "object"
+    },
+    "roboxLogoutRequest": {
+      "type": "object"
+    },
+    "roboxPrepareMobileLoginReply": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "登录对话ID"
+        },
+        "captcha_pic": {
+          "type": "string",
+          "title": "图形验证码base64字符串"
+        }
+      },
+      "title": "短信登录-预处理 返回结构"
+    },
+    "roboxPrepareMobileLoginRequestInfo": {
+      "type": "object",
+      "properties": {
+        "mobile": {
+          "type": "string",
+          "title": "手机号"
+        }
+      }
+    },
+    "roboxVerifyMobileLoginBySMSReply": {
+      "type": "object",
+      "properties": {
+        "login_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "登录编号"
+        },
+        "token": {
+          "type": "string",
+          "title": "用户token"
+        }
+      },
+      "title": "短信登录-短信验证 返回结构"
+    },
+    "roboxVerifyMobileLoginBySMSRequestInfo": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "登录对话ID"
+        },
+        "mobile": {
+          "type": "string",
+          "title": "手机号"
+        },
+        "sms_code": {
+          "type": "string",
+          "title": "短信验证码"
+        }
+      }
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

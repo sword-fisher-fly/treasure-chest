@@ -1,0 +1,1249 @@
+basePath: /event-push-service
+consumes:
+- application/json
+definitions:
+  EventPushRulesReplyRecord:
+    properties:
+      description:
+        title: 事件名称
+        type: string
+      frequency:
+        format: int32
+        title: 发布频率
+        type: integer
+      id:
+        format: int32
+        title: 事件发布规则ID
+        type: integer
+      scope:
+        title: 发布范围
+        type: string
+      trafficEventType:
+        title: 交通事件类型
+        type: string
+      updateTime:
+        format: uint64
+        title: 修改时间
+        type: string
+    type: object
+  EventSearchReplyRecord:
+    properties:
+      beginTime:
+        format: date-time
+        title: 开始时间
+        type: string
+      endTime:
+        format: date-time
+        title: 结束时间
+        type: string
+      eventId:
+        title: 事件ID
+        type: string
+      eventType:
+        $ref: '#/definitions/v1EventSearchReplyEventType'
+        title: 事件类型
+      latitude:
+        format: double
+        title: 纬度
+        type: number
+      longitude:
+        format: double
+        title: 经度
+        type: number
+      pushedType:
+        format: int64
+        title: 发布方式：1 自动发布、2 手动发布
+        type: integer
+      rsuInfos:
+        items:
+          $ref: '#/definitions/EventSearchReplyRsuInfo'
+        title: 发布RSU信息
+        type: array
+      status:
+        format: int64
+        title: 事件状态：1 有效、0 失效、-1 全部
+        type: integer
+      timestamp:
+        format: date-time
+        title: 发生时间/发布时间
+        type: string
+    type: object
+  EventSearchReplyRsuInfo:
+    properties:
+      id:
+        title: rsu 编号
+        type: string
+      name:
+        title: rsu名称
+        type: string
+    type: object
+  EventStatisticsReplyEventTypeAmount:
+    properties:
+      amount:
+        format: int32
+        title: 病害数量
+        type: integer
+      desc:
+        title: 类型描述
+        type: string
+      eventType:
+        title: 事件类型
+        type: string
+    type: object
+  ListEventsReplyDeviceEvent:
+    properties:
+      deviceId:
+        format: uint64
+        title: 设备id
+        type: string
+      event:
+        $ref: '#/definitions/appcommonTrafficData'
+        title: 事件内容
+    type: object
+  TrafficDataEvent:
+    properties:
+      Ele:
+        format: double
+        title: WGS-84 坐标系，海拔。若事件有终点，该位置 为事件起点，若无，则为按照质心给出坐标位置
+        type: number
+      EvtLevel:
+        format: int32
+        title: 事件等级 1、严重  2、中度  3、轻度
+        type: integer
+      EvtStartTime:
+        format: int64
+        title: 事件开始时间
+        type: string
+      EvtStatus:
+        format: int32
+        title: 事件状态 0:事件触发 1:事件持续 2:事件消除
+        type: integer
+      EvtType:
+        format: int32
+        title: |-
+          路侧单元检测到的事件类型。 不确定:0 1:交通逆行 2:交通拥堵 3:道路遗撒 4:停车 10:道路施工 11:车辆慢行 13:异常变道 14:超速 15:占用应急车道 16:闯入事件
+          17:排队超限 18:行人横穿(弱势交通参与者) 19:溢出事件 20:连续变多道 101:盲区事件
+        type: integer
+      HandlingStatus:
+        format: int64
+        title: 事件处理状态 0:事件未处理 1:事件已处理
+        type: string
+      ID:
+        title: 事件编号*，ASCII 字符串，长度 41，格式:1 位大写字母 E +17 位 YYYYMMDDhhmmssmmm 毫秒级时间字符串+20 位唯一设备编号+3 位(000~999 轮转编 号)
+        type: string
+      Image:
+        title: 事件图片
+        type: string
+      ImageSize:
+        format: int64
+        title: 图片字节数
+        type: string
+      Lat:
+        format: double
+        title: WGS-84 坐标系，纬度。若事件有终点，该位置 为事件起点，若无，则为按照质心给出坐标位置
+        type: number
+      Lon:
+        format: double
+        title: WGS-84 坐标系，经度。若事件有终点，该位置 为事件起点，若无，则为按照质心给出坐标位置
+        type: number
+      ObjId:
+        title: 事件触发的交通参与者 ID
+        type: string
+      PortraitImage:
+        title: 小图
+        type: string
+      PortraitImageSize:
+        format: int64
+        title: 小图字节数
+        type: string
+      Roi:
+        items:
+          $ref: '#/definitions/TrafficDataRoi'
+        title: 图片分析区域
+        type: array
+      SaveTime:
+        format: int64
+        title: 事件优化时间：目前仅针对公交优先事件使用
+        type: string
+      VehH:
+        format: double
+        title: 交通参与者高度（m）
+        type: number
+      VehL:
+        format: double
+        title: 交通参与者长度（m）
+        type: number
+      VehW:
+        format: double
+        title: 交通参与者宽度（m）
+        type: number
+      Video:
+        title: 事件视频
+        type: string
+    title: 交通事件信息
+    type: object
+  TrafficDataObject:
+    properties:
+      Brand:
+        title: 车辆品牌
+        type: string
+      CapturedTime:
+        title: 检出时间
+        type: string
+      Color:
+        format: int32
+        title: MEC v1.1.1 新增  机动车颜色：车身颜色  非机动车：车身颜色  行人： 上装颜色
+        type: integer
+      ID:
+        title: 交通参与者ID
+        type: string
+      Image:
+        title: 交通参与者图片
+        type: string
+      ImageSize:
+        format: int64
+        title: 图片字节数
+        type: string
+      LaneNo:
+        title: 交通参与者所在车道编号
+        type: string
+      Name:
+        title: 交通参与者名称
+        type: string
+      NonMotorVehicleType:
+        format: int32
+        title: 非机动车类型:自行车:1 摩托车:2 三轮车:3
+        type: integer
+      PlateNum:
+        title: 车牌
+        type: string
+      PortraitImage:
+        title: 小图
+        type: string
+      PortraitImageSize:
+        format: int64
+        title: 小图字节数
+        type: string
+      PtcEle:
+        format: double
+        title: WGS-84 坐标系，海拔。(按照质心给出 坐标位置)
+        type: number
+      PtcHeading:
+        format: double
+        title: 交通参与者航向角，范围为 0-360 度，正 北为 0 度，顺时针旋转
+        type: number
+      PtcLat:
+        format: double
+        title: WGS-84 坐标系，纬度。(按照质心给出 坐标位置)
+        type: number
+      PtcLon:
+        format: double
+        title: WGS-84 坐标系，经度。(按照质心给出 坐标位置)
+        type: number
+      PtcSpeed:
+        format: double
+        title: 传感器坐标系内车辆速度，单位 km/h
+        type: number
+      PtcType:
+        format: int32
+        title: 路侧单元检测到的交通参与者类型
+        type: integer
+      VehH:
+        format: double
+        title: 交通参与者高度（m）
+        type: number
+      VehL:
+        format: double
+        title: 交通参与者长度（m）
+        type: number
+      VehType:
+        format: int32
+        title: 机动车类型:比如救护车、警车 救护车:1 消防车:2 警车:3 轿车:4 面包车:5 卡车:6 大巴车:7
+        type: integer
+      VehW:
+        format: double
+        title: 交通参与者宽度（m）
+        type: number
+    title: 交通参与者
+    type: object
+  TrafficDataRoi:
+    properties:
+      x:
+        format: double
+        type: number
+      "y":
+        format: double
+        type: number
+    title: 图片分析区域
+    type: object
+  appcommonTrafficData:
+    properties:
+      DevNo:
+        title: 对应相机编号
+        type: string
+      EvtList:
+        items:
+          $ref: '#/definitions/TrafficDataEvent'
+        title: 事件类信息列表
+        type: array
+      FlowList:
+        items:
+          $ref: '#/definitions/commonTrafficDataFlowInfo'
+        title: 交通参数列表
+        type: array
+      LidarNo:
+        title: 对应激光雷达编号
+        type: string
+      MecNo:
+        title: MEC编号
+        type: string
+      MsgType:
+        format: int32
+        title: |-
+          消息类型
+          2012交通事件类型，12012为自定义的消息类型表示robox生成的交通事件类型
+          2011交通参与者
+          2101交通参数
+          2013交通障碍物
+        type: integer
+      ObjList:
+        items:
+          $ref: '#/definitions/TrafficDataObject'
+        title: 交通参与者信息列表
+        type: array
+      ObstacleList:
+        items:
+          $ref: '#/definitions/commonTrafficDataObstacleInfo'
+        title: 交通障碍物
+        type: array
+      RadarNo:
+        title: 对应毫米波雷达编号
+        type: string
+      SenseorGroupType:
+        title: MEC v1.1.1 新增 传感器组合形态
+        type: string
+      Timestamp:
+        format: int64
+        title: 时间戳
+        type: string
+    type: object
+  commonPageWithState:
+    properties:
+      limit:
+        description: |-
+          长度, 取值范围[1,500]
+          在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.
+        format: int32
+        type: integer
+      pageState:
+        title: 可选, 分页查询游标
+        type: string
+      total:
+        description: 可选, 总数, 请求无须填此参数, 响应时填写.
+        format: int32
+        type: integer
+    title: 查询方式为"上一页、下一页"的情况下，前端使用该page
+    type: object
+  commonTrafficDataFlowInfo:
+    properties:
+      CoilList:
+        items:
+          $ref: '#/definitions/commonTrafficDataFlowsCoil'
+        title: 车道统计数据
+        type: array
+      CoilNum:
+        format: int32
+        title: 车道数
+        type: integer
+      Cycle:
+        format: int32
+        title: 统计周期 s
+        type: integer
+      Timestamp:
+        format: int64
+        type: string
+    type: object
+  commonTrafficDataFlowsCoil:
+    properties:
+      AvSpeed:
+        format: double
+        title: 平均速度（km/h）
+        type: number
+      CoilNo:
+        format: int32
+        title: 线圈编号
+        type: integer
+      Gap:
+        format: double
+        title: 平均车头间距（s）
+        type: number
+      HeadWay:
+        format: double
+        type: number
+      LaneAvQueueLen:
+        format: double
+        title: 平均排队长度（m）
+        type: number
+      LaneNo:
+        title: 类型改为 string，车道编号
+        type: string
+      MeasNo:
+        format: int32
+        title: 检测线编号Int
+        type: integer
+      Occupancy:
+        format: double
+        title: 时间占有率
+        type: number
+      PCU:
+        format: double
+        title: 交通当量（pcu）
+        type: number
+      Speed85:
+        format: double
+        title: 85 位速度（km/h）
+        type: number
+      TimeSaturationHeadway:
+        format: int64
+        title: 饱和车头时距（m）
+        type: string
+      Volume:
+        format: int32
+        title: 不区分车型机动车总流量
+        type: integer
+      Volume1:
+        format: int32
+        title: 行人流量
+        type: integer
+      Volume2:
+        format: int32
+        title: 非机动车流量
+        type: integer
+      Volume3:
+        format: int32
+        title: 小车流量
+        type: integer
+      Volume4:
+        format: int32
+        title: 中车流量
+        type: integer
+      Volume5:
+        format: int32
+        title: 大车流量
+        type: integer
+    type: object
+  commonTrafficDataObstacleInfo:
+    properties:
+      CapturedTime:
+        title: 截图时间
+        type: string
+      Id:
+        title: 障碍物ID
+        type: string
+      Image:
+        title: 图片
+        type: string
+      ImageSize:
+        format: int64
+        title: 图片字节数
+        type: string
+      LaneNo:
+        title: 车道序号
+        type: string
+      ObsEle:
+        format: double
+        title: 位置信息（海拔）
+        type: number
+      ObsH:
+        format: double
+        title: 障碍物尺寸（高）
+        type: number
+      ObsHeading:
+        format: double
+        title: obs_heading
+        type: number
+      ObsL:
+        format: double
+        title: 障碍物尺寸（长）
+        type: number
+      ObsLat:
+        format: double
+        title: 位置信息（纬度）
+        type: number
+      ObsLon:
+        format: double
+        title: 位置信息（经度）
+        type: number
+      ObsSpeed:
+        format: double
+        title: obs_speed
+        type: number
+      ObsType:
+        format: int32
+        title: 障碍物类型
+        type: integer
+      ObsW:
+        format: double
+        title: 障碍物尺寸（宽）
+        type: number
+      PortraitImage:
+        title: 小图
+        type: string
+      PortraitImageSize:
+        format: int64
+        title: 小图字节数
+        type: string
+      Timestamp:
+        format: int64
+        title: 时间
+        type: string
+    type: object
+  data_manager_serviceTrafficEventType:
+    default: TRAFFIC_EVENT_TYPE_NONE
+    description: |-
+      - TRAFFIC_EVENT_TYPE_NONE: 保留类型
+       - ILLEGAL_DIRECTION: 交通逆行.
+       - CONGESTION: 交通拥堵.
+       - LITTER_DROPPING: 道路遗撒.
+       - PARKING: 停车.
+       - WORK_ZONE: 道路施工.
+       - LOW_SPEED: 车辆慢行.
+       - CROSS_LINE: 异常变道.
+       - HIGH_SPEED: 超速.
+       - OCCUPY_EMERGENCY_LANE: 占用应急车道.
+       - QUEUE_OVERRUN: 闯入事件17:排队超限.
+       - PED_CROSS: 行人横穿(弱势交通参与者).
+       - OVERFLOW: 溢出事件.
+       - CHANGE_LANES: 连续变多道.
+       - BLIND_SPOT: 盲区事件.
+       - ACCIDENT: 交通事故.
+       - PED_CYC_INTRUDE: 行人非机动车闯入.
+       - VEH_INTRUDE: 限行车辆闯入.
+       - FIRE: 烟火.
+       - HAZE: 团雾.
+    enum:
+    - TRAFFIC_EVENT_TYPE_NONE
+    - ILLEGAL_DIRECTION
+    - CONGESTION
+    - LITTER_DROPPING
+    - PARKING
+    - WORK_ZONE
+    - LOW_SPEED
+    - CROSS_LINE
+    - HIGH_SPEED
+    - OCCUPY_EMERGENCY_LANE
+    - QUEUE_OVERRUN
+    - PED_CROSS
+    - OVERFLOW
+    - CHANGE_LANES
+    - BLIND_SPOT
+    - ACCIDENT
+    - PED_CYC_INTRUDE
+    - VEH_INTRUDE
+    - FIRE
+    - HAZE
+    title: 交通事件类型
+    type: string
+  v1DeleteEventsReply:
+    properties:
+      data:
+        $ref: '#/definitions/v1DeleteEventsReplyData'
+        title: 数据
+      errorCode:
+        title: 错误码
+        type: string
+      errorMsg:
+        title: 错误详情
+        type: string
+      success:
+        title: 是否成功访问
+        type: boolean
+    type: object
+  v1DeleteEventsReplyData:
+    properties:
+      failCount:
+        format: int64
+        title: 操作失败的数量
+        type: integer
+      successCount:
+        format: int64
+        title: 操作成功的数量
+        type: integer
+    type: object
+  v1DeleteEventsRequest:
+    properties:
+      eventIds:
+        items:
+          type: string
+        title: 事件id列表
+        type: array
+    type: object
+  v1EventAddReply:
+    properties:
+      data:
+        $ref: '#/definitions/v1EventAddReplyData'
+        title: 数据
+      errorCode:
+        title: 错误码
+        type: string
+      errorMsg:
+        title: 错误详情
+        type: string
+      success:
+        title: 是否成功访问
+        type: boolean
+    type: object
+  v1EventAddReplyData:
+    properties:
+      eventId:
+        title: eventId
+        type: string
+    type: object
+  v1EventAddRequest:
+    properties:
+      beginTime:
+        format: date-time
+        title: 事件开始时间
+        type: string
+      eventType:
+        title: 事件类型编号
+        type: string
+      latitude:
+        format: double
+        title: 纬度
+        type: number
+      longitude:
+        format: double
+        title: 经度
+        type: number
+    type: object
+  v1EventPushRulesReply:
+    properties:
+      data:
+        $ref: '#/definitions/v1EventPushRulesReplyData'
+        title: 数据
+      errorCode:
+        title: 错误码
+        type: string
+      errorMsg:
+        title: 错误详情
+        type: string
+      success:
+        title: 是否成功访问
+        type: boolean
+    type: object
+  v1EventPushRulesReplyData:
+    properties:
+      current:
+        format: int64
+        title: 当前页
+        type: integer
+      records:
+        items:
+          $ref: '#/definitions/EventPushRulesReplyRecord'
+        title: 事件搜索结果
+        type: array
+      size:
+        format: int64
+        title: 每页显示条数，默认 10
+        type: integer
+      total:
+        format: int64
+        title: 总记录数
+        type: integer
+    type: object
+  v1EventPushRulesRequest:
+    properties:
+      beginTime:
+        format: uint64
+        title: 事件开始时间
+        type: string
+      current:
+        format: int64
+        title: 当前页
+        type: integer
+      endTime:
+        format: uint64
+        title: 事件结束时间
+        type: string
+      eventType:
+        title: 事件类型
+        type: string
+      frequency:
+        format: int32
+        title: 发布频率，只有1HZ和10HZ，只需要传数字即可，不需要传单位
+        type: integer
+      scope:
+        title: 发布范围，用户没有使用发布范围进行搜索则输入0
+        type: string
+      size:
+        format: int64
+        title: 每页显示条数，默认 10
+        type: integer
+    type: object
+  v1EventSearchReply:
+    properties:
+      data:
+        $ref: '#/definitions/v1EventSearchReplyData'
+        title: 数据
+      errorCode:
+        title: 错误码
+        type: string
+      errorMsg:
+        title: 错误详情
+        type: string
+      success:
+        title: 是否成功访问
+        type: boolean
+    title: 事件搜索响应体
+    type: object
+  v1EventSearchReplyData:
+    properties:
+      current:
+        format: int64
+        title: 当前页
+        type: integer
+      records:
+        items:
+          $ref: '#/definitions/EventSearchReplyRecord'
+        title: 事件搜索结果
+        type: array
+      size:
+        format: int64
+        title: 每页显示条数，默认 10
+        type: integer
+      total:
+        format: int64
+        title: 总记录数
+        type: integer
+    type: object
+  v1EventSearchReplyEventType:
+    properties:
+      description:
+        title: 事件名称
+        type: string
+      trafficEventType:
+        title: 交通事件类型
+        type: string
+    title: 事件类型
+    type: object
+  v1EventSearchRequest:
+    properties:
+      beginTime:
+        format: date-time
+        title: 事件开始时间
+        type: string
+      current:
+        format: int64
+        title: 当前页
+        type: integer
+      endTime:
+        format: date-time
+        title: 事件结束时间
+        type: string
+      eventId:
+        title: 事件ID
+        type: string
+      eventType:
+        items:
+          type: string
+        title: 事件类型
+        type: array
+      pushedType:
+        format: int64
+        title: 发布方式：1 自动发布、2 手动发布、0 全部
+        type: integer
+      rsu:
+        title: 发布RSU，支持rsuName和rsuId搜索
+        type: string
+      size:
+        format: int64
+        title: 每页显示条数，默认 10
+        type: integer
+      status:
+        format: int32
+        title: 事件状态：1 有效、0 失效、-1 全部
+        type: integer
+      tenantIds:
+        items:
+          type: string
+        title: 租户id
+        type: array
+    title: 事件搜索请求体
+    type: object
+  v1EventStatisticsReply:
+    properties:
+      data:
+        $ref: '#/definitions/v1EventStatisticsReplyData'
+        title: 数据
+      errorCode:
+        title: 错误码
+        type: string
+      errorMsg:
+        title: 错误详情
+        type: string
+      success:
+        title: 是否成功访问
+        type: boolean
+    type: object
+  v1EventStatisticsReplyData:
+    properties:
+      amounts:
+        items:
+          $ref: '#/definitions/EventStatisticsReplyEventTypeAmount'
+        title: 统计结果
+        type: array
+    type: object
+  v1EventStatisticsRequest:
+    properties:
+      beginTime:
+        format: date-time
+        title: 事件开始时间
+        type: string
+      endTime:
+        format: date-time
+        title: 事件结束时间
+        type: string
+      eventType:
+        items:
+          type: string
+        title: 事件类型
+        type: array
+      pushedType:
+        format: int32
+        title: 发布方式：1 自动发布、2 手动发布、0 全
+        type: integer
+      status:
+        format: int64
+        title: 事件状态：1 有效、0 失效、-1 全部"
+        type: integer
+    type: object
+  v1EventTypesReply:
+    properties:
+      data:
+        $ref: '#/definitions/v1EventTypesReplyData'
+        title: 数据
+      errorCode:
+        title: 错误码
+        type: string
+      errorMsg:
+        title: 错误详情
+        type: string
+      success:
+        title: 是否成功访问
+        type: boolean
+    type: object
+  v1EventTypesReplyData:
+    properties:
+      types:
+        items:
+          $ref: '#/definitions/v1EventTypesReplyEventType'
+        title: 统计结果
+        type: array
+    type: object
+  v1EventTypesReplyEventType:
+    properties:
+      description:
+        title: 描述
+        type: string
+      num:
+        format: int32
+        title: 编号
+        type: integer
+      value:
+        title: 英文描述
+        type: string
+    type: object
+  v1InvalidEventsReply:
+    properties:
+      data:
+        $ref: '#/definitions/v1InvalidEventsReplyData'
+        title: 数据
+      errorCode:
+        title: 错误码
+        type: string
+      errorMsg:
+        title: 错误详情
+        type: string
+      success:
+        title: 是否成功访问
+        type: boolean
+    type: object
+  v1InvalidEventsReplyData:
+    properties:
+      failCount:
+        format: int64
+        title: 操作失败的数量
+        type: integer
+      successCount:
+        format: int64
+        title: 操作成功的数量
+        type: integer
+    type: object
+  v1InvalidEventsRequest:
+    properties:
+      eventIds:
+        items:
+          type: string
+        title: 事件id列表
+        type: array
+    type: object
+  v1ListEventsReply:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/ListEventsReplyDeviceEvent'
+        title: Event设备列表
+        type: array
+      page:
+        $ref: '#/definitions/commonPageWithState'
+        title: 分页信息
+    title: 查询Event设备列表返回结构
+    type: object
+  v1PushedRuleDetailReply:
+    properties:
+      data:
+        $ref: '#/definitions/v1PushedRuleDetailReplyData'
+        title: 数据
+      errorCode:
+        title: 错误码
+        type: string
+      errorMsg:
+        title: 错误详情
+        type: string
+      success:
+        title: 是否成功访问
+        type: boolean
+    type: object
+  v1PushedRuleDetailReplyData:
+    properties:
+      description:
+        title: 事件名称
+        type: string
+      frequency:
+        format: int32
+        title: 发布频率
+        type: integer
+      ruleId:
+        format: int32
+        title: 事件发布规则ID
+        type: integer
+      scope:
+        title: 发布范围
+        type: string
+      trafficEventType:
+        title: 事件类型
+        type: string
+      updateTime:
+        format: uint64
+        title: 修改时间
+        type: string
+    type: object
+  v1PushedRulesEditReply:
+    properties:
+      data:
+        $ref: '#/definitions/v1PushedRulesEditReplyData'
+        title: 数据
+      errorCode:
+        title: 错误码
+        type: string
+      errorMsg:
+        title: 错误详情
+        type: string
+      success:
+        title: 是否成功访问
+        type: boolean
+    type: object
+  v1PushedRulesEditReplyData:
+    type: object
+host: 127.0.0.1:8080
+info:
+  title: event-push-service/event-push-rules.proto
+  version: version not set
+paths:
+  /v1/event:
+    delete:
+      operationId: EventPushService_DeleteEvents
+      parameters:
+      - in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/v1DeleteEventsRequest'
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            $ref: '#/definitions/v1DeleteEventsReply'
+      summary: 删除事件
+      tags:
+      - EventPushService
+    post:
+      operationId: EventPushService_AddEvent
+      parameters:
+      - in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/v1EventAddRequest'
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            $ref: '#/definitions/v1EventAddReply'
+      summary: 新增事件
+      tags:
+      - EventPushService
+  /v1/event/invalid:
+    post:
+      operationId: EventPushService_InvalidEvents
+      parameters:
+      - in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/v1InvalidEventsRequest'
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            $ref: '#/definitions/v1InvalidEventsReply'
+      summary: 事件失效
+      tags:
+      - EventPushService
+  /v1/event/statistics:
+    post:
+      operationId: EventPushService_EventStatistics
+      parameters:
+      - in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/v1EventStatisticsRequest'
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            $ref: '#/definitions/v1EventStatisticsReply'
+      summary: 当日事件统计
+      tags:
+      - EventPushService
+  /v1/event/types:
+    get:
+      operationId: EventPushService_EventTypes
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            $ref: '#/definitions/v1EventTypesReply'
+      tags:
+      - EventPushService
+  /v1/events:
+    get:
+      operationId: EventPushService_ListEvents
+      parameters:
+      - collectionFormat: multi
+        description: 可选，车辆id.
+        in: query
+        items:
+          format: uint64
+          type: string
+        name: deviceIds
+        required: false
+        type: array
+      - description: 可选，查询某日的事件列表，默认为当日, 输入参数为当日0点的毫秒数.
+        format: date-time
+        in: query
+        name: date
+        required: false
+        type: string
+      - collectionFormat: multi
+        description: 可选，租户id.
+        in: query
+        items:
+          format: uint64
+          type: string
+        name: tenantIds
+        required: false
+        type: array
+      - default: TRAFFIC_EVENT_TYPE_NONE
+        description: |-
+          可选，事件类型查询.
+
+           - TRAFFIC_EVENT_TYPE_NONE: 保留类型
+           - ILLEGAL_DIRECTION: 交通逆行.
+           - CONGESTION: 交通拥堵.
+           - LITTER_DROPPING: 道路遗撒.
+           - PARKING: 停车.
+           - WORK_ZONE: 道路施工.
+           - LOW_SPEED: 车辆慢行.
+           - CROSS_LINE: 异常变道.
+           - HIGH_SPEED: 超速.
+           - OCCUPY_EMERGENCY_LANE: 占用应急车道.
+           - QUEUE_OVERRUN: 闯入事件17:排队超限.
+           - PED_CROSS: 行人横穿(弱势交通参与者).
+           - OVERFLOW: 溢出事件.
+           - CHANGE_LANES: 连续变多道.
+           - BLIND_SPOT: 盲区事件.
+           - ACCIDENT: 交通事故.
+           - PED_CYC_INTRUDE: 行人非机动车闯入.
+           - VEH_INTRUDE: 限行车辆闯入.
+           - FIRE: 烟火.
+           - HAZE: 团雾.
+        enum:
+        - TRAFFIC_EVENT_TYPE_NONE
+        - ILLEGAL_DIRECTION
+        - CONGESTION
+        - LITTER_DROPPING
+        - PARKING
+        - WORK_ZONE
+        - LOW_SPEED
+        - CROSS_LINE
+        - HIGH_SPEED
+        - OCCUPY_EMERGENCY_LANE
+        - QUEUE_OVERRUN
+        - PED_CROSS
+        - OVERFLOW
+        - CHANGE_LANES
+        - BLIND_SPOT
+        - ACCIDENT
+        - PED_CYC_INTRUDE
+        - VEH_INTRUDE
+        - FIRE
+        - HAZE
+        in: query
+        name: eventType
+        required: false
+        type: string
+      - description: 可选，开始时间, 如果请求通过开始时间、结束时间查询事件列表，则date字段无效.
+        format: date-time
+        in: query
+        name: startTime
+        required: false
+        type: string
+      - description: 可选，结束时间，必须大于开始时间，否则报错， 如果请求通过开始时间、结束时间查询事件列表，则date字段无效.
+        format: date-time
+        in: query
+        name: endTime
+        required: false
+        type: string
+      - description: |-
+          长度, 取值范围[1,500]
+          在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.
+        format: int32
+        in: query
+        name: page.limit
+        required: false
+        type: integer
+      - description: 可选, 总数, 请求无须填此参数, 响应时填写.
+        format: int32
+        in: query
+        name: page.total
+        required: false
+        type: integer
+      - description: 可选, 分页查询游标.
+        in: query
+        name: page.pageState
+        required: false
+        type: string
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            $ref: '#/definitions/v1ListEventsReply'
+      summary: 查询Event事件列表
+      tags:
+      - EventPushService
+  /v1/events/search:
+    post:
+      operationId: EventPushService_SearchEvents
+      parameters:
+      - in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/v1EventSearchRequest'
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            $ref: '#/definitions/v1EventSearchReply'
+      summary: 事件搜索
+      tags:
+      - EventPushService
+  /v1/rule/{ruleId}:
+    get:
+      operationId: EventPushRulesService_RuleDetail
+      parameters:
+      - description: 事件发布规则ID
+        format: int32
+        in: path
+        name: ruleId
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            $ref: '#/definitions/v1PushedRuleDetailReply'
+      tags:
+      - EventPushRulesService
+    put:
+      operationId: EventPushRulesService_EditRule
+      parameters:
+      - description: 事件发布规则ID
+        format: int32
+        in: path
+        name: ruleId
+        required: true
+        type: integer
+      - in: body
+        name: body
+        required: true
+        schema:
+          properties:
+            frequency:
+              format: int32
+              title: 发布频率，只有1HZ和10HZ，只需要传数字即可，不需要传单位
+              type: integer
+            scope:
+              title: 发布范围，用户没有使用发布范围进行搜索则输入-1
+              type: string
+          type: object
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            $ref: '#/definitions/v1PushedRulesEditReply'
+      tags:
+      - EventPushRulesService
+  /v1/rules:
+    post:
+      operationId: EventPushRulesService_SearchRules
+      parameters:
+      - in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/v1EventPushRulesRequest'
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            $ref: '#/definitions/v1EventPushRulesReply'
+      tags:
+      - EventPushRulesService
+produces:
+- application/json
+schemes:
+- http
+security:
+- Bearer: []
+securityDefinitions:
+  Bearer:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
+tags:
+- name: EventPushRulesService

@@ -1,0 +1,474 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "device-service/device-type.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "DeviceTypeService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/device-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/device_types": {
+      "get": {
+        "summary": "查询设备类型列表",
+        "operationId": "DeviceTypeService_ListDeviceTypes",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListDeviceTypesReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ids",
+            "description": "可选，编号.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "parent_ids",
+            "description": "可选，父类目编号.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "level",
+            "description": "可选，类目等级.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int64"
+          },
+          {
+            "name": "name",
+            "description": "可选，设备类目名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "description": "可选，状态.\n\n - STATUS_NONE: 占位不用\n - STATUS_DELETED: 已删除\n - STATUS_INUSE: 已启用",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STATUS_NONE",
+                "STATUS_DELETED",
+                "STATUS_INUSE"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "path_code",
+            "description": "可选 对应路径下的类型.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "DeviceTypeService"
+        ]
+      },
+      "post": {
+        "summary": "新增设备类型",
+        "operationId": "DeviceTypeService_NewDeviceType",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewDeviceTypeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "设备类型创建信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1DeviceTypeUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "DeviceTypeService"
+        ]
+      }
+    },
+    "/v1/device_types/{id}": {
+      "get": {
+        "summary": "查询指定设备类型信息",
+        "operationId": "DeviceTypeService_GetDeviceType",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDeviceTypeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "DeviceTypeService"
+        ]
+      },
+      "delete": {
+        "summary": "删除设备类型",
+        "operationId": "DeviceTypeService_DeleteDeviceType",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteDeviceTypeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备类型编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "DeviceTypeService"
+        ]
+      },
+      "put": {
+        "summary": "修改设备类型",
+        "operationId": "DeviceTypeService_UpdateDeviceType",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateDeviceTypeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "设备类型修改信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1DeviceTypeUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "DeviceTypeService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "v1DeleteDeviceTypeReply": {
+      "type": "object",
+      "title": "删除设备类型返回结构"
+    },
+    "v1DeviceType": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备类型编号"
+        },
+        "parent_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "父类型编号，一级类目为 0"
+        },
+        "path_code": {
+          "type": "string",
+          "title": "类目路径码"
+        },
+        "level": {
+          "type": "integer",
+          "format": "int64",
+          "title": "类目等级"
+        },
+        "name": {
+          "type": "string",
+          "title": "设备类目名称"
+        },
+        "description": {
+          "type": "string",
+          "title": "设备类型描述"
+        },
+        "status": {
+          "$ref": "#/definitions/v1DeviceTypeStatus",
+          "title": "用户状态"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        }
+      },
+      "title": "设备类型"
+    },
+    "v1DeviceTypeStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_NONE",
+        "STATUS_DELETED",
+        "STATUS_INUSE"
+      ],
+      "default": "STATUS_NONE",
+      "title": "- STATUS_NONE: 占位不用\n - STATUS_DELETED: 已删除\n - STATUS_INUSE: 已启用"
+    },
+    "v1DeviceTypeUpsert": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "可选 设备类型编号，若不指定，则为分布式发号器生成"
+        },
+        "parent_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "父类型编号"
+        },
+        "name": {
+          "type": "string",
+          "title": "设备类目名称"
+        },
+        "description": {
+          "type": "string",
+          "title": "设备类型描述"
+        }
+      },
+      "title": "设备类型新增/修改结构"
+    },
+    "v1GetDeviceTypeReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1DeviceType",
+          "title": "设备类型信息"
+        }
+      },
+      "title": "查询指定设备类型返回结构"
+    },
+    "v1ListDeviceTypesReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1DeviceType"
+          },
+          "title": "设备类型列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询设备类型列表返回结构"
+    },
+    "v1NewDeviceTypeReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备编号"
+        }
+      },
+      "title": "创建设备类型返回结构"
+    },
+    "v1UpdateDeviceTypeReply": {
+      "type": "object",
+      "title": "更新设备类型返回结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

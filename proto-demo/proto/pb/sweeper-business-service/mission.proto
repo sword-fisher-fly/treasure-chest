@@ -1,0 +1,626 @@
+syntax = "proto3";
+package sensetime.beacon.app.sweeper.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+import "device-service/device.proto";
+import "adaptor/senseauto/robosweeper/v1/mission.proto";
+import "sweeper-business-service/map.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/sweeper-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/sweeper-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service MissionService {
+  // 创建新任务
+  rpc NewMission(NewMissionRequest) returns (NewMissionReply) {
+    option (google.api.http) = {
+      post: "/v1/missions"
+      body: "info"
+    };
+  }
+
+  // 修改任务
+  rpc UpdateMission(UpdateMissionRequest) returns (UpdateMissionReply) {
+    option (google.api.http) = {
+      put: "/v1/missions/{id}"
+      body: "info"
+    };
+  }
+
+  // 分配任务
+  rpc AssignMission(AssignMissionRequest) returns (AssignMissionReply) {
+    option (google.api.http) = {
+      put: "/v1/missions/{id}/assign"
+      body: "info"
+    };
+  }
+
+  // 开始任务
+  rpc StartMission(StartMissionRequest) returns (StartMissionReply) {
+    option (google.api.http) = {
+      put: "/v1/missions/{id}/start"
+    };
+  }
+
+  // 定时检测到可开始的任务时，开始任务
+  rpc CheckStartMissions(CheckStartMissionsRequest) returns (CheckStartMissionsReply) {
+    option (google.api.http) = {
+      put: "/v1/missions/check-start"
+    };
+  }
+
+  // 暂停任务
+  rpc PauseMission(PauseMissionRequest) returns (PauseMissionReply) {
+    option (google.api.http) = {
+      put: "/v1/missions/{id}/pause"
+    };
+  }
+
+  // 中断任务
+  rpc InterruptMission(InterruptMissionRequest) returns (InterruptMissionReply) {
+    option (google.api.http) = {
+      // ToDo: url中的stop要改为interrupt
+      put: "/v1/missions/{id}/stop"
+    };
+  }
+
+  // 定时检测到可结束的任务时，结束任务
+  rpc CheckStopMissions(CheckStopMissionsRequest) returns (CheckStopMissionsReply) {
+    option (google.api.http) = {
+      put: "/v1/missions/check-stop"
+    };
+  }
+
+  // 返回任务设置的基站
+  rpc ReturnMission(ReturnMissionRequest) returns (ReturnMissionReply) {
+    option (google.api.http) = {
+      put: "/v1/missions/{id}/return"
+    };
+  }
+
+  // 返回车辆使用地图的默认基站
+  rpc ReturnDefaultBaseStation(ReturnDefaultBaseStationRequest) returns (ReturnDefaultBaseStationReply) {
+    option (google.api.http) = {
+      put: "/v1/devices/{id}/return"
+    };
+  }
+
+  //  删除任务
+  rpc DeleteMission(DeleteMissionRequest) returns (DeleteMissionReply) {
+    option (google.api.http) = {
+      delete: "/v1/missions/{id}"
+    };
+  }
+
+  // 获取可分派的车辆信息
+  rpc GetUnAssignedDevices(GetUnAssignedDevicesRequest) returns (GetUnAssignedDevicesReply) {
+    option (google.api.http) = {
+      get: "/v1/missions/unassigned/devices"
+    };
+  }
+
+  // 获取单个任务的详情
+  rpc GetMission(GetMissionRequest) returns (GetMissionReply) {
+    option (google.api.http) = {
+      get: "/v1/missions/{id}"
+    };
+  }
+
+  // 查询任务详情的列表
+  rpc ListMissions(ListMissionsRequest) returns (ListMissionsReply) {
+    option (google.api.http) = {
+      get: "/v1/missions"
+    };
+  }
+
+  // 查询清扫报告
+  rpc ListMissionSnapshots(ListMissionSnapshotsRequest) returns (ListMissionSnapshotsReply) {
+    option (google.api.http) = {
+      get: "/v1/missions/{id}/snapshots"
+    };
+  }
+}
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 新增任务请求结构
+message NewMissionRequest {
+  // 任务新增结构
+  MissionUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 新增任务返回结构
+message NewMissionReply {
+  // 任务id
+  uint64 id = 1;
+}
+
+// 修改任务请求结构
+message UpdateMissionRequest {
+  // 任务id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 任务新增结构
+  MissionUpsert info = 2 [(validate.rules).message.required = true];
+}
+
+// 修改任务返回结构
+message UpdateMissionReply {}
+
+// 分配任务,请求体结构
+message AssignMissionRequest {
+  message Info {
+    uint64 vehicle_id = 1 [(validate.rules).uint64.gt = 0];
+  }
+
+  // 任务id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 车辆id
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 分配任务返回结构
+message AssignMissionReply {}
+
+
+// 开始任务请求体结构
+message StartMissionRequest {
+  // 任务编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 开始任务返回体结构
+message StartMissionReply {
+  // 成功/失败
+  bool result = 1;
+  // 详情
+  string detail = 2;
+  // 处理后的参数
+  senseauto.robocore.MissionParam processed_param = 3;
+}
+
+// 定时检查可开始的任务，请求体结构
+message CheckStartMissionsRequest {}
+
+// 定时检测可开始的任务，返回体结构
+message CheckStartMissionsReply {}
+
+// 暂停任务请求体结构
+message PauseMissionRequest {
+  // 任务编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 暂停任务返回体结构
+message PauseMissionReply {}
+
+// 中断任务请求体结构
+message InterruptMissionRequest {
+  // 任务编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 中断任务返回体结构
+message InterruptMissionReply {}
+
+// 定时检查可结束的任务，请求体结构
+message CheckStopMissionsRequest {}
+
+// 定时检测可结束的任务，返回体结构
+message CheckStopMissionsReply {}
+
+// 返回任务设置的基站请求结构
+message ReturnMissionRequest {
+  // 任务编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 返回任务设置的基站响应结构
+message ReturnMissionReply {}
+
+// 返回车辆使用地图的默认基站请求结构
+message ReturnDefaultBaseStationRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 返回车辆使用地图的默认基站响应结构
+message ReturnDefaultBaseStationReply {}
+
+// 删除任务,请求体结构
+message DeleteMissionRequest {
+  // 任务id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除任务返回结构
+message DeleteMissionReply {}
+
+// 查询未被分配任务的车辆信息, 请求体结构
+message GetUnAssignedDevicesRequest {
+  // 任务开始时间
+  google.protobuf.Timestamp start_time = 1 [(validate.rules).timestamp = {required: true}];
+  // 任务结束时间
+  google.protobuf.Timestamp end_time = 2 [(validate.rules).timestamp = {required: true}];
+  // 任务的排班时间类型
+  Mission.ScheduleType schedule_type = 3 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 任务的定时模式
+  Mission.TimingType timing_type = 4 [(validate.rules).enum = {defined_only: true}];
+  // 按周定时，星期数的列表
+  repeated Mission.WorkingDay working_days = 5 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true}}}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+message GetUnAssignedDevicesReply {
+  message Vehicles {
+    repeated device.v1.DeviceExtra items = 1;
+  }
+
+  // 未分配任务的车辆信息
+  Vehicles vehicle_items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 获取单个任务请求结构
+message GetMissionRequest {
+  // 子任务参数(仅针对组合任务有效)
+  message Submission {
+    // 是否需要子任务列表
+    bool enabled = 1;
+  }
+
+  // 任务id
+  uint64 id = 1 [(validate.rules).uint64.gte = 0];
+  // 子任务参数
+  Submission submission = 2;
+}
+
+// 获取单个任务返回结构
+message GetMissionReply {
+  // 任务信息
+  Mission item = 1;
+}
+
+// 获取任务详情的列表,请求体结构
+message ListMissionsRequest {
+  // 可选，任务id
+  repeated uint64 ids = 1 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，组合类型
+  repeated Mission.CombineType combine_types = 2 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true, not_in: [0]}}}];
+  // 任务的排班时间类型
+  repeated Mission.ScheduleType schedule_type = 3 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true, not_in: [0]}}}];
+  // 可选，定时模式
+  repeated Mission.TimingType timing_types = 4 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true, not_in: [0]}}}];
+  // 可选，任务状态
+  repeated Mission.Status status = 5 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true, not_in: [0]}}}];
+  // 可选，任务名称
+  google.protobuf.StringValue name = 6 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  // 可选，开始时间
+  google.protobuf.Timestamp start_time = 7 [(validate.rules).timestamp.gte.seconds = 1648024697];
+  // 可选，结束时间
+  google.protobuf.Timestamp end_time = 8 [(validate.rules).timestamp.gte.seconds = 1648024697];
+  // 可选，车辆id
+  repeated uint64 vehicle_ids = 9 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，地图id
+  repeated uint64 map_ids = 10 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取任务详情的列表,返回体结构
+message ListMissionsReply {
+  // 任务详情的列表
+  repeated Mission items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询清扫报告请求结构
+message ListMissionSnapshotsRequest {
+  // 任务编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 可选，开始时间
+  google.protobuf.Timestamp start_time = 2 [(validate.rules).timestamp.gte.seconds = 0];
+  // 可选，结束时间
+  google.protobuf.Timestamp end_time = 3 [(validate.rules).timestamp.gte.seconds = 0];
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询清扫报告响应结构
+message ListMissionSnapshotsReply {
+  // 车辆信息
+  message VehicleInfo {
+    // 客户名称
+    string company = 1;
+    // 系统版本
+    string system_version = 2;
+    // 车辆名称（车辆编号）
+    string name = 3;
+    // 车辆型号
+    string model = 4;
+    // 累计清扫时长（s）
+    uint64 execution_time = 5;
+    // 累计清扫面积（m^2）
+    double coverage_area = 6;
+  }
+
+  // 最新的组合任务信息
+  message MissionInfo {
+    // 任务编号
+    uint64 id = 1;
+    // 任务名称
+    string name = 2;
+    // 运行区域
+    string map_name = 3;
+    // 任务类型
+    Mission.ScheduleType type = 4;
+    // 任务状态
+    Mission.Status status = 5;
+    // 开始时间
+    int64 start_time = 6;
+    // 结束时间
+    int64 end_time = 7;
+    // 累计清扫时长
+    uint64 execution_time = 8;
+    // 累计清扫面积
+    double coverage_area = 9;
+    // 清扫报告图片
+    string cleaning_report_image = 10;
+    // 子任务列表
+    repeated MissionInfo submissions = 11;
+  }
+
+  // 车辆信息
+  VehicleInfo vehicle_info = 1;
+  // 组合任务执行历史列表
+  repeated MissionInfo items = 2;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 任务新增/修改结构
+message MissionUpsert {
+  // 名称
+  string name = 1 [(validate.rules).string = {min_len: 1, max_len: 20}];
+  // 任务的组合类型
+  Mission.CombineType combine_type = 2 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 任务的排班时间类型
+  Mission.ScheduleType schedule_type = 3 [(validate.rules).enum = {defined_only: true}];
+  // 可选，子任务id
+  repeated uint64 submission_ids = 4 [(validate.rules).repeated = {ignore_empty: true, unique: true, max_items: 15, items {uint64 {gt: 0}}}];
+  // 任务的定时模式
+  Mission.TimingType timing_type = 5 [(validate.rules).enum = {defined_only: true}];
+  // 按周定时，星期数的列表
+  repeated Mission.WorkingDay working_days = 6 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true}}}];
+  // 开始时间
+  google.protobuf.Timestamp start_time = 7 [(validate.rules).timestamp.gte.seconds = 0];
+  // 结束时间
+  google.protobuf.Timestamp end_time = 8 [(validate.rules).timestamp.gte.seconds = 0];
+  // 清扫目标（区域、路线的集合）
+  repeated Mission.CleaningTargets cleaning_targets = 9 [(validate.rules).repeated = {ignore_empty: false}];
+  // 地图ip
+  uint64 map_id = 10 [(validate.rules).uint64.gt = 0];
+}
+
+// 清扫报告图片上报结构
+message CleaningReportImageUpsert {
+  // 组合任务编号
+  uint64 combine_id = 1;
+  // 图片数据的存储路径
+  string url = 2 [(validate.rules).string = {min_len: 1, max_len: 150}];
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 任务信息
+message Mission {
+  // 任务的状态
+  enum Status {
+    // 占位，不用
+    STATUS_UNKNOWN = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 未分配
+    STATUS_UNASSIGN = 1;
+    // 已分配
+    STATUS_ASSIGN = 2;
+    // 进行中
+    STATUS_START = 3;
+    // 已暂停
+    STATUS_PAUSE = 4;
+    // 已中断
+    STATUS_INTERRUPTED = 5;
+    // 已完成
+    STATUS_STOP = 6;
+  }
+
+  // 任务的排班时间类型
+  enum ScheduleType {
+    // 不使用该值
+    SCHEDULE_TYPE_UNKNOWN = 0;
+    // 常规（非定时）
+    SCHEDULE_TYPE_NORMAL = 1;
+    // 定时
+    SCHEDULE_TYPE_TIMING = 2;
+  }
+
+  // 任务的组合类型
+  enum CombineType {
+    // 不使用该值
+    COMBINE_TYPE_UNKNOWN = 0;
+    // 子任务
+    COMBINE_TYPE_SUBMISSION = 1;
+    // 组合任务
+    COMBINE_TYPE_COMBINEDMISSION = 2;
+  }
+
+  // 定时模式的类型
+  enum TimingType {
+    // 不使用该值
+    TIMING_TYPE_UNKNOWN = 0;
+    // 按天定时
+    TIMING_TYPE_BY_DAY = 1;
+    // 按周定时
+    TIMING_TYPE_BY_WEEK = 2;
+  }
+
+  // 工作日的星期数
+  enum WorkingDay {
+    // 占位，不使用该值
+    WORKING_DAY_UNKNOWN = 0;
+    // 周一
+    WORKING_DAY_MON = 1;
+    // 周二
+    WORKING_DAY_TUE = 2;
+    // 周三
+    WORKING_DAY_WED = 3;
+    // 周四
+    WORKING_DAY_THU = 4;
+    // 周五
+    WORKING_DAY_FRI = 5;
+    // 周六
+    WORKING_DAY_SAT = 6;
+    // 周日
+    WORKING_DAY_SUN = 7;
+  }
+
+  // 车辆信息
+  message CleaningTargets {
+    message Position {
+      double x = 1;
+      double y = 2;
+    }
+
+    message SpecialPoints {
+      // 起点
+      Position start_station = 1;
+      // 终点
+      Position end_station = 2;
+      // 工作站
+      Position work_station = 3;
+      // 途经点
+      repeated Position pass_stations = 4;
+    }
+
+    // 路径类型
+    message Routes {
+      enum Type {
+        // 不使用该值
+        TYPE_UNKNOWN = 0;
+        // 清扫线路
+        TYPE_SWEEPING_LINE = 1;
+        // 运动线路
+        TYPE_MOVING_LINE = 2;
+        // 清扫区域
+        TYPE_SWEEPING_AREA = 3;
+      }
+
+      // 路径类型
+      Type type = 1;
+      // 路径点或者区域顶点的集合
+      repeated Position points = 2;
+    }
+
+    // 特殊站点的集合
+    SpecialPoints special_points = 1;
+    // 清扫、运动路径或清扫区域
+    repeated Routes routes =2;
+  }
+
+  // 任务id
+  uint64 id = 1;
+  // 租户id
+  uint64 tenant_id = 2;
+  // uuid
+  string uuid = 28;
+  // 名称
+  string name = 3;
+  // 状态
+  Status status = 4;
+  // 子任务id集合
+  repeated uint64 submission_ids = 5;
+  // 排班时间类型
+  ScheduleType schedule_type = 6;
+  // 组合类型
+  CombineType combine_type = 7;
+  // 定时模式
+  TimingType timing_type = 8;
+  // 按周定时执行清扫任务的星期数列表
+  repeated WorkingDay working_days = 9;
+  // 开始时间
+  google.protobuf.Timestamp start_time = 10;
+  // 结束时间
+  google.protobuf.Timestamp end_time = 11;
+  // 下次开始时间
+  google.protobuf.Timestamp nex_start_time = 12;
+  // 清扫目标（区域、路线的集合）
+  repeated CleaningTargets cleaning_targets = 13;
+  // 子任务的uuid集合
+  repeated string uuids = 14;
+  // 地图id
+  uint64 map_id = 15;
+  // 地图详情
+  Map map_detail = 16;
+  // 车辆id
+  uint64 vehicle_id = 17;
+  // 车辆详情
+  device.v1.DeviceExtra vehicle_detail = 18;
+  // 任务进度
+  double progress = 19;
+  // 清扫报告图片(url)
+  string cleaning_report_image = 24;
+  // 清扫时长(seconds)
+  uint64 execution_time = 25;
+  // 清扫面积(m^2)
+  double coverage_area = 26;
+  // 子任务列表
+  repeated Mission submissions = 27;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 创建人员
+  uint64 created_by = 21;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 修改人员
+  uint64 updated_by = 23;
+}

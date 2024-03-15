@@ -1,0 +1,379 @@
+syntax = "proto3";
+package sensetime.beacon.app.common;
+
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/common";
+option java_package = "com.sensetime.iag.v2x.common";
+option java_outer_classname = "CommonProtos";
+option java_generate_equals_and_hash = true;
+
+enum Platform {
+  // 占位，不用
+  PLATFORM_NONE     = 0;
+  // 管理平台
+  PLATFORM_ADMIN    = 1;
+  // 安全员App
+  PLATFORM_OPERATOR = 2;
+  // 用户App
+  PLATFORM_USER     = 3;
+  // 清扫车APP
+  PLATFORM_SWEEPER  = 4;
+  // 综合监管子系统
+  PLATFORM_GENERAL_MONITOR  = 10;
+  // 重点车辆监管子系统
+  PLATFORM_VEHICLE_MONITOR  = 11;
+  // 运维监管子系统
+  PLATFORM_DEVICE_OPERATIONS = 12;
+  // 2D 大屏/ 商汤绝影自动驾驶运营平台
+  PLATFORM_BUSINESS_OPERATIONS = 13;
+  // 3D 大屏/ 商汤绝影车路协同云控平台
+  PLATFORM_V2X_MONITOR = 14;
+  // 信息发布子系统
+   PLATFORM_EVENT_PUSH = 15;
+  // 接入管理子系统
+  PLATFORM_V2X_DEVICE = 16;
+  // 数据管理子系统
+  PLATFORM_V2X_DATA_MANAGER = 17;
+  // 场景管理子系统
+  PLATFORM_SIMCASE_BUSINESS = 18;
+  // 鉴权系统
+  PLATFORM_V2X_AUTH = 19;
+  // 超级租户
+  PLATFORM_TENANT   = 1000;
+}
+
+// 路侧单元检测到的交通参与者类型
+enum PtcType {
+  // 占位，不用
+  PTCTYPE_UNKNOWN    = 0;
+  // 机动车
+  PTCTYPE_AUTOMOBILE = 1;
+  // 非机动车
+  PTCTYPE_CYCLIST    = 2;
+  // 行人
+  PTCTYPE_PEDESTRIAN = 3;
+}
+
+message Page {
+  // 可选, 开始位置, 取值>=0
+  // 返回本次请求返回的第一条记录实际位置(一般与输入一致).
+  int32 offset = 1 [(validate.rules).int32.gte = 0];
+  // 长度, 取值范围[1,100]
+  // 在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.
+  int32 limit  = 2 [(validate.rules).int32 = { gte: 1, lte: 100 }];
+  // 可选, 总数, 请求无须填此参数, 响应时填写.
+  int32 total  = 3;
+}
+
+message PageWithLargerLimit {
+  // 可选, 开始位置, 取值>=0
+  // 返回本次请求返回的第一条记录实际位置(一般与输入一致).
+  int32 offset = 1 [(validate.rules).int32.gte = 0];
+  // 长度, 取值范围[1,100]
+  // 在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.
+  int32 limit  = 2 [(validate.rules).int32 = { gte: 1, lte: 5000 }];
+  // 可选, 总数, 请求无须填此参数, 响应时填写.
+  int32 total  = 3;
+}
+
+// 查询方式为"上一页、下一页"的情况下，前端使用该page
+message PageWithState {
+  // 长度, 取值范围[1,500]
+  // 在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.
+  int32 limit       = 1 [(validate.rules).int32 = { gte: 1, lte: 500 }];
+  // 可选, 总数, 请求无须填此参数, 响应时填写.
+  int32 total       = 2;
+  // 可选, 分页查询游标
+  string page_state = 3;
+}
+
+// 位置信息
+message Position {
+  // 经度
+  double longitude = 1 [(validate.rules).double = { gte: -180, lte: 180 }];
+  // 纬度
+  double latitude  = 2 [(validate.rules).double = { gte: -90, lte: 90 }];
+}
+
+// 坐标点定义
+message Point {
+  // 经度
+  double x = 1 [(validate.rules).double = { gte: -180, lte: 180 }];
+  // 纬度
+  double y = 2 [(validate.rules).double = { gte: -90, lte: 90 }];
+}
+
+// 图片信息
+message Image {
+  // 图片url
+  string url = 1 [(validate.rules).string = { min_len: 0 }];
+  // 图片字节数
+  int32 size = 2 [(validate.rules).int32.gte = 0];
+}
+
+message TrafficData {
+  // 交通参与者
+  message Object {
+    // 交通参与者ID
+    string ID                 = 1 [(validate.rules).string = { min_len: 0, max_len: 100 }];
+    // 交通参与者名称
+    string Name               = 17 [(validate.rules).string = { min_len: 0, max_len: 100 }];
+    // 路侧单元检测到的交通参与者类型
+    int32 PtcType             = 2 [(validate.rules).int32.gte = 0];
+    // 交通参与者长度（m）
+    double VehL               = 3 [(validate.rules).double.gte = 0];
+    // 交通参与者宽度（m）
+    double VehW               = 4 [(validate.rules).double.gte = 0];
+    // 交通参与者高度（m）
+    double VehH               = 5 [(validate.rules).double.gte = 0];
+    // WGS-84 坐标系，经度。(按照质心给出 坐标位置)
+    double PtcLon             = 6 [(validate.rules).double = { gte: -180, lte: 180 }];
+    // WGS-84 坐标系，纬度。(按照质心给出 坐标位置)
+    double PtcLat             = 7 [(validate.rules).double = { gte: -90, lte: 90 }];
+    // WGS-84 坐标系，海拔。(按照质心给出 坐标位置)
+    double PtcEle             = 8 [(validate.rules).double.gte = -1000];
+    // 传感器坐标系内车辆速度，单位 km/h
+    double PtcSpeed           = 9 [(validate.rules).double.gte = 0];
+    // 交通参与者航向角，范围为 0-360 度，正 北为 0 度，顺时针旋转
+    double PtcHeading         = 10 [(validate.rules).double.gte = 0];
+    // 交通参与者所在车道编号
+    string LaneNo             = 11 [(validate.rules).string = { min_len: 0, max_len: 100 }];
+    // 机动车类型:比如救护车、警车 救护车:1 消防车:2 警车:3 轿车:4 面包车:5 卡车:6 大巴车:7
+    int32 VehType             = 12 [(validate.rules).int32.gte = 0];
+    // 非机动车类型:自行车:1 摩托车:2 三轮车:3
+    int32 NonMotorVehicleType = 13 [(validate.rules).int32.gte = 0];
+    // 车牌
+    string PlateNum           = 14 [(validate.rules).string = { min_len: 0, max_len: 100 }];
+    // 车辆品牌
+    string Brand              = 15 [(validate.rules).string = { min_len: 0, max_len: 100 }];
+    // 交通参与者图片
+    string Image              = 16 [(validate.rules).string = { min_len: 0 }];
+    // 图片字节数
+    int64 ImageSize           = 18 [(validate.rules).int64.gte = 0];
+    // 检出时间
+    string CapturedTime       = 19 [(validate.rules).string = {min_len: 0, max_len: 100}];
+    // 小图
+    string PortraitImage      = 20 [(validate.rules).string = { min_len: 0 }];
+    // 小图字节数
+    int64 PortraitImageSize   = 21 [(validate.rules).int64.gte = 0];
+    // MEC v1.1.1 新增  机动车颜色：车身颜色  非机动车：车身颜色  行人： 上装颜色
+    int32 Color               = 22 [(validate.rules).int32.gte = 0];
+  }
+
+  // 交通事件信息
+  message Event {
+    // 事件触发的交通参与者 ID
+    string ObjId         = 1 [(validate.rules).string = { min_len: 0, max_len: 100 }];
+    // 事件编号*，ASCII 字符串，长度 41，格式:1 位大写字母 E +17 位 YYYYMMDDhhmmssmmm 毫秒级时间字符串+20 位唯一设备编号+3 位(000~999 轮转编 号)
+    string ID            = 2 [(validate.rules).string = { min_len: 0, max_len: 100 }];
+    // 事件状态 0:事件触发 1:事件持续 2:事件消除
+    int32 EvtStatus      = 3 [(validate.rules).int32.gte = 0];
+    // 路侧单元检测到的事件类型。 不确定:0 1:交通逆行 2:交通拥堵 3:道路遗撒 4:停车 10:道路施工 11:车辆慢行 13:异常变道 14:超速 15:占用应急车道 16:闯入事件
+    // 17:排队超限 18:行人横穿(弱势交通参与者) 19:溢出事件 20:连续变多道 101:盲区事件
+    int32 EvtType        = 4 [(validate.rules).int32.gte = 0];
+    // 事件等级 1、严重  2、中度  3、轻度
+    int32 EvtLevel       = 16 [(validate.rules).int32.gte = 0];
+    // WGS-84 坐标系，经度。若事件有终点，该位置 为事件起点，若无，则为按照质心给出坐标位置
+    double Lon           = 5 [(validate.rules).double = { gte: -180, lte: 180 }];
+    // WGS-84 坐标系，纬度。若事件有终点，该位置 为事件起点，若无，则为按照质心给出坐标位置
+    double Lat           = 6 [(validate.rules).double = { gte: -90, lte: 90 }];
+    // WGS-84 坐标系，海拔。若事件有终点，该位置 为事件起点，若无，则为按照质心给出坐标位置
+    double Ele           = 12 [(validate.rules).double.gte = -1000];
+    // 交通参与者长度（m）
+    double VehL          = 13 [(validate.rules).double.gte = 0];
+    // 交通参与者宽度（m）
+    double VehW          = 14 [(validate.rules).double.gte = 0];
+    // 交通参与者高度（m）
+    double VehH          = 15 [(validate.rules).double.gte = 0];
+    // 事件图片
+    string Image         = 7 [(validate.rules).string = { min_len: 0 }];
+    // 图片字节数
+    int64 ImageSize      = 18 [(validate.rules).int64.gte = 0];
+    // 事件视频
+    string Video         = 17 [(validate.rules).string = { min_len: 0 }];
+    // 事件开始时间
+    int64 EvtStartTime   = 8 [(validate.rules).int64.gte = 0];
+    // 事件优化时间：目前仅针对公交优先事件使用
+    int64 SaveTime       = 9 [(validate.rules).int64.gte = 0];
+    // 图片分析区域
+    repeated Roi Roi     = 10 [(validate.rules).repeated = { min_items: 0, max_items: 10 }];
+    // 事件处理状态 0:事件未处理 1:事件已处理
+    int64 HandlingStatus = 11 [(validate.rules).int64.gte = 0];
+    // 小图
+    string PortraitImage = 19 [(validate.rules).string = { min_len: 0 }];
+    // 小图字节数
+    int64 PortraitImageSize = 20 [(validate.rules).int64.gte = 0];
+  }
+
+  message FlowInfo {
+    int64 Timestamp    = 1;
+    // 统计周期 s
+    int32 Cycle = 2;
+    // 车道数
+    int32 CoilNum = 3;
+    // 车道统计数据
+    repeated FlowsCoil CoilList = 4;
+  }
+
+  message FlowsCoil {
+    // 检测线编号Int
+    int32 MeasNo = 1;
+    // 类型改为 string，车道编号
+    string LaneNo = 2;
+    // 线圈编号
+    int32 CoilNo = 3;
+    // 不区分车型机动车总流量
+    int32 Volume = 4;
+    // 行人流量
+    int32 Volume1 = 5;
+    // 非机动车流量
+    int32 Volume2 = 6;
+    // 小车流量
+    int32 Volume3 = 7;
+    // 中车流量
+    int32 Volume4 = 8;
+    // 大车流量
+    int32 Volume5 = 9;
+    // 交通当量（pcu）
+    double PCU = 10;
+    // 平均速度（km/h）
+    double AvSpeed = 11;
+    // 时间占有率
+    double Occupancy = 12;
+    double HeadWay = 13;
+    // 平均车头间距（s）
+    double Gap = 14;
+    // 85 位速度（km/h）
+    double Speed85 = 15;
+    // 平均排队长度（m）
+    double LaneAvQueueLen = 16;
+    // 饱和车头时距（m）
+    int64 TimeSaturationHeadway = 17;
+  }
+
+  // 图片分析区域
+  message Roi {
+    double x = 1 [(validate.rules).double.gte = 0];
+    double y = 2 [(validate.rules).double.gte = 0];
+  }
+
+  message ObstacleInfo {
+    // 障碍物ID
+    string Id = 1;
+    // 车道序号
+    string LaneNo = 2;
+    // 障碍物尺寸（长）
+    double ObsL = 3;
+    // 障碍物尺寸（宽）
+    double ObsW = 4;
+    // 障碍物尺寸（高）
+    double ObsH = 5;
+    // 位置信息（经度）
+    double ObsLon = 6;
+    // 位置信息（纬度）
+    double ObsLat = 7;
+    // 位置信息（海拔）
+    double ObsEle = 8;
+    // obs_speed
+    double ObsSpeed = 9;
+    // obs_heading
+    double ObsHeading = 10;
+    // 图片
+    string Image = 11;
+    // 图片字节数
+    int64 ImageSize = 12;
+    // 小图
+    string PortraitImage = 13;
+    // 小图字节数
+    int64 PortraitImageSize = 14;
+    // 截图时间
+    string CapturedTime = 15;
+    // 时间
+    int64 Timestamp = 16;
+    // 障碍物类型
+    int32 ObsType = 17;
+  }
+
+  // 消息类型
+  // 2012交通事件类型，12012为自定义的消息类型表示robox生成的交通事件类型
+  // 2011交通参与者
+  // 2101交通参数
+  // 2013交通障碍物
+  int32 MsgType           = 1 [(validate.rules).int32.gt = 0];
+  // 对应相机编号
+  string DevNo            = 2 [(validate.rules).string = { min_len: 0, max_len: 100 }];
+  // 对应毫米波雷达编号
+  string RadarNo          = 3 [(validate.rules).string = { min_len: 0, max_len: 100 }];
+  // 对应激光雷达编号
+  string LidarNo          = 4 [(validate.rules).string = { min_len: 0, max_len: 100 }];
+  // MEC编号
+  string MecNo            = 5 [(validate.rules).string = { min_len: 0, max_len: 100 }];
+  // 时间戳
+  int64 Timestamp         = 6 [(validate.rules).int64.gt = 0];
+  // 交通参与者信息列表
+  repeated Object ObjList = 7 [(validate.rules).repeated.items.message.skip = true];
+  // 事件类信息列表
+  repeated Event EvtList  = 8 [(validate.rules).repeated.items.message.skip = true];
+  // 交通参数列表
+  repeated FlowInfo FlowList = 9 [(validate.rules).repeated.items.message.skip = true];
+  // MEC v1.1.1 新增 传感器组合形态
+  string SenseorGroupType = 10 [(validate.rules).string = {min_len: 0, max_len: 100}];
+  // 交通障碍物
+  repeated ObstacleInfo ObstacleList = 11 [(validate.rules).repeated.items.message.skip = true];
+}
+
+// 证书状态
+enum CertificateStatus {
+  // 不存在
+  CERT_STATUS_NONE    = 0;
+  // 有效的
+  CERT_STATUS_VALID   = 1;
+  // 已撤销
+  CERT_STATUS_REVOKED = 2;
+}
+
+// 信控灯数据
+message SpatData {
+  message SpatPlan {
+    message PlanStage {
+      message StagePhase {
+        int32 Direction = 1;
+        int32 Movement = 2;
+        string PhaseID = 3;
+      }
+
+      message StageLight {
+        int32 Green = 1;
+        int32 Yellow = 2;
+        int32 GreenFlash = 3;
+        int32 Red = 4;
+      }
+
+      string StageID = 1;
+      repeated StagePhase Phase = 2;
+      StageLight Light = 3;
+    }
+
+    message PlanOffsetPlan {}
+
+    string PlanID = 1;
+    string CrossID = 2;
+    repeated PlanStage Stages = 3;
+    int32 Cycle = 4;
+    PlanOffsetPlan OffsetPlan = 5;
+  }
+
+  message SpatState {
+    double NextSwitch = 1;
+    string StageID = 2;
+    string CycleStartTime = 3;
+    double RunningTime = 4;
+  }
+
+  SpatPlan Plan = 1;
+  string TimeStamp = 2;
+  SpatState State = 3;
+}
+
+

@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package com.senseauto.iag.v2x.auth.common;
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-auth-center/v1";
+option java_package = "com.senseauto.iag.v2x.auth.center.client.grpc";
+option java_outer_classname = "AuthCommonProto";
+option java_generate_equals_and_hash = true;
+
+// 列表查询可选功能项
+message ListOptions {
+    // 是否禁用分页功能，默认false（true-查询全量，false-分页查询）
+    bool disable_page = 1;
+    // 是否启用简化查询，默认false(true-仅查询id和client_name，false-查询完整信息)
+    bool enable_simplify = 2;
+}
+
+// 空结构
+message EmptyData {}

@@ -1,0 +1,494 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-device/camera_platform.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "CameraPlatformService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/matrix/v2x-device",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/platform/camera": {
+      "post": {
+        "summary": "新建平台",
+        "operationId": "CameraPlatformService_NewCamera",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/platformNewGb28181PlatformReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/platformNewGb28181PlatformRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CameraPlatformService"
+        ]
+      }
+    },
+    "/v1/platform/camera/{platformNo}": {
+      "get": {
+        "summary": "获取平台信息",
+        "operationId": "CameraPlatformService_GetCamera",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/platformGetGb28181PlatformReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "platformNo",
+            "description": "平台编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "CameraPlatformService"
+        ]
+      },
+      "delete": {
+        "summary": "删除摄像头平台",
+        "operationId": "CameraPlatformService_DeleteCameras",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/platformDeleteGb28181PlatformReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "platformNo",
+            "description": "平台编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "CameraPlatformService"
+        ]
+      },
+      "put": {
+        "summary": "更新摄像头平台信息",
+        "operationId": "CameraPlatformService_UpdateCamera",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/platformUpdateGb28181PlatformReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "platformNo",
+            "description": "平台编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "platformId": {
+                  "type": "string",
+                  "title": "平台编号：必填,不超过50个字符"
+                },
+                "name": {
+                  "type": "string",
+                  "title": "平台名称：必填，字母/数字/汉字，不超过50个字符"
+                },
+                "protocol": {
+                  "$ref": "#/definitions/platformGb28181Protocol",
+                  "title": "传输协议"
+                },
+                "supplier": {
+                  "type": "string",
+                  "title": "厂商：必填，格式不限，不超过50个字符"
+                },
+                "platformIp": {
+                  "type": "string",
+                  "title": "平台IP"
+                },
+                "port": {
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "端口：必填"
+                },
+                "username": {
+                  "type": "string",
+                  "title": "用户名"
+                },
+                "password": {
+                  "type": "string",
+                  "title": "密码"
+                },
+                "remark": {
+                  "type": "string",
+                  "title": "备注"
+                },
+                "type": {
+                  "$ref": "#/definitions/platformCameraPlatformType",
+                  "title": "平台类型：必填，GB28181"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "CameraPlatformService"
+        ]
+      }
+    },
+    "/v1/platform/cameras": {
+      "get": {
+        "summary": "获取平台列表",
+        "operationId": "CameraPlatformService_ListCamera",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/platformListGb28181CameraPlatformReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenantIds",
+            "description": "可选，租户id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          }
+        ],
+        "tags": [
+          "CameraPlatformService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "platformCameraPlatformType": {
+      "type": "string",
+      "enum": [
+        "CAMERA_PLATFORM_TYPE_UNSPECIFIED",
+        "CAMERA_PLATFORM_TYPE_GB28181"
+      ],
+      "default": "CAMERA_PLATFORM_TYPE_UNSPECIFIED"
+    },
+    "platformDeleteGb28181PlatformReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/platformDeleteGb28181PlatformReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "platformDeleteGb28181PlatformReplyData": {
+      "type": "object"
+    },
+    "platformGb28181PlatformDetail": {
+      "type": "object",
+      "properties": {
+        "platformId": {
+          "type": "string",
+          "title": "平台编号：必填,不超过50个字符"
+        },
+        "name": {
+          "type": "string",
+          "title": "平台名称：必填，字母/数字/汉字，不超过50个字符"
+        },
+        "protocol": {
+          "$ref": "#/definitions/platformGb28181Protocol",
+          "title": "传输协议"
+        },
+        "supplier": {
+          "type": "string",
+          "title": "厂商：必填，格式不限，不超过50个字符"
+        },
+        "platformIp": {
+          "type": "string",
+          "title": "平台IP"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int32",
+          "title": "端口：必填"
+        },
+        "username": {
+          "type": "string",
+          "title": "用户名"
+        },
+        "password": {
+          "type": "string",
+          "title": "密码"
+        },
+        "remark": {
+          "type": "string",
+          "title": "备注"
+        },
+        "type": {
+          "$ref": "#/definitions/platformCameraPlatformType",
+          "title": "平台类型：必填，GB28181"
+        },
+        "platformNo": {
+          "type": "string",
+          "title": "平台编号"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "使用状态：1、启用；2、停用"
+        },
+        "creator": {
+          "type": "string",
+          "title": "创建人"
+        },
+        "updater": {
+          "type": "string",
+          "title": "更新人"
+        },
+        "createTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "updateTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新时间"
+        },
+        "tenantId": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户编号"
+        }
+      }
+    },
+    "platformGb28181Protocol": {
+      "type": "string",
+      "enum": [
+        "GB28181_PROTOCOL_UNSPECIFIED",
+        "GB28181_PROTOCOL_TCP",
+        "GB28181_PROTOCOL_UDP"
+      ],
+      "default": "GB28181_PROTOCOL_UNSPECIFIED"
+    },
+    "platformGetGb28181PlatformReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/platformGb28181PlatformDetail",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "platformListGb28181CameraPlatformReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/platformListGb28181CameraPlatformReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "platformListGb28181CameraPlatformReplyData": {
+      "type": "object",
+      "properties": {
+        "gb28181Platform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/platformGb28181PlatformDetail"
+          }
+        }
+      }
+    },
+    "platformNewGb28181PlatformReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/platformNewGb28181PlatformReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "platformNewGb28181PlatformReplyData": {
+      "type": "object",
+      "properties": {
+        "platformNo": {
+          "type": "string",
+          "title": "业务层标识id"
+        }
+      }
+    },
+    "platformNewGb28181PlatformRequest": {
+      "type": "object",
+      "properties": {
+        "platformId": {
+          "type": "string",
+          "title": "平台编号：必填,不超过50个字符"
+        },
+        "name": {
+          "type": "string",
+          "title": "平台名称：必填，字母/数字/汉字，不超过50个字符"
+        },
+        "protocol": {
+          "$ref": "#/definitions/platformGb28181Protocol",
+          "title": "传输协议"
+        },
+        "supplier": {
+          "type": "string",
+          "title": "厂商：必填，格式不限，不超过50个字符"
+        },
+        "platformIp": {
+          "type": "string",
+          "title": "平台IP"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int32",
+          "title": "端口：必填"
+        },
+        "username": {
+          "type": "string",
+          "title": "用户名"
+        },
+        "password": {
+          "type": "string",
+          "title": "密码"
+        },
+        "remark": {
+          "type": "string",
+          "title": "备注"
+        },
+        "type": {
+          "$ref": "#/definitions/platformCameraPlatformType",
+          "title": "平台类型：必填，GB28181"
+        }
+      }
+    },
+    "platformUpdateGb28181PlatformReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/platformUpdateGb28181PlatformReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "platformUpdateGb28181PlatformReplyData": {
+      "type": "object"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

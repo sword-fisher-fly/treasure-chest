@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package com.sensetime.iag.v2x.device.notify;
+
+import "v2x-device/camera.proto";
+import "v2x-device/cross.proto";
+import "v2x-device/mec.proto";
+import "v2x-device/radar.proto";
+import "v2x-device/rsu.proto";
+import "v2x-device/signal_controller.proto";
+import "v2x-device/signal_light.proto";
+import "v2x-device/vehicle.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-device/v1";
+option java_package = "com.sensetime.iag.v2x.device.notify";
+option java_outer_classname = "NotifyProtos";
+option java_generate_equals_and_hash = true;
+
+// 通知操作类型枚举
+enum NotifyActionType {
+    NOTIFY_ACTION_TYPE_UNSPECIFIED = 0;
+    // 创建
+    NOTIFY_ACTION_TYPE_CREATE = 1;
+    // 更新
+    NOTIFY_ACTION_TYPE_UPDATE = 2;
+    // 状态改变
+    NOTIFY_ACTION_TYPE_STATUS_CHANGE = 3;
+    // 删除
+    NOTIFY_ACTION_TYPE_DELETE = 4;
+}
+
+// 通知类型枚举
+enum NotifyType {
+    NOTIFY_TYPE_UNSPECIFIED = 0;
+    // mec
+    NOTIFY_TYPE_MEC = 1;
+    // rsu
+    NOTIFY_TYPE_RSU = 2;
+    // 交通信号灯
+    NOTIFY_TYPE_SIGNAL = 3;
+    // 摄像头
+    NOTIFY_TYPE_CAMERA = 4;
+    // 雷达
+    NOTIFY_TYPE_RADAR = 5;
+    // 车
+    NOTIFY_TYPE_VEHICLE = 6;
+    // 路口
+    NOTIFY_TYPE_CROSS = 7;
+    // mec和路口关联关系
+    NOTIFY_TYPE_MEC_CROSS = 8;
+    // 交通信号机
+    NOTIFY_TYPE_SIGNAL_CONTROLLER = 9;
+}
+
+message NotifyInfo {
+    // 通知类型
+    NotifyType notify_type = 1;
+    // 操作类型
+    NotifyActionType notify_action = 2;
+    // mec设备信息
+    mec.MecDetail mec = 3;
+    // rsu设备信息
+    rsu.RsuDetail rsu = 4;
+    // 摄像头设备信息
+    camera.CameraDetail camera = 5;
+    // 车辆信息
+    vehicle.VehicleDetail vehicle = 6;
+    // 路口信息
+    cross.CrossDetail cross = 7;
+    // mec与路口关联信息
+    NotifyMecCrossInfo mec_cross_info = 8;
+    // 信号灯
+    signal.light.SignalLightDetail signal = 9;
+    // 交通信号机
+    signal.controller.SignalControllerDetail signal_controller = 10;
+    // 雷达
+    radar.RadarDetail radar = 11;
+}
+
+// 通知路口关联信息
+message NotifyMecCrossInfo {
+    // 所属路口：选填，选项来自<基础信息管理-路口管理>；+关键字
+    string cross_no = 1;
+    // 之前的关联的路口序号
+    string pre_cross_no = 2;
+    // 业务唯一编号
+    string mec_no = 3;
+    // 租户编号
+    uint64 tenant_id = 4;
+}

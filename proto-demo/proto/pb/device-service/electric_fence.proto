@@ -1,0 +1,319 @@
+syntax = "proto3";
+package sensetime.beacon.app.device.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+import "adaptor/senseauto/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/device-service/v1";
+option java_package = "com.sensetime.iag.v2x.electric.fence";
+option java_outer_classname = "ElectricFenceProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/device-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service ElectricFenceService {
+  // 查询电子围栏列表
+  rpc ListElectricFences  (ListElectricFencesRequest) returns (ListElectricFencesReply) {
+    option (google.api.http) = {
+      get: "/v1/electric-fences"
+    };
+  }
+
+  // 查询指定电子围栏信息
+  rpc GetElectricFence (GetElectricFenceRequest) returns (GetElectricFenceReply) {
+    option (google.api.http) = {
+      get: "/v1/electric-fences/{id}"
+    };
+  }
+
+  // 新增电子围栏
+  rpc NewElectricFence(NewElectricFenceRequest) returns (NewElectricFenceReply) {
+    option (google.api.http) = {
+      post: "/v1/electric-fences"
+      body: "info"
+    };
+  }
+
+  // 修改电子围栏
+  rpc UpdateElectricFence(UpdateElectricFenceRequest) returns (UpdateElectricFenceReply) {
+    option (google.api.http) = {
+      put: "/v1/electric-fences/{id}"
+      body: "info"
+    };
+  }
+
+  // 删除电子围栏
+  rpc DeleteElectricFence(DeleteElectricFenceRequest) returns (DeleteElectricFenceReply) {
+    option (google.api.http) = {
+      delete: "/v1/electric-fences/{id}"
+    };
+  }
+
+  // 查询异常记录列表
+  rpc ListElectricFenceAlarms(ListElectricFenceAlarmsRequest) returns (ListElectricFenceAlarmsReply) {
+    option (google.api.http) = {
+      get: "/v1/electric-fences/alarms"
+    };
+  }
+
+  // 查询异常记录所属车辆异常轨迹
+  rpc GetElectricFenceAlarmTrail(GetElectricFenceAlarmTrailRequest) returns (GetElectricFenceAlarmTrailReply) {
+    option (google.api.http) = {
+      get: "/v1/electric-fences/alarm-trail/{event_id}"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 查询电子围栏列表请求结构
+message ListElectricFencesRequest {
+  // 可选，编号
+  repeated uint64 ids = 1 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 可选，电子围栏名称
+  google.protobuf.StringValue name = 4 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询电子围栏列表返回结构
+message ListElectricFencesReply {
+  // 电子围栏列表
+  repeated ElectricFence items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询指定电子围栏请求结构
+message GetElectricFenceRequest {
+  // 电子围栏编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 查询指定电子围栏返回结构
+message GetElectricFenceReply {
+  // 电子围栏信息
+  ElectricFence item = 1;
+}
+
+// 创建电子围栏请求结构
+message NewElectricFenceRequest {
+  // 电子围栏创建信息
+  ElectricFenceUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 创建电子围栏返回结构
+message NewElectricFenceReply {
+  // 电子围栏编号
+  uint64 id = 1;
+}
+
+// 更新电子围栏请求结构
+message UpdateElectricFenceRequest {
+  // 电子围栏编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 电子围栏修改信息
+  ElectricFenceUpsert info = 2 [(validate.rules).message.required = true];
+}
+
+// 更新电子围栏返回结构
+message UpdateElectricFenceReply {}
+
+// 删除电子围栏请求结构
+message DeleteElectricFenceRequest {
+  // 电子围栏编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除电子围栏返回结构
+message DeleteElectricFenceReply {}
+
+// 查询异常记录列表请求结构
+message ListElectricFenceAlarmsRequest {
+  // 可选，车辆名
+  google.protobuf.StringValue vehicle_name = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询异常记录列表返回结构
+message ListElectricFenceAlarmsReply {
+  // 异常告警列表
+  repeated ElectricFenceAlarm items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询异常记录列表请求结构
+message GetElectricFenceAlarmTrailRequest {
+  // 告警事件id
+  google.protobuf.StringValue event_id = 1 [(validate.rules).string = {ignore_empty: false, min_len: 1, max_len: 128}];
+  // 分批次获取轨迹数据，使用上一次获取的next_id进行填充
+  google.protobuf.StringValue next_id = 2 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 1024}];
+  // 开始时间
+  google.protobuf.Timestamp start_at = 10 [(validate.rules).timestamp.required = true];
+  // 结束时间
+  google.protobuf.Timestamp end_at = 11 [(validate.rules).timestamp.required = true];
+}
+
+// 查询异常记录列表返回结构
+message GetElectricFenceAlarmTrailReply {
+  // 异常告警列表
+  ElectricFenceAlarmTrail trail = 1;
+  // 分批次获取轨迹数据，使用上一次获取的next_id进行填充
+  google.protobuf.StringValue next_id = 2;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 电子围栏新增/修改结构
+message ElectricFenceUpsert {
+  // 区域编号
+  string area_id = 2 [(validate.rules).string =  {min_len: 1, max_len: 100}];
+  // 电子围栏名称
+  string name = 3 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 车辆编号
+  repeated uint64 vehicle_ids = 4 [(validate.rules).repeated = {ignore_empty: true, items: {uint64: {gt: 0}}}];
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 电子围栏
+message ElectricFence {
+  // 电子围栏编号
+  uint64 id = 1;
+  // 电子围栏名称
+  string name = 2;
+  // 区域编号
+  string area_id = 3;
+  // 已删除的区域编号
+  string deleted_area_id = 8;
+  // 区域名称
+  string area_name = 4;
+  // 区域坐标
+  repeated common.Point points = 5;
+  // 授权车辆名
+  repeated string vehicle_names = 6;
+  // 授权车辆编号，和授权车辆名一一对应
+  repeated uint64 vehicle_ids = 7;
+  // 已删除的车辆编号
+  repeated uint64 deleted_vehicle_ids = 9;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 创建人员
+  uint64 created_by = 21;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 修改人员
+  uint64 updated_by = 23;
+}
+
+// 异常记录
+message ElectricFenceAlarm {
+  // 运营异常类型
+  enum AnomalyType {
+    // 未知
+    ANOMALY_TYPE_UNKNOWN = 0;
+    // 超出区域
+    ANOMALY_TYPE_OUTSIDE_AREA = 1;
+  }
+
+  // 异常状态
+  enum AnomlayStatus {
+    // 未知
+    ANOMALY_STATUS_INVALID = 0;
+    // 进行中
+    ANOMALY_STATUS_ONGOING = 1;
+    // 已停止
+    ANOMALY_STATUS_STOPPED = 2;
+  }
+
+  // 告警编号
+  uint64 id = 1;
+  // 车辆名
+  string vehicle_name = 2;
+  // 车辆编号
+  uint64 vehicle_id = 3;
+  // 已删除的车辆编号
+  uint64 deleted_vehicle_id = 12;
+  // 异常类型
+  AnomalyType type = 4;
+  // 异常位置
+  sensetime.beacon.adaptor.senseauto.v1.Location location = 5;
+  // 异常地名
+  string address = 6;
+  // 异常状态
+  AnomlayStatus status = 7;
+  // 区域编号
+  string area_id = 8;
+  // 区域点阵
+  repeated common.Point area_points = 9;
+  // 围栏编号
+  uint64 fence_id = 13;
+  // 围栏名称
+  string fence_name = 14;
+  // 开始时间
+  google.protobuf.Timestamp created_at = 10;
+  // 更新时间，告警持续，则update_at时间会更新
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+// 异常记录所属车辆轨迹
+message ElectricFenceAlarmTrail {
+  // 位置信息
+  message Position {
+    // 经度
+    float longitude = 1 [(validate.rules).float = { gte: -180, lte: 180 }];
+    // 纬度
+    float latitude  = 2 [(validate.rules).float = { gte: -90, lte: 90 }];
+  }
+
+  // 告警编号
+  uint64 id = 1;
+  // 车辆编号
+  uint64 vehicle_id = 2;
+  // 区域编号
+  string area_id = 3;
+  // 轨迹点
+  repeated Position positions = 4;
+  // 当前轨迹点数据集的第一条轨迹的发生时间
+  google.protobuf.Timestamp first_time = 10;
+  // 当前轨迹点数据集的最后一条轨迹的发生时间
+  google.protobuf.Timestamp last_time = 11;
+}

@@ -1,0 +1,239 @@
+syntax = "proto3";
+package sensetime.beacon.app.message.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/message-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/message-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service MessageService {
+  // 生成新的消息
+  rpc NewMessage (NewMessageRequest) returns (NewMessageReply) {
+    option (google.api.http) = {
+      post: "/v1/message-inbox/{inbox_id}/messages"
+      body: "info"
+    };
+  }
+
+  // 更新消息阅读状态
+  rpc UpdateMessageStatus (UpdateMessageStatusRequest) returns (UpdateMessageStatusReply) {
+    option (google.api.http) = {
+      put: "/v1/messages/status"
+      body: "info"
+    };
+  }
+
+  // 删除消息
+  rpc DeleteMessage (DeleteMessageRequest) returns (DeleteMessageReply) {
+    option (google.api.http) = {
+      delete: "/v1/messages/{id}"
+    };
+  }
+
+  // 获取单个消息的详情
+  rpc GetMessage (GetMessageRequest) returns (GetMessageReply) {
+    option (google.api.http) = {
+      get: "/v1/messages/{id}"
+    };
+  }
+
+  // 获取一个收件箱中的消息详情列表
+  rpc ListMessages (ListMessagesRequest) returns (ListMessagesReply) {
+    option (google.api.http) = {
+      get: "/v1/message-inbox/{inbox_id}"
+    };
+  }
+
+  // 获取消息的实时上报信息
+  rpc GetMessageStreamState(stream GetMessageStreamStateRequest) returns (stream GetMessageStreamStateReply) {}
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 新增消息请求结构
+message NewMessageRequest {
+  // 收件箱id
+  uint64 inbox_id = 1 [(validate.rules).uint64.gt = 0];
+  // 消息新增结构
+  MessageUpsert info = 2 [(validate.rules).message.required = true];
+  // 租户id
+  uint64 tenant_id = 3 [(validate.rules).uint64.gt = 0];
+}
+
+// 新增消息返回结构
+message NewMessageReply {}
+
+// 更新消息阅读状态,请求体结构
+message UpdateMessageStatusRequest {
+  message Info {
+    // 消息id
+    repeated uint64 ids = 1 [(validate.rules).repeated = {unique: true, items {uint64 {gt: 0}}}]; 
+    // 消息阅读状态
+    Message.Status read_status = 2 [(validate.rules).enum = {defined_only: true, not_in: [-1, 0]}];
+    // 可选: true代表全选，false代表非全选，默认为false
+    bool update_all = 3;
+  }
+  // 消息修改信息
+  Info info = 1 [(validate.rules).message.required = true];
+}
+
+// 更新消息阅读状态,返回体结构
+message UpdateMessageStatusReply {}
+
+// 删除消息,请求体结构
+message DeleteMessageRequest {
+  // 消息id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除消息,返回体结构
+message DeleteMessageReply {}
+
+// 获取单个消息请求结构
+message GetMessageRequest {
+  // 消息编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 获取单个消息返回结构
+message GetMessageReply {
+  // 消息详情信息
+  Message item = 1;
+}
+
+// 获取一个收件箱中的消息详情列表，请求结构
+message ListMessagesRequest {
+  // 收件箱编号
+  uint64 inbox_id = 1 [(validate.rules).uint64.gt = 0];
+  // 可选，消息id列表
+  repeated uint64 ids = 2 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，消息模板id列表
+  repeated uint64 template_ids = 3 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，消息状态列表
+  repeated Message.Status status = 4 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true}}}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取一个收件箱中的消息详情列表，返回结构
+message ListMessagesReply {
+  repeated Message items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 获取消息的实时上报信息请求结构
+// 虽然每一条单独属性都是可选的，但是必须有至少一个属性被设置
+message GetMessageStreamStateRequest {
+  // 收件箱id
+  uint64 inbox_id = 1 [(validate.rules).uint64.gt = 0];
+  // 时间戳
+  google.protobuf.Timestamp timestamp = 2 [(validate.rules).timestamp.gte.seconds = 1625720000];
+}
+
+// 获取消息的实时上报信息返回结构
+message GetMessageStreamStateReply {
+  // 消息详情信息
+  Message item = 1;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 消息新增/修改结构
+message MessageUpsert {
+  // 消息模板id
+  uint64 template_id = 1 [(validate.rules).uint64.gt = 0];
+  // 消息参数（将json转为string类型）
+  string params = 2 [(validate.rules).string = {min_len: 1, max_len: 65535}];
+  // 消息发送者的id
+  uint64 operator_id = 3 [(validate.rules).uint64.gt = 0];
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 消息信息
+message Message {
+  // 消息的额外属性参数
+  message Extra {
+    // 消息源的类型
+    string source_type = 1;
+    // 消息源的id
+    uint64 source_id = 2;
+    // 消息展示类型
+    string display_type = 3;
+  }
+
+  // 消息的状态
+  enum Status {
+    // 不使用该值
+    STATUS_UNKNOWN = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 未阅读
+    STATUS_UNREAD = 1;
+    // 已阅读
+    STATUS_READ = 2;
+    
+  }
+
+  // 消息主体id
+  uint64 id = 1;
+  // 收件箱id
+  uint64 inbox_id = 2;
+  // 消息模板id
+  uint64 template_id = 3;
+  // 消息标题
+  map<string, string> title = 4;
+  // 消息内容
+  map<string, string> content = 5;
+  // 消息的额外属性参数
+  Extra extra = 6;
+  // 消息状态
+  Status status = 7;
+  // 租户id
+  uint64 tenant_id = 8;
+  // 该数据记录的创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 该数据记录的创建者信息
+  uint64 created_by = 21;
+  // 该数据记录的更新时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 该数据记录的更新者信息
+  uint64 updated_by = 23;
+}

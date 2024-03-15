@@ -1,0 +1,99 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-msg-service/service.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "MsgService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {},
+  "definitions": {
+    "PutMessageDataDataType": {
+      "type": "string",
+      "enum": [
+        "real_time",
+        "reliable"
+      ],
+      "default": "real_time"
+    },
+    "commonPutMessageData": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string",
+          "format": "byte"
+        },
+        "timestamp_ns": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "timeout_ns": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "data_type": {
+          "$ref": "#/definitions/PutMessageDataDataType"
+        },
+        "device_id": {
+          "type": "string"
+        }
+      }
+    },
+    "commonPutMessageTarget": {
+      "type": "string",
+      "enum": [
+        "TARGET_UNKNOWN",
+        "TARGET_UU",
+        "TARGET_PC5",
+        "TARGET_MQ",
+        "TARGET_CAR_APP"
+      ],
+      "default": "TARGET_UNKNOWN"
+    },
+    "msgPutStreamMessageResponse": {
+      "type": "object"
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

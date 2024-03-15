@@ -1,0 +1,514 @@
+syntax = "proto3";
+
+package com.sensetime.iag.v2x.device.camera;
+
+import "google/api/httpbody.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "v2x-device/base.proto";
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-device/v1";
+option java_package = "com.sensetime.iag.v2x.device.camera";
+option java_outer_classname = "CameraProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-device";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service CameraService {
+    // 新增摄像头
+    rpc NewCamera (NewCameraRequest) returns (NewCameraReply) {
+        option (google.api.http) = {
+            post: "/v1/camera"
+            body: "*"
+        };
+    }
+
+    // 更新摄像头信息
+    rpc UpdateCamera (UpdateCameraRequest) returns (UpdateCameraReply) {
+        option (google.api.http) = {
+            put: "/v1/camera/{camera_no}"
+            body: "*"
+        };
+    }
+
+    // 删除摄像头
+    rpc DeleteCameras (OperationCameraRequest) returns (OperationCameraReply) {
+        option (google.api.http) = {
+            delete: "/v1/camera"
+            body: "*"
+        };
+    }
+
+    // 获取摄像头信息
+    rpc GetCamera (GetCameraRequest) returns (GetCameraReply) {
+        option (google.api.http) = {
+            get: "/v1/camera/{camera_no}"
+        };
+    }
+
+    // 获取摄像头列表
+    rpc ListCamera (ListCameraRequest) returns (ListCameraReply) {
+        option (google.api.http) = {
+            get: "/v1/cameras"
+        };
+    }
+
+    // 启用摄像头
+    rpc EnableCameras (OperationCameraRequest) returns (OperationCameraReply) {
+        option (google.api.http) = {
+            put: "/v1/camera/enable"
+            body: "*"
+        };
+    }
+
+    // 停用摄像头
+    rpc DisableCameras (OperationCameraRequest) returns (OperationCameraReply) {
+        option (google.api.http) = {
+            put: "/v1/camera/disable"
+            body: "*"
+        };
+    }
+
+    // 导入摄像头
+    rpc ImportCameras(google.api.HttpBody) returns (base.ImportResultReplyVo) {
+        option (google.api.http) = {
+            post: "/v1/camera/import"
+            body: "*"
+        };
+    }
+
+    // 导出摄像头
+    rpc ExportCameras (OperationCameraRequest) returns (CameraExportReply) {
+        option (google.api.http) = {
+            post: "/v1/camera/export"
+            body: "*"
+        };
+    }
+
+}
+
+message CameraExportReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message UpdateCameraReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message GetCameraRequest {
+    string camera_no = 1 [(validate.rules).string = {min_len: 1}];
+}
+
+enum Gb28181CommandType {
+    // The zero value enum should have the suffix UNSPECIFIED
+    GB28181_COMMAND_TYPE_UNSPECIFIED = 0;
+    // 实时
+    GB28181_COMMAND_TYPE_PLAY = 1;
+    // 回放
+    GB28181_COMMAND_TYPE_PLAYBACK = 2;
+}
+
+message GetCameraReply {
+    // 数据
+    CameraDetail data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+}
+
+enum ConnectType {
+    CONNECT_TYPE_UNSPECIFIED = 0;
+    CONNECT_TYPE_RTSP = 1;
+    CONNECT_TYPE_GB28181 = 2;
+    CONNECT_TYPE_ONVIF = 3;
+}
+enum CameraProtocol {
+    CAMERA_PROTOCOL_UNSPECIFIED = 0;
+    CAMERA_PROTOCOL_TCP = 1;
+    CAMERA_PROTOCOL_UDP = 2;
+}
+
+enum CameraSupplier {
+    // 未知
+    CAMERA_SUPPLIER_UNSPECIFIED = 0;
+    // 海康
+    CAMERA_SUPPLIER_HIKVISION = 1;
+    // 大华
+    CAMERA_SUPPLIER_DAHUA = 2;
+    // 华为
+    CAMERA_SUPPLIER_HUAWEI = 3;
+    // 宇视
+    CAMERA_SUPPLIER_UNIVIEW = 4;
+}
+enum SupervisorType {
+    // The zero value enum should have the suffix UNSPECIFIED
+    SUPERVISOR_TYPE_UNSPECIFIED = 0;
+    // 固定枪机
+    SUPERVISOR_TYPE_FIXED_CAMERA = 1;
+    // 球机/云台
+    SUPERVISOR_TYPE_BALL_HEAD_CAMERA = 2;
+}
+
+message ListCameraRequest {
+    // 摄像头名称：选填，格式不限，不超过50个字符
+    string camera_name = 1 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // 摄像头编号，即设备编号
+    repeated string camera_id = 2 [(validate.rules).repeated = {unique: true, items: {string: {ignore_empty: true, min_len: 0, max_len: 50}}}];
+    // 序列号：必填，即设备SN码，不超过50个字符
+    repeated string camera_sn = 3 [(validate.rules).repeated = {unique: true, items: {string: {ignore_empty: true, min_len: 0, max_len: 50}}}];
+    // 厂商：必填，海康、大华、华为、宇视
+    repeated CameraSupplier supplier = 4;
+    // 联网状态：
+    // null: 全部
+    // ONLINE: 在线
+    // OFFLINE: 离线
+    //
+    base.Active active = 5;
+    // 使用状态：
+    // null: 全部
+    // 1: 启用
+    // 0: 停用
+    google.protobuf.Int32Value status = 6;
+    // 所属点位：选填
+    string place_no = 7 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // 所属区域：选填
+    string area_no = 8 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // 第几页
+    int32 page_num = 9 [(validate.rules).int32 = {gte: 1}];
+    // 每页记录数
+    int32 page_size = 10 [(validate.rules).int32 = {gte: 1, lte: 500}];
+    // 可选，租户id
+    repeated uint64 tenant_ids = 11 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+    // 是否需要返回 统计信息
+    bool need_statistic = 12;
+}
+
+message CameraDetail {
+
+    message RtspCameraDetailReply {
+        // rtsp播放地址
+        string path = 1;
+    }
+
+    message Gb28181CameraDetailReply {
+        // 平台业务唯一编号
+        string platform_no = 1;
+        // 命令类型：实时/回放
+        Gb28181CommandType command_type = 2;
+        // 回放开始时间，格式为yyyy-MM-dd HH:mm:ss
+        int64 sip_call_begin_time = 3;
+        // 回放结束时间，格式为yyyy-MM-dd HH:mm:ss
+        int64 sip_call_end_time = 4;
+        // 回放ID
+        string replay_id = 5;
+    }
+
+    message OnvifCameraDetailReply {
+        // 设备IP地址
+        string host = 1;
+        // 设备用户名
+        string username = 2;
+        // 设备密码
+        string password = 3;
+        // 端口
+        int32 port = 4;
+    }
+
+    // 摄像头业务唯一编号
+    string camera_no = 1;
+    // 摄像头类型：必填，固定枪机、球机/云台
+    SupervisorType camera_type = 2;
+    // 摄像头编号，即设备编号
+    string camera_id = 3;
+    // 摄像头名称
+    string camera_name = 4;
+    // 序列号
+    string camera_sn = 5;
+    // 型号
+    string model = 6;
+    // 厂商：
+    // HIKVISION: 海康
+    // DAHUA: 大华
+    // HUAWEI: 华为
+    // UNIVIEW: 宇视
+    CameraSupplier supplier = 7;
+    // 传输协议：必填，TCP、UDP
+    CameraProtocol protocol = 8;
+    // 接口协议版本
+    string protocol_version = 9;
+    // 经度
+    double longitude = 10;
+    // 纬度
+    double latitude = 11;
+    // 所属点位：选项来自<基础信息管理-点位管理>
+    string place_no = 12;
+    // 点位名称
+    string place_name = 13;
+    // 接入方式:
+    // 直连接入——RTSP协议/ONVIF协议
+    // 平台接入——GB28181平台
+    ConnectType connect_type = 14;
+    // 联网状态：
+    // OFFLINE: 离线
+    // ONLINE: 在线
+    // UNKNOWN: 未知
+    base.Active active = 15;
+    // 使用状态：
+    // 1: 启用
+    // 0: 停用
+    google.protobuf.Int32Value status = 16;
+    // 备注
+    string remark = 17;
+    // 创建时间
+    google.protobuf.Timestamp create_time = 18;
+    // 更新时间
+    google.protobuf.Timestamp update_time = 19;
+    // 创建人
+    string creator = 20;
+    // 更新人
+    string updater = 21;
+    // rtsp设备相关字段信息
+    RtspCameraDetailReply rtsp = 22;
+    // gb28181相关字段信息
+    Gb28181CameraDetailReply gb28181 = 23;
+    // onvif相关字段信息
+    OnvifCameraDetailReply onvif = 24;
+    // 租户编号
+    uint64 tenant_id = 25;
+}
+
+message ListCameraReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+    // 统计信息
+    repeated base.Statistics statistics = 5;
+
+    message Data {
+        // 摄像头列表
+        repeated CameraDetail cameras = 1;
+        // 在线总数
+        int32 online_total = 2;
+        // 离线总数
+        int32 offline_total = 3;
+        // 第几页
+        int32 page_num = 4;
+        // 每页记录数
+        int32 page_size = 5;
+        // 当前页记录数
+        int32 size = 6;
+        // 记录总数
+        int32 total = 7;
+        // 总页数
+        int32 pages = 8;
+    }
+}
+
+message OperationCameraRequest {
+    // 是否全选所有页
+    bool select_all = 1;
+    // 当selectAll=false时，当前值不为空，其中的值为摄像头业务编号列表
+    repeated string nos = 2;
+    // 当selectAll=true时，当前值可能不为空，其中的值为取消勾选的摄像头业务编号列表
+    repeated string excluded_nos = 3;
+    // 检索项
+    CameraSearchCondition condition = 4;
+}
+
+message CameraSearchCondition {
+    // 摄像头名称：选填，格式不限，不超过50个字符
+    string camera_name = 1 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // 摄像头编号，即设备编号
+    string camera_id = 2 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // 序列号：必填，即设备SN码，不超过50个字符
+    string camera_sn = 3 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // 厂商：必填，海康、大华、华为、宇视
+    CameraSupplier supplier = 4 [(validate.rules).enum = {defined_only: true}];
+    // 联网状态：
+    // null: 全部
+    // ONLINE: 在线
+    // OFFLINE: 离线
+    base.Active active = 5 [(validate.rules).enum = {defined_only: true}];
+    // 使用状态：
+    // null: 全部
+    // 1: 启用
+    // 0: 停用
+    google.protobuf.Int32Value status = 6;
+}
+
+message OperationCameraReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 操作成功的数量
+        int32 success_count = 1;
+        // 操作失败的数量
+        int32 fail_count = 2;
+    }
+}
+
+message Gb28181NewCameraRequest {
+    // 平台业务唯一编号
+    string platform_no = 1;
+    // 命令类型：实时/回放
+    Gb28181CommandType command_type = 2;
+    // TODO 回放开始时间，格式为yyyy-MM-dd HH:mm:ss
+    google.protobuf.Timestamp sip_call_begin_time = 3;
+    // TODO 回放结束时间，格式为yyyy-MM-dd HH:mm:ss
+    google.protobuf.Timestamp sip_call_end_time = 4;
+    // 回放ID
+    string replay_id = 5;
+}
+
+message OnvifNewCameraRequest {
+    // 设备IP地址
+    string host = 1;
+    // 设备用户名
+    string username = 2;
+    // 设备密码
+    string password = 3;
+    // 端口
+    int32 port = 4;
+}
+
+message RtspNewCameraRequest {
+    // rtsp播放地址
+    string path = 1;
+}
+
+message NewCameraRequest {
+    // 摄像头类型：必填，固定枪机、球机/云台
+    SupervisorType camera_type = 1;
+    // 摄像头编号，即设备编号
+    string camera_id = 2 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 摄像头名称：选填，格式不限，不超过50个字符
+    string camera_name = 3 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 序列号：必填，即设备SN码，不超过50个字符
+    string camera_sn = 4 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 型号：选填，格式无限制，不超过50个字符
+    string model = 5 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 厂商：必填，海康、大华、华为、宇视
+    CameraSupplier supplier = 6;
+    // 传输协议：必填，TCP、UDP
+    CameraProtocol protocol = 7;
+    // 接口协议版本：必填，格式无限制，不超过50个字符
+    string protocol_version = 8 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 经度
+    double longitude = 9 [(validate.rules).double = {gte: -180, lte: 180}];
+    // 纬度
+    double latitude = 10 [(validate.rules).double = {gte: -90, lte: 90}];
+    // 所属点位：下拉框选择，选项来自<基础信息管理-点位管理>
+    string place_no = 11 [(validate.rules).string = {min_len: 1}];
+    // 接入方式:
+    // 直连接入——RTSP协议/ONVIF协议
+    // 平台接入——GB28181平台
+    ConnectType connect_type = 12 [(validate.rules).enum = {defined_only: true}];
+    // 备注
+    string remark = 13 [(validate.rules).string = {min_len: 0, max_len: 200}];
+    // 当 connectType=RTSP 时该字段不为空
+    RtspNewCameraRequest rtsp = 14;
+    // 当 connectType=Gb28181 时该字段不为空
+    Gb28181NewCameraRequest gb28181 = 15;
+    // 当 connectType=ONVIF 时该字段不为空
+    OnvifNewCameraRequest onvif = 16;
+}
+
+message NewCameraReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 业务唯一编号
+        string camera_no = 1;
+    }
+}
+
+message UpdateCameraRequest {
+    // 摄像头业务唯一编号
+    string camera_no = 1;
+    // 摄像头编号，即设备编号
+    string camera_id = 2 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 摄像头类型：必填，固定枪机、球机/云台
+    SupervisorType camera_type = 3;
+    // 摄像头名称：选填，格式不限，不超过50个字符
+    string camera_name = 4 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 型号：选填，格式无限制，不超过50个字符
+    string model = 5 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 厂商：必填，海康、大华、华为、宇视
+    CameraSupplier supplier = 6;
+    // 传输协议：必填，TCP、UDP
+    CameraProtocol protocol = 7;
+    // 接口协议版本：必填，格式无限制，不超过50个字符
+    string protocol_version = 8 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 经度
+    double longitude = 9 [(validate.rules).double = {gte: -180, lte: 180}];
+    // 纬度
+    double latitude = 10 [(validate.rules).double = {gte: -90, lte: 90}];
+    // 所属点位：下拉框选择，选项来自<基础信息管理-点位管理>
+    string place_no = 11 [(validate.rules).string = {min_len: 1}];
+    // 备注
+    string remark = 12 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
