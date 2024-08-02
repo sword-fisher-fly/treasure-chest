@@ -1,0 +1,64 @@
+{{- if .Values.cronjobs -}}
+
+{{- range $cronjob := .Values.cronjobs }}
+---
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+  name: {{ include "common.names.fullname" $ }}-{{ $cronjob.name }}
+  namespace: {{ $.Release.Namespace }}
+  labels: {{- include "common.labels.standard" $ | nindent 4 }}
+    {{- if $.Values.commonLabels }}
+    {{- include "common.tplvalues.render" ( dict "value" $.Values.commonLabels "context" $ ) | nindent 4 }}
+    {{- end }}
+  {{- if $.Values.commonAnnotations }}
+  annotations: {{- include "common.tplvalues.render" ( dict "value" $.Values.commonAnnotations "context" $ ) | nindent 4 }}
+  {{- end }}
+spec:
+  concurrencyPolicy: Forbid
+  schedule: {{ $cronjob.schedule | quote }}
+  successfulJobsHistoryLimit: {{ $cronjob.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ $cronjob.failedJobsHistoryLimit }}
+  {{- if $cronjob.startingDeadlineSeconds }}
+  startingDeadlineSeconds: {{ $cronjob.startingDeadlineSeconds }}
+  {{- end }}
+  jobTemplate:
+    spec:
+      backoffLimit: {{ $cronjob.backoffLimit }}
+      template:
+        metadata:
+          labels: {{- include "common.labels.standard" $ | nindent 12 }}
+            {{- if $.Values.commonLabels }}
+            {{- include "common.tplvalues.render" ( dict "value" $.Values.commonLabels "context" $ ) | nindent 12 }}
+            {{- end }}
+          {{- if $.Values.commonAnnotations }}
+          annotations: {{- include "common.tplvalues.render" ( dict "value" $.Values.commonAnnotations "context" $ ) | nindent 12 }}
+          {{- end }}
+        spec:
+          {{- include "cert-service.imagePullSecrets" $ | nindent 10 }}
+          restartPolicy: Never
+          {{- if $.Values.nodeSelector }}
+          nodeSelector: {{- include "common.tplvalues.render" (dict "value" $.Values.nodeSelector "context" $) | nindent 12 }}
+          {{- end }}
+          {{- if $.Values.tolerations }}
+          tolerations: {{- include "common.tplvalues.render" (dict "value" $.Values.tolerations "context" $) | nindent 12 }}
+          {{- end }}
+          containers:
+            - name: {{ $cronjob.name }}
+              image: {{ include "common.images.image" (dict "imageRoot" $cronjob.image "global" $.Values.global) }}
+              imagePullPolicy: {{ $cronjob.image.pullPolicy | quote }}
+              {{- if $cronjob.command }}
+              command: {{- include "common.tplvalues.render" (dict "value" $cronjob.command "context" $) | nindent 16 }}
+              {{- end }}
+              {{- if $cronjob.args }}
+              args: {{- include "common.tplvalues.render" (dict "value" $cronjob.args "context" $) | nindent 16 }}
+              {{- end }}
+              env:
+                - name: CERT_SERVICE
+                  value: {{ include "common.names.fullname" $ }}.{{ $.Release.Namespace }}:{{ $.Values.containerPorts.http }}
+              {{- if $cronjob.resources }}
+              resources: {{- toYaml $cronjob.resources | nindent 16 }}
+              {{- end }}
+{{- end }}
+
+{{- end }}

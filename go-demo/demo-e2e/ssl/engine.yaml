@@ -1,0 +1,106 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  labels:
+    run: engine-job-1
+  name: engine-job-1
+  namespace: traefik-demo
+spec:
+  backoffLimit: 1
+  parallelism: 1
+  template:
+    metadata:
+      labels:
+        run: engine-job-1
+    spec:
+      restartPolicy: Never
+      containers:
+      - env:
+        - name: GRPC_ADDRESS
+          value: localhost:34567
+        - name: CASE_S3_PATH
+          value: /simtest/cut_in_P.zip
+        - name: HMI_S3_PATH
+          value: /simtest/cut_in_P.hmi.zip
+        - name: LOG_S3_PATH
+          value: /simtest/cut_in_P_log.tar
+        - name: CASE_PATH
+          value: /tmp/sim/case.zip
+        - name: LOG_PATH
+          value: /tmp/sim/log.txt
+        - name: HMI_PATH
+          value: /tmp/sim/hmi.zip
+        - name: RESULT_PATH
+          value: /tmp/sim/result.txt
+        - name: TASK_ID
+          value: "1"
+        - name: CASE_ID
+          value: "1"
+        - name: MINIO_ENDPOINT
+          value: minio-default.component.svc.cluster.local:9000
+        - name: MINIO_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              key: minio_admin_access_key
+              name: password-secrets
+        - name: MINIO_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              key: minio_admin_secret_key
+              name: password-secrets
+        image: registry.sensetime.com/beacon/simeval/engine-ws:latest
+        imagePullPolicy: Always
+        name: engine-ws
+        volumeMounts:
+        - mountPath: /tmp
+          name: sim-log
+      - args:
+        - start.sh
+        command:
+        - bash
+        env:
+        - name: CASE_PATH
+          value: /tmp/sim/case.zip
+        - name: LOG_PATH
+          value: /tmp/sim/log.txt
+        - name: HMI_PATH
+          value: /tmp/sim/hmi.zip
+        - name: RESULT_PATH
+          value: /tmp/sim/result.txt
+        - name: MINIO_ENDPOINT
+          value: minio-default.component.svc.cluster.local:9000
+        - name: MINIO_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              key: minio_admin_access_key
+              name: password-secrets
+        - name: MINIO_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              key: minio_admin_secret_key
+              name: password-secrets
+        image: registry.sensetime.com/beacon/simeval/simulation:latest
+        imagePullPolicy: Always
+        name: sim-engine
+        volumeMounts:
+        - mountPath: /tmp
+          name: sim-log
+      volumes:
+      - emptyDir: {}
+        name: sim-log
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-engine-1
+  namespace: traefik-demo
+spec:
+  ports:
+  - name: web
+    port: 8080
+    protocol: TCP
+    targetPort: 8080
+  selector:
+    run: engine-job-1
+  type: ClusterIP

@@ -1,0 +1,106 @@
+rpc_port: 5088
+http_port: 8088
+
+sqldb:
+  # dbtype: postgres
+  # username: root
+  # password: root
+  # addr: postgresql-default-proxy.component:5432
+  # dbname: app_simulation_evaluation
+  # param: sslmode=disable TimeZone=Asia/Shanghai
+  # verbose: true
+  # create_db: true
+  dbtype: mysql
+  username: root
+  password: root
+  protocol: tcp
+  addr: tidb-default-tidb.component.svc.cluster.local:4000
+  dbname: app_simulation_evaluation
+  param: parseTime=true
+  verbose: true
+  create_db: false
+
+redis:
+  # type: single
+  # single:
+  #   username: default
+  #   password: root
+  #   addr: redis-default.component:6379
+  #   db: 1
+  type: sentinel
+  sentinel:
+    master: "mymaster"
+    addrs:
+     - redis-default.component:26379
+    username: default
+    password: root
+    db: 1
+
+grpc:
+  auth:
+    address: dns:///auth-service.app.svc.cluster.local:5088
+    timeout: 60         # seconds
+    max_send_size: 1000 # KB
+    max_recv_size: 10240
+    not_block: true
+  v2x-device:
+    address: dns:///v2x-device.matrix:9090
+    timeout: 10         # seconds
+    max_send_size: 100  # KB
+    max_recv_size: 10240
+    not_block: true
+  simcase-business:
+    address: dns:///simcase-business-service.app:5088
+    timeout: 10         # seconds
+    max_send_size: 100  # KB
+    max_recv_size: 10240
+    not_block: true
+  roadcase-gen:
+    address: dns:///roadcase-gen-service.app:5088
+    timeout: 10         # seconds
+    max_send_size: 100  # KB
+    max_recv_size: 10240
+    not_block: true
+
+# NotUsed: just reserve here for future use
+kafka:
+  brokers:
+    - kafka-default.component:9092
+  username: root
+  password: root
+  topics:
+    - name: simulation_result
+      partition: 32
+      replication: 1
+  writer:
+    case-result:
+      topic: simulation_result
+    reader:
+      simulation-case:
+        group: app-simulation-evaluation
+        topic: simulation_result
+        offset:
+          init_oldest: true
+          disable_auto_commit: false
+
+minio:
+  endpoint: minio-default.component:9000
+  access_key: minio
+  secret_key: minio123
+  token: ""
+  secure: false
+  buckets: []
+
+simulation_manager:
+  # job_node_selector:
+  # - node-internet=True
+  execution_mode: 1
+  worker_pool_size: 10
+  max_task_in_parallel: 2
+  job_expiration: 30 # minute
+  engine_host: "https://10.4.196.107:31088"
+  model_host: "http://10.165.61.58:30080"
+  engine_wrapper_image: registry.sensetime.com/beacon/simeval/sim-engine-wrapper:v0.4
+  engine_ws_image: registry.sensetime.com/beacon/simeval/engine-ws:latest
+  engine_image: registry.sensetime.com/beacon/simeval/simulation:latest
+

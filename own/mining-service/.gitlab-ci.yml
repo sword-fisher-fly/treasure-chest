@@ -1,0 +1,23 @@
+include:
+  - project: 'beacon/ci/gitlab-ci-templates'
+    ref: master
+    file:
+      - '.scan.yml'
+      # - '.build-service-image.yml'
+      #### 暂时只支持x86打包
+      - 'global/_helper/snippets.yml'
+      - 'service/_helper/snippets.yml'
+      - 'service/stages/.lint.yml'
+      - 'service/stages/.test.yml'
+      - 'service/stages/.build-image-amd64.yml'
+      ####
+      - '.build-helm.yml'
+      - '.deploy-helm.yml'
+      - '.code-merge.yml'
+
+stages:
+  - prepare
+  - image
+  - helm
+  - deploy
+  - merge

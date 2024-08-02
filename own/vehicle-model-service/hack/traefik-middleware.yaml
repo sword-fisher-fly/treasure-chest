@@ -1,0 +1,13 @@
+apiVersion: traefik.containo.us/v1alpha1
+kind: Middleware
+metadata:
+  annotations:
+    meta.helm.sh/release-name: auth-service
+    meta.helm.sh/release-namespace: app
+  name: stripprefix-vehicle-model-service
+  namespace: app
+spec:
+  stripPrefix:
+    forceSlash: false
+    prefixes:
+    - /auth-service

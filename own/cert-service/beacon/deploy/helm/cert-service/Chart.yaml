@@ -1,0 +1,9 @@
+apiVersion: v2
+name: cert-service
+description: Chart for cert-service
+version: {{BUILD_VERSION}}
+appVersion: "{{APP_VERSION}}"
+dependencies:
+  - name: common
+    repository: {{COMMON_CHART}}
+    version: 1.x.x

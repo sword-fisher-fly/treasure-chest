@@ -1,0 +1,11 @@
+apiVersion: v2
+appVersion: 4.3.8
+dependencies:
+  - name: common
+    repository: {{COMMON_CHART}}
+    tags:
+      - bitnami-common
+    version: 1.x.x
+description: A Helm chart for EMQ X
+name: emqx
+version: {{BUILD_VERSION}}

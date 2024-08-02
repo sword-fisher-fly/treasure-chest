@@ -1,0 +1,22 @@
+server:
+  address:     ":8088"
+  dumpRouterMap: true
+  routeOverWrite: true
+  accessLogEnabled: true
+  openapiPath: "/api.json"
+  swaggerPath: "/swagger"
+
+logger:
+  level : "all"
+  stdout: true
+
+nfs_server: "10.165.61.50"
+nfs_path: "/mnt/nfs"
+
+default_model_image: "registry.sensetime.com/beacon/simeval/model:latest"
+adaptor_map:
+  "1000001": "registry.sensetime.com/beacon/simeval/model:latest"
+  "165143307842748423": "registry.sensetime.com/beacon/simeval/model:latest"
+
+
+

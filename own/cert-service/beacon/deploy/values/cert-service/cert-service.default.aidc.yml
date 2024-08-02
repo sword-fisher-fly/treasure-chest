@@ -1,0 +1,10 @@
+global:
+  kubeVersion: 1.21
+envVars:
+  mysql:
+    address: mysql-default.infra.svc.cluster.local:3306
+    secret: password-secrets
+    username: mysql_root_username
+    password: mysql_root_password
+ingress:
+  type: IngressRoute

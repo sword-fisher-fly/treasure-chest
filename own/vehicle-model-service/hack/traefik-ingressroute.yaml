@@ -1,0 +1,27 @@
+apiVersion: traefik.containo.us/v1alpha1
+kind: IngressRoute
+metadata:
+  annotations:
+    meta.helm.sh/release-name: vehicle-model-service
+    meta.helm.sh/release-namespace: app
+  labels:
+    app.kubernetes.io/instance: vehicle-model-service
+    app.kubernetes.io/name: vehicle-model-service
+  name: vehicle-model-service
+  namespace: app
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  - kind: Rule
+    match: PathPrefix(`/vehicle-model-service/`)
+    # middlewares:
+    # - name: stripprefix-auth-service
+    #   namespace: app
+    # - name: forwardauth-auth-service
+    #   namespace: app
+    services:
+    - kind: Service
+      name: vehicle-model-service
+      namespace: app
+      port: 8088

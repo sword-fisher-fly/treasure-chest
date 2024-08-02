@@ -83,6 +83,7 @@ func CreatePod() error {
 
 	defer func() {
 		fmt.Printf("Pod deleted: %s\n", defaultPodName)
+
 		_ = cli.CoreV1().Pods(defaultNamespace).Delete(ctx, defaultPodName, metav1.DeleteOptions{})
 	}()
 

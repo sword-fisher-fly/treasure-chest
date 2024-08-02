@@ -10,6 +10,6 @@ const primeFactors = n => {
       }
     }
     return a;
-  };
+};
 
-  console.log(primeFactors(147)); // [3, 7, 7]
+console.log(primeFactors(147)); // [3, 7, 7]

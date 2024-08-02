@@ -1,0 +1,4 @@
+global:
+  kubeVersion: 1.21
+ingress:
+  type: IngressRoute

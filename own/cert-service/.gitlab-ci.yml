@@ -1,0 +1,243 @@
+stages:
+  - pre_stage
+  - image
+  - helm
+  - deploy
+  - merge
+
+scan:
+  extends:
+    - .main:branch
+  stage: pre_stage
+  image: registry.sensetime.com/security/codescan:latest
+  script:
+    - /opt/code_scan/sonar_full_scan.sh
+  allow_failure: true
+  tags:
+    - k8s
+
+lint:
+  extends:
+    - .temp:branch
+    - .self:runner
+  stage: pre_stage
+  image:
+    name: registry.sensetime.com/beacon/ci/golangci-lint:v1.46.2
+    entrypoint: [ "" ]
+  script:
+    - make -f beacon/Makefile lint
+
+test:
+  extends:
+    - .temp:branch
+    - .self:runner
+  stage: pre_stage
+  image: registry.sensetime.com/beacon/ci/golang:1.18.3
+  script:
+    - make test
+
+dev:build:image:
+  extends:
+    - .dev:variables
+    - .build:image
+    - .dev:branch
+    - .self:runner
+
+dev:deploy:helm:
+  extends:
+    - .dev:variables
+    - .deploy:helm
+    - .dev:branch
+    - .self:runner
+
+test:deploy:helm:
+  extends:
+    - .test:variables
+    - .deploy:helm
+    - .dev:branch
+    - .self:runner
+  when: manual
+
+dev:merge:master:
+  extends:
+    - .merge:code
+    - .dev:branch
+    - .self:runner
+  when: manual
+  needs: 
+    - test:deploy:helm
+
+prod:build:image:
+  extends:
+    - .prod:variables
+    - .build:image
+    - .prod:branch
+    - .self:runner
+
+prod:build:helm:
+  extends:
+    - .prod:variables
+    - .build:helm
+    - .prod:branch
+    - .self:runner
+
+aidc:deploy:
+  extends:
+    - .aidc:variables
+    - .deploy:file
+    - .prod:branch
+    - .self:runner
+  when: manual
+
+.dev:variables:
+  variables:
+    ENV_NAME: dev
+    FROM_LOCAL: 1
+    CI_GROUP: $CI_GROUP_DEV
+    CI_REGISTRY_USER: $CI_REGISTRY_USER_DEV
+    CI_REGISTRY_PASSWORD: $CI_REGISTRY_PASSWORD_DEV
+    BUILD_REGISTRY_USER: $CI_REGISTRY_USER_DEV
+    BUILD_REGISTRY_PASSWORD: $CI_REGISTRY_PASSWORD_DEV
+    K8S_CONFIG: $K8S_CONFIG_DEV
+
+.test:variables:
+  variables:
+    ENV_NAME: test
+    FROM_LOCAL: 0
+    CI_GROUP: $CI_GROUP_DEV
+    CI_REGISTRY_USER: $CI_REGISTRY_USER_DEV
+    CI_REGISTRY_PASSWORD: $CI_REGISTRY_PASSWORD_DEV
+    BUILD_REGISTRY_USER: $CI_REGISTRY_USER_DEV
+    BUILD_REGISTRY_PASSWORD: $CI_REGISTRY_PASSWORD_DEV
+    K8S_CONFIG: $K8S_CONFIG_TEST
+
+.prod:variables:
+  variables:
+    ENV_NAME: offline
+    FROM_LOCAL: 0
+    CI_GROUP: $CI_GROUP_PROD
+    CI_REGISTRY_USER: $CI_REGISTRY_USER_PROD
+    CI_REGISTRY_PASSWORD: $CI_REGISTRY_PASSWORD_PROD
+    BUILD_REGISTRY_USER: $CI_REGISTRY_USER_DEV
+    BUILD_REGISTRY_PASSWORD: $CI_REGISTRY_PASSWORD_DEV
+
+.aidc:variables:
+  variables:
+    ENV_NAME: aidc
+    FROM_LOCAL: 0
+    CI_GROUP: $CI_GROUP_PROD
+    CI_REGISTRY_USER: $CI_REGISTRY_USER_PROD
+    CI_REGISTRY_PASSWORD: $CI_REGISTRY_PASSWORD_PROD
+    BUILD_REGISTRY_USER: $CI_REGISTRY_USER_DEV
+    BUILD_REGISTRY_PASSWORD: $CI_REGISTRY_PASSWORD_DEV
+    K8S_CONFIG: $K8S_CONFIG_AIDC
+
+.main:branch:
+  only:
+    - dev
+    - master
+
+.dev:branch:
+  only:
+    - dev
+
+.prod:branch:
+  only:
+    - master
+
+.temp:branch:
+  except:
+    - /^__temp__.*$/
+
+.self:runner:
+  tags:
+    - beacon
+
+.build:image:
+  stage: image
+  image:
+    name: registry.sensetime.com/beacon/ci/kaniko-crane:v1
+    entrypoint: [ "" ]
+  script:
+    - !reference [.snippets, setup-kaniko]
+    - !reference [.snippets, image-info]
+    - BUILDTS=$(date -u '+%Y-%m-%d %I:%M:%S')
+    - /kaniko/executor
+      --context $CI_PROJECT_DIR
+      --build-arg PROJ_NAME="$CI_PROJECT_NAME"
+      --build-arg GIT_BRANCH="$CI_COMMIT_REF_NAME"
+      --build-arg GIT_HASH="$CI_COMMIT_SHA"
+      --build-arg BUILD_TS="$BUILDTS"
+      --dockerfile $CI_PROJECT_DIR/beacon/Dockerfile
+      --destination $IMAGE_NAME:$IMAGE_VERSION
+      --tarPath image.tar
+      --no-push
+    - /kaniko/crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - /kaniko/crane push image.tar $IMAGE_NAME:$IMAGE_VERSION
+
+.build:helm:
+  stage: helm
+  image: registry.sensetime.com/beacon/ci/deploy:1.0.0
+  script:
+    - !reference [.snippets, setup-helm]
+    - !reference [.snippets, build-helm]
+
+.deploy:helm:
+  stage: deploy
+  image: registry.sensetime.com/beacon/ci/deploy:1.0.0
+  script:
+    - !reference [.snippets, setup-helm]
+    - !reference [.snippets, build-helm]
+    - !reference [.snippets, deploy-helm]
+
+.deploy:file:
+  image: registry.sensetime.com/beacon/ci/crane:v0.10.0
+  stage: deploy
+  script:
+    - !reference [.snippets, setup-docker]
+    - !reference [.snippets, image-info]
+    - crane pull $IMAGE_NAME:$IMAGE_VERSION $CI_PROJECT_NAME.tar
+    - sshpass -e scp -o StrictHostKeyChecking=no $CI_PROJECT_NAME.tar root@$AIDC_HOST:/tmp/
+    - sshpass -e ssh root@$AIDC_HOST "docker load -i /tmp/$CI_PROJECT_NAME.tar; rm -f /tmp/$CI_PROJECT_NAME.tar"
+    - !reference [.snippets, setup-helm]
+    - !reference [.snippets, deploy-helm]
+
+.merge:code:
+  image: registry.sensetime.com/beacon/ci/gitlab-tool:v1.0.0
+  stage: merge
+  script:
+    - !reference [.snippets, merge-code]
+
+.snippets:
+  image-info:
+    - IMAGE_NAME=$CI_REGISTRY/$CI_GROUP/${CI_PROJECT_PATH#*/}
+    - IMAGE_VERSION=$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA
+  setup-kaniko:
+    - mkdir -p /kaniko/.docker
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$BUILD_REGISTRY_USER\",\"password\":\"$BUILD_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+  setup-docker:
+    - mkdir -p /root/.docker
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /root/.docker/config.json
+  setup-helm:
+    - TIME_FORMAT="%Y-%m-%dT%H:%M:%S+00:00"
+    - tz=$(echo $CI_COMMIT_TIMESTAMP | cut -d '+' -f 2)
+    - if [ $tz = "08:00" ]; then TIME_FORMAT="%Y-%m-%dT%H:%M:%S+08:00"; fi
+    - HELM_VERSION=$RELEASE_VERSION.$(date -D $TIME_FORMAT -d $CI_COMMIT_TIMESTAMP +'%Y%m%d%H%M%S')+$CI_COMMIT_REF_NAME
+    - HELM_REGISTRY=$CI_HELM_REGISTRY/$CI_GROUP
+    - helm repo add magnet $HELM_REGISTRY --username=$CI_REGISTRY_USER --password=$CI_REGISTRY_PASSWORD
+  build-helm:
+    - make -f beacon/Makefile helm-gen BRANCH=$CI_COMMIT_REF_NAME REGISTRY_GROUP=$CI_GROUP HELM_BUILD=$HELM_VERSION COMMON_CHART_REPO=https://registry.sensetime.com/chartrepo/$CI_GROUP
+    - |
+      for chart_dir in ./beacon/deploy/helm_generated/*; do
+        helm dependency build $chart_dir
+        if [ $FROM_LOCAL -eq 0 ]; then
+          helm push $chart_dir $HELM_REGISTRY --username=$CI_REGISTRY_USER --password=$CI_REGISTRY_PASSWORD --version $HELM_VERSION
+        fi
+      done
+  deploy-helm:
+    - mkdir /root/.kube/ && echo "${K8S_CONFIG}" > /root/.kube/config
+    - helm repo update
+    - NAMESPACE=$(echo $CI_PROJECT_NAMESPACE | cut -d '/' -f 2)
+    - NAMESPACE=$NAMESPACE ENV_NAME=$ENV_NAME DRY_RUN=0 FROM_LOCAL=$FROM_LOCAL CHART_VERSION=$HELM_VERSION ./beacon/deploy/scripts/deploy_helm.sh
+  merge-code:
+    - gitlab-tool release single -o $CI_PROJECT_PATH -f $CI_COMMIT_SHA

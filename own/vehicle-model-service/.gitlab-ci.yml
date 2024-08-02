@@ -1,0 +1,16 @@
+include:
+  - project: 'beacon/ci/gitlab-ci-templates'
+    ref: master
+    file:
+      - '.scan.yml'
+      - '.build-service-image.yml'
+      - '.build-helm.yml'
+      - '.deploy-helm.yml'
+      - '.code-merge.yml'
+
+stages:
+  - prepare
+  - image
+  - helm
+  - deploy
+  - merge

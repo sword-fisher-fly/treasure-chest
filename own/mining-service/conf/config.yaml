@@ -1,0 +1,93 @@
+grpc:
+  v2x-data-manager:
+    address: dns:///v2x-data-manager.matrix:9090
+    timeout: 10         # seconds
+    max_send_size: 100  # KB
+    max_recv_size: 10240
+    not_block: true
+  v2x-device:
+    address: dns:///v2x-device.matrix:9090
+    timeout: 10         # seconds
+    max_send_size: 100  # KB
+    max_recv_size: 10240
+    not_block: true
+
+sqldb:
+#  dbtype: postgres
+#  username: root
+#  password: root
+#  addr: postgresql-default-proxy.component:5432
+#  dbname: app_mining
+#  param: sslmode=disable TimeZone=Asia/Shanghai
+#  verbose: true
+#  create_db: true
+  dbtype: mysql
+  username: root
+  password: root
+  protocol: tcp
+  addr: tidb-default-tidb.component.svc.cluster.local:4000
+  dbname: app_mining
+  param: parseTime=true
+  verbose: true
+  create_db: true
+
+zookeeper:
+  servers:
+    - zookeeper-default-0.component.svc.cluster.local:2181
+  timeout: 10
+  username: admin
+  password: EUcSFXsjddugbYP
+
+kafka:
+  version: 2.2.2
+  brokers:
+    - kafka-default-0.kafka-default.component.svc.cluster.local:9092
+  username: admin
+  password: rKhHVhVHYUk9KlW
+  verbose: false
+  topics:
+    - name: simcase-result
+      partition: 32
+      replication: 1
+    - name: simcase-task
+      partition: 32
+      replication: 1
+  writer:
+    case-result:
+      topic: simcase-result
+  reader:
+    device-task:
+      group: app-mining-local
+      topic: simcase-task
+      offset:
+        init_oldest: true
+        disable_auto_commit: false
+
+minio:
+  endpoint: minio-default.component:9000
+  access_key: minio
+  secret_key: minio123
+  token: ""
+  secure: false
+  buckets:
+    - simcase
+
+retain_temporary_data: true
+
+mining_interval: 60 # seconds
+
+python_tools:
+  mining_script_path: "/root/script/scenemining/scenemining.exe"
+  file_converter_script_path: "/root/script/xosctransfer/xosctransfer.exe"
+
+mec_data:
+  avg_size: 100 # MB
+
+retry:
+  enabled: true
+  strategy: "constant" # constant|exponential
+  times: 3 
+  interval: 10 # seconds
+
+
+  

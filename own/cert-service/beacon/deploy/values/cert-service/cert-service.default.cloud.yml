@@ -1,0 +1,9 @@
+global:
+  kubeVersion: 1.18
+ingress:
+  type: IngressRoute
+  hosts:
+    - connect-api.senseauto.com
+    - traefik.ingress
+  entryPoints:
+    - web

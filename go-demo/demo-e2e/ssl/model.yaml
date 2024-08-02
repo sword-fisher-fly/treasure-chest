@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  labels:
+    run: model-job-1
+  name: model-job-1
+  namespace: app
+spec:
+  backoffLimit: 0
+  parallelism: 1
+  template:
+    metadata:
+      labels:
+        run: model-job-1
+    spec:
+      restartPolicy: Never
+      containers:
+      - env:
+        - name: ENABLE_SSL
+          value: "true"
+        - name: TASK_ID
+          value: "1"
+        - name: CASE_ID
+          value: "1"
+        - name: SCENARIO_ID
+          value: "1"
+        - name: ENGINE_ADDRESS
+          value: 10.4.196.107:31901/sim-engine-service/1
+        image: registry.sensetime.com/beacon/simeval/model:latest
+        imagePullPolicy: Always
+        name: vehicle-model
+        resources: {}
+        volumeMounts:
+        - mountPath: /tmp
+          name: sim-model-log
+        - mountPath: /tmp/model-log
+          name: nfs-data
+      imagePullSecrets:
+      - name: inner
+      volumes:
+      - emptyDir: {}
+        name: sim-model-log
+      - name: nfs-data
+        nfs:
+          path: /mnt/nfs
+          server: 10.165.61.50

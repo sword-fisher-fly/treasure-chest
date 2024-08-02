@@ -1,0 +1,17 @@
+server:
+  address:     ":8088"
+  dumpRouterMap: true
+  routeOverWrite: true
+  accessLogEnabled: true
+  openapiPath: "/api.json"
+  swaggerPath: "/swagger"
+
+logger:
+  level : "all"
+  stdout: true
+
+adaptor_map:
+  "1000001": "registry.sensetime.com/beacon/simeval/model:latest"
+
+
+

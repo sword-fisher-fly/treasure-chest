@@ -1,0 +1,269 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sim-model
+spec:
+  finalizers:
+  - kubernetes
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  annotations:
+    meta.helm.sh/release-name: traefik-sim-model
+    meta.helm.sh/release-namespace: sim-model
+  labels:
+    app.kubernetes.io/instance: traefik-sim-model
+    app.kubernetes.io/name: traefik-sim-model
+  name: traefik-sim-model
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - services
+  - endpoints
+  - secrets
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - extensions
+  - networking.k8s.io
+  resources:
+  - ingresses
+  - ingressclasses
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - extensions
+  - networking.k8s.io
+  resources:
+  - ingresses/status
+  verbs:
+  - update
+- apiGroups:
+  - traefik.containo.us
+  resources:
+  - ingressroutes
+  - ingressroutetcps
+  - ingressrouteudps
+  - middlewares
+  - middlewaretcps
+  - tlsoptions
+  - tlsstores
+  - traefikservices
+  - serverstransports
+  verbs:
+  - get
+  - list
+  - watch
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  annotations:
+    meta.helm.sh/release-name: traefik-sim-model
+    meta.helm.sh/release-namespace: sim-model
+  labels:
+    app.kubernetes.io/instance: traefik-sim-model
+    app.kubernetes.io/name: traefik-sim-model
+  name: traefik-sim-model
+  namespace: sim-model
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  annotations:
+    meta.helm.sh/release-name: traefik-sim-model
+    meta.helm.sh/release-namespace: sim-model
+  labels:
+    app.kubernetes.io/instance: traefik-sim-model
+    app.kubernetes.io/name: traefik-sim-model
+  name: traefik-sim-model
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: traefik-sim-model
+subjects:
+- kind: ServiceAccount
+  name: traefik-sim-model
+  namespace: sim-model
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    meta.helm.sh/release-name: traefik-sim-model
+    meta.helm.sh/release-namespace: sim-model
+  labels:
+    app.kubernetes.io/instance: traefik-sim-model
+    app.kubernetes.io/name: traefik-sim-model
+  name: traefik-sim-model
+  namespace: sim-model
+spec:
+  ports:
+  - name: websecure
+    nodePort: 31900
+    port: 31900
+    protocol: TCP
+    targetPort: websecure
+  selector:
+    app.kubernetes.io/instance: traefik-sim-model
+    app.kubernetes.io/name: traefik-sim-model
+  type: LoadBalancer
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    meta.helm.sh/release-name: traefik-sim-model
+    meta.helm.sh/release-namespace: sim-model
+  labels:
+    app.kubernetes.io/instance: traefik-sim-model
+    app.kubernetes.io/name: traefik-sim-model
+  name: traefik-sim-model
+  namespace: sim-model
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: traefik-sim-model
+      app.kubernetes.io/name: traefik-sim-model
+  template:
+    metadata:
+      annotations:
+        prometheus.io/path: /metrics
+        prometheus.io/port: "9100"
+        prometheus.io/scrape: "true"
+      labels:
+        app.kubernetes.io/instance: traefik-sim-model
+        app.kubernetes.io/name: traefik-sim-model
+    spec:
+      containers:
+      - args:
+        - --global.checknewversion
+        - --global.sendanonymoususage
+        - --entryPoints.metrics.address=:9100/tcp
+        - --entryPoints.traefik.address=:9000/tcp
+        - --entryPoints.web.address=:8000/tcp
+        - --entryPoints.websecure.address=:8443/tcp
+        - --api.dashboard=true
+        - --ping=true
+        - --metrics.prometheus=true
+        - --metrics.prometheus.entrypoint=metrics
+        - --providers.kubernetescrd
+        - --providers.kubernetesingress
+        - --providers.kubernetesingress.ingressclass=traefik-sim-model
+        - --providers.kubernetescrd.ingressclass=traefik-sim-model
+        - --entrypoints.websecure.http.tls=true
+        image: registry.sensetime.com/beacon/infra/traefik:2.5.1
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 65532
+          runAsNonRoot: true
+          runAsUser: 65532
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /ping
+            port: 9000
+            scheme: HTTP
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 2
+        name: traefik-sim-model
+        ports:
+        - containerPort: 9100
+          name: metrics
+          protocol: TCP
+        - containerPort: 9000
+          name: traefik
+          protocol: TCP
+        - containerPort: 8000
+          name: web
+          protocol: TCP
+        - containerPort: 8443
+          name: websecure
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 1
+          httpGet:
+            path: /ping
+            port: 9000
+            scheme: HTTP
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 2
+        volumeMounts:
+        - mountPath: /data
+          name: data
+        - mountPath: /tmp
+          name: tmp
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      serviceAccount: traefik-sim-model
+      serviceAccountName: traefik-sim-model
+      securityContext:
+        fsGroup: 65532
+      terminationGracePeriodSeconds: 60
+      volumes:
+      - emptyDir: {}
+        name: data
+      - emptyDir: {}
+        name: tmp
+---
+apiVersion: traefik.containo.us/v1alpha1
+kind: IngressRoute
+metadata:
+  annotations:
+    meta.helm.sh/release-name: vehicle-model-service
+    meta.helm.sh/release-namespace: sim-model
+    app.kubernetes.io/instance: vehicle-model-service
+    app.kubernetes.io/name: vehicle-model-service
+    kubernetes.io/ingress.class: traefik-sim-model
+  name: vehicle-model-service
+  namespace: app
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  - kind: Rule
+    match: PathPrefix(`/vehicle-model-service/`)
+    middlewares:
+    - name: stripprefix-vehicle-model-service
+      namespace: app
+   
+    services:
+    - kind: Service
+      name: vehicle-model-service
+      namespace: app
+      port: 8088
+---
+apiVersion: traefik.containo.us/v1alpha1
+kind: Middleware
+metadata:
+  annotations:
+    meta.helm.sh/release-name: vehicle-model-service
+    meta.helm.sh/release-namespace: sim-model
+  name: stripprefix-vehicle-model-service
+  namespace: app
+spec:
+  stripPrefix:
+    forceSlash: false
+    prefixes:
+    - /vehicle-model-service

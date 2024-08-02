@@ -13,7 +13,6 @@ import (
 	batchv1 "k8s.io/api/batch/v1"
 	v1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/watch"
 	kubernetes "k8s.io/client-go/kubernetes"
 	clientcmd "k8s.io/client-go/tools/clientcmd"
 )
@@ -40,22 +39,32 @@ func connectToK8s() *kubernetes.Clientset {
 }
 
 func launchK8sJob(clientset *kubernetes.Clientset, jobName *string, image *string, cmd *string, args *string) {
-	jobs := clientset.BatchV1().Jobs("default")
+	const (
+		defaultNamespace = "default"
+		defaultLabel     = "label-job"
+	)
+
+	jobs := clientset.BatchV1().Jobs(defaultNamespace)
 	var backOffLimit int32 = 0
 	var ttl int32 = 10
 
-	defer func() {
-		log.Println("clean up resource of the job")
-		jobs.Delete(context.TODO(), *jobName, metav1.DeleteOptions{})
-	}()
+	// defer func() {
+	// 	log.Println("clean up resource of the job")
+	// 	jobs.Delete(context.TODO(), *jobName, metav1.DeleteOptions{})
+	// }()
 
 	jobSpec := &batchv1.Job{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      *jobName,
-			Namespace: "default",
+			Namespace: defaultNamespace,
 		},
 		Spec: batchv1.JobSpec{
 			Template: v1.PodTemplateSpec{
+				ObjectMeta: metav1.ObjectMeta{
+					Labels: map[string]string{
+						"run": defaultLabel,
+					},
+				},
 				Spec: v1.PodSpec{
 					Containers: []v1.Container{
 						{
@@ -81,12 +90,15 @@ func launchK8sJob(clientset *kubernetes.Clientset, jobName *string, image *strin
 	//print job details
 	log.Println("Created K8s job successfully")
 
-	w, err := jobs.Watch(context.TODO(), metav1.ListOptions{})
+	pods := clientset.CoreV1().Pods(defaultNamespace)
+	w, err := pods.Watch(context.Background(), metav1.ListOptions{
+		LabelSelector: fmt.Sprintf("run=%s", defaultLabel),
+	})
 	if err != nil {
-		log.Printf("failed to create job watcher, err: %v", err)
+		log.Panicf("failed to create pod watcher, err: %v", err)
 	}
 
-	var job *batchv1.Job
+	var podStatus v1.PodStatus
 
 	func() {
 		for {
@@ -96,21 +108,79 @@ func launchK8sJob(clientset *kubernetes.Clientset, jobName *string, image *strin
 					fmt.Println("result chan has been closed.")
 					return
 				}
-				job = event.Object.(*batchv1.Job)
 
-				fmt.Printf("event.Object: %T\n", job)
-				fmt.Println("Job status.active:", job.Status.Active)
+				fmt.Printf("event.Object: %T\n", event.Object)
 
-				if event.Type == watch.Deleted {
-					fmt.Printf("Event type: %v\n", watch.Deleted)
-					w.Stop()
+				switch t := event.Object.(type) {
+				case *v1.Pod:
+					podStatus = t.Status
+
+					fmt.Printf("pod phase: %s\n", podStatus.Phase)
+
+					if podStatus.Phase == v1.PodRunning {
+						fmt.Println("@@@@   pod is running  @@@@")
+						w.Stop()
+					}
+
+					if podStatus.Phase == v1.PodSucceeded {
+						fmt.Println("@@@@   pod succeeded  @@@@")
+
+						return
+					}
+				default:
+
 				}
+				// podStatus = event.Object.(*v1.Pod).Status
+
+				// data, _ := json.MarshalIndent(podStatus, "", "  ")
+				// fmt.Printf("pod marshal: %s\n", string(data))
+
 			case <-time.After(30 * time.Second):
 				fmt.Println("timeout to wait for pod active")
-				w.Stop()
 			}
 		}
 	}()
+
+	// fmt.Println("watcher stop is called")
+
+	// w.Stop()
+
+	// w, err := jobs.Watch(context.TODO(), metav1.ListOptions{})
+	// if err != nil {
+	// 	log.Printf("failed to create job watcher, err: %v", err)
+	// }
+
+	// var jobStatus batchv1.JobStatus
+
+	// func() {
+	// 	for {
+	// 		select {
+	// 		case event, ok := <-w.ResultChan():
+	// 			if !ok {
+	// 				fmt.Println("result chan has been closed.")
+	// 				return
+	// 			}
+
+	// 			jobStatus = event.Object.(*batchv1.Job).Status
+
+	// 			if jobStatus.Active > 0 {
+	// 				fmt.Printf("job: active=%d, successful=%d, failed=%d\n", jobStatus.Active, jobStatus.Succeeded, jobStatus.Failed)
+	// 				// w.Stop()
+	// 			}
+
+	// 			data, _ := json.MarshalIndent(jobStatus, "", "  ")
+	// 			fmt.Printf("job marshal: %s\n", string(data))
+
+	// 			if jobStatus.Ready != nil && *jobStatus.Ready > 0 {
+	// 				fmt.Printf("job: ready=%d\n", *jobStatus.Ready)
+	// 				w.Stop()
+	// 			}
+	// 		case <-time.After(30 * time.Second):
+	// 			fmt.Println("timeout to wait for pod active")
+	// 			w.Stop()
+	// 		}
+	// 	}
+	// }()
 }
 
 func main() {
@@ -124,4 +194,5 @@ func main() {
 	clientset := connectToK8s()
 	launchK8sJob(clientset, jobName, containerImage, entryCommand, argument)
 
+	select {}
 }

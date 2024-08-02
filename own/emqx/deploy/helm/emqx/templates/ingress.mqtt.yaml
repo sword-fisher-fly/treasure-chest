@@ -1,0 +1,26 @@
+{{- if .Values.ingress.mqtt.enabled -}}
+apiVersion: traefik.containo.us/v1alpha1
+kind: IngressRouteTCP
+metadata:
+  name: {{ include "emqx.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ include "emqx.name" . }}
+    helm.sh/chart: {{ include "emqx.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+
+spec:
+  entryPoints:
+    - {{ include "emqx.fullname" . }}
+  routes:
+  - match: HostSNI(`*`)
+    services:
+      - name: {{ include "emqx.fullname" . }}
+        port: {{ .Values.service.mqtt | default 1883 }}
+  {{- if .Values.ingress.mqtt.tls }}
+  tls:
+    {{- toYaml .Values.ingress.mqtt.tls | nindent 4 }}
+  {{- end }}
+---
+{{- end }}

@@ -1,0 +1,396 @@
+# global:
+#   imageRegistry: myRegistryName
+#   imagePullSecrets:
+#     - myRegistryKeySecretName
+
+global:
+  hostArch: amd64
+  kubeVersion: 1.21
+
+image:
+  registry: registry.sensetime.com
+  repository: {{REGISTRY_GROUP}}/app/mining-service
+  tag: {{APP_VERSION}}
+  pullPolicy: IfNotPresent
+  pullSecrets:
+    - inner
+
+replicaCount: 1
+deployKind: StatefulSet
+
+## String to partially override common.names.fullname template (will maintain the release name)
+##
+# nameOverride:
+
+## String to fully override common.names..fullname template
+##
+# fullnameOverride:
+
+## Deployment pod host aliases
+## https://kubernetes.io/docs/concepts/services-networking/add-entries-to-pod-etc-hosts-with-host-aliases/
+##
+hostAliases: []
+
+## Add labels to all the deployed resources
+##
+commonLabels: {}
+
+## Add annotations to all the deployed resources
+##
+commonAnnotations: {}
+
+## Kubernetes Cluster Domain
+##
+clusterDomain: cluster.local
+
+## Extra objects to deploy (value evaluated as a template)
+##
+extraDeploy: []
+
+## Command and args for running the container (set to default if not set). Use array form
+##
+command:
+  - sh
+  - -c
+  - "./mining-service run -v"
+args: []
+
+envVars:
+  sqldb:
+    dbtype: mysql
+    address: tidb-default-tidb.component.svc.cluster.local:4000
+    secret: password-secrets
+    dbname: app_mining
+    username: tidb_root_username
+    password: tidb_root_password
+    param: parseTime=true
+    show_stats: false
+    verbose: true
+    create_db: false
+  zookeeper:
+    zookeeper:
+    address:
+      - zookeeper-default-0.component.svc.cluster.local:2181
+    secret: password-secrets
+  kafka:
+    version: 2.2.2
+    brokers:
+      - kafka-default-0.kafka-default.component.svc.cluster.local:9092
+    secret: password-secrets
+    verbose: false
+    topics:
+      - name: simcase-task
+        partition: 32
+        replication: 1
+      - name: simcase-result
+        partition: 32
+        replication: 1
+    writer:
+      case-result:
+        topic: simcase-result
+    reader:
+      device-task:
+        group: app-mining
+        topic: simcase-task
+        offset:
+          init_oldest: true
+          disable_auto_commit: false
+  minio:
+    endpoint: minio-default.component.svc.cluster.local:9000
+    secret: password-secrets
+    token: ""
+    secure: false
+    buckets:
+      - simcase
+
+## An array to add extra env vars
+## Example:
+## extraEnvVars:
+##   - name: FOO
+##     value: "bar"
+##
+extraEnvVars: []
+
+## ConfigMap with extra environment variables
+##
+extraEnvVarsCM:
+
+## Secret with extra environment variables
+##
+extraEnvVarsSecret:
+
+## Add extra volumes
+##
+extraVolumes:
+
+## Add extra volume mounts
+##
+extraVolumeMounts:
+
+## Add extra confs
+##
+extraConfs:
+
+## Add config
+config:
+  grpc:
+    v2x-data-manager:
+      address: dns:///v2x-data-manager.matrix:9090
+      timeout: 10         # seconds
+      max_send_size: 100  # KB
+      max_recv_size: 10240
+      not_block: true
+  
+    v2x-device:
+      address: dns:///v2x-device.matrix:9090
+      timeout: 10         # seconds
+      max_send_size: 100  # KB
+      max_recv_size: 10240
+      not_block: true
+  mining_interval: 60 # seconds
+
+  python_tools:
+    mining_script_path: "/root/script/scenemining/scenemining.exe"
+    file_converter_script_path: "/root/script/xosctransfer/xosctransfer.exe"
+  
+  retain_temporary_data: true
+  mec_data:
+    avg_size: 200     # MB
+  retry:
+    enabled: true
+    times: 3 
+    interval: 10 # seconds
+
+## Jenkins container ports to open
+##
+containerPorts:
+#  http: 8088
+#  grpc: 5088
+
+## Pod Security Context
+## ref: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-pod
+##
+podSecurityContext:
+  enabled: false
+  # enabled: true
+  # fsGroup: 1001
+
+## Container Security Context
+## ref: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-container
+##
+containerSecurityContext:
+  enabled: true
+  runAsUser: 0
+  # runAsNonRoot: true
+
+## Container's resource requests and limits
+## ref: http://kubernetes.io/docs/user-guide/compute-resources/
+##
+resources:
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  limits:
+    cpu: 4
+    memory: 6Gi
+  requests:
+    cpu: 500m
+    memory: 2Gi
+
+## Container's liveness and readiness probes
+## ref: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes
+##
+livenessProbe:
+  enabled: false
+#  httpGet:
+#    path: /login
+#    port: http
+#  initialDelaySeconds: 180
+#  periodSeconds: 10
+#  timeoutSeconds: 5
+#  successThreshold: 1
+#  failureThreshold: 6
+readinessProbe:
+  enabled: false
+#  httpGet:
+#    path: /login
+#    port: http
+#  initialDelaySeconds: 30
+#  periodSeconds: 5
+#  timeoutSeconds: 3
+#  successThreshold: 1
+#  failureThreshold: 3
+
+## Custom Liveness probes for Jenkins
+##
+customLivenessProbe: {}
+
+## Custom Rediness probes Jenkins
+##
+customReadinessProbe: {}
+
+## Strategy to use to update Pods
+##
+updateStrategy:
+  ## StrategyType
+  ## Can be set to RollingUpdate or OnDelete
+  ##
+  type: RollingUpdate
+
+## Pod extra labels
+## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+##
+podLabels: {}
+
+## Pod annotations
+## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
+##
+podAnnotations: {}
+
+## Node labels for pod assignment
+## Ref: https://kubernetes.io/docs/user-guide/node-selection/
+##
+nodeSelector: {}
+
+## Tolerations for pod assignment
+## Ref: https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/
+##
+tolerations: []
+
+migration:
+  enable: true
+  ## In case you want to use a custom image for migration, set this value
+  ##
+  # image:
+  #   registry:
+  #   repository:
+  #   tag:
+  ## Command and args for running the container (set to default if not set). Use array form
+  ##
+  command:
+    - sh
+    - -c
+    - "./mining-service init"
+  args: []
+
+  ## Job annotation.
+  ##
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: hook-succeeded
+
+  ## An array to add extra env vars
+  ## For example:
+  ## extraEnvVars:
+  ##  - name: GF_DEFAULT_INSTANCE_NAME
+  ##    value: my-instance
+  ##
+  extraEnvVars: []
+
+  ## ConfigMap with extra env vars:
+  ##
+  extraEnvVarsCM:
+
+  ## Secret with extra env vars:
+  ##
+  extraEnvVarsSecret:
+
+  ## Array to add extra mounts (normally used with extraVolumes)
+  ##
+  extraVolumeMounts:
+
+  ## Container resource requests and limits
+  ## ref: http://kubernetes.io/docs/user-guide/compute-resources/
+  ##
+  resources:
+    # We usually recommend not to specify default resources and to leave this as a conscious
+    # choice for the user. This also increases chances charts run on environments with little
+    # resources, such as Minikube. If you do want to specify resources, uncomment the following
+    # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+    limits: {}
+    #   cpu: 500m
+    #   memory: 1Gi
+    requests: {}
+    #   cpu: 250m
+    #   memory: 256Mi
+
+# cronjobs:
+#   - name: timer
+#     schedule: "* * * * *"
+#     failedJobsHistoryLimit: 1
+#     successfulJobsHistoryLimit: 1
+#     startingDeadlineSeconds: 180
+#     backoffLimit: 0
+#     image:
+#       registry: registry.sensetime.com
+#       repository: {{REGISTRY_GROUP}}/deploy/curl
+#       tag: 7.77.0
+#       pullPolicy: IfNotPresent
+#       pullSecrets:
+#         - regcred
+#     command: ['sh']
+#     args:
+#       - "-c"
+#       - |
+#         success=\{\}
+#         result_1=$(curl -H 'X-Auth-User-Info: {"login_id":99,"platform":1,"is_system":true}' -X PUT http://${MINING-SERVICE_SERVICE}/v1/xxx)
+#         result_2=$(curl -H 'X-Auth-User-Info: {"login_id":99,"platform":1,"is_system":true}'  -X PUT http://${MINING-SERVICE_SERVICE}/v1/yyy)
+#         if [ "$result_1" != "${success}" ] || [ "$result_2" != "${success}" ];then
+#           echo "result_1:" ${result_1}
+#           echo "result_2:" ${result_2}
+#           exit 1
+#         fi
+#     env: MINING-SERVICE
+
+## Service parameters
+##
+service:
+  ## K8s service type
+  ##
+  type: ClusterIP
+
+ingress:
+  enabled: false
+  ## type is Ingress or IngressRoute
+  type: IngressRoute
+  hosts: []
+  ## default value is Prefix
+  pathType: Prefix
+  ## only valid when type is IngressRoute
+  entryPoints:
+    - websecure
+  ## only valid when type is IngressRoute
+  excludePaths: []
+    # - method: GET
+    #   path: /xxxxx
+    #   ## default value is Exact
+    #   pathType: Exact
+  annotations: {}
+
+  middlewares:
+    - type: stripPrefix
+
+  externalMiddlewares:
+    - name: forwardauth-auth-service
+
+## Prometheus Exporter / Metrics
+##
+metrics:
+  enabled: false
+  ## Prometheus Exporter image
+  ## ref: https://hub.docker.com/r/bitnami/jenkins-exporter/tags/
+  ##
+  image:
+    # registry: docker.io
+    # repository: bitnami/jenkins-exporter
+    # tag: 0.20171225.0-debian-10-r439
+    pullPolicy: IfNotPresent
+    ## Optionally specify an array of imagePullSecrets.
+    ## Secrets must be manually created in the namespace.
+    ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+    ## Example:
+    ## pullSecrets:
+    ##   - myRegistryKeySecretName
+    ##
+    pullSecrets: []

@@ -1,0 +1,9 @@
+apiVersion: v2
+name: vehicle-model-service
+description: Chart for mining-service
+version: {{BUILD_VERSION}}
+appVersion: "{{APP_VERSION}}"
+dependencies:
+  - name: common
+    repository: {{COMMON_CHART}}
+    version: 2.x.x

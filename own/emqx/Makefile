@@ -1,0 +1,71 @@
+CURRENT_DIR := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
+SRC = $(shell find $(CURRENT_DIR) -type f -name '*.go' -not -path "$(CURRENT_DIR)/vendor/*")
+
+BRANCH := $(shell git rev-parse --abbrev-ref HEAD)
+HASH := $(shell git rev-parse HEAD)
+BUILD_TS := $(shell date +'%Y-%m-%d %H:%M:%S')
+
+REGISTRY_ADDRESS ?= registry.sensetime.com
+REGISTRY_GROUP ?= beacon
+SHORT_HASH := $(shell git rev-parse --short=8 HEAD)
+IMAGE_VERSION := $(BRANCH)-$(SHORT_HASH)
+IMAGE_NAME := emqx-tls-proxy
+IMAGE_FULLNAME := $(REGISTRY_ADDRESS)/$(REGISTRY_GROUP)/infra/$(IMAGE_NAME):$(IMAGE_VERSION)
+
+HELM_BUILD := $(shell date +'%Y%m%d%H%M%S')
+COMMON_CHART_DIR := $(CURRENT_DIR)/../../infra/common-chart/deploy/helm/common
+COMMON_CHART_REPO := file:///data/common
+
+GO_PROJ_DIR := $(IMAGE_NAME)
+
+.PHONY: lint
+lint:
+	cd $(GO_PROJ_DIR) && golangci-lint run --deadline=5m
+
+.PHONY: test
+test:
+	cd $(GO_PROJ_DIR) && go test $(CURRENT_DIR)/$(GO_PROJ_DIR)/...
+
+.PHONY: build
+build: $(SRC)
+	cd $(GO_PROJ_DIR) && go build -ldflags '-X "main.GitBranch=$(BRANCH)" -X "main.GitHash=$(HASH)" -X "main.BuildTS=$(BUILD_TS)"' -o $(CURRENT_DIR)/$(GO_PROJ_DIR)/bin/ $(CURRENT_DIR)/$(GO_PROJ_DIR)/...
+
+.PHONY: image
+image:
+	docker build \
+		--build-arg PROJ_NAME="$(IMAGE_NAME)" \
+		--build-arg GIT_BRANCH="$(BRANCH)" \
+		--build-arg GIT_HASH="$(HASH)" \
+		--build-arg BUILD_TS="$(BUILD_TS)" \
+		-t $(IMAGE_FULLNAME) $(CURRENT_DIR)/$(GO_PROJ_DIR)
+
+.PHONY: helm-clean
+helm-clean:
+	rm -rf $(CURRENT_DIR)/test
+
+.PHONY: helm-gen
+helm-gen:
+	rm -rf $(CURRENT_DIR)/deploy/helm_generated
+	cp -r $(CURRENT_DIR)/deploy/helm $(CURRENT_DIR)/deploy/helm_generated
+	sed -i.bak -e "s|{{APP_VERSION}}|$(IMAGE_VERSION)|g" $(CURRENT_DIR)/deploy/helm_generated/*/values.yaml
+	sed -i.bak -e "s|{{REGISTRY_GROUP}}|$(REGISTRY_GROUP)|g" $(CURRENT_DIR)/deploy/helm_generated/*/values.yaml
+	sed -i.bak -e "s|{{BUILD_VERSION}}|$(HELM_BUILD)|g" $(CURRENT_DIR)/deploy/helm_generated/*/Chart.yaml
+	sed -i.bak -e "s|{{COMMON_CHART}}|$(COMMON_CHART_REPO)|g" $(CURRENT_DIR)/deploy/helm_generated/*/Chart.yaml
+
+.PHONY: helm-dep-build
+helm-dep-build: helm-gen
+	docker run -it --rm \
+		-v $(CURRENT_DIR)/deploy/helm_generated:/data/helm \
+		-v $(COMMON_CHART_DIR):/data/common \
+		registry.sensetime.com/beacon/ci/deploy:1.0.0 \
+		bash -c 'cd /data/helm; for chart in ./*; do helm dependency build $$chart; done;'
+
+.PHONY: helm-install
+helm-install: helm-clean helm-dep-build
+	mkdir -p $(CURRENT_DIR)/test
+	docker run -it --rm --network host \
+		-v $(CURRENT_DIR)/deploy:/data/deploy \
+		-v $(CURRENT_DIR)/test:/data/test \
+		-v $(HOME)/.kube:/root/.kube \
+		registry.sensetime.com/beacon/ci/deploy:1.0.0 \
+		bash -c "cd /data; DRY_RUN=1 FROM_LOCAL=1 ./deploy/scripts/deploy_helm.sh"

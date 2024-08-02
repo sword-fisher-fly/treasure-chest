@@ -1,0 +1,34 @@
+{{- if .Values.ingress.enabled -}}
+{{- if eq .Values.ingress.type "Ingress" -}}
+
+{{- $fullName := include "common.names.fullname" . -}}
+
+apiVersion: {{ include "common.capabilities.ingress.apiVersion" . }}
+kind: Ingress
+metadata:
+  name: {{ $fullName }}
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "common.labels.standard" . | nindent 4 }}
+    {{- if .Values.commonLabels }}
+    {{- include "common.tplvalues.render" ( dict "value" .Values.commonLabels "context" $ ) | nindent 4 }}
+    {{- end }}
+  {{- if or .Values.ingress.annotations .Values.commonAnnotations .Values.ingress.certManager .Values.ingress.middlewares .Values.ingress.externalMiddlewares }}
+  annotations:
+    {{- if .Values.ingress.certManager }}
+    kubernetes.io/tls-acme: "true"
+    {{- end }}
+    {{- $middlewares := include "cert-service.ingressMiddlewares" . -}}
+    {{- if $middlewares }}
+    traefik.ingress.kubernetes.io/router.middlewares: {{ $middlewares }}
+    {{- end }}
+    {{- if .Values.ingress.annotations }}
+    {{- include "common.tplvalues.render" ( dict "value" .Values.ingress.annotations "context" $ ) | nindent 4 }}
+    {{- end }}
+    {{- if .Values.commonAnnotations }}
+    {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
+    {{- end }}
+  {{- end }}
+spec: {{ include "cert-service.ingress.specs" (dict "replicas" (include "cert-service.replicas.ifStatefulSet"  (dict "context" $)) "context" $) | nindent 2 }}
+
+{{- end }}
+{{- end }}
