@@ -1,0 +1,75 @@
+{
+    "type": "TYPE_SENSEAUTO_ROBOX_V1",
+    "deviceId": "158026035165278208",
+    "symphonyId": "ddbe122e433982ddf99e5726546f1115465f4814cc740dc402a2aafbea9cd288",
+    "tenantId": "103246012407152669",
+    "vehicleDynamicData": {
+        "deviceState": {
+            "speed": 4.555121421813965,
+            "pose": {
+                "longitude": 108.72791933629694,
+                "latitude": 34.30308328198381,
+                "heading": -1.5653875433536173
+            },
+            "door": {},
+            "beam": {
+                "turnRightLamp": true
+            },
+            "gear": {
+                "value": 4
+            },
+            "steering": {
+                "value": -24.5
+            },
+            "throttle": {
+                "value": 4.6875
+            },
+            "brake": {},
+            "accel": {},
+            "drivingMode": "MODE_AUTONOMOUS",
+            "mission": {},
+            "video": {
+                "streams": [
+                    {
+                        "name": "center_camera_fov30",
+                        "topic": "/sensor/camera/center_camera_fov30",
+                        "status": "STATUS_PUSHING",
+                        "topicStatus": "STATUS_PUSH_ALWAYS"
+                    },
+                    {
+                        "name": "center_camera_fov120",
+                        "topic": "/sensor/camera/center_camera_fov120",
+                        "status": "STATUS_PUSHING",
+                        "topicStatus": "STATUS_PUSH_ALWAYS"
+                    }
+                ]
+            },
+            "extra": {
+                "computed": {
+                    "speedByFrame": 11.438688890470605,
+                    "sessionId": "137597708985696260"
+                }
+            },
+            "updatedAt": "2023-10-16T05:52:16.263427412Z"
+        },
+        "deviceExtraState": {
+            "video": {
+                "streams": [
+                    {
+                        "name": "center_camera_fov30",
+                        "topic": "/sensor/camera/center_camera_fov30",
+                        "status": "STATUS_PUSHING",
+                        "topicStatus": "STATUS_PUSH_ALWAYS"
+                    },
+                    {
+                        "name": "center_camera_fov120",
+                        "topic": "/sensor/camera/center_camera_fov120",
+                        "status": "STATUS_PUSHING",
+                        "topicStatus": "STATUS_PUSH_ALWAYS"
+                    }
+                ]
+            },
+            "updatedAt": "2023-10-16T05:52:16.263427412Z"
+        }
+    }
+}

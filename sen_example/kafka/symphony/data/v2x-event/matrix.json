@@ -1,0 +1,88 @@
+{
+    "topic": "alarm-topic",
+    "data": {
+      "alarmNo": "Matrix_event_1666232985_id_59970",
+      "originAlarmNo": "Matrix_event_1666232985_id_59970",
+      "status": "START",
+      "alarmTime": 1666232985431,
+      "duration": 5,
+      "valid": 2,
+      "task": {
+        "taskSerial": "blpvpacnz5z4",
+        "taskType": "CONGESTION",
+        "taskName": "\\u62e5\\u5835 | yongdu | 2022-07-11 19:36:06"
+      },
+      "video": {
+        "name": "10005\\u6885\\u89c2\\u5feb\\u901f3.7\\u516c\\u91cc^20190803115309-20190803150000^20190816153713-7_15_20_min_1",
+        "videoSerial": "bj8lf9drudq8",
+        "resourceTypeId": 2,
+        "latitude": "39.9823685",
+        "longitude": "116.3024139",
+        "deviceCode": ""
+      },
+      "capture": {
+        "time": 1656474928480,
+        "imageUrl": "/components/osg-default/_/video_automobile_panoramic/20220804-791216b3-00ca3c64a6960d-000852d0-0002b930",
+        "compoundImageUrl": null,
+        "portraitImage": null,
+        "width": 1920,
+        "height": 1080,
+        "vertices": null
+      },
+      "videoPlayUrl": "/engine/short-video-storage-data/_/svss_record/20220804-a531dda2-00ca3c64a6960d-0699d8d8-000001e0",
+      "vehicle": null,
+      "intruderObject": null,
+      "hazeEventObject": null,
+      "wrongDirectionObject": null,
+      "congestionObject": {
+        "avgCount": null,
+        "maxCount": null,
+        "roadMaskCode": null,
+        "areaId": "6daba4b8-83a9-474f-b154-fc34103bc2e6",
+        "positions": [
+          {
+            "x": 0.07105263157894737,
+            "y": 0.9536842105263158
+          },
+          {
+            "x": 0.39789473684210525,
+            "y": 0.35578947368421054
+          },
+          {
+            "x": 0.5222368421052631,
+            "y": 0.035789473684210524
+          },
+          {
+            "x": 0.7768421052631579,
+            "y": 0.04631578947368421
+          },
+          {
+            "x": 0.8218421052631579,
+            "y": 0.3726315789473684
+          },
+          {
+            "x": 0.8360526315789474,
+            "y": 0.8042105263157895
+          },
+          {
+            "x": 0.8313157894736842,
+            "y": 0.9810526315789474
+          },
+          {
+            "x": 0.07105263157894737,
+            "y": 0.9536842105263158
+          }
+        ],
+        "level1": 10,
+        "level2": 20,
+        "level3": 35,
+        "congestionDegree": 3,
+        "meanSpeed": null
+      },
+      "anomalyObject": null,
+      "workZoneObject": null,
+      "restrictedVehicleObject": null,
+      "abnormalDrivingObject": null,
+      "roadResiduesObject": null
+    }
+}

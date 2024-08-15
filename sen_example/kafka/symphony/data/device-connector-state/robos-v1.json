@@ -1,0 +1,61 @@
+{
+    "speed": 90,
+    "pose": {
+      "longitude": 122.87762784238387,
+      "latitude": 88.10364200190189,
+      "heading": 12
+    },
+    "door": {
+      "frontLeft": true,
+      "frontRight": true,
+      "rearLeft": true,
+      "rearRight": true,
+      "trunk": true,
+      "hood": true
+    },
+    "beam": {},
+    "gear": {
+      "value": 36
+    },
+    "steering": {
+      "value": 88.8
+    },
+    "throttle": {
+      "value": 30.8
+    },
+    "brake": {
+      "value": 60.6,
+      "parkingBrake": true
+    },
+    "accel": {
+      "accelX": 1.88,
+      "accelY": 6.99
+    },
+    "drivingMode": "MODE_AUTONOMOUS",
+    "mission": {
+      "missionId": "8505906760983331750"
+    },
+    "video": {
+      "streams": [
+        {
+          "name": "camera-front",
+          "topic": "/sensor/camera/front",
+          "status": "STATUS_PUSHING",
+          "topicStatus": "STATUS_PUSH_ALWAYS"
+        },
+        {
+          "name": "camera-backend",
+          "topic": "/sensor/camera/backend",
+          "status": "STATUS_CLOSED",
+          "topicStatus": "STATUS_PUSH_ALWAYS"
+        }
+      ]
+    },
+    "updatedAt": "2022-10-20T05:32:33.906520Z",
+    "extra": {
+      "computed": {
+        "speedByFrame": 88,
+        "sessionId": "837825985403119657"
+      }
+    }
+}
