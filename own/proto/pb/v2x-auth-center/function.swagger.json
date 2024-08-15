@@ -1,0 +1,418 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-auth-center/function.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "FunctionService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/matrix/v2x-auth",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/function-ids": {
+      "get": {
+        "summary": "查看用户所能访问的所有functionID信息",
+        "operationId": "FunctionService_GetFunctionIds",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/functionGetFunctionIdsReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "token",
+            "description": "必填，token.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "grpc",
+            "description": "可选，功能对应接口名.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "platform",
+            "description": "可选，功能所属平台.\n\n - PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_SIMULATION_EVALUATION: 仿真评测管理系统\n - PLATFORM_TENANT: 超级租户",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "PLATFORM_NONE",
+              "PLATFORM_ADMIN",
+              "PLATFORM_OPERATOR",
+              "PLATFORM_USER",
+              "PLATFORM_SWEEPER",
+              "PLATFORM_GENERAL_MONITOR",
+              "PLATFORM_VEHICLE_MONITOR",
+              "PLATFORM_DEVICE_OPERATIONS",
+              "PLATFORM_BUSINESS_OPERATIONS",
+              "PLATFORM_V2X_MONITOR",
+              "PLATFORM_EVENT_PUSH",
+              "PLATFORM_V2X_DEVICE",
+              "PLATFORM_V2X_DATA_MANAGER",
+              "PLATFORM_SIMCASE_BUSINESS",
+              "PLATFORM_V2X_AUTH",
+              "PLATFORM_SIMULATION_EVALUATION",
+              "PLATFORM_TENANT"
+            ],
+            "default": "PLATFORM_NONE"
+          }
+        ],
+        "tags": [
+          "FunctionService"
+        ]
+      }
+    },
+    "/v1/functions": {
+      "get": {
+        "summary": "查询所有功能列表",
+        "operationId": "FunctionService_ListFunctions",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/functionListFunctionsReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ids",
+            "description": "可选，功能列表id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "grpc",
+            "description": "可选，功能对应接口名.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "platform",
+            "description": "可选，功能所属平台.\n\n - PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_SIMULATION_EVALUATION: 仿真评测管理系统\n - PLATFORM_TENANT: 超级租户",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "PLATFORM_NONE",
+              "PLATFORM_ADMIN",
+              "PLATFORM_OPERATOR",
+              "PLATFORM_USER",
+              "PLATFORM_SWEEPER",
+              "PLATFORM_GENERAL_MONITOR",
+              "PLATFORM_VEHICLE_MONITOR",
+              "PLATFORM_DEVICE_OPERATIONS",
+              "PLATFORM_BUSINESS_OPERATIONS",
+              "PLATFORM_V2X_MONITOR",
+              "PLATFORM_EVENT_PUSH",
+              "PLATFORM_V2X_DEVICE",
+              "PLATFORM_V2X_DATA_MANAGER",
+              "PLATFORM_SIMCASE_BUSINESS",
+              "PLATFORM_V2X_AUTH",
+              "PLATFORM_SIMULATION_EVALUATION",
+              "PLATFORM_TENANT"
+            ],
+            "default": "PLATFORM_NONE"
+          },
+          {
+            "name": "opts.disablePage",
+            "description": "是否禁用分页功能，默认false（true-查询全量，false-分页查询）.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "opts.enableSimplify",
+            "description": "是否启用简化查询，默认false(true-仅查询id和client_name，false-查询完整信息).",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "FunctionService"
+        ]
+      }
+    },
+    "/v1/functions/init": {
+      "post": {
+        "summary": "初始化功能信息",
+        "operationId": "FunctionService_InitFunction",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/functionInitFunctionReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/functionInitFunctionRequest"
+            }
+          }
+        ],
+        "tags": [
+          "FunctionService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "commonListOptions": {
+      "type": "object",
+      "properties": {
+        "disablePage": {
+          "type": "boolean",
+          "title": "是否禁用分页功能，默认false（true-查询全量，false-分页查询）"
+        },
+        "enableSimplify": {
+          "type": "boolean",
+          "title": "是否启用简化查询，默认false(true-仅查询id和client_name，false-查询完整信息)"
+        }
+      },
+      "title": "列表查询可选功能项"
+    },
+    "commonPlatform": {
+      "type": "string",
+      "enum": [
+        "PLATFORM_NONE",
+        "PLATFORM_ADMIN",
+        "PLATFORM_OPERATOR",
+        "PLATFORM_USER",
+        "PLATFORM_SWEEPER",
+        "PLATFORM_GENERAL_MONITOR",
+        "PLATFORM_VEHICLE_MONITOR",
+        "PLATFORM_DEVICE_OPERATIONS",
+        "PLATFORM_BUSINESS_OPERATIONS",
+        "PLATFORM_V2X_MONITOR",
+        "PLATFORM_EVENT_PUSH",
+        "PLATFORM_V2X_DEVICE",
+        "PLATFORM_V2X_DATA_MANAGER",
+        "PLATFORM_SIMCASE_BUSINESS",
+        "PLATFORM_V2X_AUTH",
+        "PLATFORM_SIMULATION_EVALUATION",
+        "PLATFORM_TENANT"
+      ],
+      "default": "PLATFORM_NONE",
+      "title": "- PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_SIMULATION_EVALUATION: 仿真评测管理系统\n - PLATFORM_TENANT: 超级租户"
+    },
+    "functionFunction": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "可选，功能ID"
+        },
+        "name": {
+          "type": "string",
+          "title": "功能名称"
+        },
+        "platform": {
+          "$ref": "#/definitions/commonPlatform",
+          "title": "功能对应平台"
+        },
+        "grpc": {
+          "type": "string",
+          "title": "功能对应接口名"
+        },
+        "privilege": {
+          "$ref": "#/definitions/functionPrivilege",
+          "title": "功能权限描述"
+        }
+      },
+      "title": "系统功能结构体"
+    },
+    "functionGetFunctionIdsReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "查看用户所能访问的functionID信息响应结构"
+    },
+    "functionInitFunctionReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/functionInitFunctionReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "初始化功能响应结构"
+    },
+    "functionInitFunctionReplyData": {
+      "type": "object"
+    },
+    "functionInitFunctionRequest": {
+      "type": "object",
+      "properties": {
+        "functions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/functionFunction"
+          }
+        }
+      },
+      "title": "初始化功能请求结构"
+    },
+    "functionListFunctionsReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/functionListFunctionsReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "查看功能列表返回结构"
+    },
+    "functionListFunctionsReplyData": {
+      "type": "object",
+      "properties": {
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页页码"
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "title": "每页记录数"
+        },
+        "pages": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总页数"
+        },
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页数据量"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总记录数"
+        },
+        "resultList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/functionFunction"
+          },
+          "title": "结果数据集合"
+        }
+      }
+    },
+    "functionPrivilege": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "title": "对应接口URL"
+        },
+        "method": {
+          "type": "string",
+          "title": "对应http接口"
+        },
+        "anonymous": {
+          "type": "boolean",
+          "title": "是否为匿名接口"
+        },
+        "internal": {
+          "type": "boolean",
+          "title": "是否为内部调用接口"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "接口对应规则"
+        }
+      },
+      "title": "功能权限描述"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+syntax = "proto3";
+package sensetime.beacon.adaptor.senseauto.robox.v2;
+
+import "google/protobuf/timestamp.proto";
+import "adaptor/senseauto/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/adaptor/senseauto/robox/v2";
+
+// 静态数据
+message Metadata {
+  // 传感器配置
+  senseauto.v1.Metadata.SensorConfig sensor_config = 1;
+  // 数据更新时间
+  google.protobuf.Timestamp updated_at = 50;
+}
+
+// 整车数据
+message VehicleData {
+  // 启动状态
+  senseauto.v1.VehicleData.StartupState startup_state = 1;
+  // 驾驶模式
+  senseauto.v1.VehicleData.DrivingMode driving_mode = 2;
+  // 速度
+  senseauto.v1.VehicleData.Speed speed = 3;
+  // 加速度
+  senseauto.v1.VehicleData.Acceleration acceleration = 4;
+  // 角速度
+  senseauto.v1.VehicleData.AngularVelocity angular_velocity = 5;
+  // 档位
+  senseauto.v1.VehicleData.GearType gear_type = 6;
+  // 车灯状态
+  senseauto.v1.VehicleData.Light light = 7;
+  // 车门状态
+  senseauto.v1.VehicleData.Door door = 8;
+  // 刹车踏板
+  senseauto.v1.VehicleData.Pedal brake_pedal = 9;
+  // 加速踏板
+  senseauto.v1.VehicleData.Pedal accelerator_pedal = 10;
+  // 方向盘数据
+  senseauto.v1.VehicleData.Steering steering = 11;
+  // 车身倾斜姿态
+  senseauto.v1.VehicleData.Posture posture = 12;
+  // 车轮状态
+  senseauto.v1.VehicleData.Wheel wheel = 13;
+  // 定位信息（经纬度）
+  senseauto.v1.Location location = 14;
+  // 行程信息
+  senseauto.v1.VehicleData.Trip trip = 15;
+  // 工作时长统计
+  senseauto.v1.VehicleData.WorkTimeStatistic work_time_statistic = 16;
+  // 里程统计
+  senseauto.v1.VehicleData.MileageStatistic mileage_statistic = 17;
+  // 能源信息
+  senseauto.v1.VehicleData.Energy energy = 18;
+  // 定位信号强度
+  senseauto.v1.VehicleData.NavStatus nav_status = 19;
+  // 任务信息
+  senseauto.v1.VehicleData.Mission mission = 47;
+  // 视频流信息
+  senseauto.v1.VehicleData.Video video = 48;
+  // 补充信息, 纠正车辆停在车库地图显示漂移问题
+  senseauto.v1.VehicleData.Extra extra = 49;
+  // 数据更新时间
+  google.protobuf.Timestamp updated_at = 50;
+
+  // ////////////////////////////////////////////////////////////
+  //
+  // 以下可增加特种车辆的整车数据项，序号以 51 开头
+  //
+  // ////////////////////////////////////////////////////////////
+
+}
+
+// 硬件数据
+message VehicleHardwareData {
+  // 工控机或车载主机状态
+  repeated senseauto.v1.VehicleHardwareData.Computer computer = 1;
+  // 传感器
+  senseauto.v1.VehicleHardwareData.Sensor sensor = 2;
+  // 数据更新时间
+  google.protobuf.Timestamp updated_at = 50;
+
+  // ////////////////////////////////////////////////////////////
+  //
+  // 以下可增加特种车辆的硬件数据项，序号以 51 开头
+  //
+  // ////////////////////////////////////////////////////////////
+}
+
+// 软件数据
+message VehicleSoftwareData {
+  // 系统节点数据
+  message NodeStatus {
+    // 节点状态
+    enum Status {
+      // 等待中
+      WAITING = 0;
+      // 启动中
+      STARTING = 1;
+      // 运行中
+      RUNNING = 2;
+      // 暂停中
+      SUSPENDED = 3;
+      // 恢复中
+      RESUMING = 4;
+      // 关闭中
+      STOPPING = 5;
+      // 已关闭
+      STOPPED = 6;
+      // 异常
+      FAILED = 7;
+      // 就绪
+      READY = 8;
+      // 未知状态
+      UNKNOWN = 9;
+    }
+    // 节点名称
+    string name = 1;
+    // 节点状态
+    Status status = 2;
+  }
+
+  // 系统节点状态
+  repeated NodeStatus node_status = 1;
+  // 软件版本信息
+  senseauto.v1.VehicleSoftwareData.SoftwareVersion software_version = 2;
+  // 车辆模块信息
+  senseauto.v1.VehicleSoftwareData.VehicleModuleInfo vehicle_module_info = 3;
+  // 数据更新时间
+  google.protobuf.Timestamp updated_at = 50;
+
+  // ////////////////////////////////////////////////////////////
+  //
+  // 以下可增加特种车辆的软件数据项，序号以 51 开头
+  //
+  // ////////////////////////////////////////////////////////////
+}

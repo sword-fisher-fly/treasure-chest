@@ -1,0 +1,365 @@
+syntax = "proto3";
+
+package com.sensetime.iag.v2x.device.road;
+
+import "google/api/httpbody.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "v2x-device/base.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-device/v1";
+option java_package = "com.sensetime.iag.v2x.device.road";
+option java_outer_classname = "RoadProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-device";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+// 路段管理
+service RoadService {
+    // 新增路段信息
+    rpc NewRoad (NewRoadRequest) returns (NewRoadReply) {
+        option (google.api.http) = {
+            post: "/v1/road"
+            body: "*"
+        };
+    }
+
+    // 修改路段信息
+    rpc UpdateRoad (UpdateRoadRequest) returns (UpdateRoadReply) {
+        option (google.api.http) = {
+            put: "/v1/road/{road_no}"
+            body: "*"
+        };
+    }
+
+    // 删除路段信息
+    rpc DeleteRoad (DeleteRoadRequest) returns (DeleteRoadReply) {
+        option (google.api.http) = {
+            delete: "/v1/road/{road_no}"
+        };
+    }
+
+    // 查询路段信息
+    rpc GetRoad (GetRoadRequest) returns (GetRoadReply) {
+        option (google.api.http) = {
+            get: "/v1/road/{road_no}"
+        };
+    }
+
+    // 获取路段列表
+    rpc ListRoad (ListRoadRequest) returns (ListRoadReply) {
+        option (google.api.http) = {
+            get: "/v1/roads"
+        };
+    }
+
+    // 根据目标经纬度确定所属路段
+    rpc GetRoadByLocation (Vertex) returns (GetRoadReply) {
+        option (google.api.http) = {
+            get: "/v1/road/get-by-location"
+        };
+    }
+
+    // 路段列表页面，所有路段同时在一张图上呈现
+    rpc GetAllRoad (GetAllRoadRequest) returns (GetAllRoadReply) {
+        option (google.api.http) = {
+            get: "/v1/road/all-road"
+        };
+    }
+
+    // 路段下拉列表
+    rpc ListRoadNames (ListRoadNamesRequest) returns (ListRoadNamesReply) {
+        option (google.api.http) = {
+            get: "/v1/road/names"
+        };
+    }
+
+    // 路段信息批量导入
+    rpc ImportRoads (google.api.HttpBody) returns (base.ImportResultReplyVo) {
+        option (google.api.http) = {
+            post: "/v1/road/import"
+            body: "*"
+        };
+    }
+}
+
+message UpdateRoadReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message DeleteRoadRequest {
+    // 业务唯一编号
+    string road_no = 1 [(validate.rules).string = {min_len: 1}];
+}
+
+message DeleteRoadReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message GetRoadRequest {
+    // 业务唯一编号
+    string road_no = 1;
+}
+
+message GetRoadByLocationRequest {}
+
+message GetAllRoadRequest {}
+
+message ListRoadNamesRequest {
+    string area_no = 1;
+}
+
+
+
+message RoadRange {
+    // 经纬度点集
+    repeated Vertex positions = 1 [(validate.rules).repeated = {min_items: 2}];
+    // 附加信息
+    string extra_info = 2;
+}
+
+message Vertex {
+    // 经度
+    double longitude = 1 [(validate.rules).double = {gte: -180, lte: 180}];
+    // 纬度
+    double latitude = 2 [(validate.rules).double = {gte: -90, lte: 90}];
+}
+
+message ListRoadRequest {
+    // 路段编号
+    repeated string road_id = 1 [(validate.rules).repeated = {items: {string: {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}}}];
+    // 路段名称
+    string road_name = 2;
+    // 路段类型
+    repeated RoadType road_type = 3;
+    // 所属区域：必填，下拉框选择区域名称，选项来自区域管理
+    string area_no = 4;
+    // 第几页
+    int32 page_num = 5 [(validate.rules).int32 = {gte: 1}];
+    // 每页记录数
+    int32 page_size = 6 [(validate.rules).int32 = {gte: 1, lte: 500}];
+    // 可选，租户id
+    repeated uint64 tenant_ids = 7 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+}
+
+enum RoadType {
+    // The zero value enum should have the suffix UNSPECIFIED
+    ROAD_TYPE_UNSPECIFIED = 0;
+    // 普通道路
+    ROAD_TYPE_COMMON_ROAD = 1;
+    // 主干道
+    ROAD_TYPE_MAIN_ROAD = 2;
+    // 快速路
+    ROAD_TYPE_EXPRESS = 3;
+    // 隧道
+    ROAD_TYPE_TUNNEL = 4;
+    // 辅路
+    ROAD_TYPE_RELIEF_ROAD = 5;
+    // 其他
+    ROAD_TYPE_OTHER = 6;
+}
+
+message NewRoadRequest {
+    // 路段编号
+    string road_id = 1 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 路段名称
+    string road_name = 2 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 路段类型
+    RoadType road_type = 3;
+    // 路段长度，单位km，三位小数
+    double len = 4;
+    // 所属区域：必填，下拉框选择区域名称，选项来自区域管理
+    string area_no = 5 [(validate.rules).string = {min_len: 1}];
+    // 经纬度范围：起点经纬度，终点经纬度，可基于地图选点填写，至少选取两个点（以路口两端连接为路段）
+    RoadRange road_range = 6;
+}
+
+message UpdateRoadRequest {
+    // 业务唯一编号
+    string road_no = 1;
+    // 路段编号
+    string road_id = 2 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 路段名称
+    string road_name = 3 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 路段类型
+    RoadType road_type = 4;
+    // 路段长度，单位km，三位小数
+    double len = 5;
+    // 所属区域：必填，下拉框选择区域名称，选项来自区域管理
+    string area_no = 6 [(validate.rules).string = {min_len: 1}];
+    // 经纬度范围：起点经纬度，终点经纬度，可基于地图选点填写，至少选取两个点（以路口两端连接为路段）
+    RoadRange road_range = 7;
+}
+
+
+message GetAllRoadReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message AllRoadsEntry {
+        // 业务唯一编号
+        string road_no = 1;
+        // 路段编号
+        string road_id = 2;
+        // 路段名称
+        string road_name = 3;
+        // 经纬度范围
+        RoadRange road_range = 4;
+    }
+
+    message Data {
+        // 路段地图列表
+        repeated AllRoadsEntry road_info_vo_list = 1;
+    }
+}
+
+message GetRoadReply {
+    // 数据
+    RoadDetail data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+message RoadDetail {
+    // 业务唯一编号
+    string road_no = 1;
+    // 路段编号
+    string road_id = 2;
+    // 路段名称
+    string road_name = 3;
+    // 路段类型
+    RoadType road_type = 4;
+    // 路段长度，单位km
+    double len = 5;
+    // 经纬度范围
+    RoadRange road_range = 6;
+    // 所属区域：必填，下拉框选择区域名称，选项来自区域管理
+    string area_no = 7;
+    // 区域名称
+    string area_name = 8;
+    // 创建人
+    string creator = 9;
+    // 更新人
+    string updater = 10;
+    // 创建时间
+    google.protobuf.Timestamp create_time = 11;
+    // 更新时间
+    google.protobuf.Timestamp update_time = 12;
+    // 租户编号
+    uint64 tenant_id = 13;
+}
+
+message ListRoadReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 道路列表
+        repeated RoadDetail road_list = 1;
+        // 第几页
+        int32 page_num = 2;
+        // 每页记录数
+        int32 page_size = 3;
+        // 当前页记录数
+        int32 size = 4;
+        // 记录总数
+        int32 total = 5;
+        // 总页数
+        int32 pages = 6;
+    }
+}
+
+message RoadName {
+    // 业务唯一编号
+    string road_no = 1;
+    // 路段名称
+    string road_name = 2;
+}
+
+message ListRoadNamesReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 区域下拉列表
+        repeated RoadName road_list = 1;
+    }
+}
+
+message NewRoadReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 路段业务唯一编号
+        string road_no = 1;
+    }
+}
+

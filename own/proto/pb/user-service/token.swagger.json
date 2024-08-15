@@ -1,0 +1,469 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "user-service/token.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "TokenService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/user-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/remote/authentication": {
+      "get": {
+        "summary": "获取指定cloud的用户信息\n由SwitchToken接口进行调用，部署在对应的cloud上，返回对应的用户信息",
+        "operationId": "TokenService_GetUserFromRemote",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetUserFromRemoteReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "timestamp",
+            "description": "该请求签名的时间戳，服务端设置过期时间，如1分钟后该请求请求则判定为过期.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "nonce",
+            "description": "随机数.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "signature",
+            "description": "请求参数的签名hex格式，具体见后文签名算法，待补充.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "source_cloud",
+            "description": "指定RSA签名密钥对应的云环境,前端调用SwitchToken接口传过来cloud值,再在服务间访问传递cloud值.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "TokenService"
+        ]
+      }
+    },
+    "/v1/remote/user-token": {
+      "get": {
+        "summary": "获取指定用户的token\n由GetTenantToken接口调用，返回指定username的token",
+        "operationId": "TokenService_GetUserTokenFromRemote",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetUserTokenFromRemoteReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "timestamp",
+            "description": "该请求签名的时间戳，服务端设置过期时间，如1分钟后该请求请求则判定为过期.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "nonce",
+            "description": "随机数.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "signature",
+            "description": "请求参数的签名hex格式，具体见后文签名算法，待补充.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "user_name",
+            "description": "请求登录账号名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "platform",
+            "description": "指定登录平台.\n\n - PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_SIMULATION_EVALUATION: 仿真评测管理系统\n - PLATFORM_TENANT: 超级租户",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "PLATFORM_NONE",
+              "PLATFORM_ADMIN",
+              "PLATFORM_OPERATOR",
+              "PLATFORM_USER",
+              "PLATFORM_SWEEPER",
+              "PLATFORM_GENERAL_MONITOR",
+              "PLATFORM_VEHICLE_MONITOR",
+              "PLATFORM_DEVICE_OPERATIONS",
+              "PLATFORM_BUSINESS_OPERATIONS",
+              "PLATFORM_V2X_MONITOR",
+              "PLATFORM_EVENT_PUSH",
+              "PLATFORM_V2X_DEVICE",
+              "PLATFORM_V2X_DATA_MANAGER",
+              "PLATFORM_SIMCASE_BUSINESS",
+              "PLATFORM_V2X_AUTH",
+              "PLATFORM_SIMULATION_EVALUATION",
+              "PLATFORM_TENANT"
+            ],
+            "default": "PLATFORM_NONE"
+          }
+        ],
+        "tags": [
+          "TokenService"
+        ]
+      }
+    },
+    "/v1/tenants/{tenant_name}/token": {
+      "get": {
+        "summary": "获取（跨云的）指定租户的管理员token\n由前端调用，返回对应请求环境（租户）的token，以请求头Authorization返回",
+        "operationId": "TokenService_GetTenantToken",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetTenantTokenReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenant_name",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "TokenService"
+        ]
+      }
+    },
+    "/v1/token/check": {
+      "get": {
+        "summary": "TokenCheck 由 auth-service Auth 接口调用，返回 token 对应的用户信息",
+        "operationId": "TokenService_TokenCheck",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1TokenCheckReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "token",
+            "description": "token（Bearer token字符串）.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "anonymous",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "TokenService"
+        ]
+      }
+    },
+    "/v1/token/switch": {
+      "post": {
+        "summary": "用于小程序切换租户， 请求跨云的指定的租户，及对应的cloud_url\n调用GetUserFromRemote接口，获取切换前cloud的用户信息，如果切换后的cloud\n没有注册过此用户信息，那么在切换后的租户上注册并生成token通过heder返回前端",
+        "operationId": "TokenService_SwitchToken",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1SwitchTokenReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1SwitchTokenRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "TokenService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "UserCredentialType": {
+      "type": "string",
+      "enum": [
+        "CREDENTIAL_NONE",
+        "CREDENTIAL_IDCARD"
+      ],
+      "default": "CREDENTIAL_NONE",
+      "title": "- CREDENTIAL_NONE: 占位，不用\n - CREDENTIAL_IDCARD: 身份证"
+    },
+    "commonPlatform": {
+      "type": "string",
+      "enum": [
+        "PLATFORM_NONE",
+        "PLATFORM_ADMIN",
+        "PLATFORM_OPERATOR",
+        "PLATFORM_USER",
+        "PLATFORM_SWEEPER",
+        "PLATFORM_GENERAL_MONITOR",
+        "PLATFORM_VEHICLE_MONITOR",
+        "PLATFORM_DEVICE_OPERATIONS",
+        "PLATFORM_BUSINESS_OPERATIONS",
+        "PLATFORM_V2X_MONITOR",
+        "PLATFORM_EVENT_PUSH",
+        "PLATFORM_V2X_DEVICE",
+        "PLATFORM_V2X_DATA_MANAGER",
+        "PLATFORM_SIMCASE_BUSINESS",
+        "PLATFORM_V2X_AUTH",
+        "PLATFORM_SIMULATION_EVALUATION",
+        "PLATFORM_TENANT"
+      ],
+      "default": "PLATFORM_NONE",
+      "title": "- PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_SIMULATION_EVALUATION: 仿真评测管理系统\n - PLATFORM_TENANT: 超级租户"
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "v1GetTenantTokenReply": {
+      "type": "object",
+      "properties": {
+        "login_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "token对应的登录ID"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "token对应的租户ID"
+        }
+      },
+      "title": "Header以Authorization头返回JWT令牌"
+    },
+    "v1GetUserFromRemoteReply": {
+      "type": "object",
+      "properties": {
+        "phone_number": {
+          "type": "string",
+          "title": "电话号码"
+        },
+        "real_name": {
+          "type": "string",
+          "title": "身份证，姓名必填，其他可选补充"
+        },
+        "credential_number": {
+          "type": "string",
+          "title": "证件号码"
+        },
+        "credential_type": {
+          "$ref": "#/definitions/UserCredentialType",
+          "title": "证件类型"
+        },
+        "user_name": {
+          "type": "string",
+          "title": "可选\n账号名"
+        },
+        "email": {
+          "type": "string",
+          "title": "邮箱"
+        },
+        "company": {
+          "type": "string",
+          "title": "公司"
+        },
+        "position": {
+          "type": "string",
+          "title": "职位"
+        }
+      }
+    },
+    "v1GetUserTokenFromRemoteReply": {
+      "type": "object",
+      "properties": {
+        "login_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "token对应的登录ID"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "token对应的租户ID"
+        }
+      },
+      "title": "Header以Authorization头返回JWT令牌"
+    },
+    "v1SwitchTokenReply": {
+      "type": "object",
+      "properties": {
+        "login_id": {
+          "type": "string",
+          "format": "uint64"
+        }
+      },
+      "title": "Header以Authorization头返回JWT令牌"
+    },
+    "v1SwitchTokenRequestInfo": {
+      "type": "object",
+      "properties": {
+        "current_cloud": {
+          "type": "string",
+          "title": "切换环境名称"
+        },
+        "source_url": {
+          "type": "string",
+          "title": "主环境的URL"
+        },
+        "current_tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "切换的项目对应租户ID"
+        }
+      }
+    },
+    "v1TokenCheckReply": {
+      "type": "object",
+      "properties": {
+        "login_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "登录ID"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "会话ID"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户id"
+        },
+        "origin_tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "签发token所属租户ID"
+        },
+        "user_id": {
+          "type": "string",
+          "title": "用户id"
+        },
+        "platform": {
+          "$ref": "#/definitions/commonPlatform",
+          "title": "平台编号"
+        }
+      },
+      "title": "token验证返回结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

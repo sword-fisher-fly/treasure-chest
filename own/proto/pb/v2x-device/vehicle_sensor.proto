@@ -1,0 +1,273 @@
+syntax = "proto3";
+
+package com.sensetime.iag.v2x.device.sensor;
+
+import "google/protobuf/timestamp.proto";
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "v2x-device/base.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-device/v1";
+option java_package = "com.sensetime.iag.v2x.device.vehicle.sensor";
+option java_outer_classname = "SensorProtos";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-device";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service SensorService {
+    // 传感器列表检索
+    rpc ListSensors (ListSensorRequest) returns (ListSensorReply) {
+        option (google.api.http) = {
+            get: "/v1/vehicle/sensors"
+        };
+    }
+
+    // 传感器新增
+    rpc NewSensor (NewSensorRequest) returns (NewSensorReply) {
+        option (google.api.http) = {
+            post: "/v1/vehicle/sensor"
+            body: "*"
+        };
+    }
+
+    // 更新传感器信息
+    rpc UpdateSensor (UpdateSensorRequest) returns (UpdateSensorReply) {
+        option (google.api.http) = {
+            put: "/v1/vehicle/sensor/{vehicle_sensor_no}"
+            body: "*"
+        };
+    }
+
+    // 获取传感器信息
+    rpc GetSensor (GetSensorRequest) returns (GetSensorReply) {
+        option (google.api.http) = {
+            get: "/v1/vehicle/sensor/{vehicle_sensor_no}"
+        };
+    }
+
+    // 删除传感器
+    rpc DeleteSensor (DeleteSensorRequest) returns (DeleteSensorReply) {
+        option (google.api.http) = {
+            delete: "/v1/vehicle/sensor/{vehicle_sensor_no}"
+        };
+    }
+}
+
+
+message GetSensorRequest {
+    // 传感器业务编号
+    string vehicle_sensor_no = 1;
+}
+message DeleteSensorRequest {
+    // 传感器业务编号
+    string vehicle_sensor_no = 1;
+}
+
+message UpdateSensorReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+message DeleteSensorReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message ListSensorRequest {
+    // 传感器编号：不超过50个字符
+    repeated string vehicle_sensor_id = 1 [(validate.rules).repeated = {items: {string: {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}}}];
+    // 传感器编名称,不超过50个字符
+    string vehicle_sensor_name = 2 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // 传感器类型:摄像头、车载导航、激光雷达、超声波雷达、惯性测量单元
+    repeated SensorType vehicle_sensor_type = 3;
+    // 车辆唯一编号
+    string vehicle_no = 4 [(validate.rules).string = {min_len: 1}];
+    // 第几页
+    int32 page_num = 5;
+    // 每页记录数
+    int32 page_size = 6;
+    // 可选，租户id
+    repeated uint64 tenant_ids = 7 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+}
+
+enum SensorType {
+    // The zero value enum should have the suffix UNSPECIFIED
+    SENSOR_TYPE_UNSPECIFIED = 0;
+    SENSOR_TYPE_CAMERA = 1;
+    SENSOR_TYPE_VEHICLE_NAVIGATION = 2;
+    SENSOR_TYPE_LIDAR = 3;
+    SENSOR_TYPE_ULTRASONIC_RADAR = 4;
+    SENSOR_TYPE_INERTIAL_MEASUREMENT_UNIT = 5;
+}
+
+message NewSensorRequest {
+    // 车辆编号：必填，大小写字母+数字+符号，不超过50个字符
+    string vehicle_no = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 传感器编号：必填，不超过50个字符
+    string vehicle_sensor_id = 2 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 传感器编名称,不超过50个字符
+    string vehicle_sensor_name = 3 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 序列号：必填，不超过50个字符
+    string vehicle_sensor_sn = 4 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 传感器类型:摄像头、车载导航、激光雷达、超声波雷达、惯性测量单元,必填
+    SensorType vehicle_sensor_type = 5;
+    // 安装位置:前、后、左、右;必填
+    SensorPosition position = 6;
+    // 厂商,不超过50个字符
+    string supplier = 7 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 备注,不超过200个字符
+    string remark = 8 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+enum SensorPosition {
+    // The zero value enum should have the suffix UNSPECIFIED
+    SENSOR_POSITION_UNSPECIFIED = 0;
+    SENSOR_POSITION_FRONT = 1;
+    SENSOR_POSITION_BACKEND = 2;
+    SENSOR_POSITION_LEFT = 3;
+    SENSOR_POSITION_RIGHT = 4;
+}
+
+message UpdateSensorRequest {
+    // 传感器业务编号 路径参数
+    string vehicle_sensor_no = 1;
+    // 传感器编号：必填，不超过50个字符
+    string vehicle_sensor_id = 2 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 传感器编名称,不超过50个字符
+    string vehicle_sensor_name = 3 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 传感器类型:摄像头、车载导航、激光雷达、超声波雷达、惯性测量单元,必填
+    SensorType vehicle_sensor_type = 4;
+    // 安装位置:前、后、左、右;必填
+    SensorPosition position = 5;
+    // 厂商,不超过50个字符
+    string supplier = 6 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 备注,不超过200个字符
+    string remark = 7 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+
+message ListSensorReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+    // 统计信息
+    repeated base.Statistics statistics = 5;
+
+    message Data {
+        // 车辆信息列表
+        repeated SensorDetail sensor_list = 1;
+        // 第几页
+        int32 page_num = 2;
+        // 每页记录数
+        int32 page_size = 3;
+        // 当前页记录数
+        int32 size = 4;
+        // 记录总数
+        int32 total = 5;
+        // 总页数
+        int32 pages = 6;
+    }
+}
+
+message SensorDetail {
+    // 车辆业务编号
+    string vehicle_no = 1;
+    // 车辆编号
+    string vehicle_id = 2;
+    // 传感器编号
+    string vehicle_sensor_id = 3;
+    // 业务id
+    string vehicle_sensor_no = 4;
+    // 传感器编名称
+    string vehicle_sensor_name = 5;
+    // 序列号
+    string vehicle_sensor_sn = 6;
+    // 传感器类型:摄像头、车载导航、激光雷达、超声波雷达、惯性测量单元,必填
+    SensorType vehicle_sensor_type = 7;
+    // 安装位置:前、后、左、右,必填
+    SensorPosition position = 8;
+    // 厂商
+    string supplier = 9;
+    // 备注
+    string remark = 10;
+    // 创建人
+    string creator = 11;
+    // 创建时间(毫秒时间戳)
+    google.protobuf.Timestamp create_time = 12;
+    // 更新人
+    string updater = 13;
+    // 更新时间(毫秒时间戳)
+    google.protobuf.Timestamp update_time = 14;
+    // 使用状态： 1: 启用 0: 停用
+    google.protobuf.Int32Value status = 15;
+    // 租户编号
+    uint64 tenant_id = 16;
+}
+
+message GetSensorReply {
+    // 数据
+    SensorDetail data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+message NewSensorReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 传感器业务编号
+        string vehicle_sensor_no = 1;
+    }
+}
+

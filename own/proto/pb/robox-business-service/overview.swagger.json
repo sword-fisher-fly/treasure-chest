@@ -1,0 +1,244 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "robox-business-service/overview.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "OverviewService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/robox-business-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/operating/overview": {
+      "get": {
+        "summary": "获取运营概览信息/区域运营实况信息",
+        "operationId": "OverviewService_GetOverview",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetOverviewReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "start_time",
+            "description": "必选，开始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "end_time",
+            "description": "必选，结束时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "time_duration",
+            "description": "可选，时间间隔.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "OverviewService"
+        ]
+      },
+      "post": {
+        "summary": "记录运营数据（包括总体和每天的数据）",
+        "operationId": "OverviewService_NewOverview",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewOverviewReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "请求体",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1NewOverviewRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "OverviewService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1GetOverviewReply": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "$ref": "#/definitions/v1Total_Overview",
+          "title": "总运营数据"
+        },
+        "vehicle": {
+          "$ref": "#/definitions/v1Vehicle",
+          "title": "当前的车辆运营数据"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Overview"
+          },
+          "title": "每段时间间隔内的运营数据"
+        }
+      },
+      "title": "获取运营概览信息/区域运营实况信息,返回体结构"
+    },
+    "v1NewOverviewReply": {
+      "type": "object",
+      "title": "记录运营数据,返回体结构"
+    },
+    "v1NewOverviewRequestInfo": {
+      "type": "object",
+      "properties": {
+        "timezone": {
+          "type": "string",
+          "title": "时区"
+        }
+      }
+    },
+    "v1Overview": {
+      "type": "object",
+      "properties": {
+        "operating_time": {
+          "type": "string",
+          "format": "uint64",
+          "title": "每日的总运营时长（单位：小时）"
+        },
+        "passengers_num": {
+          "type": "string",
+          "format": "uint64",
+          "title": "单个时段的总乘车人次"
+        },
+        "order_num": {
+          "type": "string",
+          "format": "uint64",
+          "title": "单个时段的订单个数"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "title": "单个时段的开始时刻的数值"
+        }
+      },
+      "title": "单个时段的运营数据"
+    },
+    "v1Total_Overview": {
+      "type": "object",
+      "properties": {
+        "total_operating_time": {
+          "type": "string",
+          "format": "uint64",
+          "title": "总运营时间"
+        },
+        "total_passengers_num": {
+          "type": "string",
+          "format": "uint64",
+          "title": "总乘车人次"
+        },
+        "total_order_num": {
+          "type": "string",
+          "format": "uint64",
+          "title": "总订单数"
+        }
+      },
+      "title": "总运营数据"
+    },
+    "v1Vehicle": {
+      "type": "object",
+      "properties": {
+        "operating_vehicle_num": {
+          "type": "string",
+          "format": "uint64",
+          "title": "当前正在运行的车辆总数"
+        },
+        "enable_vehicle_num": {
+          "type": "string",
+          "format": "uint64",
+          "title": "当前可用车辆总数"
+        }
+      },
+      "title": "车辆运营数据"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

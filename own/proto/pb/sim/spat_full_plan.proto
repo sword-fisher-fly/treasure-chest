@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package sensetime.beacon.app.sim;
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/sim/v1";
+
+message TrafficLight {
+
+  message PhaseProto {
+    uint32 Direction = 1;
+    uint32 Movement = 2;
+    string PhaseID = 3;
+  }
+
+  message LightProto {
+    double Green = 1;
+    double Yellow = 2;
+    double GreenFlash = 3;
+    double Red = 4;
+  }
+
+  message StageProto {
+    string StageID = 1;
+    repeated PhaseProto Phase = 2;
+    LightProto Light = 3;
+  }
+
+  message PlanProto {
+    string PlanID = 1;
+    string CrossID = 2;
+    repeated StageProto Stages = 3;
+    double Cycle = 4;
+    double OffsetPlan = 5;
+  }
+
+  message JunctionPosition {
+    double Longitude = 1;
+    double Latitude = 2;
+    double Elevation = 3;
+  }
+
+  message GPSProto {
+    double Longitude = 1;
+    double Latitude = 2;
+    double Elevation = 3;
+  }
+
+  message StopNodePosition {
+    uint32 Direction = 1;
+    GPSProto Position = 2;
+  }
+
+  message PositionInfoProto {
+    GPSProto JunctionPosition = 1;
+    repeated StopNodePosition IncomingRoadStopNodePosition = 2;
+  }
+
+  message StateProto {
+    double NextSwitch = 1;
+    string StageID = 2;
+    uint64 CycleStartTime = 3;
+    double RunningTime = 4;
+  }
+
+  PlanProto Plan = 1;
+  uint64 Timestamp = 2;
+  string ProtocolVersion = 3;
+  PositionInfoProto PositionInfo = 4;
+  StateProto State = 5;
+}

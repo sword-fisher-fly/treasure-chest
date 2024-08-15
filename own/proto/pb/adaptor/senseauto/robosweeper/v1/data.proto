@@ -1,0 +1,201 @@
+syntax = "proto3";
+package sensetime.senseauto.robocore;
+
+import "google/protobuf/timestamp.proto";
+import "adaptor/senseauto/common.proto";
+import "adaptor/senseauto/robosweeper/v1/mission.proto";
+import "adaptor/senseauto/robosweeper/v1/robocore.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/adaptor/senseauto/robosweeper/v1";
+
+// 静态数据
+message Metadata {
+  // 传感器配置（用于获取视频）
+  beacon.adaptor.senseauto.v1.Metadata.SensorConfig sensor_config = 1;
+  // 数据更新时间
+  google.protobuf.Timestamp updated_at = 50;
+
+  // ////////////////////////////////////////////////////////////
+  //
+  // 以下可增加特种车辆的整车数据项，序号以 51 开头
+  //
+  // ////////////////////////////////////////////////////////////
+}
+
+// 整车数据
+message VehicleData {
+  // 启动状态
+  beacon.adaptor.senseauto.v1.VehicleData.StartupState startup_state = 1;
+  // 驾驶模式
+  beacon.adaptor.senseauto.v1.VehicleData.DrivingMode driving_mode = 2;
+  // 速度
+  beacon.adaptor.senseauto.v1.VehicleData.Speed speed = 3;
+  // 加速度
+  beacon.adaptor.senseauto.v1.VehicleData.Acceleration acceleration = 4;
+  // 角速度
+  beacon.adaptor.senseauto.v1.VehicleData.AngularVelocity angular_velocity = 5;
+  // 档位
+  beacon.adaptor.senseauto.v1.VehicleData.GearType gear_type = 6;
+  // 车灯状态
+  beacon.adaptor.senseauto.v1.VehicleData.Light light = 7;
+  // 车门状态
+  beacon.adaptor.senseauto.v1.VehicleData.Door door = 8;
+  // 刹车踏板
+  beacon.adaptor.senseauto.v1.VehicleData.Pedal brake_pedal = 9;
+  // 加速踏板
+  beacon.adaptor.senseauto.v1.VehicleData.Pedal accelerator_pedal = 10;
+  // 方向盘数据
+  beacon.adaptor.senseauto.v1.VehicleData.Steering steering = 11;
+  // 车身倾斜姿态
+  beacon.adaptor.senseauto.v1.VehicleData.Posture posture = 12;
+  // 车轮状态
+  beacon.adaptor.senseauto.v1.VehicleData.Wheel wheel = 13;
+  // 定位信息（经纬度）
+  beacon.adaptor.senseauto.v1.Location location = 14;
+  // 行程信息
+  beacon.adaptor.senseauto.v1.VehicleData.Trip trip = 15;
+  // 工作时长统计
+  beacon.adaptor.senseauto.v1.VehicleData.WorkTimeStatistic work_time_statistic = 16;
+  // 里程统计
+  beacon.adaptor.senseauto.v1.VehicleData.MileageStatistic mileage_statistic = 17;
+  // 能源信息
+  beacon.adaptor.senseauto.v1.VehicleData.Energy energy = 18;
+  // 视频流信息
+  beacon.adaptor.senseauto.v1.VehicleData.Video video = 49;
+  // 数据更新时间
+  google.protobuf.Timestamp updated_at = 50;
+
+  // ////////////////////////////////////////////////////////////
+  //
+  // 以下可增加特种车辆的整车数据项，序号以 51 开头
+  //
+  // ////////////////////////////////////////////////////////////
+
+  // 清扫车数据
+  message SweeperData {
+    // 外部设备档位
+    enum DeviceGear {
+      // unknown
+      DEVICE_GEAR_UNKNOWN = 0;
+      // 关闭
+      DEVICE_GEAR_OFF = 1;
+      // 开启
+      DEVICE_GEAR_ON = 2;
+      // 低挡
+      DEVICE_GEAR_LOW = 3;
+      // 低挡
+      DEVICE_GEAR_MEDIUM = 4;
+      // 低挡
+      DEVICE_GEAR_HIGH = 5;
+    }
+
+    // 外部设备状态信息
+    message DeviceState {
+      // 档位信息
+      DeviceGear device_gear = 1;
+      // 故障码（0=正常)
+      int32 fault_code = 2;
+    }
+
+    // 剩余水量
+    double water_quantity = 1;
+    // 剩余水量百分比
+    double water_percent = 2;
+    // 舱内负压 (单位kPa)
+    double negative_pressure = 3;
+    // 当日清扫面积
+    double today_sweeping_area = 4;
+    // 累计清扫面积
+    double total_sweeping_area = 5;
+    // 主刷
+    DeviceState main_brush = 6;
+    // 边刷
+    DeviceState side_brush = 7;
+    // 喷水器
+    DeviceState water_sprayer = 8;
+    // 振尘器
+    DeviceState dust_shaker = 9;
+    // 吸尘器
+    DeviceState vacuum_cleaner = 10;
+  }
+
+  SweeperData sweeper_data = 51;
+}
+
+// 硬件数据
+message VehicleHardwareData {
+  // 工控机或车载主机状态
+  repeated beacon.adaptor.senseauto.v1.VehicleHardwareData.Computer computer = 1;
+  // 传感器
+  beacon.adaptor.senseauto.v1.VehicleHardwareData.Sensor sensor = 2;
+  // 数据更新时间
+  google.protobuf.Timestamp updated_at = 50;
+
+  // ////////////////////////////////////////////////////////////
+  //
+  // 以下可增加特种车辆的硬件数据项，序号以 51 开头
+  //
+  // ////////////////////////////////////////////////////////////
+}
+
+// 软件数据
+message VehicleSoftwareData {
+  // 车辆状态信息
+  message SweeperStatusDetail {
+    // 状态
+    enum Status {
+      // unknown
+      STATUS_UNKNOWN = 0;
+      // 正常
+      STATUS_NORMAL = 1;
+      // 异常
+      STATUS_ABNORMAL = 2;
+      // 重启中
+      STATUS_RESTARTING = 3;
+    }
+
+    // 模块状态
+    message ModuleStatus {
+      // 状态
+      Status status = 1;
+      // 模块包含节点
+      repeated string contain_nodes = 2;
+    }
+
+    // 车辆定位
+    ModuleStatus localization = 1;
+    // 路径规划
+    ModuleStatus decision_planning = 2;
+    // 传感器
+    ModuleStatus sensor = 3;
+    // 系统
+    ModuleStatus system = 4;
+  }
+
+  // 系统节点状态
+  repeated beacon.adaptor.senseauto.v1.VehicleSoftwareData.NodeStatus node_status = 1;
+  // 软件版本信息
+  beacon.adaptor.senseauto.v1.VehicleSoftwareData.SoftwareVersion software_version = 2;
+  // 车辆模块信息
+  beacon.adaptor.senseauto.v1.VehicleSoftwareData.VehicleModuleInfo vehicle_module_info = 3;
+  // 清扫车状态信息
+  SweeperStatusDetail sweeper_status_detail = 4;
+  // 数据更新时间
+  google.protobuf.Timestamp updated_at = 50;
+
+  // ////////////////////////////////////////////////////////////
+  //
+  // 以下可增加特种车辆的软件数据项，序号以 51 开头
+  //
+  // ////////////////////////////////////////////////////////////
+
+  RoboCoreInfo robocore_info = 51;
+}
+
+// 任务数据
+message MissionData {
+  // 所有任务信息
+  repeated MissionInfo missions = 1;
+  // 数据更新时间
+  google.protobuf.Timestamp updated_at = 50;
+}

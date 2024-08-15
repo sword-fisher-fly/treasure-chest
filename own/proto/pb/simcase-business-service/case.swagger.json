@@ -1,0 +1,701 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "simcase-business-service/case.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "CaseService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/api/simcase-business-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/cases": {
+      "get": {
+        "summary": "获取场景列表",
+        "operationId": "CaseService_ListCases",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListCasesReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "description": "场景名称，模糊检索.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "tag_ids",
+            "description": "场景标签.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "device_name",
+            "description": "场景数据源/设备名称，模糊检索.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "task_name",
+            "description": "任务名称，模糊检索.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "generate_at_start",
+            "description": "生成起始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "generate_at_end",
+            "description": "生成终止时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "opts.case_group_ids",
+            "description": "场景集编号.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "opts.group_filter",
+            "description": "是否进行场景集选中状态的过滤，根据提供的场景集编号，只返回在/不在场景集范围内的场景实例列表.\n\n - TYPE_UNKNOWN: 占位，不用\n - TYPE_SELECTED: 选中状态\n - TYPE_NOT_SELECTED: 未选中状态",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "TYPE_UNKNOWN",
+              "TYPE_SELECTED",
+              "TYPE_NOT_SELECTED"
+            ],
+            "default": "TYPE_UNKNOWN"
+          },
+          {
+            "name": "qualified",
+            "description": "是否质检合格.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "occurred_at_start",
+            "description": "场景发生时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "occurred_at_end",
+            "description": "场景发生时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "CaseService"
+        ]
+      }
+    },
+    "/v1/cases/tag": {
+      "put": {
+        "summary": "批量修改场景标签",
+        "operationId": "CaseService_BatchUpdateCaseTag",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1BatchUpdateCaseTagReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1BatchUpdateCaseTagRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CaseService"
+        ]
+      }
+    },
+    "/v1/cases/{id}": {
+      "get": {
+        "summary": "获取单个场景",
+        "operationId": "CaseService_GetCase",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetCaseReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "场景编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "CaseService"
+        ]
+      },
+      "delete": {
+        "summary": "删除场景",
+        "operationId": "CaseService_DeleteCase",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteCaseReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "记录 id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "CaseService"
+        ]
+      },
+      "put": {
+        "summary": "修改场景",
+        "operationId": "CaseService_UpdateCase",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateCaseReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "修改内容",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CaseUpdate"
+            }
+          }
+        ],
+        "tags": [
+          "CaseService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "BatchUpdateCaseTagRequestSearchCondition": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "场景名称，模糊检索"
+        },
+        "tag_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "场景标签"
+        },
+        "device_name": {
+          "type": "string",
+          "title": "场景数据源名称，模糊检索"
+        },
+        "task_name": {
+          "type": "string",
+          "title": "任务名称，模糊检索"
+        },
+        "generate_at_start": {
+          "type": "string",
+          "format": "date-time",
+          "title": "生成起始时间"
+        },
+        "generate_at_end": {
+          "type": "string",
+          "format": "date-time",
+          "title": "生成终止时间"
+        }
+      }
+    },
+    "ListCasesRequestSelectedStatus": {
+      "type": "string",
+      "enum": [
+        "TYPE_UNKNOWN",
+        "TYPE_SELECTED",
+        "TYPE_NOT_SELECTED"
+      ],
+      "default": "TYPE_UNKNOWN",
+      "description": "- TYPE_UNKNOWN: 占位，不用\n - TYPE_SELECTED: 选中状态\n - TYPE_NOT_SELECTED: 未选中状态",
+      "title": "选中状态枚举"
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "simcasev1Tag": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "标签ID"
+        },
+        "name": {
+          "type": "string",
+          "title": "标签名称"
+        },
+        "tag_type_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "标签类型ID"
+        },
+        "tag_type_name": {
+          "type": "string",
+          "title": "标签类型名称"
+        },
+        "description": {
+          "type": "string",
+          "title": "标签描述"
+        },
+        "case_count": {
+          "type": "integer",
+          "format": "int64",
+          "title": "场景数量"
+        },
+        "is_system": {
+          "type": "boolean",
+          "title": "是否系统默认标签，系统默认标签不允许修改/删除"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "title": "修改人员"
+        }
+      },
+      "title": "标签信息结构"
+    },
+    "v1BatchUpdateCaseTagReply": {
+      "type": "object"
+    },
+    "v1BatchUpdateCaseTagRequest": {
+      "type": "object",
+      "properties": {
+        "selectAll": {
+          "type": "boolean",
+          "title": "是否全选所有页"
+        },
+        "nos": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "当selectAll=false时，当前值不为空，其中的值为场景编号"
+        },
+        "excluded_nos": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "当selectAll=true时，当前值可能不为空，其中的值为取消勾选的场景id列表"
+        },
+        "condition": {
+          "$ref": "#/definitions/BatchUpdateCaseTagRequestSearchCondition",
+          "title": "检索项"
+        },
+        "tag_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "修改场景标签"
+        }
+      }
+    },
+    "v1Case": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "场景ID"
+        },
+        "name": {
+          "type": "string",
+          "title": "场景名称"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/simcasev1Tag"
+          },
+          "title": "场景标签"
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "数据源/设备ID"
+        },
+        "device_name": {
+          "type": "string",
+          "title": "数据源/设备名称"
+        },
+        "task_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "任务ID"
+        },
+        "task_name": {
+          "type": "string",
+          "title": "任务名"
+        },
+        "oss_path": {
+          "type": "string",
+          "title": "场景视频存放地址"
+        },
+        "description": {
+          "type": "string",
+          "title": "场景描述"
+        },
+        "generate_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "生成时间"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        },
+        "hmi_path": {
+          "type": "string",
+          "title": "hmi包存储地址"
+        },
+        "qualified": {
+          "type": "boolean",
+          "title": "是否质检合格"
+        },
+        "quality_testing": {
+          "$ref": "#/definitions/v1QualityTestingResult",
+          "title": "质检结果"
+        },
+        "mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "场景里程"
+        },
+        "duration": {
+          "type": "number",
+          "format": "double",
+          "title": "场景时长"
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "场景发生时间"
+        }
+      },
+      "title": "场景信息结构"
+    },
+    "v1CaseUpdate": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "title": "场景描述"
+        },
+        "tag_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "场景标签"
+        }
+      },
+      "title": "场景修改结构"
+    },
+    "v1DeleteCaseReply": {
+      "type": "object",
+      "title": "删除场景返回结构"
+    },
+    "v1GetCaseReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Case",
+          "title": "场景信息"
+        }
+      },
+      "title": "获取单个场景返回结构"
+    },
+    "v1ListCasesReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Case"
+          },
+          "title": "场景信息列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "获取场景列表返回结构"
+    },
+    "v1ListCasesRequestQueryOptions": {
+      "type": "object",
+      "properties": {
+        "case_group_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "场景集编号"
+        },
+        "group_filter": {
+          "$ref": "#/definitions/ListCasesRequestSelectedStatus",
+          "title": "是否进行场景集选中状态的过滤，根据提供的场景集编号，只返回在/不在场景集范围内的场景实例列表"
+        }
+      },
+      "title": "附加查询选项"
+    },
+    "v1QualityTestingResult": {
+      "type": "object",
+      "properties": {
+        "similarity": {
+          "type": "number",
+          "format": "float",
+          "title": "相似性"
+        },
+        "interactivity": {
+          "type": "number",
+          "format": "float",
+          "title": "交互性"
+        },
+        "fidelity": {
+          "type": "number",
+          "format": "float",
+          "title": "可控性"
+        }
+      }
+    },
+    "v1UpdateCaseReply": {
+      "type": "object",
+      "title": "修改场景返回结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

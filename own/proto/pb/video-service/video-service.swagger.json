@@ -1,0 +1,238 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "video-service/video-service.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "VideoService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/video-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/publisher/auth": {
+      "get": {
+        "summary": "获取推流的用户名密码",
+        "operationId": "VideoService_GetPublisherAuth",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetPublisherAuthReply"
+            }
+          }
+        },
+        "tags": [
+          "VideoService"
+        ]
+      },
+      "put": {
+        "summary": "重置推流的用户名密码\n用户名密码重新随机生成",
+        "operationId": "VideoService_ResetPublisherAuth",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ResetPublisherAuthReply"
+            }
+          }
+        },
+        "tags": [
+          "VideoService"
+        ]
+      }
+    },
+    "/v1/video/check-publisher": {
+      "put": {
+        "summary": "提供定时任务调用的遍历接口，遍历所有 zookeeper 在 rtsp-worker 下的节点更新数据库或关闭推流",
+        "operationId": "VideoService_CheckPublisher",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CheckPublisherReply"
+            }
+          }
+        },
+        "tags": [
+          "VideoService"
+        ]
+      }
+    },
+    "/v1/video/{device_id}/topics": {
+      "get": {
+        "summary": "查询指定设备的视频流Topic的配置信息",
+        "operationId": "VideoService_ListDeviceTopics",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListDeviceTopicsReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "device_id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "VideoService"
+        ]
+      }
+    },
+    "/v1/video/{device_id}/topics/{topic_name}/policy": {
+      "put": {
+        "summary": "设置指定设备指定视频流的状态",
+        "operationId": "VideoService_UpdateDeviceTopicStatus",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateDeviceTopicStatusReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "device_id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "topic_name",
+            "description": "topic 名称",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "description": "body 参数",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UpdateDeviceTopicStatusRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "VideoService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "v1CheckPublisherReply": {
+      "type": "object",
+      "title": "定时检查正在推流的节点是否可以关闭推流的返回结构"
+    },
+    "v1GetPublisherAuthReply": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "title": "用户名"
+        },
+        "password": {
+          "type": "string",
+          "title": "密码"
+        }
+      },
+      "title": "获取推流的用户名密码返回结构"
+    },
+    "v1ListDeviceTopicsReply": {
+      "type": "object",
+      "properties": {
+        "topics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1TopicInfo"
+          },
+          "title": "Topic 信息"
+        }
+      },
+      "title": "查询指定设备的视频流Topic的配置信息返回结构"
+    },
+    "v1ResetPublisherAuthReply": {
+      "type": "object",
+      "title": "重置推流的用户名密码返回结构"
+    },
+    "v1TopicInfo": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string",
+          "title": "topic"
+        },
+        "name": {
+          "type": "string",
+          "title": "名称"
+        },
+        "status": {
+          "$ref": "#/definitions/v1TopicInfoStatus",
+          "title": "状态"
+        }
+      },
+      "title": "设备单个视频流 Topic 信息"
+    },
+    "v1TopicInfoStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_DELETED",
+        "STATUS_PUSH_ALWAYS",
+        "STATUS_PUSH_ONDEMAND",
+        "STATUS_PUSH_CLOSED"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_UNKNOWN: 未知状态\n - STATUS_DELETED: 已删除\n - STATUS_PUSH_ALWAYS: 一直推流\n - STATUS_PUSH_ONDEMAND: 按需推流\n - STATUS_PUSH_CLOSED: 不推流",
+      "title": "Topic 状态"
+    },
+    "v1UpdateDeviceTopicStatusReply": {
+      "type": "object",
+      "title": "设置指定设备指定视频流的状态返回结构"
+    },
+    "v1UpdateDeviceTopicStatusRequestInfo": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/definitions/v1TopicInfoStatus",
+          "title": "topic 状态"
+        }
+      },
+      "title": "body 参数"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

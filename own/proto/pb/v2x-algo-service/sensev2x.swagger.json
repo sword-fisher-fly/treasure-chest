@@ -1,0 +1,86 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-algo-service/sensev2x.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "DeliveryService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {},
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "sensev2xDataType": {
+      "type": "string",
+      "enum": [
+        "real_time",
+        "reliable"
+      ],
+      "default": "real_time",
+      "description": "- real_time: 实时数据\n - reliable: 可靠传输",
+      "title": "数据类型"
+    },
+    "sensev2xDeliveryResponse": {
+      "type": "object",
+      "properties": {
+        "timestamp_ns": {
+          "type": "string",
+          "format": "uint64",
+          "title": "时间戳"
+        },
+        "delivery_result": {
+          "$ref": "#/definitions/sensev2xDeliveryResult",
+          "title": "发送消息结果"
+        }
+      },
+      "title": "发送消息响应结构"
+    },
+    "sensev2xDeliveryResult": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "success",
+        "connection_broken",
+        "timeout",
+        "failed"
+      ],
+      "default": "unknown",
+      "description": "- unknown: unknown\n - success: 成功\n - connection_broken: 连接断开\n - timeout: 超时\n - failed: 失败",
+      "title": "发送消息结果"
+    }
+  }
+}

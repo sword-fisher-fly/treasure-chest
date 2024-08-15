@@ -1,0 +1,102 @@
+syntax = "proto3";
+
+package com.senseauto.iag.v2x.auth.client.system;
+
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "v2x-auth-center/auth_common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-auth-center/v1";
+option java_package = "com.senseauto.iag.v2x.auth.center.client.grpc";
+option java_outer_classname = "ClientSystemProto";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-auth";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service ClientSystemService {
+    // 客户系统列表查询
+    rpc ListClientSystems(ListClientSystemsRequest) returns (ListClientSystemsReply) {
+        option (google.api.http) = {
+            get: "/v1/client-systems"
+        };
+    }
+}
+
+// 列表查询请求结构
+message ListClientSystemsRequest {
+    // 每页记录数
+    int32 page_size = 1 [(validate.rules).int32 = {gte: 1}];
+    // 当前页码
+    int32 page_num = 2 [(validate.rules).int32 = {gte: 1}];
+    // 客户系统名（模糊查询）
+    string client_name = 3 [(validate.rules).string = {ignore_empty: true, max_len: 64}];
+    // 管理系统ID（多选）
+    repeated string client_ids = 4 [(validate.rules).repeated = { ignore_empty: true, unique: true }];
+    // 列表查询可选功能项
+    auth.common.ListOptions opts = 5;
+}
+
+// 列表查询返回结构
+message ListClientSystemsReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 当前页页码
+        int32 page_num = 1;
+        // 每页记录数
+        int32 page_size = 2;
+        // 总页数
+        int32 pages = 3;
+        // 当前页数据量
+        int32 size = 4;
+        // 总记录数
+        int32 total = 5;
+        // 结果数据集合
+        repeated ClientSystemVO result_list = 6;
+    }
+}
+
+// 客户系统展示信息结构体
+message ClientSystemVO {
+    // 客户系统主键
+    string id = 1;
+    // 客户系统中文名
+    string client_name = 2;
+    // 客户端ID
+    string client_id = 3;
+    // 客户端描述
+    string client_desc = 4;
+    // 排序编号
+    int32 order_no = 5;
+    // 系统logo图片地址，图片存储在前端，本值由前端提供，后端存储
+    string banner_path = 6;
+    // 客户系统的跳转地址
+    string system_url = 7;
+}

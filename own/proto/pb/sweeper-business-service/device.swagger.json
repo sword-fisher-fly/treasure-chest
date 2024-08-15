@@ -1,0 +1,387 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "sweeper-business-service/device.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "DeviceService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/sweeper-business-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/devices/statistics": {
+      "get": {
+        "summary": "获取车辆统计信息列表（面积和时长）",
+        "operationId": "DeviceService_ListVehicleStatistic",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListVehicleStatisticReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ids",
+            "description": "设备编号列表.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/devices/{id}": {
+      "delete": {
+        "summary": "删除设备",
+        "operationId": "DeviceService_DeleteDevice",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteDeviceReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/devices/{id}/nodes/restart": {
+      "put": {
+        "summary": "节点重启",
+        "operationId": "DeviceService_RestartNode",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RestartNodeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "请求信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1RestartNodeRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/devices/{id}/poweroff": {
+      "put": {
+        "summary": "车辆关机",
+        "operationId": "DeviceService_PoweroffDevice",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PoweroffDeviceReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "请求信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1PoweroffDeviceRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/devices/{id}/reboot": {
+      "put": {
+        "summary": "车辆重启",
+        "operationId": "DeviceService_RebootDevice",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RebootDeviceReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "请求信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1RebootDeviceRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    },
+    "/v1/devices/{id}/statistic": {
+      "get": {
+        "summary": "获取车辆统计信息（面积和时长）",
+        "operationId": "DeviceService_GetVehicleStatistic",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetVehicleStatisticReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "DeviceService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1DeleteDeviceReply": {
+      "type": "object",
+      "title": "删除设备信息返回结构"
+    },
+    "v1GetVehicleStatisticReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Statistic",
+          "title": "设备统计信息"
+        }
+      },
+      "title": "获取车辆统计信息（面积和时长）返回结构"
+    },
+    "v1ListVehicleStatisticReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Statistic"
+          },
+          "title": "设备统计信息列表"
+        }
+      },
+      "title": "获取车辆统计信息列表（面积和时长）返回结构"
+    },
+    "v1PoweroffDeviceReply": {
+      "type": "object",
+      "title": "车辆关机返回结构"
+    },
+    "v1PoweroffDeviceRequestInfo": {
+      "type": "object",
+      "properties": {
+        "is_soft_mode": {
+          "type": "boolean",
+          "title": "关机模式"
+        }
+      },
+      "title": "请求信息"
+    },
+    "v1RebootDeviceReply": {
+      "type": "object",
+      "title": "车辆重启返回结构"
+    },
+    "v1RebootDeviceRequestInfo": {
+      "type": "object",
+      "properties": {
+        "is_soft_mode": {
+          "type": "boolean",
+          "title": "重启模式"
+        }
+      },
+      "title": "请求信息"
+    },
+    "v1RestartNodeReply": {
+      "type": "object",
+      "title": "节点重启返回结构"
+    },
+    "v1RestartNodeRequestInfo": {
+      "type": "object",
+      "properties": {
+        "module_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "模块名称"
+        }
+      },
+      "title": "请求信息"
+    },
+    "v1Statistic": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备编号"
+        },
+        "execution_time": {
+          "type": "string",
+          "format": "uint64",
+          "title": "累计清扫时长（s）"
+        },
+        "coverage_area": {
+          "type": "number",
+          "format": "double",
+          "title": "累计清扫面积（m^2）"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

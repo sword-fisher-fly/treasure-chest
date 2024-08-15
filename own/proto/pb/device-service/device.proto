@@ -1,0 +1,797 @@
+syntax = "proto3";
+package sensetime.beacon.app.device.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+import "device-service/device-data.proto";
+import "device-service/matrix-data.proto";
+import "device-service/device_prediction.proto";
+import "symphony-protocols/core.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/device-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/device-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service DeviceService {
+  // 查询设备列表
+  rpc ListDevices (ListDevicesRequest) returns (ListDevicesReply) {
+    option (google.api.http) = {
+      get: "/v1/devices"
+    };
+  }
+
+  // 查询指定设备信息
+  rpc GetDevice (GetDeviceRequest) returns (GetDeviceReply) {
+    option (google.api.http) = {
+      get: "/v1/devices/{id}"
+    };
+  }
+
+  // 查询指定车辆的历史动态信息
+  rpc GetDeviceHistoryDynamicDatas (GetDeviceHistoryDynamicDatasRequest) returns (GetDeviceHistoryDynamicDatasReply) {
+    option (google.api.http) = {
+      get: "/v1/devices/history-dynamic-datas"
+    };
+  }
+
+  // 查询设备设备动态信息上报的时间段
+  rpc ListDynamicDataPeriods(ListDynamicDataPeriodsRequest) returns (ListDynamicDataPeriodsReply) {
+    option (google.api.http) = {
+      get: "/v1/devices/history-dynamic-datas/periods"
+    };
+  }
+
+
+  // 新增设备
+  rpc NewDevice(NewDeviceRequest) returns (NewDeviceReply) {
+    option (google.api.http) = {
+      post: "/v1/devices"
+      body: "info"
+    };
+  }
+
+  // 修改设备
+  rpc UpdateDevice(UpdateDeviceRequest) returns (UpdateDeviceReply) {
+    option (google.api.http) = {
+      put: "/v1/devices/{id}"
+      body: "info"
+    };
+  }
+
+  // 禁用设备
+  rpc DisableDevice(DisableDeviceRequest) returns (DisableDeviceReply) {
+    option (google.api.http) = {
+      put: "/v1/devices/{id}/disable"
+    };
+  }
+
+  // 启用设备
+  rpc EnableDevice(EnableDeviceRequest) returns (EnableDeviceReply) {
+    option (google.api.http) = {
+      put: "/v1/devices/{id}/enable"
+    };
+  }
+
+  // 删除设备
+  rpc DeleteDevice(DeleteDeviceRequest) returns (DeleteDeviceReply) {
+    option (google.api.http) = {
+      delete: "/v1/devices/{id}"
+    };
+  }
+
+  // 获取设备实时数据所在实例的名称
+  rpc GetDeviceDataCacheLocation(GetDeviceDataCacheLocationRequest) returns (GetDeviceDataCacheLocationResponse) {
+    option (google.api.http) = {
+      post: "/v1/device-data/cache-location"
+      body: "*"
+    };
+  }
+
+  // 获取设备的实时状态上报信息
+  rpc GetDeviceStreamState(stream GetDeviceStreamStateRequest) returns (stream GetDeviceStreamStateReply) {}
+
+  // 下发指令到设备
+  rpc CallDeviceMethod(CallDeviceMethodRequest) returns (CallDeviceMethodReply) {
+    option (google.api.http) = {
+      post: "/v1/devices/{id}/call"
+      body: "info"
+    };
+  }
+
+  // 检查设备过期时间
+  rpc CheckDeviceExpiredTime(CheckDevicesExpiredTimeRequest) returns (CheckDevicesExpiredTimeReply) {
+    option (google.api.http) = {
+      put: "/v1/devices/check-expired"
+    };
+  }
+
+  // 查询设备的所属租户
+  rpc GetDeviceTenant(GetDeviceTenantRequest) returns (GetDeviceTenantReply) {
+    option (google.api.http) = {
+      get: "/v1/tenants"
+    };
+  }
+
+  // 查看区域列表
+  rpc ListAreas (ListAreasRequest) returns (ListAreasReply) {
+    option (google.api.http) = {
+      get: "/v1/areas"
+    };
+  }
+  
+  // 查看路段列表
+  rpc ListRoutes (ListRoutesRequest) returns (ListRoutesReply) {
+    option (google.api.http) = {
+      get: "/v1/routes"
+    };
+  }
+
+  // 查看路口列表
+  rpc ListCrosses (ListCrossesRequest) returns (ListCrossesReply) {
+    option (google.api.http) = {
+      get: "/v1/crosses"
+    };
+  }
+
+  // 查看点位列表
+  rpc ListPlaces (ListPlacesRequest) returns (ListPlacesReply) {
+    option (google.api.http) = {
+      get: "/v1/places"
+    };
+  }
+
+  // 查看概览
+  rpc GetSummary (GetSummaryRequest) returns (GetSummaryReply) {
+    option (google.api.http) = {
+      get: "/v1/summary"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 查询设备列表请求结构
+message ListDevicesRequest {
+  // ListDevice请求参数 是否需要统计信息
+  message Statistics {
+    // 是否启用统计信息，默认为false
+    bool enable = 1;
+    // 可选，设备所属类型类目等级， 默认为2
+    google.protobuf.UInt32Value type_level = 2 [(validate.rules).uint32.gt = 0];
+    // 可选，查询某日的设备运营时长，默认为当日, 输入参数为当日0点的毫秒数
+    uint64 date = 3 [(validate.rules).uint64.gte = 0];
+  }
+  // 可选，设备编号
+  repeated uint64 ids = 1 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 可选，设备类型
+  repeated uint64 device_types = 2 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 可选，symphony 设备编号
+  repeated string symphony_ids = 3 [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 1, max_len: 100}}}];
+  // 可选，设备序列号
+  repeated string device_sns = 4 [(validate.rules).repeated = {ignore_empty: true, items {string {pattern: "^[A-Z0-9]{17}$", len: 17}}}];
+  // 可选，附加设备编号 目前指车牌
+  repeated string extra_sns = 5 [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 1, max_len: 20}}}];
+  // 可选，设备名称
+  google.protobuf.StringValue name = 6 [(validate.rules).string = {ignore_empty: true, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+  // 可选， 设备所属类型, 若查询父类型为1下的所有设备，则参数写为 type_path_code = ["/1/"]
+  repeated string type_path_code = 7 [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 3, max_len: 100}}}];
+  // 可选，公司名称
+  google.protobuf.StringValue company = 8 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，设备制造商
+  google.protobuf.StringValue manufacturer = 9 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，设备型号
+  google.protobuf.StringValue model = 10 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，所属设备编号
+  repeated uint64 parent_id = 11 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gte: 0}}}];
+  // 可选, 所属节点类型，主要针对传感器设备所在的车辆(1)和路口(2)
+  repeated DeviceExtra.ParentType parent_type = 12 [(validate.rules).repeated = {unique: true, ignore_empty: true, items: {enum: {defined_only: true}}}];
+  // 可选，状态: -1 表示被删除、不可用，0 表示编辑中（可以修改序列号等），1 表示使用中，2 表示暂停使用（禁用）
+  repeated DeviceExtra.Status status = 13 [(validate.rules).repeated = {ignore_empty: true, items {enum {defined_only: true}}}];
+  // 可选, 筛去不查的id列表
+  repeated uint64 exclude_ids = 14 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 可选，是否需要设备实时信息，默认为false
+  bool need_extras = 15;
+  // 可选，是否需要设备列表统计信息
+  Statistics statistics = 16 [(validate.rules).message.required = false];
+  // 可选，查询结果排列索引
+  repeated string order_by = 17  [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 1, max_len: 50}}}];
+  // 可选，设备运行状态
+  repeated DeviceState.RunningState running_states = 18 [(validate.rules).repeated = {ignore_empty: true, items {enum {defined_only: true}}}];
+  // 可选，设备租户ID
+  repeated uint64 tenant_id = 19 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 可选，点位ID
+  google.protobuf.StringValue place_no = 21 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，路口ID
+  google.protobuf.StringValue cross_no = 22 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询设备列表返回结构
+message ListDevicesReply {
+  message Statistics {
+    message TypeStatistics {
+      // 设备类型编号
+      uint64 id = 1;
+      // 设备类型名称
+      string name = 2;
+      // 此类型设备数
+      uint64 count = 3;
+    }
+    // 按租户来分组
+    uint64 tenant_id = 1;
+    // 今日设备总运行时长
+    uint64 today_operating_time = 2;
+    // 今日有上报实时数据的设备数
+    uint64 operating_device_num = 3;
+    // 所有状态为enable的设备数
+    uint64 all_device_num = 4;
+    // 所有在线状态设备数量
+    uint64 latest_online_device_num = 6;
+    // 所有离线状态设备数量
+    uint64 latest_offline_device_num = 7;
+    // 设备列表
+    repeated TypeStatistics items = 5;
+  }
+
+  // 设备列表
+  repeated DeviceExtra items = 1;
+  // 设备统计信息
+  repeated Statistics statistics = 2;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询指定设备信息请求结构
+message GetDeviceRequest {
+  // GetDevice请求参数 是否需要统计信息
+  message Statistics {
+    // 是否启用统计信息，默认为false
+    bool enable = 1;
+    // 可选，查询某日的设备运营时长，默认为当日, 输入参数为当日0点的毫秒数
+    uint64 date = 2 [(validate.rules).uint64.gte = 0];
+  }
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 可选，是否需要设备统计信息
+  Statistics statistics = 2 [(validate.rules).message.required = false];
+  // 可选，matrix作为数据源时需指定
+  string type_path_code = 3 [(validate.rules).string = {min_len: 0, max_len: 50}];
+  // 可选，是否需要设备实时信息，默认为false
+  bool need_extras = 12;
+}
+
+// 查询指定设备信息返回结构
+message GetDeviceReply {
+  // 设备信息
+  DeviceExtra item = 1;
+}
+
+// 查询指定车辆的历史动态信息请求结构
+message GetDeviceHistoryDynamicDatasRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gte = 0];
+  // 设备名称
+  string name = 2 [(validate.rules).string = {max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+  // 其他编号、牌照信息，目前为车辆车牌使用
+  string extra_sn = 3 [(validate.rules).string = {max_len: 20}];
+  // 任务开始时间
+  google.protobuf.Timestamp start_time = 4 [(validate.rules).timestamp = {required: true}];
+  // 任务结束时间
+  google.protobuf.Timestamp end_time = 5 [(validate.rules).timestamp = {required: true}];
+}
+
+// 查询指定车辆的历史动态信息返回结构
+message GetDeviceHistoryDynamicDatasReply {
+  // 车辆轨迹信息
+  repeated VehicleDynamicData items = 1;
+}
+
+// 查询设备设备动态信息上报的时间段,请求体结构
+message ListDynamicDataPeriodsRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gte = 0];
+  // 设备名称
+  string name = 2 [(validate.rules).string = {min_len: 0, max_len: 50}];
+  // 其他编号、牌照信息，目前为车辆车牌使用
+  string extra_sn = 3 [(validate.rules).string = {min_len: 0, max_len: 50}];
+  // 必选，开始时间
+  google.protobuf.Timestamp start_time = 4 [(validate.rules).timestamp = {required: true}];
+  // 必选，结束时间
+  google.protobuf.Timestamp end_time = 5 [(validate.rules).timestamp = {required: true}];
+}
+
+// 查询设备设备动态信息上报的时间段,返回体结构
+message ListDynamicDataPeriodsReply {
+  // 设备动态数据上报时段
+  message DynamicPeriod {
+    // 设备id
+    uint64 device_id = 1;
+    // 时段的开始时间,整点时刻
+    google.protobuf.Timestamp start_time = 2;
+    // 时段中数据最后一次上报的时间
+    google.protobuf.Timestamp end_time = 3;
+  }
+
+  repeated DynamicPeriod items = 1;
+}
+
+// 创建设备信息请求结构
+message NewDeviceRequest {
+  // 设备创建信息
+  DeviceUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 创建设备信息返回结构
+message NewDeviceReply {
+  // 设备编号
+  uint64 id = 1;
+}
+
+// 修改设备信息请求结构
+message UpdateDeviceRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 设备修改信息
+  DeviceUpsert info = 2 [(validate.rules).message.required = true];
+}
+
+// 修改设备信息返回结构
+message UpdateDeviceReply {}
+
+// 禁用设备请求结构
+message DisableDeviceRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 禁用设备返回结构
+message DisableDeviceReply {}
+
+// 启用设备请求结构
+message EnableDeviceRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 启用设备返回结构
+message EnableDeviceReply {}
+
+// 删除设备信息请求结构
+message DeleteDeviceRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除设备信息返回结构
+message DeleteDeviceReply {}
+
+// 获取设备实时数据所在服务实例请求
+message GetDeviceDataCacheLocationRequest {
+  // 设备编号列表
+  repeated uint64 device_ids = 1 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 设备序列号列表
+  repeated string device_sns = 2 [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 1, max_len: 100}}}];
+  // 设备路径编号
+  repeated string type_path_codes = 3 [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 1, max_len: 100}}}];
+  // 设备租户列表
+  repeated uint64 tenant_ids = 4 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+}
+
+// 获取设备实时数据所在服务实例响应
+message GetDeviceDataCacheLocationResponse {
+  repeated string instances = 1;
+}
+
+// 获取设备状态上报信息请求结构
+// 虽然每一条单独属性都是可选的，但是必须有至少一个属性被设置
+message GetDeviceStreamStateRequest {
+  // 设备编号列表
+  repeated uint64 device_ids = 1 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 设备序列号列表
+  repeated string device_sns = 2 [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 1, max_len: 100}}}];
+  // 设备编号列表
+  repeated uint64 tenant_ids = 4 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 设备序列号列表，选填，当device_ids和device_sns都未指定时必填
+  repeated string type_path_code = 5 [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 3, max_len: 100}}}];
+  // 查询区域
+  Area area = 3 [(validate.rules).message.required = false];
+}
+
+// 获取设备状态上报信息返回结构
+message GetDeviceStreamStateReply {
+  message DeviceStreamData {
+    // 设备编号
+    uint64 device_id = 1;
+    // 离在线状态
+    DeviceState.RunningState running_state = 2;
+    // 上报数据类型
+    DeviceExtra.Type type = 3;
+    // 上报数据
+    VehicleDynamicData vehicle_dynamic_data = 4;
+    SenseautoRobosweeperDynamicV1 senseauto_robosweeper_dynamic_v1 = 5;
+    SenseautoRoboxDynamicV2 senseauto_robox_dynamic_v2 = 6;
+    repeated common.TrafficData senseauto_events = 7;
+    GeneralRsuDynamicV1 general_rsu_dynamic_v1 = 8;
+    Prediction senseauto_predictions = 9;
+    Prediction senseauto_out_of_range = 10;
+  }
+
+  repeated DeviceStreamData items = 1;
+}
+
+// 设备指令下发请求结构
+message CallDeviceMethodRequest {
+  message DeviceMethod {
+    // 调用设备方法名称
+    string name = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 调用设备方法参数，可选
+    bytes content = 2 [(validate.rules).bytes = {min_len: 2}];
+    // RPC 调用类型.
+    symphony.protocols.core.RPCKind kind = 3 [(validate.rules).enum.defined_only = true];
+  }
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 调用设备方法名称
+  DeviceMethod info = 2;
+}
+
+// 设备指令下发返回结构
+message CallDeviceMethodReply {
+  // 返回数据, 可选
+  bytes data = 1;
+}
+
+message CheckDevicesExpiredTimeRequest {}
+
+message CheckDevicesExpiredTimeReply {}
+
+
+// 查询设备的所属租户，请求体结构
+message GetDeviceTenantRequest {
+  // 设备的symphony_id（至少填写一个id）
+  repeated string device_ids = 1 [(validate.rules).repeated = {min_items: 1, items { string {min_len: 1, max_len: 100}}}];
+}
+
+// 查询设备的所属租户，返回体结构
+message GetDeviceTenantReply {
+  // key: 设备id  value：租户id
+  map<string, string> item = 1;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 设备新增/修改结构
+message DeviceUpsert {
+  // 可选，设备类型
+  google.protobuf.UInt64Value device_type = 2 [(validate.rules).uint64 = {ignore_empty: true, gt: 0}];
+  // 可选，设备序列号，由厂家生成，对于车辆而言，使用 VIN
+  google.protobuf.StringValue device_sn = 3 [(validate.rules).string = {ignore_empty: true, pattern: "^[A-Z0-9]{17}$", len: 17}];
+  // 设备名称
+  string name = 4 [(validate.rules).string = {ignore_empty: true, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+  // 可选，公司名称，主要是设备所归属的公司，比如激光雷达是禾赛科技的，但是设备是有商汤购买，这里的公司名称就是商汤科技
+  google.protobuf.StringValue company = 5 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，设备制造（生产）厂商
+  google.protobuf.StringValue manufacturer = 6 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，其他编号、牌照信息， 目前为车辆车牌使用
+  google.protobuf.StringValue extra_sn = 7 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 20}];
+  // 可选，设备型号，比如车辆是林肯的MKZ，相机是 Sony IMX390
+  google.protobuf.StringValue model = 8 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，设备描述信息
+  google.protobuf.StringValue description = 9 [(validate.rules).string = {min_len: 0, max_len: 200}];
+  // 父节点编号，主要针对传感器设备的搭载车辆或路口，其他类型的设备暂时默认为 0
+  uint64 parent_id = 10 [(validate.rules).uint64.gte = 0];
+  // 所属父节点类型，目前分路口和车辆两类，父节点id可以为0，但是父节点类型需先定义好（必填）
+  DeviceExtra.ParentType parent_type = 11 [(validate.rules).enum.defined_only = true];
+  // 可选，设备所属租户，默认为创建者所属租户
+  google.protobuf.UInt64Value tenant_id = 12 [(validate.rules).uint64 = {ignore_empty: true, gte: 0}];
+  // 可选，设备过期时间，默认为0表示无过期时间
+  google.protobuf.Timestamp expired_at = 13 [(validate.rules).timestamp.gte.seconds = 0];
+  // 可选，设备设备状态
+  DeviceExtra.Status status = 14 [(validate.rules).enum = {defined_only: true, not_in: [-1]}];
+  // 可选，针对特定设备的特定字段进行定义
+  SpecificData specific_data = 15 [(validate.rules).message.required = false];
+}
+
+
+message SpecificData {
+  oneof specific_data{
+    Mec mec = 1;
+    Sensor sensor = 2;
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+message DeviceExtra {
+  // 设备大类
+  enum Type {
+    // 类型未知
+    TYPE_UNKNOWN = 0;
+    // 无人接驳车 v1，目前包括taxi,小巴
+    TYPE_SENSEAUTO_ROBOX_V1 = 1;
+    // 无人接驳车 v2，目前包括taxi,小巴
+    TYPE_SENSEAUTO_ROBOX_V2 = 3;
+    // 无人清扫车 v1
+    TYPE_SENSEAUTO_ROBOSWEEPER_V1 = 2;
+    // 路侧设备MEC
+    TYPE_SENSEAUTO_MEC_V1 = 4;
+    // 高鸿RSU
+    TYPE_GOHIGH_RSU_V1 = 5;
+    // 路侧智算平台MATRIX
+    TYPE_SENSEAUTO_MATRIX_V1 = 6;
+  }
+
+  // 父节点类型
+  enum ParentType {
+    // 占位不用
+    PARENT_TYPE_ALL = 0;
+    // 车端
+    PARENT_TYPE_VEHICLE = 1;
+    // 路侧
+    PARENT_TYPE_JUNCTION = 2;
+  }
+
+  // 状态
+  enum Status {
+    // 占位不用
+    STATUS_NONE = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 已启用
+    STATUS_ENABLED = 1;
+    // 已禁用
+    STATUS_DISABLED = 2;
+  }
+
+   //自动驾驶等级
+  enum Level {
+    // L1
+    L1 = 0;
+    // L2
+    L2 = 1;
+    // L3
+    L3 = 2;
+    // L4
+    L4 = 3;
+    // L5
+    L5 = 4;
+    // L6
+    L6 = 5;
+  }
+
+  // 车辆接入方式
+  enum ConnectMode {
+    // 车辆直连
+    Vehicle  = 0;
+    // 平台接入
+    Platform = 1;
+  }
+
+  // 设备编号，分布式发号器生成
+  uint64 id = 1;
+  // 租户编号
+  uint64 tenant_id = 24;
+  // symphony 设备编号
+  string symphony_id = 2;
+  // 设备类型
+  uint64 device_type = 3;
+  // 设备类型名称
+  string device_type_name = 4;
+  // 设备序列号，由厂家生成，对于车辆而言，使用 VIN
+  string device_sn = 5;
+  // 设备额外编号，具有唯一性，对车辆而言是指车牌
+  string extra_sn = 6;
+  // 设备名称
+  string name = 7;
+  // 公司名称，主要是设备所归属的公司，比如激光雷达是禾赛科技的，但是设备是由商汤购买，这里的公司名称就是商汤科技
+  string company = 8;
+  // 设备制造（生产）厂商
+  string manufacturer = 9;
+  // 设备型号，比如车辆是林肯的MKZ，相机是 Sony IMX390
+  string model = 10;
+  // 设备描述信息
+  string description = 11;
+  // 所属父节点编号，主要针对传感器设备的搭载车辆或路口，没有父节点为0
+  uint64 parent_id = 12;
+  // 所属父节点类型
+  ParentType parent_type = 13;
+  // 所属父节点名称
+  string parent_name = 14;
+  // 此设备的类型对应的设备类目路径
+  string type_path_code = 15;
+  // 状态: -1 表示被删除、不可用，0 表示编辑中（可以修改序列号等），1 表示使用中，2 表示暂停使用（禁用）
+  Status status = 16;
+  // 运行状态，-1 表示故障，0 表示离线，1 表示在线
+  DeviceState.RunningState running_state = 17;
+  // 设备数据 包括静态元信息和动态信息
+  DeviceData device_data = 18;
+  // 设备当日在线时长
+  uint64 today_operating_time = 19;
+  // 自动驾驶等级
+  Level level = 26;
+  // 车辆接入方式
+  ConnectMode connect_mode = 27;
+  // 设备大类or数据类型
+  Type data_type = 28;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 创建人员
+  uint64 created_by = 21;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 修改人员
+  uint64 updated_by = 23;
+  // 过期时间
+  google.protobuf.Timestamp expired_at = 25;
+}
+
+// 设备状态
+message DeviceState {
+  // 状态
+  enum Status {
+    // 占位不用
+    STATUS_NONE = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 使用中
+    STATUS_INUSE = 1;
+  }
+  // 运行状态
+  enum RunningState {
+    // 离线
+    RUNNING_STATE_OFFLINE = 0;
+    // 在线
+    RUNNING_STATE_ONLINE = 1;
+    // 故障
+    RUNNING_STATE_FAULT = 2;
+  }
+
+  // 主键，分布式发号器生成
+  uint64 id = 1;
+  // 设备编号
+  uint64 device_id = 2;
+  // 运行状态，-1 表示故障，0 表示离线，1 表示在线
+  RunningState running_state = 3;
+  // 设备数据 包括静态元信息和动态信息
+  DeviceData device_data = 4;
+  // status：-1 表示被删除、不可用，1 表示使用中
+  Status status = 20;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 21;
+  // 创建人员
+  uint64 created_by = 22;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 23;
+  // 修改人员
+  uint64 updated_by = 24;
+}
+
+// 地图范围
+message Area {
+  // 右上角坐标
+  common.Position top_right = 1 [(validate.rules).message.required = true];
+  // 左下角坐标
+  common.Position bottom_left = 2 [(validate.rules).message.required = true];
+}
+
+message ListAreasRequest {
+  // 查询页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+message ListAreasReply {
+  // 区域列表信息
+  repeated device.v1.MatrixArea items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+message ListRoutesRequest {
+  // 可选, 区域编号
+  google.protobuf.StringValue area_no = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 查询页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+message ListRoutesReply {
+  // 路段列表
+  repeated device.v1.MatrixRoute items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+message ListCrossesRequest {
+  // 可选, 区域编号
+  google.protobuf.StringValue area_no = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 查询页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+message ListCrossesReply {
+  // 路口列表
+  repeated device.v1.MatrixCross items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+message ListPlacesRequest {
+  // 路口编号
+  google.protobuf.StringValue cross_no = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 路段编号
+  google.protobuf.StringValue route_no = 2 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+message ListPlacesReply {
+  // 点位列表
+  repeated device.v1.MatrixPlace items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+message GetSummaryRequest {
+  // 区域信息
+  google.protobuf.StringValue area_no = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+}
+
+message GetSummaryReply {
+  message Statistic {
+    // 在线设备类型数量
+    int32 online  = 1;
+    // 离线设备类型数量
+    int32 offline = 2;
+    // 故障设备类型数量
+    int32 fault   = 3;
+    // 设备总数量
+    int32 total   = 4;
+  }
+  // RSU、MEC、Camera、Radar和Vehicle等设备的数量概览
+  map<string, Statistic> summary = 1;
+  // 所有路段里程数
+  double total_road_mileage = 2;
+  // 所有车辆累计行驶里程数
+  double total_vehicle_mileage = 3;
+  // 路口总数
+  int32 total_crosses = 4;
+  // 传感器总数
+  int32 total_sensors = 5;
+  // 所有路侧待改造点总数
+  int32 total_route_points = 6;
+}

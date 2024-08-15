@@ -1,0 +1,230 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "accessory-service/user-accessory.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "UserAccessoryService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/accessory-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/users/{login_id}": {
+      "delete": {
+        "summary": "删除用户账号",
+        "operationId": "UserAccessoryService_DeleteUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteUserReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "login_id",
+            "description": "登录编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "platform",
+            "description": "用户所在平台.\n\n - PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_SIMULATION_EVALUATION: 仿真评测管理系统\n - PLATFORM_TENANT: 超级租户",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "PLATFORM_NONE",
+              "PLATFORM_ADMIN",
+              "PLATFORM_OPERATOR",
+              "PLATFORM_USER",
+              "PLATFORM_SWEEPER",
+              "PLATFORM_GENERAL_MONITOR",
+              "PLATFORM_VEHICLE_MONITOR",
+              "PLATFORM_DEVICE_OPERATIONS",
+              "PLATFORM_BUSINESS_OPERATIONS",
+              "PLATFORM_V2X_MONITOR",
+              "PLATFORM_EVENT_PUSH",
+              "PLATFORM_V2X_DEVICE",
+              "PLATFORM_V2X_DATA_MANAGER",
+              "PLATFORM_SIMCASE_BUSINESS",
+              "PLATFORM_V2X_AUTH",
+              "PLATFORM_SIMULATION_EVALUATION",
+              "PLATFORM_TENANT"
+            ],
+            "default": "PLATFORM_NONE"
+          }
+        ],
+        "tags": [
+          "UserAccessoryService"
+        ]
+      }
+    },
+    "/v1/users/{login_id}/disable": {
+      "put": {
+        "summary": "停用用户账号",
+        "operationId": "UserAccessoryService_DisableUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DisableUserReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "login_id",
+            "description": "登录编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "空信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1DisableUserRequestInfo"
+            }
+          },
+          {
+            "name": "platform",
+            "description": "用户所在平台.\n\n - PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_SIMULATION_EVALUATION: 仿真评测管理系统\n - PLATFORM_TENANT: 超级租户",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "PLATFORM_NONE",
+              "PLATFORM_ADMIN",
+              "PLATFORM_OPERATOR",
+              "PLATFORM_USER",
+              "PLATFORM_SWEEPER",
+              "PLATFORM_GENERAL_MONITOR",
+              "PLATFORM_VEHICLE_MONITOR",
+              "PLATFORM_DEVICE_OPERATIONS",
+              "PLATFORM_BUSINESS_OPERATIONS",
+              "PLATFORM_V2X_MONITOR",
+              "PLATFORM_EVENT_PUSH",
+              "PLATFORM_V2X_DEVICE",
+              "PLATFORM_V2X_DATA_MANAGER",
+              "PLATFORM_SIMCASE_BUSINESS",
+              "PLATFORM_V2X_AUTH",
+              "PLATFORM_SIMULATION_EVALUATION",
+              "PLATFORM_TENANT"
+            ],
+            "default": "PLATFORM_NONE"
+          }
+        ],
+        "tags": [
+          "UserAccessoryService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "commonPlatform": {
+      "type": "string",
+      "enum": [
+        "PLATFORM_NONE",
+        "PLATFORM_ADMIN",
+        "PLATFORM_OPERATOR",
+        "PLATFORM_USER",
+        "PLATFORM_SWEEPER",
+        "PLATFORM_GENERAL_MONITOR",
+        "PLATFORM_VEHICLE_MONITOR",
+        "PLATFORM_DEVICE_OPERATIONS",
+        "PLATFORM_BUSINESS_OPERATIONS",
+        "PLATFORM_V2X_MONITOR",
+        "PLATFORM_EVENT_PUSH",
+        "PLATFORM_V2X_DEVICE",
+        "PLATFORM_V2X_DATA_MANAGER",
+        "PLATFORM_SIMCASE_BUSINESS",
+        "PLATFORM_V2X_AUTH",
+        "PLATFORM_SIMULATION_EVALUATION",
+        "PLATFORM_TENANT"
+      ],
+      "default": "PLATFORM_NONE",
+      "title": "- PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_SIMULATION_EVALUATION: 仿真评测管理系统\n - PLATFORM_TENANT: 超级租户"
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1DeleteUserReply": {
+      "type": "object",
+      "title": "删除用户账号返回结构"
+    },
+    "v1DisableUserReply": {
+      "type": "object",
+      "title": "停用用户账号返回结构"
+    },
+    "v1DisableUserRequestInfo": {
+      "type": "object"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

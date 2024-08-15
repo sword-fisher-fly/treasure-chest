@@ -1,0 +1,833 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "event-service/event.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "EventService"
+    }
+  ],
+  "host": "10.198.65.93:31088",
+  "basePath": "/event-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/events": {
+      "get": {
+        "summary": "查询Event事件列表",
+        "operationId": "EventService_ListEvents",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListEventsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "device_ids",
+            "description": "可选，车辆id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "date",
+            "description": "可选，查询某日的事件列表，默认为当日, 输入参数为当日0点的毫秒数.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "tenant_ids",
+            "description": "可选，租户id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "event_type",
+            "description": "可选，事件类型查询.\n\n - TRAFFIC_EVENT_TYPE_NONE: 保留类型\n - ILLEGAL_DIRECTION: 交通逆行.\n - CONGESTION: 交通拥堵.\n - LITTER_DROPPING: 道路遗撒.\n - PARKING: 停车.\n - WORK_ZONE: 道路施工.\n - LOW_SPEED: 车辆慢行.\n - CROSS_LINE: 异常变道.\n - HIGH_SPEED: 超速.\n - OCCUPY_EMERGENCY_LANE: 占用应急车道.\n - QUEUE_OVERRUN: 闯入事件17:排队超限.\n - PED_CROSS: 行人横穿(弱势交通参与者).\n - OVERFLOW: 溢出事件.\n - CHANGE_LANES: 连续变多道.\n - BLIND_SPOT: 盲区事件.\n - ACCIDENT: 交通事故.\n - PED_CYC_INTRUDE: 行人非机动车闯入.\n - VEH_INTRUDE: 限行车辆闯入.\n - FIRE: 烟火.\n - HAZE: 团雾.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "TRAFFIC_EVENT_TYPE_NONE",
+              "ILLEGAL_DIRECTION",
+              "CONGESTION",
+              "LITTER_DROPPING",
+              "PARKING",
+              "WORK_ZONE",
+              "LOW_SPEED",
+              "CROSS_LINE",
+              "HIGH_SPEED",
+              "OCCUPY_EMERGENCY_LANE",
+              "QUEUE_OVERRUN",
+              "PED_CROSS",
+              "OVERFLOW",
+              "CHANGE_LANES",
+              "BLIND_SPOT",
+              "ACCIDENT",
+              "PED_CYC_INTRUDE",
+              "VEH_INTRUDE",
+              "FIRE",
+              "HAZE"
+            ],
+            "default": "TRAFFIC_EVENT_TYPE_NONE"
+          },
+          {
+            "name": "start_time",
+            "description": "可选，开始时间, 如果请求通过开始时间、结束时间查询事件列表，则date字段无效.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "end_time",
+            "description": "可选，结束时间，必须大于开始时间，否则报错， 如果请求通过开始时间、结束时间查询事件列表，则date字段无效.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,500]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.page_state",
+            "description": "可选, 分页查询游标.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "EventService"
+        ]
+      }
+    },
+    "/v1/events/statistics": {
+      "get": {
+        "summary": "查询事件统计信息",
+        "operationId": "EventService_GetEventStatistics",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetEventStatisticsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "date",
+            "description": "查询指定日期的统计信息.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "tenant_ids",
+            "description": "选填，租户id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          }
+        ],
+        "tags": [
+          "EventService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "ListEventsReplyDeviceEvent": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备id"
+        },
+        "event": {
+          "$ref": "#/definitions/appcommonTrafficData",
+          "title": "事件内容"
+        }
+      }
+    },
+    "TrafficDataEvent": {
+      "type": "object",
+      "properties": {
+        "ObjId": {
+          "type": "string",
+          "title": "事件触发的交通参与者 ID"
+        },
+        "ID": {
+          "type": "string",
+          "title": "事件编号*，ASCII 字符串，长度 41，格式:1 位大写字母 E +17 位 YYYYMMDDhhmmssmmm 毫秒级时间字符串+20 位唯一设备编号+3 位(000~999 轮转编 号)"
+        },
+        "EvtStatus": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件状态 0:事件触发 1:事件持续 2:事件消除"
+        },
+        "EvtType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "路侧单元检测到的事件类型。 不确定:0 1:交通逆行 2:交通拥堵 3:道路遗撒 4:停车 10:道路施工 11:车辆慢行 13:异常变道 14:超速 15:占用应急车道 16:闯入事件\n17:排队超限 18:行人横穿(弱势交通参与者) 19:溢出事件 20:连续变多道 101:盲区事件"
+        },
+        "EvtLevel": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件等级 1、严重  2、中度  3、轻度"
+        },
+        "Lon": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，经度。若事件有终点，该位置 为事件起点，若无，则为按照质心给出坐标位置"
+        },
+        "Lat": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，纬度。若事件有终点，该位置 为事件起点，若无，则为按照质心给出坐标位置"
+        },
+        "Ele": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，海拔。若事件有终点，该位置 为事件起点，若无，则为按照质心给出坐标位置"
+        },
+        "VehL": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者长度（m）"
+        },
+        "VehW": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者宽度（m）"
+        },
+        "VehH": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者高度（m）"
+        },
+        "Image": {
+          "type": "string",
+          "title": "事件图片"
+        },
+        "ImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "图片字节数"
+        },
+        "Video": {
+          "type": "string",
+          "title": "事件视频"
+        },
+        "EvtStartTime": {
+          "type": "string",
+          "format": "int64",
+          "title": "事件开始时间"
+        },
+        "SaveTime": {
+          "type": "string",
+          "format": "int64",
+          "title": "事件优化时间：目前仅针对公交优先事件使用"
+        },
+        "Roi": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrafficDataRoi"
+          },
+          "title": "图片分析区域"
+        },
+        "HandlingStatus": {
+          "type": "string",
+          "format": "int64",
+          "title": "事件处理状态 0:事件未处理 1:事件已处理"
+        },
+        "PortraitImage": {
+          "type": "string",
+          "title": "小图"
+        },
+        "PortraitImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "小图字节数"
+        }
+      },
+      "title": "交通事件信息"
+    },
+    "TrafficDataObject": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "title": "交通参与者ID"
+        },
+        "Name": {
+          "type": "string",
+          "title": "交通参与者名称"
+        },
+        "PtcType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "路侧单元检测到的交通参与者类型"
+        },
+        "VehL": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者长度（m）"
+        },
+        "VehW": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者宽度（m）"
+        },
+        "VehH": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者高度（m）"
+        },
+        "PtcLon": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，经度。(按照质心给出 坐标位置)"
+        },
+        "PtcLat": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，纬度。(按照质心给出 坐标位置)"
+        },
+        "PtcEle": {
+          "type": "number",
+          "format": "double",
+          "title": "WGS-84 坐标系，海拔。(按照质心给出 坐标位置)"
+        },
+        "PtcSpeed": {
+          "type": "number",
+          "format": "double",
+          "title": "传感器坐标系内车辆速度，单位 km/h"
+        },
+        "PtcHeading": {
+          "type": "number",
+          "format": "double",
+          "title": "交通参与者航向角，范围为 0-360 度，正 北为 0 度，顺时针旋转"
+        },
+        "LaneNo": {
+          "type": "string",
+          "title": "交通参与者所在车道编号"
+        },
+        "VehType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "机动车类型:比如救护车、警车 救护车:1 消防车:2 警车:3 轿车:4 面包车:5 卡车:6 大巴车:7"
+        },
+        "NonMotorVehicleType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "非机动车类型:自行车:1 摩托车:2 三轮车:3"
+        },
+        "PlateNum": {
+          "type": "string",
+          "title": "车牌"
+        },
+        "Brand": {
+          "type": "string",
+          "title": "车辆品牌"
+        },
+        "Image": {
+          "type": "string",
+          "title": "交通参与者图片"
+        },
+        "ImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "图片字节数"
+        },
+        "CapturedTime": {
+          "type": "string",
+          "title": "检出时间"
+        },
+        "PortraitImage": {
+          "type": "string",
+          "title": "小图"
+        },
+        "PortraitImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "小图字节数"
+        },
+        "Color": {
+          "type": "integer",
+          "format": "int32",
+          "title": "MEC v1.1.1 新增  机动车颜色：车身颜色  非机动车：车身颜色  行人： 上装颜色"
+        }
+      },
+      "title": "交通参与者"
+    },
+    "TrafficDataRoi": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "format": "double"
+        },
+        "y": {
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "title": "图片分析区域"
+    },
+    "appcommonTrafficData": {
+      "type": "object",
+      "properties": {
+        "MsgType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "消息类型\n2012交通事件类型，12012为自定义的消息类型表示robox生成的交通事件类型\n2011交通参与者\n2101交通参数\n2013交通障碍物"
+        },
+        "DevNo": {
+          "type": "string",
+          "title": "对应相机编号"
+        },
+        "RadarNo": {
+          "type": "string",
+          "title": "对应毫米波雷达编号"
+        },
+        "LidarNo": {
+          "type": "string",
+          "title": "对应激光雷达编号"
+        },
+        "MecNo": {
+          "type": "string",
+          "title": "MEC编号"
+        },
+        "Timestamp": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间戳"
+        },
+        "ObjList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrafficDataObject"
+          },
+          "title": "交通参与者信息列表"
+        },
+        "EvtList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrafficDataEvent"
+          },
+          "title": "事件类信息列表"
+        },
+        "FlowList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/commonTrafficDataFlowInfo"
+          },
+          "title": "交通参数列表"
+        },
+        "SenseorGroupType": {
+          "type": "string",
+          "title": "MEC v1.1.1 新增 传感器组合形态"
+        },
+        "ObstacleList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/commonTrafficDataObstacleInfo"
+          },
+          "title": "交通障碍物"
+        }
+      }
+    },
+    "commonPageWithState": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,500]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        },
+        "page_state": {
+          "type": "string",
+          "title": "可选, 分页查询游标"
+        }
+      },
+      "title": "查询方式为\"上一页、下一页\"的情况下，前端使用该page"
+    },
+    "commonTrafficDataFlowInfo": {
+      "type": "object",
+      "properties": {
+        "Timestamp": {
+          "type": "string",
+          "format": "int64"
+        },
+        "Cycle": {
+          "type": "integer",
+          "format": "int32",
+          "title": "统计周期 s"
+        },
+        "CoilNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "车道数"
+        },
+        "CoilList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/commonTrafficDataFlowsCoil"
+          },
+          "title": "车道统计数据"
+        }
+      }
+    },
+    "commonTrafficDataFlowsCoil": {
+      "type": "object",
+      "properties": {
+        "MeasNo": {
+          "type": "integer",
+          "format": "int32",
+          "title": "检测线编号Int"
+        },
+        "LaneNo": {
+          "type": "string",
+          "title": "类型改为 string，车道编号"
+        },
+        "CoilNo": {
+          "type": "integer",
+          "format": "int32",
+          "title": "线圈编号"
+        },
+        "Volume": {
+          "type": "integer",
+          "format": "int32",
+          "title": "不区分车型机动车总流量"
+        },
+        "Volume1": {
+          "type": "integer",
+          "format": "int32",
+          "title": "行人流量"
+        },
+        "Volume2": {
+          "type": "integer",
+          "format": "int32",
+          "title": "非机动车流量"
+        },
+        "Volume3": {
+          "type": "integer",
+          "format": "int32",
+          "title": "小车流量"
+        },
+        "Volume4": {
+          "type": "integer",
+          "format": "int32",
+          "title": "中车流量"
+        },
+        "Volume5": {
+          "type": "integer",
+          "format": "int32",
+          "title": "大车流量"
+        },
+        "PCU": {
+          "type": "number",
+          "format": "double",
+          "title": "交通当量（pcu）"
+        },
+        "AvSpeed": {
+          "type": "number",
+          "format": "double",
+          "title": "平均速度（km/h）"
+        },
+        "Occupancy": {
+          "type": "number",
+          "format": "double",
+          "title": "时间占有率"
+        },
+        "HeadWay": {
+          "type": "number",
+          "format": "double"
+        },
+        "Gap": {
+          "type": "number",
+          "format": "double",
+          "title": "平均车头间距（s）"
+        },
+        "Speed85": {
+          "type": "number",
+          "format": "double",
+          "title": "85 位速度（km/h）"
+        },
+        "LaneAvQueueLen": {
+          "type": "number",
+          "format": "double",
+          "title": "平均排队长度（m）"
+        },
+        "TimeSaturationHeadway": {
+          "type": "string",
+          "format": "int64",
+          "title": "饱和车头时距（m）"
+        }
+      }
+    },
+    "commonTrafficDataObstacleInfo": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string",
+          "title": "障碍物ID"
+        },
+        "LaneNo": {
+          "type": "string",
+          "title": "车道序号"
+        },
+        "ObsL": {
+          "type": "number",
+          "format": "double",
+          "title": "障碍物尺寸（长）"
+        },
+        "ObsW": {
+          "type": "number",
+          "format": "double",
+          "title": "障碍物尺寸（宽）"
+        },
+        "ObsH": {
+          "type": "number",
+          "format": "double",
+          "title": "障碍物尺寸（高）"
+        },
+        "ObsLon": {
+          "type": "number",
+          "format": "double",
+          "title": "位置信息（经度）"
+        },
+        "ObsLat": {
+          "type": "number",
+          "format": "double",
+          "title": "位置信息（纬度）"
+        },
+        "ObsEle": {
+          "type": "number",
+          "format": "double",
+          "title": "位置信息（海拔）"
+        },
+        "ObsSpeed": {
+          "type": "number",
+          "format": "double",
+          "title": "obs_speed"
+        },
+        "ObsHeading": {
+          "type": "number",
+          "format": "double",
+          "title": "obs_heading"
+        },
+        "Image": {
+          "type": "string",
+          "title": "图片"
+        },
+        "ImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "图片字节数"
+        },
+        "PortraitImage": {
+          "type": "string",
+          "title": "小图"
+        },
+        "PortraitImageSize": {
+          "type": "string",
+          "format": "int64",
+          "title": "小图字节数"
+        },
+        "CapturedTime": {
+          "type": "string",
+          "title": "截图时间"
+        },
+        "Timestamp": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间"
+        },
+        "ObsType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "障碍物类型"
+        }
+      }
+    },
+    "data_manager_serviceTrafficEventType": {
+      "type": "string",
+      "enum": [
+        "TRAFFIC_EVENT_TYPE_NONE",
+        "ILLEGAL_DIRECTION",
+        "CONGESTION",
+        "LITTER_DROPPING",
+        "PARKING",
+        "WORK_ZONE",
+        "LOW_SPEED",
+        "CROSS_LINE",
+        "HIGH_SPEED",
+        "OCCUPY_EMERGENCY_LANE",
+        "QUEUE_OVERRUN",
+        "PED_CROSS",
+        "OVERFLOW",
+        "CHANGE_LANES",
+        "BLIND_SPOT",
+        "ACCIDENT",
+        "PED_CYC_INTRUDE",
+        "VEH_INTRUDE",
+        "FIRE",
+        "HAZE"
+      ],
+      "default": "TRAFFIC_EVENT_TYPE_NONE",
+      "description": "- TRAFFIC_EVENT_TYPE_NONE: 保留类型\n - ILLEGAL_DIRECTION: 交通逆行.\n - CONGESTION: 交通拥堵.\n - LITTER_DROPPING: 道路遗撒.\n - PARKING: 停车.\n - WORK_ZONE: 道路施工.\n - LOW_SPEED: 车辆慢行.\n - CROSS_LINE: 异常变道.\n - HIGH_SPEED: 超速.\n - OCCUPY_EMERGENCY_LANE: 占用应急车道.\n - QUEUE_OVERRUN: 闯入事件17:排队超限.\n - PED_CROSS: 行人横穿(弱势交通参与者).\n - OVERFLOW: 溢出事件.\n - CHANGE_LANES: 连续变多道.\n - BLIND_SPOT: 盲区事件.\n - ACCIDENT: 交通事故.\n - PED_CYC_INTRUDE: 行人非机动车闯入.\n - VEH_INTRUDE: 限行车辆闯入.\n - FIRE: 烟火.\n - HAZE: 团雾.",
+      "title": "交通事件类型"
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "v1EventCount": {
+      "type": "object",
+      "properties": {
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "type": {
+          "type": "string",
+          "format": "int64"
+        },
+        "count": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "v1GetEventStatisticsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1EventCount"
+          },
+          "title": "Event设备信息"
+        }
+      },
+      "title": "查询指定Event设备信息返回结构"
+    },
+    "v1ListEventsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ListEventsReplyDeviceEvent"
+          },
+          "title": "Event设备列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPageWithState",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询Event设备列表返回结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

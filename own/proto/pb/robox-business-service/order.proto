@@ -1,0 +1,811 @@
+syntax = "proto3";
+package sensetime.beacon.app.robox.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+import "robox-business-service/schedule.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/robox-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/robox-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service OrderService {
+  // 获取单个订单信息
+  rpc GetOrder (GetOrderRequest) returns (GetOrderReply) {
+    option (google.api.http) = {
+      get: "/v1/orders/{id}"
+    };
+  }
+
+  // 获取订单列表
+  rpc ListOrders (ListOrdersRequest) returns (ListOrdersReply) {
+    option (google.api.http) = {
+      get: "/v1/orders"
+    };
+  }
+
+  // 获取当前排队信息
+  rpc GetQueue (GetQueueRequest) returns (GetQueueReply) {
+    option (google.api.http) = {
+      get: "/v1/order-queue"
+    };
+  }
+
+  // 获取订单预计到达起点和终点的时间
+  rpc GetOrderExpectArriveTime (GetOrderExpectedTimeRequest) returns (GetOrderExpectedTimeReply) {
+    option (google.api.http) = {
+      get: "/v1/orders/{id}/expected-time"
+    };
+  }
+
+  // 创建订单
+  rpc NewOrder (NewOrderRequest) returns (NewOrderReply)  {
+    option (google.api.http) = {
+      post: "/v1/orders"
+      body: "info"
+    };
+  }
+
+  // 取消订单，用户在未上车之前均可取消订单
+  rpc CancelOrder (CancelOrderRequest) returns (CancelOrderReply) {
+    option (google.api.http) = {
+      put: "/v1/orders/{id}/cancel"
+      body: "info"
+    };
+  }
+
+  // 批量取消订单
+  rpc CancelBatchOrder (CancelBatchOrderRequest) returns (CancelBatchOrderReply) {
+    option (google.api.http) = {
+      put: "/v1/orders/cancel"
+      body: "info"
+    };
+  }
+
+  // 到达订单上车点
+  rpc ArriveStartOrder (ArriveStartOrderRequest) returns (ArriveStartOrderReply) {
+    option (google.api.http) = {
+      put: "/v1/orders/{id}/arrive-start"
+    };
+  }
+
+  // 确认订单,在乘客上车时调用此接口以确认乘客上车
+  rpc ConfirmOrder (ConfirmOrderRequest) returns (ConfirmOrderReply) {
+    option (google.api.http) = {
+      put: "/v1/orders/{id}/confirm"
+      body: "info"
+    };
+  }
+
+  // 完成订单，在乘客下车时调用此接口确认乘客下车，完成订单
+  rpc CompleteOrder (CompleteOrderRequest) returns (CompleteOrderReply) {
+    option (google.api.http) = {
+      put: "/v1/orders/{id}/complete"
+    };
+  }
+
+  // 指派订单，将订单分配给指定id的车辆
+  rpc AssignOrder (AssignOrderRequest) returns (AssignOrderReply) {
+    option (google.api.http) = {
+      put: "/v1/orders/{id}/assign"
+      body: "info"
+    };
+  }
+
+  // 查询可分配的车辆和安全员信息
+  rpc GetAssignableInfo(GetAssignableInfoRequest) returns (GetAssignableInfoReply) {
+    option (google.api.http) = {
+      get: "/v1/orders/assignable-vehicles"
+    };
+  }
+
+  // 自动派单
+  rpc AutoAssign (AutoAssignRequest) returns (AutoAssignReply) {
+    option (google.api.http) = {
+      put: "/v1/orders/auto-assign"
+    };
+  }
+
+  // 定时检测接单超时
+  rpc CheckCancel (CheckCancelRequest) returns (CheckCancelReply) {
+    option (google.api.http) = {
+      put: "/v1/orders/check-cancel"
+    };
+  }
+
+  // 定时检查订单完成
+  rpc CheckComplete (CheckCompleteRequest) returns (CheckCompleteReply) {
+    option (google.api.http) = {
+      put: "/v1/orders/check-complete"
+    };
+  }
+
+  // 查询指定订单的事件流
+  rpc GetOrderEvents(GetOrderEventsRequest) returns (GetOrderEventsReply) {
+    option (google.api.http) = {
+      get: "/v1/orders/{id}/events"
+    };
+  }
+
+  // 查询指定订单的评价信息
+  rpc GetOrderComments(GetOrderCommentsRequest) returns (GetOrderCommentsReply) {
+    option (google.api.http) = {
+      get: "/v1/orders/{id}/comments"
+    };
+  }
+
+  // 查询评价列表
+  rpc ListOrderComments(ListOrderCommentsRequest) returns (ListOrderCommentsReply) {
+    option (google.api.http) = {
+      get: "/v1/orders/comments"
+    };
+  }
+
+  // 创建评价
+  rpc NewOrderComment(NewOrderCommentRequest) returns (NewOrderCommentReply) {
+    option (google.api.http) = {
+      post: "/v1/orders/{id}/comments"
+      body: "info"
+    };
+  }
+
+  rpc NewOrderCommentTag(NewOrderCommentTagsRequest) returns (NewOrderCommentTagsReply) {
+    option (google.api.http) = {
+      post: "/v1/orders/comments/tags"
+      body: "info"
+    };
+  }
+
+  // 查询评价标签列表
+  rpc ListOrderCommentTags(ListOrderCommentTagsRequest) returns (ListOrderCommentTagsReply) {
+    option (google.api.http) = {
+      get: "/v1/orders/comments/tags"
+    };
+  }
+
+  // 生成订单二维码信息
+  rpc GetQRCodeMessage(GetQRCodeMessageRequest) returns (GetQRCodeMessageReply) {
+    option (google.api.http) = {
+      post: "/v1/qrcode/message"
+    };
+  }
+
+  // 校验订单二维码信息
+  rpc VerifyQRCodeMessage(VerifyQRCodeMessageRequest) returns (VerifyQRCodeMessageReply) {
+    option (google.api.http) = {
+      post: "/v1/qrcode/verify"
+      body: "info"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 获取单个订单请求结构
+message GetOrderRequest {
+  // 订单编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 可选，订单事件对应状态
+  repeated Order.Status status = 2 [(validate.rules).repeated = {unique: true, ignore_empty: true, items: {enum: {defined_only: true}}}];
+  // 可选，是否需要订单事件详细信息，默认为false
+  bool need_events = 3;
+}
+
+// 获取单个订单返回结构
+message GetOrderReply {
+  // 订单信息
+  Order item = 1;
+}
+
+// 获取订单列表请求结构
+// TODO: 后续看情况增加请求的筛选参数
+message ListOrdersRequest {
+  // 订单状态enum = {defined_only: true}];
+  repeated Order.Status status = 1 [(validate.rules).repeated = {unique: true, ignore_empty: true, items: {enum: {defined_only: true}}}];
+  // 订单类型
+  repeated Order.Type type = 2 [(validate.rules).repeated = {unique: true, ignore_empty: true, items: {enum: {defined_only: true}}}];
+  // 可选，车辆id
+  google.protobuf.UInt64Value vehicle_id = 3 [(validate.rules).uint64 = {ignore_empty: true, gte: 0}];
+  // 可选，车辆编号
+  google.protobuf.StringValue vehicle_name = 4 [(validate.rules).string = {ignore_empty: true}];
+  // 可选，用户联系方式
+  google.protobuf.StringValue mobile = 5 [(validate.rules).string = {ignore_empty:true, min_len: 1}];
+  // 可选，开始时间
+  google.protobuf.Timestamp start_time = 6 [(validate.rules).timestamp.gte.seconds = 1616032546];
+  // 可选，结束时间
+  google.protobuf.Timestamp end_time = 7 [(validate.rules).timestamp.gte.seconds = 1616032546];
+  // 可选，更新时间，查询更新时间在此时间之后的订单
+  google.protobuf.Timestamp update_time = 11 [(validate.rules).timestamp.gte.seconds = 1616032546];
+  // 可选，乘客id列表
+  repeated uint64 passenger_ids = 8 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，起始站点id列表
+  repeated uint64 start_site_ids = 9 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，查询结果排列索引
+  repeated string order_by = 10  [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 1, max_len: 50}}}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取订单列表返回结构
+message ListOrdersReply {
+  // 订单信息列表
+  repeated Order items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 获取排队信息请求结构
+message GetQueueRequest {
+  // 订单编号
+  uint64 id = 1 [(validate.rules).uint64.gte = 0];
+}
+
+// 获取排队信息请求结构
+message GetQueueReply {
+  uint64 wait_num = 1;
+  uint64 all_wait_num = 2;
+}
+
+message GetOrderExpectedTimeRequest {
+  // 订单编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+message GetOrderExpectedTimeReply {
+  // 车辆预计接驾时间
+  google.protobuf.Timestamp exp_start_time = 1;
+  // 车辆预计到达终点时间
+  google.protobuf.Timestamp exp_end_time = 2;
+  // 乘客上车预留时间
+  int64 aboard_timeout = 3;
+}
+
+// 新增订单请求结构
+message NewOrderRequest {
+  // 创建/更新订单所需信息
+  OrderUpsert info = 1;
+}
+
+// 新增订单返回结构
+message NewOrderReply {
+  message ComingBus {
+    // 是否有小巴正在驶来
+    bool is_coming = 1;
+    // 小巴是否满员
+    bool is_full = 2;
+  }
+
+  // 订单编号
+  uint64 id = 1;
+  // 预约小巴状态
+  ComingBus coming_bus = 2;
+}
+
+// 取消订单请求结构
+message CancelOrderRequest {
+  // 取消订单备注
+  message Info {
+    string message = 1 [(validate.rules).string = {min_len: 0, max_len: 140}];
+  }
+
+  // 取消订单id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 取消订单备注
+  Info info = 2 [(validate.rules).message.required = false];
+}
+
+// 取消订单返回结构
+message CancelOrderReply {}
+
+// 批量取消订单请求结构
+message CancelBatchOrderRequest {
+  message Info {
+    // 需要取消的订单id列表
+    repeated uint64 ids = 1 [(validate.rules).repeated = {min_items: 1, items {uint64 {gt: 0}}}];
+    // 取消订单的备注
+    string message = 2 [(validate.rules).string = {min_len: 0, max_len: 140}];
+  }
+
+  Info info = 1 [(validate.rules).message.required = false];
+}
+
+// 批量取消订单返回结构
+message CancelBatchOrderReply {}
+
+// 到达订单起点请求结构
+message ArriveStartOrderRequest {
+  // 订单id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 到达订单起点响应结构
+message ArriveStartOrderReply {}
+
+// 确认上车请求结构
+message ConfirmOrderRequest {
+  message Info {
+    // 预约BUS乘车的信息
+    message BookBusInfo {
+      // 乘客上车点的位置信息
+      common.Position start_pos = 1 [(validate.rules).message.required = true];
+      // 车牌号
+      string plate = 2 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    }
+
+    BookBusInfo book_bus = 1 [(validate.rules).message.required = false];
+  }
+
+  // 订单id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 预约BUS乘车的信息
+  Info info = 2 [(validate.rules).message.required = false];
+}
+
+// 确认上车返回结构
+message ConfirmOrderReply {}
+
+// 完成订单请求结构
+message CompleteOrderRequest {
+  // 订单id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 完成订单返回结构
+message CompleteOrderReply {}
+
+// 指派订单请求结构
+message AssignOrderRequest {
+  message Info {
+    uint64 vehicle_id = 1 [(validate.rules).uint64.gt = 0];
+  }
+
+  // 订单id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 指派订单车辆信息
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 指派订单返回结构
+message AssignOrderReply {}
+
+// 查询可分配的车辆和安全员信息 请求结构
+message GetAssignableInfoRequest {
+  // 订单id
+  uint64 order_id = 1 [(validate.rules).uint64.gte = 0];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询可分配的车辆和安全员信息， 返回结构
+message GetAssignableInfoReply {
+  // 可分配的排班信息记录
+  repeated Schedule items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 自动派单请求结构
+message AutoAssignRequest {}
+
+// 自动派单返回结构
+message AutoAssignReply {}
+
+// 查询指定订单的事件流请求结构
+message GetOrderEventsRequest {
+  // 订单id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询指定订单的事件流返回结构
+message GetOrderEventsReply {
+  // 订单事件流信息
+  repeated OrderEvent items = 1;
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取单个订单的评价请求结构
+message GetOrderCommentsRequest {
+  // 订单id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取单个订单的评价返回结构
+message GetOrderCommentsReply {
+  // 评价内容
+  repeated OrderComment items = 1;
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询评价列表请求结构
+message ListOrderCommentsRequest {
+  // 可选，评价分数
+  google.protobuf.Int32Value score = 1 [(validate.rules).int32 = {ignore_empty: true, gte:1, lte: 5}];
+  // 可选，订单编号
+  repeated uint64 order_ids = 2 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询评价列表返回结构
+message ListOrderCommentsReply {
+  // 评价信息列表
+  repeated OrderComment items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 创建评价请求结构
+message NewOrderCommentRequest {
+  // 订单id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 评价信息：分数+评价内容
+  OrderCommentInfo info = 2 [(validate.rules).message.required = true];
+}
+
+// 创建评价返回结构
+message NewOrderCommentReply {
+  // 评价id
+  uint64 id = 1;
+}
+
+// 创建评价标签请求结构
+message NewOrderCommentTagsRequest {
+  message TagInfos {
+    message TagInfo {
+      // 评价分数
+      int32 score = 1 [(validate.rules).int32 = {gte: 1, lte: 5}];
+      // 评价标签
+      repeated string tags = 2 [(validate.rules).repeated = {min_items: 1, max_items:10, items { string {min_len: 1, max_len: 8}}}];
+      // 分值对应提示语
+      string reminder = 3 [(validate.rules).string = {min_len: 1, max_len: 100}];
+    }
+
+    repeated TagInfo tag_infos = 1 [(validate.rules).repeated = {min_items: 1, max_items: 5, items {message {required: true}}}];
+    // 租户ID 默认为当前用户所属租户ID
+    uint64 tenant_id = 2 [(validate.rules).uint64.gte = 0];
+  }
+
+  // 评价信息：分数+评价内容
+  TagInfos info = 1 [(validate.rules).message.required = true];
+}
+
+// 创建评价标签请求结构
+message NewOrderCommentTagsReply {}
+
+// 查询评价标签请求结构
+message ListOrderCommentTagsRequest {
+  // 租户ID 默认为当前用户所属租户ID
+  uint64 tenant_id = 1 [(validate.rules).uint64.gte = 0];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询评价标签返回结构
+message ListOrderCommentTagsReply {
+  // 评价信息列表
+  repeated OrderCommentTag items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 定时监测派单超时请求结构
+message CheckCancelRequest {}
+
+// 定时监测派单超时返回结构
+message CheckCancelReply {}
+
+// 定时检查订单完成请求结构
+message CheckCompleteRequest {}
+
+// 定时检查订单完成返回结构
+message CheckCompleteReply {}
+
+// 获取二维码请求结构
+message GetQRCodeMessageRequest {
+  enum Type {
+    // 占位，不用
+    TYPE_NONE = 0;
+    // 预约码
+    TYPE_RESERVE = 1;
+    // 接驳码
+    TYPE_SHUTTLE = 2;
+  }
+  // 二维码类型
+  Type type = 1 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+}
+
+// 获取二维码返回结构
+message GetQRCodeMessageReply {
+  // 二维码信息
+  string msg = 1;
+}
+
+// 校验订单二维码信息请求结构
+message VerifyQRCodeMessageRequest {
+  message QRCodeMessage {
+    // 二维码信息
+    string msg = 1 [(validate.rules).string = {min_len: 1}];
+    // 车辆ID
+    uint64 device_id = 2 [(validate.rules).uint64 = {ignore_empty: true, gt: 0}];
+  }
+
+  // 随机数
+  uint64 nonce = 1 [(validate.rules).uint64.gt = 0];
+  // 时间戳
+  uint64 timestamp = 2 [(validate.rules).uint64.gt = 0];
+  // 签名
+  string sign = 3 [(validate.rules).string = {min_len: 1}];
+  // 任务内容
+  QRCodeMessage info = 4 [(validate.rules).message.required = true];
+}
+
+// 校验订单二维码信息返回结构
+message VerifyQRCodeMessageReply {
+  // 校验二维码结果   1：扫码成功  2：扫码失败  3: 重复扫码
+  int64 result = 1;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 订单新增/修改结构
+message OrderUpsert {
+  // 订单类型
+  Order.Type type = 1 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  // 乘车人数
+  int32 people_num = 2 [(validate.rules).int32 = {gte:1, lte: 3}];
+  // 可选 起点站点id， 打车必填，驳车可选
+  google.protobuf.UInt64Value start_id = 3 [(validate.rules).uint64 = {ignore_empty: true, gt: 0}];
+  // 可选 终点站点id， 打车必填，驳车可选
+  google.protobuf.UInt64Value end_id = 4 [(validate.rules).uint64 = {ignore_empty: true, gt: 0}];
+  // 可选 起点位置信息
+  common.Position start = 5 [(validate.rules).message.required = false];
+  // 可选 终点位置信息
+  common.Position end = 6 [(validate.rules).message.required = false];
+  // 可选 车辆id 创建驳车必填，创建打车订单不填
+  google.protobuf.UInt64Value vehicle_id = 7 [(validate.rules).uint64 = {ignore_empty: true, gt: 0}];
+  // 预约出发时间
+  google.protobuf.Timestamp depart_at = 8 [(validate.rules).timestamp.required = true];
+  // 可选，乘客当前位置信息，打车必填
+  common.Position current = 9 [(validate.rules).message.required = false];
+}
+
+message OrderCommentInfo {
+  // 评价分数
+  int32 score = 1 [(validate.rules).int32.gt = 0];
+  // 评价标签
+  repeated string tags = 2 [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 1, max_len: 90}}}];
+  // 可选，评价内容
+  google.protobuf.StringValue comment = 3 [(validate.rules).string = {min_len: 0, max_len: 420}];
+}
+
+  // ////////////////////////////////////////////////////////////
+  //
+  // 相关主结构
+  //
+  // ////////////////////////////////////////////////////////////
+
+// 订单信息
+message Order {
+  enum Status {
+    // 占位，不用
+    STATUS_NONE = 0;
+    // 已下单
+    STATUS_START = 1;
+    // 已派单，还未出发去乘客上车点
+    STATUS_ASSIGN_WAIT_START = 2;
+    // 去上车起点途中
+    STATUS_ASSIGN_TO_START = 9;
+    // 已到达起点
+    STATUS_ARRIVE_START = 3;
+    // 已取消
+    STATUS_CANCEL = 4;
+    // 乘客已确认上车,还未出发去订单终点
+    STATUS_ABOARD_WAIT_END = 5;
+    // 去订单终点途中
+    STATUS_ABOARD_TO_END = 10;
+    // 已完成
+    STATUS_COMPLETE = 6;
+    // 已评价
+    STATUS_COMMENT = 7;
+    // 已关闭
+    STATUS_CLOSE = 8;
+  }
+
+  enum Type {
+    // 占位，不用
+    TYPE_NONE = 0;
+    // 驳车类型
+    TYPE_BUS = 1;
+    // 打车类型
+    TYPE_TAXI = 2;
+  }
+
+  message Sites {
+    message Site {
+      // 站点id
+      uint64 id = 1 [(validate.rules).uint64.gt = 0];
+      // 站点名称
+      string name = 2 [(validate.rules).string = {min_len: 1, max_len: 30}];
+      // 站点位置
+      common.Position pos = 3 [(validate.rules).message.required = true];
+    }
+
+    // 起点
+    Site start = 1 [(validate.rules).message.required = true];
+    // 终点
+    Site end = 2 [(validate.rules).message.required = false];
+  }
+
+  message Vehicle {
+    // 车辆id
+    uint64 id = 1 [(validate.rules).uint64.gt = 0];
+    // 车辆名称
+    string name = 2 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 车辆型号
+    string model = 3 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+    // 车牌信息
+    string license = 4 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+  }
+
+  message Person {
+    // 人员id
+    uint64 id = 1 [(validate.rules).uint64.gt = 0];
+    // 人员姓名
+    string name = 2 [(validate.rules).string = {min_len: 1, max_len: 20}];
+    // 人员联系方式
+    string mobile = 3 [(validate.rules).string = {ignore_empty: true}];
+  }
+
+  // 订单编号
+  uint64 id = 1;
+  // 租户编号
+  uint64 tenant_id = 16;
+  // 订单类型
+  Type type = 2;
+  // 订单人数
+  int32 people_num = 3;
+  // 站点信息
+  Sites sites = 4;
+  // 车辆信息
+  Vehicle vehicle = 5;
+  // 安全员信息
+  Person Driver_info = 6;
+  // 乘客信息
+  Person Passenger_info = 7;
+  // 订单状态
+  Status status = 8;
+  // 预约订单出发时间
+  google.protobuf.Timestamp depart_at = 9;
+  // 预计行驶距离
+  double expect_mileage = 10;
+  // 实际行驶距离
+  double actual_mileage = 11;
+  // 订单详细记录
+  repeated OrderEvent events = 12;
+  // 路线编号
+  google.protobuf.UInt64Value track_id = 13;
+  // taxi路线的编号
+  uint64 route_id = 14;
+  // 创建此订单的人员id
+  uint64 created_by = 17;
+  // 创建此订单的时间
+  google.protobuf.Timestamp created_at = 18;
+  // 更新此订单的人员
+  uint64 updated_by = 19;
+  // 更新此订单数据的时间
+  google.protobuf.Timestamp updated_at = 20;
+}
+
+// 订单事件流信息
+message OrderEvent {
+  // 事件id
+  uint64 id = 1;
+  // 事件详细信息
+  string message = 2;
+  // 事件类型（同订单状态）
+  Order.Status status = 3;
+  // 创建事件的人员
+  uint64 created_by = 4;
+  // 创建事件的时间
+  google.protobuf.Timestamp created_at = 5;
+  // 更新此事件信息的人员（同创建人员）
+  uint64 updated_by = 6;
+  // 更新此事件信息的时间（同创建时间）
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+// 评价信息
+message OrderComment {
+  enum Status {
+    // 占位不用
+    STATUS_NONE = 0;
+    // 无效
+    STATUS_INVALID = -1;
+    // 有效
+    STATUS_VALID = 1;
+  }
+
+  // 评价id
+  uint64 id = 1;
+  // 订单编号
+  uint64 order_id = 2;
+  // 评价分数
+  int32 score = 3;
+  // 乘客手机号
+  string mobile = 11;
+  // 订单类型
+  Order.Type type = 12;
+  // 评价标签信息
+  repeated string tags = 10;
+  // 评价详细信息
+  string comment_message = 4;
+  // 评价状态
+  Status status = 5;
+  // 创建评价的人员
+  uint64 created_by = 6;
+  // 创建评价的时间
+  google.protobuf.Timestamp created_at = 7;
+  // 更新此评价的人员
+  uint64 updated_by = 8;
+  // 更新此评价的时间
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+// 评价标签信息
+message OrderCommentTag {
+  // 评价标签id
+  uint64 id = 1;
+  // 标签所属租户ID
+  uint64 tenant_id = 9;
+  // 评价标签对应分数
+  int32 score = 2;
+  // 评价标签内容
+  repeated string tags = 3;
+  // 评价标签提示语
+  string reminder = 4;
+  // 创建评价标签的人员
+  uint64 created_by = 5;
+  // 创建评价标签的时间
+  google.protobuf.Timestamp created_at = 6;
+  // 更新此评价标签的人员
+  uint64 updated_by = 7;
+  // 更新此评价标签的时间
+  google.protobuf.Timestamp updated_at = 8;
+}

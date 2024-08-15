@@ -1,0 +1,403 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "cloud-device-manager-service",
+    "version": "v0.1.0"
+  },
+  "tags": [
+    {
+      "name": "DeviceManagerService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/cloud-device-manager-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/auth/registration_callback_url": {
+      "post": {
+        "summary": "创建设备注册http回调URL地址.\n[EN] Create http callback url for device dynamic registration.",
+        "operationId": "DeviceManagerService_DeviceRegistrationHttpCallbackURLSet",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/device_managerDeviceRegistrationHttpCallbackURLSetResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/device_managerDeviceRegistrationHttpCallbackURLSetRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DeviceManagerService"
+        ]
+      }
+    },
+    "/v1/registries/{registry_id}/acl/buckets/auth": {
+      "post": {
+        "summary": "Bucket ACL token校验.\n[EN] Bucket ACL token auth.",
+        "operationId": "DeviceManagerService_BucketACLAuth",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/device_managerBucketACLAuthResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "registry_id",
+            "description": "租户Registry编号.\n[EN] Registry ID.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "device_id": {
+                  "type": "string",
+                  "description": "设备ID.\n[EN] Device ID."
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "存储 bucket name.\n[EN] Storage bucket name."
+                },
+                "access": {
+                  "$ref": "#/definitions/device_managerAccess",
+                  "description": "访问策略.\n[EN] ACL Access."
+                },
+                "token": {
+                  "type": "string",
+                  "description": "使用设备私钥生成的token, 签名算法采用RSA2048withSHA256.\n[EN] Device token."
+                }
+              },
+              "description": "Bucket ACL token校验请求.\n[EN] Bucket ACL token auth request."
+            }
+          }
+        ],
+        "tags": [
+          "DeviceManagerService"
+        ]
+      }
+    },
+    "/v1/registries/{registry_id}/devices/{device_id}": {
+      "delete": {
+        "summary": "删除指定设备.\n[EN] Delete the specified device.",
+        "operationId": "DeviceManagerService_DeviceDelete",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/device_managerDeviceDeleteResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "registry_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "device_id",
+            "description": "设备ID, 由SHA256({COMPANY_NAME}-{PRODUCT_NAME}-{DEVICE_SN})生成;[a-f0-9]{64}.\n[EN] Device ID.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "DeviceManagerService"
+        ]
+      }
+    },
+    "/v1/registries/{registry_id}/devices/{device_id}/disable": {
+      "post": {
+        "summary": "禁用指定设备.\n[EN] Disable the specified device.",
+        "operationId": "DeviceManagerService_DeviceDisable",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/device_managerDeviceDisableResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "registry_id",
+            "description": "租户Registry编号.\n[EN] Registry ID.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "device_id",
+            "description": "设备ID, 由SHA256({COMPANY_NAME}-{PRODUCT_NAME}-{DEVICE_SN})生成;[a-f0-9]{64}.\n[EN] Device ID.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "DeviceManagerService"
+        ]
+      }
+    },
+    "/v1/registries/{registry_id}/devices/{device_id}/enable": {
+      "post": {
+        "summary": "启用指定设备.\n[EN] Enable the specified device.",
+        "operationId": "DeviceManagerService_DeviceEnable",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/device_managerDeviceEnableResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "registry_id",
+            "description": "租户Registry编号.\n[EN] Registry ID.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "device_id",
+            "description": "设备ID, 由SHA256({COMPANY_NAME}-{PRODUCT_NAME}-{DEVICE_SN})生成;[a-f0-9]{64}.\n[EN] Device ID.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "DeviceManagerService"
+        ]
+      }
+    },
+    "/v1/registries/{registry_id}/http_callback_url": {
+      "post": {
+        "summary": "设置设备上下线回调的HTTP URL.\n[EN] Setup device online/offline Http callback URL.",
+        "operationId": "DeviceManagerService_DeviceStatusHttpCallbackURLSet",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/device_managerDeviceStatusHttpCallbackURLSetResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "registry_id",
+            "description": "租户ID.\n[EN] registry ID.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "description": "回调url设置.\n[EN] callback http url."
+                },
+                "transport_config": {
+                  "$ref": "#/definitions/commonCallbackTransportConfig",
+                  "description": "http 证书信息.\n[EN] http Certificate information."
+                }
+              },
+              "description": "设备数据上下线HTTP回调设置请求, 注意:同一租户下有且仅有一个回调地址设置, 相同租户设置，将会覆盖.\n[EN] Edge/End device data reflow HTTP callback setup request."
+            }
+          }
+        ],
+        "tags": [
+          "DeviceManagerService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "commonCallbackTransportConfig": {
+      "type": "object",
+      "properties": {
+        "server_certificates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "服务器端TLS证书 (PEM格式).\n[EN] Server TLS certifications (PEM format)."
+        },
+        "client_key_pair": {
+          "$ref": "#/definitions/commonTLSKeyPair",
+          "description": "可选, 客户端TLS证书, 用于TLS客户端认证.\n[EN] Optional, client TLS certificate, used for TLS Client Authentification ."
+        }
+      }
+    },
+    "commonTLSKeyPair": {
+      "type": "object",
+      "properties": {
+        "certificate": {
+          "type": "string",
+          "description": "TLS证书 (PEM格式) .\n[EN] TLS certifications (PEM format) ."
+        },
+        "private_key": {
+          "type": "string",
+          "description": "TLS证书私钥 (PEM Private Key格式) .\n[EN] TLS private key (PEM Private Key format)."
+        }
+      },
+      "description": "http callback common proto define."
+    },
+    "device_managerAccess": {
+      "type": "string",
+      "enum": [
+        "READ",
+        "WRITE",
+        "READWRITE"
+      ],
+      "default": "READ",
+      "description": "访问策略.\n[EN] ACL Access.\n\n - READ: 读.\n[EN] READ.\n - WRITE: 写.\n[EN] WRITE.\n - READWRITE: 读写.\n[EN] READWRITE."
+    },
+    "device_managerBucketACLAuthResponse": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "description": "Bucket ACL校验结果.\n[EN] Bucket ACL auth result."
+        }
+      },
+      "description": "Bucket ACL token校验回复.\n[EN] Bucket ACL token auth response."
+    },
+    "device_managerDeviceDeleteResponse": {
+      "type": "object",
+      "description": "设备删除响应.\n[EN] Delete device response."
+    },
+    "device_managerDeviceDisableResponse": {
+      "type": "object",
+      "description": "设备禁用响应.\n[EN] Disable device response."
+    },
+    "device_managerDeviceEnableResponse": {
+      "type": "object",
+      "description": "设备启用响应.\n[EN] Enable device response."
+    },
+    "device_managerDeviceRegistrationHttpCallbackURLSetRequest": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "回调URL.\n[EN] Callback URL."
+        },
+        "transport_config": {
+          "$ref": "#/definitions/commonCallbackTransportConfig",
+          "description": "证书信息.\n[EN] Certificate information."
+        }
+      },
+      "description": "设置设备注册业务回调URL请求.\n[EN] Set request for Http callback URL of Device Registration."
+    },
+    "device_managerDeviceRegistrationHttpCallbackURLSetResponse": {
+      "type": "object",
+      "description": "设置设备注册业务回调URL响应.\n[EN] Set response for Http callback URL of Device Registration."
+    },
+    "device_managerDeviceStatusHttpCallbackURLSetResponse": {
+      "type": "object",
+      "description": "设备上下线HTTP回调设置响应.\n[EN] Device online/offline HTTP callback setup response."
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

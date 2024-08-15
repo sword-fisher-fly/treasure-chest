@@ -1,0 +1,266 @@
+syntax = "proto3";
+package sensetime.beacon.app.sweeper.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/sweeper-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/sweeper-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service MapService {
+  // 创建新地图
+  rpc NewMap(NewMapRequest) returns (NewMapReply) {
+    option (google.api.http) = {
+      post: "/v1/maps"
+      body: "info"
+    };
+  }
+
+  // 修改地图
+  rpc UpdateMap(UpdateMapRequest) returns (UpdateMapReply) {
+    option (google.api.http) = {
+      put: "/v1/maps/{id}"
+      body: "info"
+    };
+  }
+
+  // 启用地图
+  rpc EnableMap(EnableMapRequest) returns (EnableMapReply) {
+    option (google.api.http) = {
+      put: "/v1/maps/{id}/enable"
+    };
+  }
+
+  // 禁用地图
+  rpc DisableMap(DisableMapRequest) returns (DisableMapReply) {
+    option (google.api.http) = {
+      put: "/v1/maps/{id}/disable"
+    };
+  }
+
+  //  删除地图
+  rpc DeleteMap(DeleteMapRequest) returns (DeleteMapReply) {
+    option (google.api.http) = {
+      delete: "/v1/maps/{id}"
+    };
+  }
+
+  // 获取单个地图的详情
+  rpc GetMap(GetMapRequest) returns (GetMapReply) {
+    option (google.api.http) = {
+      get: "/v1/maps/{id}"
+    };
+  }
+
+  // 查询地图详情的列表
+  rpc ListMaps(ListMapsRequest) returns (ListMapsReply) {
+    option (google.api.http) = {
+      get: "/v1/maps"
+    };
+  }
+
+}
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 新增地图请求结构
+message NewMapRequest {
+  // 地图新增结构
+  MapUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 新增地图返回结构
+message NewMapReply {
+  // 地图id
+  uint64 id = 1;
+  // 地图内容
+  map<string, string> map = 2;
+}
+
+// 修改地图请求结构
+message UpdateMapRequest {
+  // 地图id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 地图新增结构
+  MapUpsert info = 2 [(validate.rules).message.required = true];
+}
+
+// 修改地图返回结构
+message UpdateMapReply {}
+
+// 启用地图,请求体结构
+message EnableMapRequest {
+  // 地图id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 启用地图返回结构
+message EnableMapReply {}
+
+// 禁用地图,请求体结构
+message DisableMapRequest {
+  // 地图id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 禁用地图返回结构
+message DisableMapReply {}
+
+// 删除地图,请求体结构
+message DeleteMapRequest {
+  // 地图id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除地图返回结构
+message DeleteMapReply {}
+
+// 获取单个地图请求结构
+message GetMapRequest {
+  // 地图id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 获取单个地图返回结构
+message GetMapReply {
+  Map item = 1;
+}
+
+// 获取地图详情的列表,请求体结构
+message ListMapsRequest {
+  // 可选，地图id
+  repeated uint64 ids = 1 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，车-云地图匹配码
+  repeated uint64 map_keys = 2 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，车-云地图匹配码
+  repeated uint64 data_ids = 3 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，地图状态
+  repeated Map.Status status = 4 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true}}}];
+  // 可选，地图名称
+  google.protobuf.StringValue name = 5 [(validate.rules).string = {min_len: 1, max_len: 200}];
+
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取地图详情的列表,返回体结构
+message ListMapsReply {
+  // 地图详情的列表
+  repeated Map items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 地图新增/修改结构
+message MapUpsert {
+  // 名称
+  string name = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+  // 车-云地图匹配码
+  uint64 map_key = 2 [(validate.rules).uint64.gte = 0];
+  // 地图数据唯一标识码
+  uint64 data_id = 3 [(validate.rules).uint64.gte = 0];
+  // 地图数据的存储路径
+  string url = 4 [(validate.rules).string = {min_len: 1, max_len: 140}];
+  // 地图描述信息
+  string message = 5 [(validate.rules).string = {min_len: 1, max_len: 140}];
+  // 地图MD5值
+  string md5 = 6 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+  // 地图宽度
+  uint64 width = 7 [(validate.rules).uint64.gt = 0];
+  // 地图高度
+  uint64 height = 8 [(validate.rules).uint64.gt = 0];
+  // 地图比例（一像素对应多少米）
+  double scale = 9 [(validate.rules).double.gt = 0];
+  // 基站坐标x
+  double base_station_x = 10 [(validate.rules).double.gt = 0];
+  // 基站坐标y
+  double base_station_y = 11 [(validate.rules).double.gt = 0];
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+// 地图信息
+message Map {
+  // 地图的状态
+  enum Status {
+    // 编辑中
+    STATUS_EDITING = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 有效
+    STATUS_VALID = 1;
+  }
+
+  // 地图id
+  uint64 id = 1;
+  // 租户id
+  uint64 tenant_id = 2;
+  // 名称
+  string name = 3;
+  // 状态
+  Status status = 4;
+  // 地图数据/图片存放地址
+  string url = 5;
+  // 地图数据/图片特征标识码
+  uint64 data_id = 6;
+  // 地图数据/图片特征标识码
+  uint64 map_key = 7;
+  // 地图描述
+  string message = 8;
+  // 地图MD5值
+  string md5 = 9;
+  // 地图宽度
+  uint64 width = 10;
+  // 地图高度
+  uint64 height = 11;
+  // 地图比例（一像素对应多少米）
+  double scale = 12;
+  // 基站坐标x
+  double base_station_x = 13;
+  // 基站坐标y
+  double base_station_y = 14;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 创建人员
+  uint64 created_by = 21;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 修改人员
+  uint64 updated_by = 23;
+}

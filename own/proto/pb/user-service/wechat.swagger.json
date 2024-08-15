@@ -1,0 +1,406 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "user-service/wechat.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "WechatService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/user-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/login/wechat": {
+      "post": {
+        "summary": "微信小程序：用户登录小程序",
+        "operationId": "WechatService_LoginWechat",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1LoginWechatReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1LoginWechatRequestInfo"
+            }
+          },
+          {
+            "name": "platform",
+            "description": "指定登录平台.\n\n - PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_SIMULATION_EVALUATION: 仿真评测管理系统\n - PLATFORM_TENANT: 超级租户",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "PLATFORM_NONE",
+              "PLATFORM_ADMIN",
+              "PLATFORM_OPERATOR",
+              "PLATFORM_USER",
+              "PLATFORM_SWEEPER",
+              "PLATFORM_GENERAL_MONITOR",
+              "PLATFORM_VEHICLE_MONITOR",
+              "PLATFORM_DEVICE_OPERATIONS",
+              "PLATFORM_BUSINESS_OPERATIONS",
+              "PLATFORM_V2X_MONITOR",
+              "PLATFORM_EVENT_PUSH",
+              "PLATFORM_V2X_DEVICE",
+              "PLATFORM_V2X_DATA_MANAGER",
+              "PLATFORM_SIMCASE_BUSINESS",
+              "PLATFORM_V2X_AUTH",
+              "PLATFORM_SIMULATION_EVALUATION",
+              "PLATFORM_TENANT"
+            ],
+            "default": "PLATFORM_NONE"
+          }
+        ],
+        "tags": [
+          "WechatService"
+        ]
+      }
+    },
+    "/v1/users/{login_id}/wechat_complete": {
+      "put": {
+        "summary": "微信小程序：补全用户信息",
+        "operationId": "WechatService_CompleteUserInfo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CompleteUserInfoReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "login_id",
+            "description": "登录编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CompleteUserInfoRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "WechatService"
+        ]
+      }
+    },
+    "/v1/wechat/signature_info": {
+      "get": {
+        "summary": "微信小程序：获取小程序的调用凭证",
+        "operationId": "WechatService_GetWechatSignatureInfo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetWechatSignatureInfoReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "url",
+            "description": "url.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "description": "app_id的类型.\n\n - TYPE_UNKNOWN: 不使用该值\n - TYPE_APP: 小程序\n - TYPE_PUBLIC: 公众号",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "TYPE_UNKNOWN",
+              "TYPE_APP",
+              "TYPE_PUBLIC"
+            ],
+            "default": "TYPE_UNKNOWN"
+          }
+        ],
+        "tags": [
+          "WechatService"
+        ]
+      }
+    },
+    "/v1/wechat/tenant_id": {
+      "get": {
+        "summary": "微信小程序：获取小程序对应的租户信息",
+        "operationId": "WechatService_GetWechatTenant",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetWechatTenantReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "app_id",
+            "description": "小程序id.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "WechatService"
+        ]
+      }
+    },
+    "/v1/wechat/user-statistics": {
+      "get": {
+        "summary": "微信小程序：获取用户日活数量",
+        "operationId": "WechatService_GetWechatUserStatistics",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetWechatUserStatisticsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "WechatService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "GetWechatUserStatisticsReplyWechatUserStatistic": {
+      "type": "object",
+      "properties": {
+        "register_user_num": {
+          "type": "integer",
+          "format": "int32",
+          "title": "新注册用户"
+        },
+        "day_register_user_num": {
+          "type": "integer",
+          "format": "int32",
+          "title": "日注册用户"
+        },
+        "day_visit_user_num": {
+          "type": "integer",
+          "format": "int32",
+          "title": "日访问次数"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户id"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "title": "日期"
+        }
+      }
+    },
+    "commonPlatform": {
+      "type": "string",
+      "enum": [
+        "PLATFORM_NONE",
+        "PLATFORM_ADMIN",
+        "PLATFORM_OPERATOR",
+        "PLATFORM_USER",
+        "PLATFORM_SWEEPER",
+        "PLATFORM_GENERAL_MONITOR",
+        "PLATFORM_VEHICLE_MONITOR",
+        "PLATFORM_DEVICE_OPERATIONS",
+        "PLATFORM_BUSINESS_OPERATIONS",
+        "PLATFORM_V2X_MONITOR",
+        "PLATFORM_EVENT_PUSH",
+        "PLATFORM_V2X_DEVICE",
+        "PLATFORM_V2X_DATA_MANAGER",
+        "PLATFORM_SIMCASE_BUSINESS",
+        "PLATFORM_V2X_AUTH",
+        "PLATFORM_SIMULATION_EVALUATION",
+        "PLATFORM_TENANT"
+      ],
+      "default": "PLATFORM_NONE",
+      "title": "- PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_SIMULATION_EVALUATION: 仿真评测管理系统\n - PLATFORM_TENANT: 超级租户"
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1CompleteUserInfoReply": {
+      "type": "object",
+      "title": "微信小程序：补全用户信息,返回结构"
+    },
+    "v1CompleteUserInfoRequestInfo": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "title": "动态令牌code，前端通过bindgetphonenumber事件回调获取到code"
+        },
+        "app_id": {
+          "type": "string",
+          "title": "小程序id"
+        }
+      }
+    },
+    "v1GetWechatSignatureInfoReply": {
+      "type": "object",
+      "properties": {
+        "signature": {
+          "type": "string",
+          "title": "签名"
+        },
+        "timestamp": {
+          "type": "string",
+          "title": "生成签名的时间戳"
+        },
+        "nonce_str": {
+          "type": "string",
+          "title": "生成签名的随机串"
+        },
+        "app_id": {
+          "type": "string",
+          "title": "小程序id"
+        }
+      },
+      "title": "微信小程序：获取小程序的调用凭证 返回体结构"
+    },
+    "v1GetWechatTenantReply": {
+      "type": "object",
+      "properties": {
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户id"
+        }
+      },
+      "title": "微信小程序：获取小程序对应的租户信息 返回体结构"
+    },
+    "v1GetWechatUserStatisticsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GetWechatUserStatisticsReplyWechatUserStatistic"
+          }
+        }
+      },
+      "title": "微信小程序：获取用户日活数量,返回结构"
+    },
+    "v1LoginWechatReply": {
+      "type": "object",
+      "properties": {
+        "login_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "登录编号"
+        }
+      },
+      "title": "用户小程序登录 返回结构"
+    },
+    "v1LoginWechatRequestInfo": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "title": "动态令牌code，前端通过bindgetphonenumber事件回调获取到code"
+        },
+        "app_id": {
+          "type": "string",
+          "title": "小程序id"
+        }
+      }
+    },
+    "v1TypeOfAppID": {
+      "type": "string",
+      "enum": [
+        "TYPE_UNKNOWN",
+        "TYPE_APP",
+        "TYPE_PUBLIC"
+      ],
+      "default": "TYPE_UNKNOWN",
+      "description": "- TYPE_UNKNOWN: 不使用该值\n - TYPE_APP: 小程序\n - TYPE_PUBLIC: 公众号",
+      "title": "app_id的类型"
+    }
+  }
+}

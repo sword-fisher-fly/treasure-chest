@@ -1,0 +1,60 @@
+syntax = "proto3";
+package sensetime.symphony.symphony_atom.agent;
+
+import "google/api/annotations.proto";
+import "symphony-protocols/common.proto";
+import "symphony-protocols/core.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/symphony-agent";
+
+service AgentService {
+
+    // Device Management API
+
+    // 获取产品序列号.
+    // [EN] Get product serial number.
+    rpc SerialNumberGet (SerialNumberGetRequest) returns (SerialNumberGetResponse) {
+        option (google.api.http) = {
+            get : "/v1/devices/serial_number"
+        };
+    }
+
+    // 从边缘调用云侧函数.
+    // [EN] Send RPC request to Cloud and waiting for response.
+    rpc RPCCallCloud (RPCCallCloudRequest) returns (RPCCallCloudResponse) {
+        option (google.api.http) = {
+            post: "/v1/rpc/call"
+            body: "*"
+        };
+    }
+}
+
+message SerialNumberGetRequest {
+}
+
+message SerialNumberGetResponse {
+    // 产品序列号.
+    string sn = 1;
+}
+
+// RPC从边缘发到云侧的请求.
+// [EN] RPC request from Edge to Cloud.
+message RPCCallCloudRequest {
+    // RPC消息头.
+    // [EN] RPC Message Header.
+    protocols.core.RPCRequestHeader header = 1;
+    // 请求消息体, 可选.
+    // [EN] Request body, optional.
+    bytes data = 2;
+}
+
+// RPC从边缘到云侧的回复.
+// [EN] RPC response from Cloud to Edge.
+message RPCCallCloudResponse {
+    // RPC消息头.
+    // [EN] RPC Message Header.
+    protocols.core.RPCResponseHeader header = 1;
+    // 返回消息体, 可选.
+    // [EN] Response body, optional.
+    bytes data = 2;
+}

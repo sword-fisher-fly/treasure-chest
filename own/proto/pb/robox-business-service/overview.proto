@@ -1,0 +1,122 @@
+syntax = "proto3";
+package sensetime.beacon.app.robox.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/robox-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/robox-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service OverviewService {
+  // 获取运营概览信息/区域运营实况信息
+  rpc GetOverview(GetOverviewRequest) returns (GetOverviewReply) {
+    option (google.api.http) = {
+      get: "/v1/operating/overview"
+    };
+  }
+
+  // 记录运营数据（包括总体和每天的数据）
+  rpc NewOverview(NewOverviewRequest) returns (NewOverviewReply) {
+    option (google.api.http) = {
+      post: "/v1/operating/overview"
+      body: "info"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 获取运营概览信息/区域运营实况信息,请求体结构
+message GetOverviewRequest {
+  // 必选，开始时间
+  google.protobuf.Timestamp start_time = 1 [(validate.rules).timestamp = {required: true, gte: {seconds: 1631793872}}];
+  // 必选，结束时间
+  google.protobuf.Timestamp end_time = 2 [(validate.rules).timestamp = {required: true, gte: {seconds: 1631793872}}];
+  // 可选，时间间隔
+  uint64 time_duration = 3 [(validate.rules).uint64.gte = 0];
+}
+
+// 获取运营概览信息/区域运营实况信息,返回体结构
+message GetOverviewReply {
+  // 总运营数据
+  Total_Overview total = 1;
+  // 当前的车辆运营数据
+  Vehicle vehicle = 2;
+  // 每段时间间隔内的运营数据
+  repeated Overview items = 3;
+}
+
+// 记录运营数据,请求体结构
+message NewOverviewRequest {
+  message Info {
+    // 时区
+    string timezone = 1 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  }
+  // 请求体
+  Info info = 1 [(validate.rules).message.required = true];
+}
+
+// 记录运营数据,返回体结构
+message NewOverviewReply {}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 总运营数据
+message Total_Overview {
+  // 总运营时间
+  uint64 total_operating_time = 1;
+  // 总乘车人次
+  uint64 total_passengers_num = 2;
+  // 总订单数
+  uint64 total_order_num = 3;
+}
+
+// 车辆运营数据
+message Vehicle {
+  // 当前正在运行的车辆总数
+  uint64 operating_vehicle_num = 1;
+  // 当前可用车辆总数
+  uint64 enable_vehicle_num = 2;
+}
+
+// 单个时段的运营数据
+message Overview {
+  // 每日的总运营时长（单位：小时）
+  uint64 operating_time = 1;
+  // 单个时段的总乘车人次
+  uint64 passengers_num = 2;
+  // 单个时段的订单个数
+  uint64 order_num = 3;
+  // 单个时段的开始时刻的数值
+  google.protobuf.Timestamp date = 4;
+}

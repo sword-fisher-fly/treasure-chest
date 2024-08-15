@@ -1,0 +1,444 @@
+syntax = "proto3";
+
+package mec.egress;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "mec-ingress/senseauto/egress/ota.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/mec-ingress/v1/senseauto";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  info: {
+    title: "egress",
+    version: "1.1.1",
+  }
+};
+
+service EgressService {
+  // 获取可升级版本信息
+  rpc GetOTAUpgradeVersions (GetOTAUpgradeVersionsReq)
+      returns (GetOTAUpgradeVersionsResp) {
+    option (google.api.http) = {
+      post: "/v1/mec/egress/get_ota_upgrade_versions"
+      body: "*"
+    };
+  }
+
+  // 上报应用升级记录
+  rpc ReportOTAUpgradeRecord (ReportOTAUpgradeRecordReq)
+      returns (ReportOTAUpgradeRecordResp) {
+    option (google.api.http) = {
+      post: "/v1/mec/egress/report_ota_upgrade_record"
+      body: "*"
+    };
+  }
+
+  // 获取应用升级包下载信息
+  rpc GetOTADownloadInfo (GetOTADownloadInfoReq)
+      returns (GetOTADownloadInfoResp) {
+    option (google.api.http) = {
+      post: "/v1/mec/egress/get_ota_download_info"
+      body: "*"
+    };
+  }
+
+  // 上报OTA升级过程中下载、升级的实时进展
+  rpc ReportOTAUpgradeProgress (ReportOTAUpgradeProgressReq)
+      returns (ReportOTAUpgradeProgressResp) {
+    option (google.api.http) = {
+      post: "/v1/mec/egress/report_ota_upgrade_progress"
+      body: "*"
+    };
+  }
+
+  //--------------------------------------------------------------------------
+
+  // 设备信息，参数中的 content 为 MecInfo 的 JSON 字符串
+  rpc MecBasicInfo (ControllerReq) returns (EgressResp) {
+    option (google.api.http) = {
+      post: "/v1/mec/egress/mec_basic_info"
+      body: "*"
+    };
+  }
+
+  // 监控信息，参数中的 content 为 MecMetrics 的 JSON 字符串
+  rpc MecMetricsInfo (ControllerReq) returns (EgressResp) {
+    option (google.api.http) = {
+      post: "/v1/mec/egress/mec_metrics_info"
+      body: "*"
+    };
+  }
+
+  // 告警信息，参数中的 content 为 AlertInfos 的 JSON 字符串
+  rpc MecAlertInfo (ControllerReq) returns (EgressResp) {
+    option (google.api.http) = {
+      post: "/v1/mec/egress/mec_alert_info"
+      body: "*"
+    };
+  }
+
+  // 配置信息，参数中的 content 为 JSON 字符串
+  rpc MecConfigInfo (ControllerReq) returns (EgressResp) {
+    option (google.api.http) = {
+      post: "/v1/mec/egress/mec_config_info"
+      body: "*"
+    };
+  }
+
+  // ping
+  rpc Ping (google.protobuf.Empty) returns (PingResp) {
+    option (google.api.http) = {
+      get: "/ping"
+    };
+  }
+
+}
+
+message EgressResp {
+  // 错误代码: 0正常，非0异常
+  int32 errCode = 1;
+  // 错误消息： ok正常，非ok异常说明
+  string errMsg = 2;
+  // 详细错误信息，非debug模式为""
+  string errDetail = 3;
+}
+
+message PingResp {
+  string status = 1 [json_name = "status"];
+  string version = 2 [json_name = "version"];
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+
+message ControllerReq {
+  string content = 1;
+}
+
+// 设备信息 推送到 topic：sensetime/v1/mec/${MecNo/basic-info/up
+message MecInfo {
+  // mec编号
+  string mec_no = 1 [json_name = "MecNo"];
+  // mec所在区域
+  string region_id = 2 [json_name = "RegionId"];
+  // mec所属组织
+  string department = 3 [json_name = "Department"];
+  // mec硬件状态, 0:正常，1：异常
+  int32 hardware_status = 4 [json_name = "HardwareStatus"];
+  // mec依赖服务状态, 0:正常，1：异常
+  int32 software_status = 5 [json_name = "SoftwareStatus"];
+  // 硬件错误代码, 如上
+  repeated string hardware_code = 6 [json_name = "HardwareCode"];
+  // mec ipv4地址
+  string IPV4 = 7 [json_name = "IPV4"];
+  // mec ipv6地址
+  string IPV6 = 8 [json_name = "IPV6"];
+  // mec gpu信息
+  string GPU_model = 9 [json_name = "GPUModel"];
+  // mec cpu信息
+  string CPU_model = 10 [json_name = "CPUModel"];
+  // mec mac地址
+  string MAC = 11 [json_name = "MAC"];
+  // 认证信息
+  Auth auth = 12 [json_name = "Auth"];
+  // 路口数量
+  int32 intersection_nums = 13 [json_name = "IntersectionNums"];
+  // V2X设施数量
+  int32 V2X_nums = 14 [json_name = "V2XNum"];
+  // 传感器组统计信息
+  Statics sensor_group = 15 [json_name = "SensorGroup"];
+  // 传感器统计信息
+  Statics sensor = 16 [json_name = "Sensor"];
+  // 授权信息
+  Authorization authorization = 17 [json_name = "Authorization"];
+  // mec外设列表
+  repeated DeviceInfo device_list = 18 [json_name = "DeviceList"];
+  // mec软件列表
+  repeated ServiceInfo service_list = 19 [json_name = "ServiceList"];
+  // 上报时间戳
+  int64 timestamp = 20 [json_name = "Timestamp"];
+  // 其他信息
+  string extra = 21 [json_name = "Extra"];
+  // 应用统计信息
+  Statics application = 22 [json_name = "Application"];
+}
+
+message Auth {
+  // 用户名
+  string access = 1 [json_name = "Access"];
+  //  密码
+  string token = 2 [json_name = "Token"];
+}
+
+message Statics {
+  // 总数
+  int32 Total = 1 [json_name = "Total"];
+  // 运行数量
+  int32 Running = 2 [json_name = "Running"];
+  // 异常数量
+  int32 Abnormal = 3 [json_name = "Abnormal"];
+}
+
+message Authorization {
+  string version = 1 [json_name = "Version"];     // 版本信息
+  int32 type = 2 [json_name = "Type"];        // 授权类型：0-临时，1-永久
+  string expiration = 3 [json_name = "Expiration"];  // 到期日期
+  repeated string item = 4 [json_name = "Item"];        // 授权项
+}
+
+message DeviceInfo {
+  enum DeviceType {
+    // 0-摄像头
+    CAMERA = 0;
+    // 1-激光雷达
+    LIDAR = 1;
+    // 3-毫米波雷达
+    RADAR = 3;
+    // [Since MEC 2.0] 4-信号机学习器
+    SIGNAL = 4;
+  }
+
+  // 设备编号
+  string device_id = 1 [json_name = "DeviceId"];
+  // 设备名称
+  string device_name = 2 [json_name = "DeviceName"];
+  // 硬件类型
+  DeviceType type = 3 [json_name = "Type"];
+  // 设备厂商：0-华为；1-大华；2-海康；3-川速；4-慧尔视；5-雷科；6-速腾；7-图达通；8-大唐高鸿；9-行易道；10-宇视；11-镭神；12-北醒
+  int32 OEM = 4 [json_name = "OEM"];
+  // 传输协议：0-udp；1-tcp
+  int32 protocol = 5 [json_name = "Protocol"];
+  // 数据格式，使用枚举待定义
+  int32 data_type = 6 [json_name = "DataType"];
+  // 状态信息：0-正常，1-异常
+  int32 status = 7 [json_name = "Status"];
+  // ipv4地址
+  string IPV4 = 8 [json_name = "IPV4"];
+  // ipv6地址
+  string IPV6 = 9 [json_name = "IPV6"];
+  // 端口号
+  int32 port = 10 [json_name = "Port"];
+  // 设备型号
+  string model = 11 [json_name = "Model"];
+  // 认证信息
+  Auth auth = 12 [json_name = "Auth"];
+  // 位置信息
+  Location location = 13 [json_name = "Location"];
+  // 分辨率信息
+  Resolution resolution = 14 [json_name = "Resolution"];
+  // 其他信息
+  string extra = 15 [json_name = "Extra"];
+}
+
+message ServiceInfo {
+  // 服务：0-MecController,1-VPS,2-Pusher,3-Previewer
+  int32 service = 1 [json_name = "Service"];
+  // 服务状态：0-正常，1-异常
+  int32 status = 2 [json_name = "Status"];
+  // 服务名称
+  string name = 3 [json_name = "name"];
+  // 服务版本号
+  string version = 4 [json_name = "Version"];
+}
+
+message Location {
+  // 经度
+  double lon = 1 [json_name = "Lon"];
+  // 维度
+  double lat = 2 [json_name = "Lat"];
+}
+
+message Resolution {
+  // 横轴dpi
+  int32 x = 1 [json_name = "X"];
+  // 纵轴dpi
+  int32 y = 2 [json_name = "Y"];
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+// 监控信息 推送到 topic：sensetime/v1/mec/${MecNo}/run-state/up
+
+message MecMetrics {
+  // mec 编号
+  string mec_no = 1 [json_name = "MecNo"];
+  // 时间戳
+  int64 timestamp = 2 [json_name = "Timestamp"];
+  // cpu运行信息
+  CPUMetric CPU = 3 [json_name = "CPU"];
+  // 内存信息
+  MEMMetric MEM = 4 [json_name = "MEM"];
+  // 磁盘信息
+  repeated DiskMetric disks = 5 [json_name = "Disks"];
+  // GPU信息
+  GPUMetric GPU = 6 [json_name = "GPU"];
+  // 关键服务信息
+  repeated KeyServiceMetric key_services = 7 [json_name = "KeyServices"];
+  // 时间坐标开始时间，秒时间戳
+  string start_time = 8 [json_name = "StartTime"];
+  // 时间坐标结束时间，秒时间戳
+  string end_time = 9 [json_name = "EndTime"];
+  // [MEC 2.0] 空调箱内部的环境温度
+  int32 temperature = 10 [json_name = "Temperature"];
+}
+
+message CPUMetric {
+  // 温度
+  float temperature = 1 [json_name = "Temperature"];
+  // 利用率
+  repeated Metric ratio_metrics = 2 [json_name = "RatioMetrics"];
+  float ratio = 3 [json_name = "Ratio"];
+}
+
+message MEMMetric {
+  // 内存总容量
+  float capacity = 1 [json_name = "Capacity"];
+  // 已使用容量
+  float used = 2 [json_name = "Used"];
+  // 温度
+  float temperature = 3 [json_name = "Temperature"];
+  // 内存使用率
+  repeated Metric used_metrics = 4 [json_name = "UsedMetrics"];
+}
+
+message GPUMetric {
+  // 显存容量
+  float capacity = 1 [json_name = "Capacity"];
+  // 已使用容量
+  float used = 2 [json_name = "Used"];
+  // 温度
+  double temperature = 3 [json_name = "Temperature"];
+  // GPU五分钟平均利用率
+  float ratio = 4 [json_name = "Ratio"];
+  // 显存利用率
+  repeated Metric mem_metrics = 5 [json_name = "MemMetrics"];
+  // GPU利用率
+  repeated Metric ratio_metrics = 6 [json_name = "RatioMetrics"];
+}
+
+message DiskMetric {
+  // 硬盘总容量, 单位GB
+  float capacity = 1 [json_name = "Capacity"];
+  // 已使用容量, 单位GB
+  float used = 2 [json_name = "Used"];
+  // 温度
+  float temperature = 3 [json_name = "Temperature"];
+  // 磁盘使用率
+  repeated Metric used_metrics = 4 [json_name = "UsedMetrics"];
+}
+
+message KeyServiceMetric {
+  // 服务名称
+  string service = 1 [json_name = "Service"];
+  // cpu使用率
+  repeated Metric cpu_used_ratio = 2 [json_name = "CpuUsedRatio"];
+  // 内存使用率
+  repeated Metric mem_used_ratio = 3 [json_name = "MemUsedRatio"];
+}
+
+message Metric {
+  // 时间戳，单位秒
+  int64 timestamp = 1 [json_name = "Timestamp"];
+  // 值
+  float value = 2 [json_name = "Value"];
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+// 告警信息 推送到 topic：sensetime/v1/mec/{deviceSN}/alert/up
+
+message AlertInfos {
+  repeated AlertInfo alerts = 1 [json_name = "Alerts"];
+}
+
+message AlertInfo {
+  // uuid
+  string id = 1 [json_name = "Id"];
+  // 告警类型：0-未定义；1-设备告警；2-软件告警
+  int32 type = 2 [json_name = "Type"];
+  // 告警级别：0-常规；1-严重
+  int32 level = 3 [json_name = "Level"];
+  // 设备类型：0-未定义；1-摄像头；2-激光雷达；3-毫米波雷达；4-rsu；5-信号机；
+  // 6-cpu；7-gpu；8-内存；9-硬盘；
+  int32 object_type = 4 [json_name = "ObjectType"];
+  // 设备id
+  string object_no = 5 [json_name = "ObjectNo"];
+  // 设备名称
+  string object_name = 6 [json_name = "ObjectName"];
+  // 告警详情
+  string detail = 7 [json_name = "Detail"];
+  // 告警开始时间
+  int64 start_time = 8 [json_name = "StartTime"];
+  // 告警结束时间
+  int64 end_time = 9 [json_name = "EndTime"];
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+// 配置信息 推送到 topic：TODO: 确定 topic
+
+// 应用关联关系
+message ApplicationMapping {
+  uint32 id = 1;
+  int32 applicationId = 2;
+  int32 taskItem = 3;
+  string sensorGroupSerial = 4;
+  int32 relationTable = 5;
+}
+
+// 配置文件
+message Setting {
+  int64 id = 1;
+  int32 type = 2;
+  string settings = 3;
+  int64 updatedAt = 4;
+  int64 createdAt = 5;
+}
+
+// 用户信息
+message User {
+  int64 id = 1;
+  string name = 2;
+  string mail = 3;
+  string password = 4;
+  int32 role = 5;
+  int64 createdAt = 6;
+  int64 updatedAt = 7;
+}
+
+// 地图元数据
+message MapMeta {
+  int32 id = 1;
+  string filename = 2;
+  string fileId = 3;
+  int32 vendor = 4;
+  string baseFilename = 5;
+  string baseFileId = 6;
+  string comment = 7;
+  bool isDeleted = 8;
+  int64 createdAt = 9;
+  int64 updatedAt = 10;
+}
+
+// 地图数据
+message MapData {
+  string fileUrl = 2;
+  string baseFileUrl = 3;
+  MapMeta meta = 1;
+}
+
+// 表映射
+message TableMapping {
+  int32 id = 1;
+  string tableName = 2;
+  int32 module = 3;
+  int64 createdAt = 4;
+}
+
+enum MsgType {
+  UNKNOWN_MsgType = 0;
+  OBJECT          = 2011;
+  EVENT           = 2012;
+  FLOW            = 2101;
+  OBSTACLE        = 2013;
+}
+
+

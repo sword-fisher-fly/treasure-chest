@@ -1,0 +1,121 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "IoT Atom Callback",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "IoTAtomCallbackService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/cloud-iot-atom-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/registries/{registry_id}/devices/{device_id}/call_cloud": {
+      "post": {
+        "operationId": "IoTAtomCallbackService_RPCCallCloud",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/callbackRPCCallCloudResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "registry_id",
+            "description": "关联设备从属的 registry ID.\n[EN] The registry of the associated device.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "device_id",
+            "description": "设备 ID, 范围: SHA256({COMPANY_NAME}-{PRODUCT_NAME}-{DEVICE_SN}).\n[EN] Device ID: SHA256({COMPANY_NAME}-{PRODUCT_NAME}-{DEVICE_SN}).",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "request_id",
+            "description": "请求 id.\n[EN] request id of RPC request.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "description": "RPC 调用名称. 在 callback 服务提供方里根据这个名称来调用具体的函数.\n[EN] RPC method name. Callback provider use name to dispatch method.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "content",
+            "description": "调用参数，可选.\n[EN] parameters for callback, optional.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "byte"
+          }
+        ],
+        "tags": [
+          "IoTAtomCallbackService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "callbackRPCCallCloudResponse": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "$ref": "#/definitions/commonStatusCode",
+          "description": "请求返回码.\n[EN] Status code of RPC request."
+        },
+        "content": {
+          "type": "string",
+          "format": "byte",
+          "description": "返回参数, 可选.\n[EN] Response body, optional."
+        }
+      },
+      "description": "调用云端返回."
+    },
+    "commonStatusCode": {
+      "type": "string",
+      "enum": [
+        "SC_OK",
+        "SC_SC_CANCELLED",
+        "SC_UNKNOWN",
+        "SC_INVALID_ARGUMENT",
+        "SC_DEADLINE_EXCEEDED",
+        "SC_NOT_FOUND",
+        "SC_ALREADY_EXISTS",
+        "SC_PERMISSION_DENIED",
+        "SC_UNAUTHENTICATED",
+        "SC_RESOURCE_EXHAUSTED",
+        "SC_FAILED_PRECONDITION",
+        "SC_ABORTED",
+        "SC_OUT_OF_RANGE",
+        "SC_UNIMPLEMENTED",
+        "SC_INTERNAL",
+        "SC_UNAVAILABLE",
+        "SC_DATA_LOSS",
+        "SC_DEVICE_UNREACHABLE",
+        "SC_DEVICE_TIME_NOT_SYNC"
+      ],
+      "default": "SC_OK"
+    }
+  }
+}

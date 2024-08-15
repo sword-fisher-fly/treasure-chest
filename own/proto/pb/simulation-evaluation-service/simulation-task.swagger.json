@@ -1,0 +1,2435 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "simulation-evaluation-service/simulation-task.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "SimuEvalService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/simulation-evaluation-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/simulation-tasks": {
+      "get": {
+        "summary": "查看任务列表",
+        "operationId": "SimuEvalService_ListSimulationTasks",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListSimulationTasksReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "description": "任务名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "task_type",
+            "description": "任务类型.\n\n - TASK_TYPE_UNKNOWN: 未知测试类型\n - TASK_TYPE_ROAD_TEST: 道路测试\n - TASK_TYPE_SCENARIO_TEST: 场景测试",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "TASK_TYPE_UNKNOWN",
+              "TASK_TYPE_ROAD_TEST",
+              "TASK_TYPE_SCENARIO_TEST"
+            ],
+            "default": "TASK_TYPE_UNKNOWN"
+          },
+          {
+            "name": "task_status",
+            "description": "任务状态.\n\n - ALL: 全部\n - INIT: 初始化\n - CASE_GENERATING: 生成case, 仅供道路测试使用\n - EVAL_WAITING: 等待评测, 仅供道路测试使用\n - RUNNING: 运行中\n - FINISHED: 已完成\n - TERMINATED: 已终止",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ALL",
+                "INIT",
+                "CASE_GENERATING",
+                "EVAL_WAITING",
+                "RUNNING",
+                "FINISHED",
+                "TERMINATED"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "model_ids",
+            "description": "车企模型ID列表.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      },
+      "post": {
+        "summary": "创建仿真任务",
+        "operationId": "SimuEvalService_NewSimulationTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewSimulationTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1NewSimulationTaskRequest"
+            }
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/aggregate-statistic": {
+      "get": {
+        "summary": "查看任务统计数",
+        "operationId": "SimuEvalService_AggregateSimulationTaskStatistic",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1AggregateSimulationTaskStatisticReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/case-gen/{job_id}/status": {
+      "put": {
+        "summary": "生成case的Job状态更新",
+        "operationId": "SimuEvalService_UpdateCaseGenJobStatus",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateCaseGenJobStatusReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "job_id",
+            "description": "生成case的JobID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "$ref": "#/definitions/UpdateCaseGenJobStatusRequestCaseGenJobStatus",
+                  "title": "生成case的Job执行状态"
+                },
+                "fail_reason": {
+                  "type": "string",
+                  "title": "生成case的Job失败原因"
+                },
+                "log_path": {
+                  "type": "string",
+                  "title": "生成case的Job日志"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/case-group-ids/status": {
+      "post": {
+        "summary": "测试场景库ID是否被仿真评测任务使用",
+        "operationId": "SimuEvalService_CheckCaseGroupIDsInUse",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CheckCaseGroupIDsInUseReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CheckCaseGroupIDsInUseRequest"
+            }
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/case-usage": {
+      "post": {
+        "summary": "查看case被仿真评测使用情况",
+        "operationId": "SimuEvalService_GetSummaryCaseUsage",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetSummaryCaseUsageReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1GetSummaryCaseUsageRequest"
+            }
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/eval-config": {
+      "get": {
+        "summary": "查看评测配置列表",
+        "operationId": "SimuEvalService_ListEvaluationConfigs",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListEvaluationConfigsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      },
+      "post": {
+        "summary": "创建评测配置",
+        "operationId": "SimuEvalService_NewEvaluationConfig",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewEvaluationConfigReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1NewEvaluationConfigRequest"
+            }
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/eval-config/{id}": {
+      "get": {
+        "summary": "查看评测配置详情",
+        "operationId": "SimuEvalService_GetEvaluationConfig",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetEvaluationConfigReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "评测配置ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      },
+      "put": {
+        "summary": "更新评测配置",
+        "operationId": "SimuEvalService_UpdateEvaluationConfig",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateEvaluationConfigReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "评测配置ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "config": {
+                  "$ref": "#/definitions/v1EvaluationConfig",
+                  "title": "评测配置项"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/evaluation/{case_group_id}": {
+      "get": {
+        "summary": "查询仿真场景库评估里程和时间(已废弃)",
+        "operationId": "SimuEvalService_OverviewScenarioPrediction",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1OverviewScenarioPredictionReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "case_group_id",
+            "description": "仿真场景库ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/log": {
+      "get": {
+        "summary": "查看Log文件预签名信息",
+        "operationId": "SimuEvalService_GetPresignedLogURL",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetPresignedLogURLReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "log_path",
+            "description": "仿真case的log存储对象路径前缀.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "task_type",
+            "description": "仿真任务类型, 场景测试: case log 道路测试: 任务log, 默认为场景测试.\n\n - TASK_TYPE_UNKNOWN: 未知测试类型\n - TASK_TYPE_ROAD_TEST: 道路测试\n - TASK_TYPE_SCENARIO_TEST: 场景测试",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "TASK_TYPE_UNKNOWN",
+              "TASK_TYPE_ROAD_TEST",
+              "TASK_TYPE_SCENARIO_TEST"
+            ],
+            "default": "TASK_TYPE_UNKNOWN"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/simcase/replay": {
+      "get": {
+        "summary": "查询HMI文件预签名信息",
+        "operationId": "SimuEvalService_GetPresignedHMIURL",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetPresignedHMIURLReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "hmi_path",
+            "description": "仿真case的HMI存储对象路径前缀.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/vehicle-model/domains": {
+      "get": {
+        "summary": "查看车企模型与服务器地址列表",
+        "operationId": "SimuEvalService_ListVehicleModelCloudDomains",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListVehicleModelCloudDomainsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/vehicle-model/exist-tasks": {
+      "post": {
+        "summary": "查看车企模型是否有任务关联",
+        "operationId": "SimuEvalService_CheckVehicleModelSimulationTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CheckVehicleModelSimulationTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CheckVehicleModelSimulationTaskRequest"
+            }
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/vehicle-model/status": {
+      "get": {
+        "summary": "测试车企模型注册服务器连通性",
+        "operationId": "SimuEvalService_IsVehicleModelCloudAvaliable",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1IsVehicleModelCloudAvaliableReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "domain",
+            "description": "车企模型注册域名.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/vehicle-model/{id}": {
+      "get": {
+        "summary": "查看车企模型详情",
+        "operationId": "SimuEvalService_GetVehicleModelCloudDomain",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetVehicleModelCloudDomainReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/{id}": {
+      "get": {
+        "summary": "查看任务详情",
+        "operationId": "SimuEvalService_GetSimulationTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetSimulationTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "仿真任务ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      },
+      "delete": {
+        "summary": "删除仿真任务",
+        "operationId": "SimuEvalService_DeleteSimulationTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteSimulationTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "仿真任务ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      },
+      "put": {
+        "summary": "编辑任务详情",
+        "operationId": "SimuEvalService_UpdateSimulationTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateSimulationTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "仿真任务ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "title": "任务名称"
+                },
+                "task_type": {
+                  "$ref": "#/definitions/SimulationTaskTaskType",
+                  "title": "任务类型"
+                },
+                "model_id": {
+                  "type": "string",
+                  "format": "uint64",
+                  "title": "车企模型"
+                },
+                "style": {
+                  "$ref": "#/definitions/SimulationTaskTaskStyle",
+                  "title": "任务风格"
+                },
+                "start_time": {
+                  "type": "string",
+                  "format": "date-time",
+                  "title": "任务开始时间"
+                },
+                "case_group_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uint64"
+                  },
+                  "title": "任务关联的场景库"
+                },
+                "env_arguments": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "任务的环境参数表"
+                },
+                "register_host": {
+                  "type": "string",
+                  "title": "车企模型服务器地址"
+                },
+                "desc": {
+                  "type": "string",
+                  "title": "任务描述"
+                },
+                "area_name": {
+                  "type": "string",
+                  "title": "仅供道路测试使用, 区域名称, 道路测试的区域名称"
+                },
+                "area": {
+                  "type": "string",
+                  "title": "仅供道路测试使用, 道路测试的区域范围, (参考v2x-device的areaZone字段格式)"
+                },
+                "case_start_time": {
+                  "type": "string",
+                  "format": "date-time",
+                  "title": "仅供道路测试使用, case的起始时间"
+                },
+                "case_end_time": {
+                  "type": "string",
+                  "format": "date-time",
+                  "title": "仅供道路测试使用, case的终止时间"
+                },
+                "mileage": {
+                  "type": "number",
+                  "format": "double",
+                  "title": "仅供道路测试使用, 测试里程"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/{id}/analysis": {
+      "get": {
+        "summary": "查看测试分析结果, 各数据源的位置信息及仿真case状态统计",
+        "operationId": "SimuEvalService_AnalysizeSimulationTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1AnalysizeSimulationTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "仿真任务ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/{id}/cases": {
+      "get": {
+        "summary": "查看任务关联Case执行结果列表",
+        "operationId": "SimuEvalService_ListSimulationCaseResults",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListSimulationCaseResultsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "仿真任务ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "scenario_data_source",
+            "description": "仿真case来源.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sim_case_results",
+            "description": "仿真case的结果状态.\n\n - UNKNOWN: 未知\n - PASS: 已通过\n - NOT_PASS: 未通过",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "UNKNOWN",
+                "PASS",
+                "NOT_PASS"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "sim_job_statuses",
+            "description": "仿真case的状态.\n\n - UNSTARTED: 未开始\n - RUNNING: 运行中\n - SUCCESS: 成功\n - FAIL: 失败\n - TERMINATED: 终止",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "UNSTARTED",
+                "RUNNING",
+                "SUCCESS",
+                "FAIL",
+                "TERMINATED"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/{id}/resume": {
+      "get": {
+        "summary": "恢复任务（执行任务期间, 以case为粒度控制任务重新启动）",
+        "operationId": "SimuEvalService_ResumeSimulationTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ResumeSimulationTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "仿真任务ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/{id}/scenario-source": {
+      "get": {
+        "summary": "获取仿真任务下仿真case的场景来源",
+        "operationId": "SimuEvalService_ListScenarioDataSources",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListScenarioDataSourcesReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "仿真任务ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/{id}/stop": {
+      "get": {
+        "summary": "暂停任务（执行任务期间, 以case为粒度控制任务暂停, 即继续执行当前case, 从下一个case开始暂停）",
+        "operationId": "SimuEvalService_StopSimulationTask",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1StopSimulationTaskReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "仿真任务ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/{task_id}/approval": {
+      "post": {
+        "summary": "审批仿真任务",
+        "operationId": "SimuEvalService_NewSimulationTaskApproval",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewSimulationTaskApprovalReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "task_id",
+            "description": "仿真任务ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "$ref": "#/definitions/v1ApprovedStatus",
+                  "title": "审批状态"
+                },
+                "comment": {
+                  "type": "string",
+                  "title": "审批意见"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/{task_id}/cases/{case_id}/case-result": {
+      "put": {
+        "summary": "仿真case结果上报",
+        "operationId": "SimuEvalService_UpdateCaseResult",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateCaseResultResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "task_id",
+            "description": "task ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "case_id",
+            "description": "case ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "$ref": "#/definitions/UpdateCaseResultRequestCaseResultStatus",
+                  "title": "仿真case结果"
+                },
+                "failed_reason": {
+                  "$ref": "#/definitions/UpdateCaseResultRequestFailReason",
+                  "title": "失败原因"
+                },
+                "simulation_report": {
+                  "type": "string",
+                  "title": "仿真报告"
+                },
+                "case_report": {
+                  "$ref": "#/definitions/UpdateCaseResultRequestCaseReport",
+                  "title": "解析仿真报告:关键字段"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/{task_id}/cases/{case_id}/evaluation": {
+      "get": {
+        "summary": "查看case结果评价",
+        "operationId": "SimuEvalService_GetCaseResultEvaluation",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetCaseResultEvaluationReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "task_id",
+            "description": "仿真任务ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "case_id",
+            "description": "场景case id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    },
+    "/v1/simulation-tasks/{task_id}/engine-status": {
+      "put": {
+        "summary": "仿真任务状态上报",
+        "operationId": "SimuEvalService_UpdateSimEngineStatus",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateSimEngineStatusResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "task_id",
+            "description": "task ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "case_id": {
+                  "type": "string",
+                  "format": "uint64",
+                  "title": "case ID"
+                },
+                "task_type": {
+                  "$ref": "#/definitions/SimulationTaskTaskType",
+                  "title": "任务类型"
+                },
+                "status": {
+                  "$ref": "#/definitions/UpdateSimEngineStatusRequestSimEngineStatus",
+                  "title": "任务状态"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "SimuEvalService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "AnalysizeSimulationTaskReplyDataSourceInfo": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "Mec设备ID信息"
+        },
+        "cross_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "路口ID信息, 严格来说, case由路口决定"
+        },
+        "cross_name": {
+          "type": "string",
+          "title": "路口名称"
+        },
+        "cross_type": {
+          "$ref": "#/definitions/crossCrossType",
+          "title": "路口类型"
+        },
+        "position": {
+          "$ref": "#/definitions/commonPosition",
+          "title": "位置"
+        },
+        "total_success_case": {
+          "type": "string",
+          "format": "uint64",
+          "title": "仿真成功case总数"
+        },
+        "total_fail_case": {
+          "type": "string",
+          "format": "uint64",
+          "title": "仿真失败case总数"
+        },
+        "total_unready_case": {
+          "type": "string",
+          "format": "uint64",
+          "title": "未开始仿真case总数"
+        },
+        "total_case": {
+          "type": "string",
+          "format": "uint64",
+          "title": "仿真case总数"
+        },
+        "total_running_case": {
+          "type": "string",
+          "format": "uint64",
+          "title": "在运行中仿真case总数"
+        },
+        "case_fail_sum": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": "失败case的类型及数目统计"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "仅供道路测试使用"
+        },
+        "failed_reason": {
+          "type": "string",
+          "title": "仅供道路测试使用"
+        },
+        "is_transitive": {
+          "type": "boolean",
+          "title": "仅供道路测试使用"
+        }
+      },
+      "title": "场景测试: 汇总各路口的统计数据信息 道路测试: 仅返回case所在路口位置信息"
+    },
+    "EvaluationConfigOption": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "配置项英文名称"
+        },
+        "name": {
+          "type": "string",
+          "title": "配置项中文名称"
+        },
+        "checked": {
+          "type": "boolean",
+          "title": "配置项是否选中"
+        }
+      }
+    },
+    "EvaluationConfigSection": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "外层配置块英文名称: 效率|安全|舒适度|节能"
+        },
+        "name": {
+          "type": "string",
+          "title": "外层配置块中文名称"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EvaluationConfigOption"
+          },
+          "title": "配置块内的配置项"
+        }
+      }
+    },
+    "ListSimulationTasksRequestTaskStatus": {
+      "type": "string",
+      "enum": [
+        "ALL",
+        "INIT",
+        "CASE_GENERATING",
+        "EVAL_WAITING",
+        "RUNNING",
+        "FINISHED",
+        "TERMINATED"
+      ],
+      "default": "ALL",
+      "title": "- ALL: 全部\n - INIT: 初始化\n - CASE_GENERATING: 生成case, 仅供道路测试使用\n - EVAL_WAITING: 等待评测, 仅供道路测试使用\n - RUNNING: 运行中\n - FINISHED: 已完成\n - TERMINATED: 已终止"
+    },
+    "ListVehicleModelCloudDomainsReplyVehicleModelCloudDomain": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "车企模型ID"
+        },
+        "company": {
+          "type": "string",
+          "title": "车企名称"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        },
+        "register_host": {
+          "type": "string",
+          "title": "车企注册服务器"
+        }
+      }
+    },
+    "SimulationCaseDetailCaseResult": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "PASS",
+        "NOT_PASS"
+      ],
+      "default": "UNKNOWN",
+      "title": "- UNKNOWN: 未知\n - PASS: 已通过\n - NOT_PASS: 未通过"
+    },
+    "SimulationCaseDetailJobStatus": {
+      "type": "string",
+      "enum": [
+        "UNSTARTED",
+        "RUNNING",
+        "SUCCESS",
+        "FAIL",
+        "TERMINATED"
+      ],
+      "default": "UNSTARTED",
+      "title": "- UNSTARTED: 未开始\n - RUNNING: 运行中\n - SUCCESS: 成功\n - FAIL: 失败\n - TERMINATED: 终止"
+    },
+    "SimulationTaskCaseGroup": {
+      "type": "object",
+      "properties": {
+        "case_group_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "仿真库ID"
+        },
+        "case_group_name": {
+          "type": "string",
+          "title": "仿真库名称"
+        }
+      }
+    },
+    "SimulationTaskSummary": {
+      "type": "object",
+      "properties": {
+        "total_case_num": {
+          "type": "string",
+          "format": "uint64",
+          "title": "仿真case总数"
+        },
+        "remain_time": {
+          "type": "string",
+          "format": "uint64",
+          "title": "完成/剩余时间"
+        },
+        "remain_mileage": {
+          "type": "string",
+          "format": "uint64",
+          "title": "完成/剩余里程"
+        },
+        "pass_ratio": {
+          "type": "number",
+          "format": "double",
+          "title": "任务case场景仿真通过率"
+        },
+        "pass_case_num": {
+          "type": "string",
+          "format": "uint64",
+          "title": "仿真通过case数"
+        },
+        "fail_case_num": {
+          "type": "string",
+          "format": "uint64",
+          "title": "仿真失败case数"
+        },
+        "ready_case_num": {
+          "type": "string",
+          "format": "uint64",
+          "title": "待开始仿真case数"
+        },
+        "running_case_num": {
+          "type": "string",
+          "format": "uint64",
+          "title": "正在运行仿真case数"
+        },
+        "complete_degree": {
+          "type": "number",
+          "format": "double",
+          "title": "仿真完成度"
+        }
+      }
+    },
+    "SimulationTaskTaskStyle": {
+      "type": "string",
+      "enum": [
+        "CLOSE",
+        "BALANCE",
+        "CONSERTIVE",
+        "RADICAL",
+        "ENABLE"
+      ],
+      "default": "CLOSE",
+      "title": "- CLOSE: 关闭\n - BALANCE: 平衡\n - CONSERTIVE: 保守\n - RADICAL: 激进\n - ENABLE: 开启"
+    },
+    "SimulationTaskTaskType": {
+      "type": "string",
+      "enum": [
+        "TASK_TYPE_UNKNOWN",
+        "TASK_TYPE_ROAD_TEST",
+        "TASK_TYPE_SCENARIO_TEST"
+      ],
+      "default": "TASK_TYPE_UNKNOWN",
+      "title": "- TASK_TYPE_UNKNOWN: 未知测试类型\n - TASK_TYPE_ROAD_TEST: 道路测试\n - TASK_TYPE_SCENARIO_TEST: 场景测试"
+    },
+    "UpdateCaseGenJobStatusRequestCaseGenJobStatus": {
+      "type": "string",
+      "enum": [
+        "NOT_STARTED",
+        "RUNNING",
+        "SUCCESS",
+        "FAILED",
+        "TERMINATED"
+      ],
+      "default": "NOT_STARTED",
+      "title": "- NOT_STARTED: 未开始\n - RUNNING: 运行中\n - SUCCESS: 成功\n - FAILED: 失败\n - TERMINATED: 终止"
+    },
+    "UpdateCaseResultRequestCaseReport": {
+      "type": "object",
+      "properties": {
+        "fail_type": {
+          "type": "string",
+          "title": "仿真case失败的类型"
+        },
+        "avg_velocity": {
+          "type": "number",
+          "format": "double"
+        },
+        "total_distance": {
+          "type": "number",
+          "format": "double",
+          "title": "仿真case的运行里程"
+        },
+        "total_time": {
+          "type": "number",
+          "format": "double",
+          "title": "仿真case的运行时间"
+        }
+      }
+    },
+    "UpdateCaseResultRequestCaseResultStatus": {
+      "type": "string",
+      "enum": [
+        "SUCCESS",
+        "FAILED",
+        "TERMINATED"
+      ],
+      "default": "SUCCESS",
+      "title": "仿真case的结果状态"
+    },
+    "UpdateCaseResultRequestFailReason": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32",
+          "title": "仿真case失败错误码"
+        },
+        "message": {
+          "type": "string",
+          "title": "仿真case失败的描述信息"
+        }
+      },
+      "title": "仿真case的失败信息"
+    },
+    "UpdateSimEngineStatusRequestSimEngineStatus": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "READY",
+        "STARTED",
+        "SUCCESS",
+        "FAILED",
+        "TERMINATED"
+      ],
+      "default": "UNKNOWN"
+    },
+    "appcommonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "commonPosition": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        }
+      },
+      "title": "位置信息"
+    },
+    "crossCrossType": {
+      "type": "string",
+      "enum": [
+        "CROSS_TYPE_UNSPECIFIED",
+        "CROSS_TYPE_UNKNOWN",
+        "CROSS_TYPE_TEN_CROSS",
+        "CROSS_TYPE_T_CROSS",
+        "CROSS_TYPE_Y_CROSS",
+        "CROSS_TYPE_L_CROSS",
+        "CROSS_TYPE_ONE_CROSS",
+        "CROSS_TYPE_ANNULUS_CROSS",
+        "CROSS_TYPE_OTHER"
+      ],
+      "default": "CROSS_TYPE_UNSPECIFIED",
+      "title": "- CROSS_TYPE_UNKNOWN: 未知\n - CROSS_TYPE_TEN_CROSS: 十字路口\n - CROSS_TYPE_T_CROSS: T字路口\n - CROSS_TYPE_Y_CROSS: Y字路口\n - CROSS_TYPE_L_CROSS: L字路口\n - CROSS_TYPE_ONE_CROSS: 一字路口\n - CROSS_TYPE_ANNULUS_CROSS: 环形路口\n - CROSS_TYPE_OTHER: 其他"
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string",
+          "description": "A URL/resource name that uniquely identifies the type of the serialized\nprotocol buffer message. This string must contain at least\none \"/\" character. The last segment of the URL's path must represent\nthe fully qualified name of the type (as in\n`path/google.protobuf.Duration`). The name should be in a canonical form\n(e.g., leading \".\" is not accepted).\n\nIn practice, teams usually precompile into the binary all types that they\nexpect it to use in the context of Any. However, for URLs which use the\nscheme `http`, `https`, or no scheme, one can optionally set up a type\nserver that maps type URLs to message definitions as follows:\n\n* If no scheme is provided, `https` is assumed.\n* An HTTP GET on the URL must yield a [google.protobuf.Type][]\n  value in binary format, or produce an error.\n* Applications are allowed to cache lookup results based on the\n  URL, or have them precompiled into a binary to avoid any\n  lookup. Therefore, binary compatibility needs to be preserved\n  on changes to types. (Use versioned type names to manage\n  breaking changes.)\n\nNote: this functionality is not currently available in the official\nprotobuf release, and it is not used for type URLs beginning with\ntype.googleapis.com.\n\nSchemes other than `http`, `https` (or the empty scheme) might be\nused with implementation specific semantics."
+        }
+      },
+      "additionalProperties": {},
+      "description": "`Any` contains an arbitrary serialized protocol buffer message along with a\nURL that describes the type of the serialized message.\n\nProtobuf library provides support to pack/unpack Any values in the form\nof utility functions or additional generated methods of the Any type.\n\nExample 1: Pack and unpack a message in C++.\n\n    Foo foo = ...;\n    Any any;\n    any.PackFrom(foo);\n    ...\n    if (any.UnpackTo(\u0026foo)) {\n      ...\n    }\n\nExample 2: Pack and unpack a message in Java.\n\n    Foo foo = ...;\n    Any any = Any.pack(foo);\n    ...\n    if (any.is(Foo.class)) {\n      foo = any.unpack(Foo.class);\n    }\n\nExample 3: Pack and unpack a message in Python.\n\n    foo = Foo(...)\n    any = Any()\n    any.Pack(foo)\n    ...\n    if any.Is(Foo.DESCRIPTOR):\n      any.Unpack(foo)\n      ...\n\nExample 4: Pack and unpack a message in Go\n\n     foo := \u0026pb.Foo{...}\n     any, err := anypb.New(foo)\n     if err != nil {\n       ...\n     }\n     ...\n     foo := \u0026pb.Foo{}\n     if err := any.UnmarshalTo(foo); err != nil {\n       ...\n     }\n\nThe pack methods provided by protobuf library will by default use\n'type.googleapis.com/full.type.name' as the type URL and the unpack\nmethods only use the fully qualified type name after the last '/'\nin the type URL, for example \"foo.bar.com/x/y.z\" will yield type\nname \"y.z\".\n\n\nJSON\n\nThe JSON representation of an `Any` value uses the regular\nrepresentation of the deserialized, embedded message, with an\nadditional field `@type` which contains the type URL. Example:\n\n    package google.profile;\n    message Person {\n      string first_name = 1;\n      string last_name = 2;\n    }\n\n    {\n      \"@type\": \"type.googleapis.com/google.profile.Person\",\n      \"firstName\": \u003cstring\u003e,\n      \"lastName\": \u003cstring\u003e\n    }\n\nIf the embedded message type is well-known and has a custom JSON\nrepresentation, that representation will be embedded adding a field\n`value` which holds the custom JSON in addition to the `@type`\nfield. Example (for message [google.protobuf.Duration][]):\n\n    {\n      \"@type\": \"type.googleapis.com/google.protobuf.Duration\",\n      \"value\": \"1.212s\"\n    }"
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1AggregateSimulationTaskStatisticReply": {
+      "type": "object",
+      "properties": {
+        "total_task": {
+          "type": "string",
+          "format": "uint64",
+          "title": "总仿真任务数"
+        },
+        "total_model": {
+          "type": "integer",
+          "format": "int64",
+          "title": "总车企模型数"
+        },
+        "total_company": {
+          "type": "integer",
+          "format": "int64",
+          "title": "总车企数"
+        },
+        "task_histogram": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": "各状态任务分布数"
+        }
+      }
+    },
+    "v1AnalysizeSimulationTaskReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AnalysizeSimulationTaskReplyDataSourceInfo"
+          },
+          "title": "路口测试case仿真结果信息列表"
+        },
+        "task_type": {
+          "$ref": "#/definitions/SimulationTaskTaskType",
+          "title": "仿真评测任务类型"
+        },
+        "page": {
+          "$ref": "#/definitions/appcommonPage",
+          "title": "分页信息"
+        }
+      }
+    },
+    "v1ApprovedStatus": {
+      "type": "string",
+      "enum": [
+        "UNAPPROVED",
+        "PASS",
+        "NOT_PASS"
+      ],
+      "default": "UNAPPROVED",
+      "title": "- UNAPPROVED: 未审批\n - PASS: 审批通过\n - NOT_PASS: 审批不通过"
+    },
+    "v1CheckCaseGroupIDsInUseReply": {
+      "type": "object",
+      "properties": {
+        "case_group_result": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "title": "场景库ID是否被使用结果"
+        }
+      }
+    },
+    "v1CheckCaseGroupIDsInUseRequest": {
+      "type": "object",
+      "properties": {
+        "case_group_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "场景库ID数组"
+        }
+      }
+    },
+    "v1CheckVehicleModelSimulationTaskReply": {
+      "type": "object",
+      "properties": {
+        "model_task_exist_map": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "title": "车企模型是否有关联任务映射表"
+        }
+      }
+    },
+    "v1CheckVehicleModelSimulationTaskRequest": {
+      "type": "object",
+      "properties": {
+        "model_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "车企模型ID列表信息"
+        }
+      }
+    },
+    "v1DeleteSimulationTaskReply": {
+      "type": "object"
+    },
+    "v1DownloadFileInfo": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "下载文件名称"
+        },
+        "path": {
+          "type": "string",
+          "title": "下载文件对象前缀"
+        },
+        "pre_signed_url": {
+          "type": "string",
+          "title": "预签名下载文件路径"
+        },
+        "modified_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "下载文件修改时间"
+        },
+        "file_type": {
+          "type": "string",
+          "title": "下载文件类型"
+        }
+      }
+    },
+    "v1EvaluationConfig": {
+      "type": "object",
+      "properties": {
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EvaluationConfigSection"
+          },
+          "title": "配置块"
+        }
+      }
+    },
+    "v1GetCaseResultEvaluationReply": {
+      "type": "object",
+      "properties": {
+        "eval_result": {
+          "type": "string",
+          "title": "评价结果"
+        }
+      }
+    },
+    "v1GetEvaluationConfigReply": {
+      "type": "object",
+      "properties": {
+        "config": {
+          "$ref": "#/definitions/v1EvaluationConfig",
+          "title": "评测配置项"
+        }
+      }
+    },
+    "v1GetPresignedHMIURLReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1DownloadFileInfo",
+          "title": "HMI下载文件信息"
+        }
+      }
+    },
+    "v1GetPresignedLogURLReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1DownloadFileInfo",
+          "title": "log日志下载文件信息"
+        }
+      }
+    },
+    "v1GetSimulationTaskReply": {
+      "type": "object",
+      "properties": {
+        "task": {
+          "$ref": "#/definitions/v1SimulationTask",
+          "title": "仿真任务详情"
+        }
+      }
+    },
+    "v1GetSummaryCaseUsageReply": {
+      "type": "object",
+      "properties": {
+        "case_result": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "场景case id是否被使用结果"
+        }
+      }
+    },
+    "v1GetSummaryCaseUsageRequest": {
+      "type": "object",
+      "properties": {
+        "case_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "场景case id数组"
+        }
+      }
+    },
+    "v1GetVehicleModelCloudDomainReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "车企模型ID"
+        },
+        "company": {
+          "type": "string",
+          "title": "车企名称"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        },
+        "register_host": {
+          "type": "string",
+          "title": "车企注册服务器"
+        }
+      }
+    },
+    "v1IsVehicleModelCloudAvaliableReply": {
+      "type": "object",
+      "properties": {
+        "is_connected": {
+          "type": "boolean",
+          "title": "连通状态标志"
+        }
+      }
+    },
+    "v1ListEvaluationConfigsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1EvaluationConfig"
+          },
+          "title": "评测配置项数组"
+        },
+        "page": {
+          "$ref": "#/definitions/appcommonPage",
+          "title": "分页信息"
+        }
+      }
+    },
+    "v1ListScenarioDataSourcesReply": {
+      "type": "object",
+      "properties": {
+        "cross_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "仿真case场景来源(路口名称)"
+        }
+      }
+    },
+    "v1ListSimulationCaseResultsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1SimulationCaseDetail"
+          },
+          "title": "仿真case结果列表"
+        },
+        "page": {
+          "$ref": "#/definitions/appcommonPage",
+          "title": "分页信息"
+        }
+      }
+    },
+    "v1ListSimulationTasksReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1SimulationTask"
+          },
+          "title": "任务列表项"
+        },
+        "page": {
+          "$ref": "#/definitions/appcommonPage",
+          "title": "分页信息"
+        }
+      }
+    },
+    "v1ListVehicleModelCloudDomainsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ListVehicleModelCloudDomainsReplyVehicleModelCloudDomain"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/appcommonPage",
+          "title": "分页信息"
+        }
+      }
+    },
+    "v1NewEvaluationConfigReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "评测配置ID标识"
+        }
+      }
+    },
+    "v1NewEvaluationConfigRequest": {
+      "type": "object",
+      "properties": {
+        "config": {
+          "$ref": "#/definitions/v1EvaluationConfig",
+          "title": "评测配置项"
+        }
+      }
+    },
+    "v1NewSimulationTaskApprovalReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "审批单ID"
+        }
+      }
+    },
+    "v1NewSimulationTaskReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "任务ID"
+        }
+      }
+    },
+    "v1NewSimulationTaskRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "任务名称"
+        },
+        "task_type": {
+          "$ref": "#/definitions/SimulationTaskTaskType",
+          "title": "任务类型"
+        },
+        "model_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "车企模型"
+        },
+        "style": {
+          "$ref": "#/definitions/SimulationTaskTaskStyle",
+          "title": "任务风格"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "任务开始时间"
+        },
+        "case_group_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "任务关联的场景库"
+        },
+        "env_arguments": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "任务的环境参数表"
+        },
+        "register_host": {
+          "type": "string",
+          "title": "车企模型注册地址"
+        },
+        "desc": {
+          "type": "string",
+          "title": "任务描述"
+        },
+        "area_name": {
+          "type": "string",
+          "title": "仅供道路测试使用, 区域名称, 道路测试的区域名称"
+        },
+        "area": {
+          "type": "string",
+          "title": "仅供道路测试使用, 道路测试的区域范围, (参考v2x-device的areaZone字段格式)"
+        },
+        "case_start_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "仅供道路测试使用, case的起始时间"
+        },
+        "case_end_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "仅供道路测试使用, case的终止时间"
+        },
+        "mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "仅供道路测试使用, 测试里程"
+        }
+      }
+    },
+    "v1OverviewScenarioPredictionReply": {
+      "type": "object",
+      "properties": {
+        "predicted_total_time": {
+          "type": "number",
+          "format": "double",
+          "title": "预估场景库仿真总时间"
+        },
+        "predicted_total_mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "预估场景库仿真总里程"
+        }
+      }
+    },
+    "v1ResumeSimulationTaskReply": {
+      "type": "object"
+    },
+    "v1SimulationCaseDetail": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "case ID"
+        },
+        "case_group": {
+          "$ref": "#/definitions/SimulationTaskCaseGroup",
+          "title": "case所属场景库"
+        },
+        "scenario_name": {
+          "type": "string",
+          "title": "场景名称"
+        },
+        "scenario_type": {
+          "type": "string",
+          "title": "场景类型"
+        },
+        "scenario_tag": {
+          "type": "string",
+          "title": "场景标签, 场景测试: 如前车停止等; 道路测试: 如T型路口"
+        },
+        "sim_case_result": {
+          "$ref": "#/definitions/SimulationCaseDetailCaseResult",
+          "title": "仿真case结果状态"
+        },
+        "sim_job_status": {
+          "$ref": "#/definitions/SimulationCaseDetailJobStatus",
+          "title": "仿真case状态"
+        },
+        "scenario_data_source": {
+          "type": "string",
+          "title": "场景数据来源, 场景测试: 如路口名称; 道路测试: 如路口名称或仿真智能体"
+        },
+        "cost_time": {
+          "type": "string",
+          "format": "uint64",
+          "title": "仿真case完成时间"
+        },
+        "mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "仿真case里程"
+        },
+        "hmi_path": {
+          "type": "string",
+          "title": "HMI文件路径"
+        },
+        "log_path": {
+          "type": "string",
+          "title": "log文件路径"
+        },
+        "is_transitive": {
+          "type": "boolean",
+          "title": "是否为过度case标记"
+        },
+        "position": {
+          "$ref": "#/definitions/commonPosition",
+          "title": "case数据来源的位置"
+        },
+        "evaluation": {
+          "type": "string",
+          "title": "case评价/失败原因"
+        }
+      }
+    },
+    "v1SimulationTask": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "任务ID"
+        },
+        "name": {
+          "type": "string",
+          "title": "任务名称"
+        },
+        "task_type": {
+          "$ref": "#/definitions/SimulationTaskTaskType",
+          "title": "任务类型"
+        },
+        "model_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "车企模型"
+        },
+        "model_name": {
+          "type": "string",
+          "title": "车企名称"
+        },
+        "style": {
+          "$ref": "#/definitions/SimulationTaskTaskStyle",
+          "title": "任务风格"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "任务开始时间"
+        },
+        "case_groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SimulationTaskCaseGroup"
+          },
+          "title": "任务关联的场景库"
+        },
+        "total_case_group": {
+          "type": "string",
+          "format": "uint64",
+          "title": "任务关联场景库总数"
+        },
+        "env_arguments": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "任务的环境变量表"
+        },
+        "register_host": {
+          "type": "string",
+          "title": "车企模型服务注册回调地址"
+        },
+        "summary": {
+          "$ref": "#/definitions/SimulationTaskSummary",
+          "title": "任务结果"
+        },
+        "desc": {
+          "type": "string",
+          "title": "任务描述"
+        },
+        "sim_task_status": {
+          "$ref": "#/definitions/ListSimulationTasksRequestTaskStatus",
+          "title": "任务结果状态"
+        },
+        "area_name": {
+          "type": "string",
+          "title": "区域名称, 仅供道路测试使用"
+        },
+        "area": {
+          "type": "string",
+          "title": "区域信息(兼顾灵活性), 具体格式由前端解析, 如 {\"path\":[[1,2],[3,4]], \"color\": \"#111111\", \"desc\": \"area test\"}"
+        },
+        "log_path": {
+          "type": "string",
+          "title": "仿真日志, 仅供道路测试使用"
+        },
+        "approved": {
+          "$ref": "#/definitions/v1ApprovedStatus",
+          "title": "审批状态"
+        },
+        "approval_comment": {
+          "type": "string",
+          "title": "审批意见"
+        },
+        "company": {
+          "type": "string",
+          "title": "公司名称"
+        },
+        "case_start_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "仅供道路测试使用, case的起始时间"
+        },
+        "case_end_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "仅供道路测试使用, case的终止时间"
+        },
+        "mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "仅供道路测试使用, 测试里程"
+        }
+      }
+    },
+    "v1StopSimulationTaskReply": {
+      "type": "object"
+    },
+    "v1UpdateCaseGenJobStatusReply": {
+      "type": "object"
+    },
+    "v1UpdateCaseResultResponse": {
+      "type": "object"
+    },
+    "v1UpdateEvaluationConfigReply": {
+      "type": "object"
+    },
+    "v1UpdateSimEngineStatusResponse": {
+      "type": "object"
+    },
+    "v1UpdateSimulationTaskReply": {
+      "type": "object"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

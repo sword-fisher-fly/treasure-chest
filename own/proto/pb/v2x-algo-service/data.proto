@@ -1,0 +1,437 @@
+syntax = "proto3";
+package sensev2x;
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-algo-service/v1";
+
+// 路口信号灯和交通数据
+message SpatProto {
+  enum FrameType {
+    UNKNOWN = 0;
+    /**
+    RSI（Roadside Infrastructure）：路侧基础设施。
+    指在道路旁边设置的设施，如交通信号灯、路灯、道路标志、监控摄像头等，用于提供交通信息和服务。
+     */
+    RSI_TYPE = 1;
+
+    /**
+    MAP（Map Awareness Message）：地图感知消息。
+    MAP消息用于广播和交换关于道路拓扑结构、车道配置、交通规则等信息，以帮助车辆和交通管理系统进行精确定位和路径规划。
+     */
+    MAP_TYPE = 2;
+
+    /**
+    SPAT（Signal Phase and Timing）：信号相位和时间信息。
+    SPAT消息用于广播和交换交通信号灯的相位和时间信息，以帮助车辆进行智能的交通信号控制和优化。
+     */
+    SPAT_TYPE = 3;
+
+    /**
+    BSM（Basic Safety Message）：基本安全消息。
+    BSM消息包含车辆的基本安全信息，如位置、速度、加速度等，用于实现车辆间的协同和安全性能。
+     */
+    BSM_TYPE = 4;
+
+    /**
+    RSM（Road Safety Message）：道路安全消息。
+    RSM消息用于广播和交换与道路安全相关的信息，如交通事故、道路条件、交通流量等，以提供车辆驾驶决策的支持和警示。
+     */
+    RSM_TYPE = 5;
+  }
+
+  message TimeChangeDetailsProto {
+    message UTCTiming {
+      double startUTCTime = 1;     // 开始UTC时间
+      double minEndUTCTime = 2;    // 可选的最小结束UTC时间
+      double maxEndUTCTime = 3;    // 可选的最大结束UTC时间
+      double likelyEndUTCTime = 4; // 可能的结束UTC时间
+      double timeConfidence = 5;   // 可选的时间置信度
+      double nextStartUTCTime = 6; // 可选的下一个开始UTC时间
+      double nextEndUTCTime = 7;   // 可选的下一个结束UTC时间
+    }
+
+    message TimeCountingDown {
+      double startTime = 1;      // 开始时间
+      double minEndTime = 2;     // 开始时间
+      double maxEndTime = 3;     // 开始时间
+      double likelyEndTime = 4;  // 预计结束时间
+      double timeConfidence = 5; // 预计结束时间
+      double nextStartTime = 6;  // 预计结束时间
+      double nextDuration = 7;   // 下一时段持续时间
+    }
+
+    // 时间变化细节
+    enum TimeChangeDetails_PR {
+      PR_NOTHING = 0;
+      PR_COUNTING = 1;
+      PR_UTCTIMING = 3;
+      // 可能会有其他扩展
+    }
+
+    TimeChangeDetails_PR present = 1; // 当前存在的字段
+
+    oneof choice {
+      TimeCountingDown counting = 2; // 倒计时
+      UTCTiming utcTiming = 3;       // UTC 时间
+    }
+  }
+
+  message PhaseState {
+    // 交通相位的状态信息
+    string light = 1;                  // 信号灯颜色
+    TimeChangeDetailsProto timing = 2; // 时间信息
+  }
+
+  message Phase {
+    // 交通相位信息
+    uint32 id = 1;                       // 相位ID
+    repeated PhaseState phaseStates = 2; // 相位状态列表
+  }
+
+  message IntersectionId {
+    // 路口ID信息
+    uint32 region = 1; // 区域ID
+    uint32 id = 2;     // 路口ID
+  }
+
+  // 参考《CSAE 53-2020 合作式智能运输系统
+  // 车用通信系统应用层及应用数据交互标准（第一阶段）.pdf》 6.2.4.28
+  // DE_IntersectionStatusObject
+  message IntersectionStatus {
+    bool manualControlIsEnabled =
+        1; // 手动控制是否启用。在此模式下，某些信号间隔可以由人工提前终止。
+    bool stopTimeIsActivated =
+        2; // 是否激活了停止时间。在此模式下，所有的计数/计时已经停止。
+    bool failureFlash =
+        3; // 失败闪烁。用于任何检测到的硬件故障，如冲突监视器以及警察闪烁。
+    bool preemptIsActive = 4; // 预先活动。用于描述一些额外的状态。
+    bool signalPriorityIsActive =
+        5; // 信号优先级是否启动。用于描述一些额外的状态。
+    bool fixedTimeOperation =
+        6; // 是否进行固定时间操作。信号的调度仅基于时间（即，状态可以计算）。
+    bool trafficDependentOperation =
+        7; // 是否进行交通依赖操作。操作基于不同级别的交通参数（请求，间隙持续时间或更复杂的参数）。
+    bool standbyOperation =
+        8; // 是否在待机操作。控制器：部分关闭或部分琥珀色闪烁。
+    bool failureMode = 9; // 是否在故障模式。控制器在操作中存在问题或故障。
+    bool off = 10;                    // 控制器是否关闭。
+    bool recentMAPmessageUpdate = 11; // 是否最近更新了MAP消息。内容发生了改变。
+    bool recentChangeInMAPassignedLanesIDsUsed =
+        12; // MAP中使用的分配车道ID是否最近改变（车道变更）。
+    bool noValidMAPisAvailableAtThisTime =
+        13; // 当前是否没有有效的MAP可用（和各种车道索引）。
+    bool noValidSPATisAvailableAtThisTime = 14; // SPAT系统当前是否无法工作。
+    bool reserved14 = 15;                       // 保留，应为false。
+    bool reserved15 = 16;                       // 保留，应为false。
+  };
+
+  message Intersection {
+    // 路口信息
+    IntersectionId intersectionId = 1; // 路口ID
+    IntersectionStatus status = 2; // 状态信息（按标志位方式存储二进制数据）
+    uint32 moy = 3;                // 平均通行时间
+    uint64 timeStamp = 4;      // 时间戳
+    repeated Phase phases = 5; // 相位列表
+  }
+
+  FrameType frameType = 1;                 // 消息类型字段
+  uint32 msgCnt = 2;                       // 消息计数
+  uint64 timeStamp = 3;                    // 时间戳
+  repeated Intersection intersections = 4; // 路口列表
+}
+
+// 信号灯方案数据
+message TrafficLight {
+  message PhaseProto {
+    uint32 Direction = 1;
+    uint32 Movement = 2;
+    string PhaseID = 3;
+  }
+
+  message LightProto {
+    double Green = 1;
+    double Yellow = 2;
+    double GreenFlash = 3;
+    double Red = 4;
+  }
+
+  message StageProto {
+    string StageID = 1;
+    repeated PhaseProto Phase = 2;
+    LightProto Light = 3;
+  }
+
+  message PlanProto {
+    string PlanID = 1;
+    string CrossID = 2;
+    repeated StageProto Stages = 3;
+    double Cycle = 4;
+    double OffsetPlan = 5;
+  }
+
+  message JunctionPosition {
+    double Longitude = 1;
+    double Latitude = 2;
+    double Elevation = 3;
+  }
+
+  message GPSProto {
+    double Longitude = 1;
+    double Latitude = 2;
+    double Elevation = 3;
+  }
+
+  message StopNodePosition {
+    uint32 Direction = 1;
+    GPSProto Position = 2;
+  }
+
+  message PositionInfoProto {
+    GPSProto JunctionPosition = 1;
+    repeated StopNodePosition IncomingRoadStopNodePosition = 2;
+  }
+
+  message StateProto {
+    double NextSwitch = 1;
+    string StageID = 2;
+    uint64 CycleStartTime = 3;
+    double RunningTime = 4;
+  }
+
+  PlanProto Plan = 1;
+  uint64 Timestamp = 2;
+  string ProtocolVersion = 3;
+  PositionInfoProto PositionInfo = 4;
+  StateProto State = 5;
+}
+
+// RSM
+message RSM {
+  message GPSProto {
+    double Longitude = 1;
+    double Latitude = 2;
+    double Elevation = 3;
+  }
+
+  message PointProto {
+    double x = 1;
+    double y = 2;
+    double z = 3;
+  }
+
+  message SizeProto {
+    double Length = 1;
+    double Width = 2;
+    double Height = 3;
+  }
+
+  enum TypeProto {
+    TypeProto_UNKNOWN = 0;
+    TypeProto_UNKNOWN_MOVABLE = 1;
+    TypeProto_UNKNOWN_UNMOVABLE = 2;
+    TypeProto_PEDESTRIAN = 3;
+    TypeProto_BICYCLE = 4;
+    TypeProto_VEHICLE = 5;
+  }
+
+  enum SubTypeProto {
+    SubTypeProto_UNKNOWN = 0;
+    SubTypeProto_UNKNOWN_MOVABLE = 1;
+    SubTypeProto_UNKNOWN_UNMOVABLE = 2;
+    SubTypeProto_CAR = 3;
+    SubTypeProto_VAN = 4;
+    SubTypeProto_TRUCK = 5;
+    SubTypeProto_BUS = 6;
+    SubTypeProto_CYCLIST = 7;
+    SubTypeProto_MOTORCYCLIST = 8;
+    SubTypeProto_TRICYCLIST = 9;
+    SubTypeProto_PEDESTRIAN = 10;
+    SubTypeProto_TRAFFICCONE = 11;
+    SubTypeProto_CAT = 12;
+    SubTypeProto_DOG = 13;
+    SubTypeProto_TRAFFICCONE_DOWN = 14;
+    SubTypeProto_SAFETY_TRIANGLE = 15;
+    SubTypeProto_SECURITY_ARM_BARRIER = 16;
+  }
+
+  message PtcProto {
+    string ID = 1;
+    TypeProto Type = 2;
+    SubTypeProto SubType = 3;
+    uint64 CapturedTime = 4;
+    GPSProto Position = 5;
+    double Speed = 6;
+    PointProto Velocity = 7;
+    double Heading = 8;
+    PointProto Acceleration = 9;
+    SizeProto Size = 10;
+    string Brand = 11;
+    string PlateNum = 12;
+    string Color = 13;
+    PointProto PositionENU = 14;
+    float Confidence = 15;
+  }
+
+  string ProtocolVersion = 1;
+  uint32 _MsgType = 2;
+  uint64 SeqNo = 3;
+  string DevNo = 4;
+  uint64 Timestamp = 5;
+  repeated PtcProto PtcList = 6;
+  GPSProto RefPointPosition = 7;
+  PointProto RefPointPositionENU = 8;
+}
+
+// BSM
+message BSM {
+  message GPSProto {
+    double Longitude = 1;
+    double Latitude = 2;
+    double Elevation = 3;
+  }
+
+  message PointProto {
+    double x = 1;
+    double y = 2;
+    double z = 3;
+  }
+
+  message SizeProto {
+    double Length = 1;
+    double Width = 2;
+    double Height = 3;
+  }
+
+  message BrakeObject { uint32 BrakePadelState = 1; }
+
+  string ProtocolVersion = 1;
+  uint32 SeqNo = 2;
+  uint64 Timestamp = 3;
+  string ID = 4;
+  GPSProto Position = 5;
+  double Speed = 6;
+  PointProto Velocity = 7;
+  double Heading = 8;
+  PointProto Acceleration = 9;
+  SizeProto Size = 10;
+  uint32 TransmissionState = 11;
+  BrakeObject Brake = 12;
+  double Steering = 13;
+  string Brand = 14;
+  string PlateNum = 15;
+  string Color = 16;
+  PointProto PositionENU = 17;
+}
+
+// RSI
+message RSI {
+  message GPSProto {
+    double Longitude = 1;
+    double Latitude = 2;
+    double Elevation = 3;
+  }
+
+  message PolygonPoint { GPSProto Position = 1; }
+
+  message Event {
+    string ID = 1;
+    uint32 Type = 2;
+    uint32 Source = 3;
+    GPSProto Position = 4;
+    repeated PolygonPoint Polygon = 5;
+    string Description = 6;
+    uint64 StartTime = 7;
+    double LifeTime = 8;
+    uint32 Priority = 9;
+    double Confidence = 10;
+  }
+
+  message Sign {
+    string ID = 1;
+    uint32 Type = 2;
+    GPSProto Position = 3;
+    string Description = 4;
+    uint64 StartTime = 5;
+    double LifeTime = 6;
+    uint32 Priority = 7;
+  }
+
+  string ProtocolVersion = 1;
+  uint64 SeqNo = 2;
+  uint64 Timestamp = 3;
+  repeated Event Events = 4;
+  repeated Sign Signs = 5;
+}
+
+// 北京亦庄，路口信号灯和交通数据
+message Cloud2RsuSpat {
+  message PhaseState {
+    // 交通相位的状态信息
+    int32 light = 1; // 信号灯颜色
+    int64 likelyEndTime = 2; // 结束时间
+    int64 startTime = 3; // 开始时间
+    int64 nextDuration = 4; // 下一个持续时间
+  }
+
+  // 交通相位信息
+  message Phase {
+    uint32 phaseId = 1; // 信号灯相位ID
+    repeated PhaseState phaseStates = 2; // 相位状态列表
+  }
+
+  message IntersectionId {
+    // 路口ID信息
+    uint32 region = 1; // 区域ID
+    uint32 id = 2;     // 路口ID
+  }
+
+  message Intersection {
+    // 路口信息
+    uint64 regionId = 1; // 信号灯作用node所在区域唯一编号
+    uint64 nodeId = 2; // 信号灯作用node在该区域内唯一编号
+    int32 status = 3; // 路口信号机 工作状态标志
+    int32 source = 4; // 来源  1:海信; 2:西门子;
+    int64 intersectionTimestamp = 5;      // 时间戳
+    repeated Phase phases = 6; // 相位列表
+  }
+
+  string msgType = 1;                 // 消息类型字段
+  string uuid = 2;
+  uint32 msgCnt = 3;                       // 消息计数
+  int64 timeStamp = 4;                    // 时间戳
+  repeated Intersection intersections = 5; // 路口列表
+}
+
+message Cloud2RsuSpatMsg {
+  message SpatMsg {
+    repeated Cloud2RsuSpat data = 1;
+  }
+
+  string sendDataType = 1;
+  repeated SpatMsg message = 2;
+}
+
+message Cloud2TotalEvent {
+  message Content {
+    repeated int64 TargetId = 1;
+  }
+
+  // 位置信息
+  message Position {
+    // 经度
+    double longitude = 1;
+    // 纬度
+    double latitude  = 2;
+  }
+
+  string alertPath = 1;
+  int32 pathRadius = 2;
+  int32 eventRadius = 3;
+  int32 eventSource = 4;
+  int32 rsisNum = 5;
+  int32 eventType = 6;
+  string uuid = 7;
+  Content content = 8;
+  int64 timestamp = 9;
+  Position eventPosition = 10;
+  int32 status = 11;
+}

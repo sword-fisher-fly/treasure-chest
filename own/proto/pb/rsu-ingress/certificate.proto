@@ -1,0 +1,53 @@
+syntax = "proto3";
+package sensetime.beacon.app.rsu.v1;
+
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/rsu-ingress/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/rsu-ingress";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service CertificateService {
+  // 撤销设备证书
+  rpc RevokeCertificate (RevokeCertificateRequest) returns (RevokeCertificateReply) {
+    option (google.api.http) = {
+      post: "/v1/rsu/cert/{device_sn}/revoke"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 撤销证书请求结构
+message RevokeCertificateRequest {
+  // 设备序列号
+  string device_sn = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+}
+
+// 撤销证书响应结构
+message RevokeCertificateReply {}

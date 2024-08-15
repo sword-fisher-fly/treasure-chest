@@ -1,0 +1,90 @@
+syntax = "proto3";
+package sensetime.beacon.app.oss_proxy.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/duration.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/oss-proxy/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/oss-proxy";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service ProxyService {
+  // 批量获取预签名地址
+  rpc BatchPresignedObject(BatchPresignedObjectRequest) returns (BatchPresignedObjectReply) {
+    option (google.api.http) = {
+      post: "/v1/batch-presigned"
+      body: "info"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+enum StorageType {
+  // MINIO
+  STORAGE_TYPE_MINIO = 0;
+  // OSG
+  STORAGE_TYPE_OSG = 1;
+}
+
+message BatchPresignedObjectRequest {
+  message Info {
+    // 预签名url用于的方法
+    enum Method {
+      // 对应于HTTP的GET方法
+      METHOD_GET = 0;
+      // 对应于HTTP的PUT方法
+      // METHOD_PUT = 1;
+    }
+
+    // 需要预签名的对象结构
+    message Object {
+      // 预签名对应的方法
+      Method method = 1 [(validate.rules).enum = {defined_only: true}];
+      // bucket名称
+      string bucket_name = 2 [(validate.rules).string = {min_len: 3, max_len: 63}];
+      // object名称
+      string object_name = 3 [(validate.rules).string = {min_len: 3, max_len: 1024}];
+      // 存储类型
+      StorageType storage_type = 4 [(validate.rules).enum = {defined_only: true}];
+      // 签名时长，最长2个小时
+      google.protobuf.Duration expiry = 5 [(validate.rules).duration = {lte: {seconds: 7200}}];
+    }
+
+    // 预签名对象列表
+    repeated Object objects = 1;
+  }
+
+  Info info = 1 [(validate.rules).message.required = true];
+
+}
+
+message BatchPresignedObjectReply {
+  // 预签名生成的url列表
+  repeated string urls = 1;
+}

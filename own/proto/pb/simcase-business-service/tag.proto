@@ -1,0 +1,265 @@
+syntax = "proto3";
+package sensetime.beacon.app.simcase.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/simcase-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/api/simcase-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service TagService {
+  // 获取单个标签
+  rpc GetTag(GetTagRequest) returns (GetTagReply) {
+    option (google.api.http) = {
+      get: "/v1/tags/{id}"
+    };
+  }
+
+  // 获取标签列表
+  rpc ListTags(ListTagsRequest) returns (ListTagsReply) {
+    option (google.api.http) = {
+      get: "/v1/tags"
+    };
+  }
+
+  // 新增标签列表
+  rpc NewTag(NewTagRequest) returns (NewTagReply) {
+    option (google.api.http) = {
+      post: "/v1/tags"
+      body: "info"
+    };
+  }
+
+  // 修改标签
+  rpc UpdateTag(UpdateTagRequest) returns (UpdateTagReply) {
+    option (google.api.http) = {
+      put: "/v1/tags/{id}"
+      body: "info"
+    };
+  }
+
+  // 标签统计
+  rpc StatisticTags(StatisticTagsRequest) returns (StatisticTagsReply) {
+    option (google.api.http) = {
+      get: "/v1/tags/statistic"
+    };
+  }
+
+  // 获取标签类型列表
+  rpc ListTagTypes(ListTagTypesRequest) returns (ListTagTypesReply) {
+    option (google.api.http) = {
+      get: "/v1/tags/types"
+    };
+  }
+
+  // 删除标签
+  rpc DeleteTag(DeleteTagRequest) returns (DeleteTagReply) {
+    option (google.api.http) = {
+      delete: "/v1/tags/{id}"
+    };
+  }
+  
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 请求和响应结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 获取单个标签请求结构
+message GetTagRequest {
+  // 标签编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 获取单个标签返回结构
+message GetTagReply {
+  // 标签信息
+   Tag item = 1;
+}
+
+
+// 获取标签列表请求结构
+message ListTagsRequest {
+  // 附加查询选项
+  message QueryOptions{
+    // 是否只查询id/name信息，默认给出全量结构信息
+    bool enable_simple = 1;
+    // 是否全量查询，默认执行分页查询
+    bool enable_all = 2;
+  }
+
+  // 标签名称，模糊检索
+  string name = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 标签类型
+  repeated uint64 tag_type_ids = 2 [(validate.rules).repeated = {unique: true, ignore_empty: true}];
+  // 可选，查询选项
+  QueryOptions opts = 3;
+  // 是否系统内置
+  optional bool is_system = 4;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 获取标签列表返回结构
+message ListTagsReply {
+  // 标签信息列表
+  repeated Tag items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 新增标签请求结构
+message NewTagRequest {
+  TagInsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 新增标签返回结构
+message NewTagReply {
+  // 标签编号
+  uint64 id = 1;
+}
+
+// 修改标签请求结构
+message UpdateTagRequest {
+  // id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 修改内容
+  TagUpdate info = 2 [(validate.rules).message.required = true];
+}
+
+// 修改标签返回结构
+message UpdateTagReply {}
+
+// 获取标签统计请求结构
+message StatisticTagsRequest {
+  // 标签类型
+  repeated uint64 tag_type_ids = 1 [(validate.rules).repeated = {unique: true, ignore_empty: true}];
+}
+
+// 获取标签统计返回结构
+message StatisticTagsReply {
+  // 标签类型总数
+  uint32 total_type = 1;
+  // 标签总数
+  uint32 total_tag = 2;
+  // 标签类型列表
+  repeated TagTypeInfo items = 3;
+}
+
+// 获取标签类型列表请求结构
+message ListTagTypesRequest {
+  message QueryOptions{
+    // 是否只查询id/name信息，默认给出全量结构信息
+    bool enable_simple = 1;
+    // 是否全量查询，默认执行分页查询
+    bool enable_all = 2;
+    // 是否返回标签列表
+    bool with_tags = 3;
+  }
+
+  // 可选，查询选项
+  QueryOptions opts = 1;
+  // 是否系统内置
+  optional bool is_system = 2;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 获取标签类型列表返回结构
+message ListTagTypesReply {
+  // 标签类型列表
+  repeated TagTypeInfo items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+message DeleteTagRequest {
+  // 标签编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+message DeleteTagReply {}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 标签新增结构
+message TagInsert {
+  // 标签名称
+  string name = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+  // 标签类型
+  uint64 tag_type_id = 2 [(validate.rules).uint64.gte = 0];
+  // 标签描述
+  string description = 3 [(validate.rules).string = {min_len: 1, max_len: 200, ignore_empty: true}];
+}
+
+// 标签修改结构
+message TagUpdate {
+  // 标签描述
+  string description = 1 [(validate.rules).string = {min_len: 1, max_len: 200}];
+}
+
+// 标签信息结构
+message Tag {
+  // 标签ID
+  uint64 id = 1;
+  // 标签名称
+  string name = 2;
+  // 标签类型ID
+  uint64 tag_type_id = 3;
+  // 标签类型名称
+  string tag_type_name = 4;
+  // 标签描述
+  string description = 5;
+  // 场景数量
+  uint32 case_count = 6;
+  // 是否系统默认标签，系统默认标签不允许修改/删除
+  bool is_system = 7;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 8;
+  // 创建人员
+  string created_by = 9;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 10;
+  // 修改人员
+  string updated_by = 11;
+}
+
+message TagTypeInfo{
+  // id
+  uint64 id = 1;
+  // 标签类型名
+  string name = 2;
+  // 标签数量
+  uint32 tag_count = 3;
+  // 标签列表
+  repeated Tag tags = 4;
+}

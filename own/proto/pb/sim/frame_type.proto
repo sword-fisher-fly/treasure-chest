@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package sensetime.beacon.app.sim;
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/sim/v1";
+
+enum FrameType {
+
+  UNKNOWN = 0;
+  /**
+  RSI（Roadside Infrastructure）：路侧基础设施。
+  指在道路旁边设置的设施，如交通信号灯、路灯、道路标志、监控摄像头等，用于提供交通信息和服务。
+   */
+  RSI_TYPE = 1;
+
+  /**
+  MAP（Map Awareness Message）：地图感知消息。
+  MAP消息用于广播和交换关于道路拓扑结构、车道配置、交通规则等信息，以帮助车辆和交通管理系统进行精确定位和路径规划。
+   */
+  MAP_TYPE = 2;
+
+  /**
+  SPAT（Signal Phase and Timing）：信号相位和时间信息。
+  SPAT消息用于广播和交换交通信号灯的相位和时间信息，以帮助车辆进行智能的交通信号控制和优化。
+   */
+  SPAT_TYPE = 3;
+
+  /**
+  BSM（Basic Safety Message）：基本安全消息。
+  BSM消息包含车辆的基本安全信息，如位置、速度、加速度等，用于实现车辆间的协同和安全性能。
+   */
+  BSM_TYPE = 4;
+
+  /**
+  RSM（Road Safety Message）：道路安全消息。
+  RSM消息用于广播和交换与道路安全相关的信息，如交通事故、道路条件、交通流量等，以提供车辆驾驶决策的支持和警示。
+   */
+  RSM_TYPE = 5;
+}

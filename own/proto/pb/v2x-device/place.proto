@@ -1,0 +1,330 @@
+syntax = "proto3";
+
+package com.sensetime.iag.v2x.device.place;
+
+import "google/api/httpbody.proto";
+import "google/protobuf/timestamp.proto";
+import "v2x-device/base.proto";
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-device/v1";
+option java_package = "com.sensetime.iag.v2x.device.place";
+option java_outer_classname = "PlaceProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-device";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+// 点位管理相关接口
+service PlaceService {
+    // 添加点位信息
+    rpc NewPlace (NewPlaceRequest) returns (PlaceAddReply) {
+        option (google.api.http) = {
+            post: "/v1/place"
+            body: "*"
+        };
+    }
+
+    // 获取点位列表信息
+    rpc ListPlaces (ListPlaceRequest) returns (ListPlaceReply) {
+        option (google.api.http) = {
+            get: "/v1/places"
+        };
+    }
+
+    // 更新点位信息
+    rpc UpdatePlace (UpdatePlaceRequest) returns (UpdatePlaceReply) {
+        option (google.api.http) = {
+            put: "/v1/place/{place_no}"
+            body: "*"
+        };
+    }
+
+    // 删除点位信息
+    rpc DeletePlace (DeletePlaceRequest) returns (DeletePlaceReply) {
+        option (google.api.http) = {
+            delete: "/v1/place/{place_no}"
+        };
+    }
+
+    // 查看点位详情
+    rpc GetPlace (GetPlaceRequest) returns (GetPlaceReply) {
+        option (google.api.http) = {
+            get: "/v1/place/{place_no}"
+        };
+    }
+
+    // 路口点位下拉列表
+    rpc ListPlaceNames (PlaceNamesRequest) returns (PlaceNamesReply) {
+        option (google.api.http) = {
+            get: "/v1/place/names"
+        };
+    }
+
+    // 点位信息批量导入
+    rpc ImportPlaces (google.api.HttpBody) returns (base.ImportResultReplyVo) {
+        option (google.api.http) = {
+            post: "/v1/place/import"
+            body: "*"
+        };
+    }
+}
+
+
+message UpdatePlaceReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message DeletePlaceRequest {
+    // 业务唯一编号
+    string place_no = 1 [(validate.rules).string = {min_len: 1}];
+}
+
+message DeletePlaceReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message GetPlaceRequest {
+    // 业务唯一编号
+    string place_no = 1 [(validate.rules).string = {min_len: 1}];
+}
+
+message PlaceNamesRequest {
+    // 路口唯一编号, 优先级比路段编号高
+    string cross_no = 1;
+    // 路段唯一编号
+    string road_no = 2;
+}
+
+message PlaceDetail {
+    // 业务唯一编号
+    string place_no = 1;
+    // 点位名称：请输入路口名称”，关键字检索
+    string place_name = 2;
+    // 点位编号：请输入路口编号”，关键字检索
+    string place_id = 3;
+    // 点位类型:
+    // CROSS:  路口点位
+    // ROAD:   路段点位
+    // OTHER:  其他
+    PlaceType place_type = 4;
+    // 所属路口编号
+    string cross_no = 5;
+    // 所属路口名称
+    string cross_name = 6;
+    // 所属路段编号
+    string road_no = 7;
+    // 所属路段名称
+    string road_name = 8;
+    // 所属区域
+    string area_no = 9;
+    // 所属区域名称
+    string area_name = 10;
+    // 经度
+    double longitude = 11;
+    // 纬度
+    double latitude = 12;
+    // 创建人
+    string creator = 13;
+    // 更新人
+    string updater = 14;
+    // 创建时间
+    google.protobuf.Timestamp create_time = 15;
+    // 更新时间
+    google.protobuf.Timestamp update_time = 16;
+    // 租户编号
+    uint64 tenant_id = 17;
+}
+
+enum PlaceType {
+    // The zero value enum should have the suffix UNSPECIFIED
+    PLACE_TYPE_UNSPECIFIED = 0;
+    // 路口点位
+    PLACE_TYPE_CROSS = 1;
+    // 路段点位
+    PLACE_TYPE_ROAD = 2;
+    // 其他
+    PLACE_TYPE_OTHER = 3;
+}
+
+message ListPlaceRequest {
+    // 点位编号
+    repeated string place_id = 1 [(validate.rules).repeated = {items: {string: {ignore_empty: true, min_len: 0, max_len: 50,  pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}}}];
+    // 点位名称
+    string place_name = 2 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // 点位类型:
+    // CROSS:  路口点位
+    // ROAD:   路段点位
+    // OTHER:  其他
+    repeated PlaceType place_type = 3;
+    // 所属区域
+    string area_no = 4;
+    // 第几页
+    int32 page_num = 5 [(validate.rules).int32 = {gte: 1}];
+    // 每页记录数
+    int32 page_size = 6 [(validate.rules).int32 = {gte: 1, lte: 500}];
+    // 所属路口
+    string cross_no = 7;
+    // 可选，租户id
+    repeated uint64 tenant_ids = 8 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+}
+
+message NewPlaceRequest {
+    // 点位编号：必填，大小写字母+数字+符号，不超过50个字符，需做唯一性校验
+    string place_id = 1 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 点位名称 必填，格式不限，不超过50个字符
+    string place_name = 2 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 点位类型:
+    // CROSS:  路口点位
+    // ROAD:   路段点位
+    // OTHER:  其他
+    PlaceType place_type = 3;
+    // 所属路口 点位类型选择“路口点位”时填写此项，下拉选择路口名称，选项来自路口管理；
+    string cross_no = 4;
+    // 所属区域  点位类型选择“路段点位”或其他时填写此项，下拉选择区域名称，选项来自区域管理
+    string area_no = 5;
+    // 所属路段：点位类型选择“路段点位”时填写此项，下拉选择路段名称，选项来自路段管理
+    string road_no = 6;
+    // 经度
+    double longitude = 7 [(validate.rules).double = {gte: -180, lte: 180}];
+    // 纬度
+    double latitude = 8 [(validate.rules).double = {gte: -90, lte: 90}];
+}
+
+message UpdatePlaceRequest {
+    string place_no = 1;
+    // 必填，点位编号，格式不限，不超过50个字符
+    string place_id = 2 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 必填，点位名称格式不限，不超过50个字符
+    string place_name = 3 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 点位类型:
+    // CROSS:  路口点位
+    // ROAD:   路段点位
+    // OTHER:  其他
+    PlaceType place_type = 4;
+    // 所属路口 点位类型选择“路口点位”时填写此项，下拉选择路口名称，选项来自路口管理；
+    string cross_no = 5;
+    // 所属区域  点位类型选择“路段点位”或其他时填写此项，下拉选择区域名称，选项来自区域管理
+    string area_no = 6;
+    // 所属路段：点位类型选择“路段点位”时填写此项，下拉选择路段名称，选项来自路段管理
+    string road_no = 7;
+    // 经度
+    double longitude = 8 [(validate.rules).double = {gte: -180, lte: 180}];
+    // 纬度
+    double latitude = 9 [(validate.rules).double = {gte: -90, lte: 90}];
+}
+
+message PlaceAddReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 业务唯一编号
+        string place_no = 1;
+    }
+}
+
+message GetPlaceReply {
+    // 数据
+    PlaceDetail data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+message ListPlaceReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 点位列表
+        repeated PlaceDetail place_list = 1;
+        // 第几页
+        int32 page_num = 2;
+        // 每页记录数
+        int32 page_size = 3;
+        // 当前页记录数
+        int32 size = 4;
+        // 记录总数
+        int32 total = 5;
+        // 总页数
+        int32 pages = 6;
+    }
+}
+
+message PlaceNamesReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message PlaceName {
+        // 业务唯一编号
+        string place_no = 1;
+        // 点位名称
+        string place_name = 2;
+    }
+
+    message Data {
+        // 点位下拉列表
+        repeated PlaceName place_names = 1;
+    }
+}
+

@@ -1,0 +1,108 @@
+syntax = "proto3";
+package sensetime.beacon.adaptor.senseauto.robox;
+
+import "google/api/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/adaptor/senseauto/robox";
+
+service LoginService {
+  // 短信登录-预处理
+  // 如果返回的`capthca_pic`中有值，就表示需要进行图形验证码验证；如果为空，就表示不需要图形验证码验证。
+  rpc PrepareMobileLogin(PrepareMobileLoginRequest) returns (PrepareMobileLoginReply) {
+    option (google.api.http) = {
+      post: "/v1/login/mobile/prepare"
+      body: "info"
+    };
+  }
+
+  // 短信登录-短信验证
+  rpc VerifyMobileLoginBySMS(VerifyMobileLoginBySMSRequest) returns (VerifyMobileLoginBySMSReply) {
+    option (google.api.http) = {
+      post: "/v1/login/mobile/sms"
+      body: "info"
+    };
+  }
+
+  // 退出登录
+  rpc Logout(LogoutRequest) returns (LogoutReply) {
+    option (google.api.http) = {
+      post: "/v1/logout"
+      body: "*"
+    };
+  }
+
+  // 获取单个用户信息
+  rpc GetUser (GetUserRequest) returns (GetUserReply) {
+    option (google.api.http) = {
+      get: "/v1/users"
+    };
+  }
+}
+
+// 短信登录-预处理 请求结构
+message PrepareMobileLoginRequest {
+  message Info {
+    // 手机号
+    string mobile = 1 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  }
+
+  Info info = 1 [(validate.rules).message.required = true];
+}
+
+// 短信登录-预处理 返回结构
+message PrepareMobileLoginReply {
+  // 登录对话ID
+  uint64 session_id = 1;
+  // 图形验证码base64字符串
+  string captcha_pic = 2;
+}
+
+// 短信登录-短信验证 请求结构
+message VerifyMobileLoginBySMSRequest {
+  message Info {
+    // 登录对话ID
+    uint64 session_id = 1 [(validate.rules).uint64.gte = 0];
+    // 手机号
+    string mobile = 2 [(validate.rules).string = {min_len: 1, max_len: 200}];
+    // 短信验证码
+    string sms_code = 3 [(validate.rules).string.len = 6];
+  }
+
+  Info info = 1 [(validate.rules).message.required = true];
+}
+
+// 短信登录-短信验证 返回结构
+message VerifyMobileLoginBySMSReply {
+  // 登录编号
+  uint64 login_id = 1;
+  // 用户token
+  string token = 2;
+}
+
+// 作为header从adaptor发送给云控服务
+message LoginInfo {
+  // 预登录会话ID
+  uint64 session_id = 1 [(validate.rules).uint64.gt = 0];
+  // 登录ID
+  uint64 login_id = 2 [(validate.rules).uint64.gt = 0];
+  // 用户token
+  string token = 3 [(validate.rules).string = {min_len: 1}];
+}
+
+message LogoutRequest {}
+
+message LogoutReply {}
+
+// 获取单个用户信息请求结构
+message GetUserRequest {}
+
+// 获取单个用户信息返回结构
+message GetUserReply {
+  // 用户姓名
+  string name = 1;
+  // 用户手机号
+  string mobile = 2 ;
+  // 是否过期
+  bool is_expired = 3;
+}

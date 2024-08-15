@@ -1,0 +1,616 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "egress",
+    "version": "1.1.1"
+  },
+  "tags": [
+    {
+      "name": "EgressService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/ping": {
+      "get": {
+        "summary": "ping",
+        "operationId": "EgressService_Ping",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/egressPingResp"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "EgressService"
+        ]
+      }
+    },
+    "/v1/mec/egress/get_ota_download_info": {
+      "post": {
+        "summary": "获取应用升级包下载信息",
+        "operationId": "EgressService_GetOTADownloadInfo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/egressGetOTADownloadInfoResp"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/egressGetOTADownloadInfoReq"
+            }
+          }
+        ],
+        "tags": [
+          "EgressService"
+        ]
+      }
+    },
+    "/v1/mec/egress/get_ota_upgrade_versions": {
+      "post": {
+        "summary": "获取可升级版本信息",
+        "operationId": "EgressService_GetOTAUpgradeVersions",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/egressGetOTAUpgradeVersionsResp"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/egressGetOTAUpgradeVersionsReq"
+            }
+          }
+        ],
+        "tags": [
+          "EgressService"
+        ]
+      }
+    },
+    "/v1/mec/egress/mec_alert_info": {
+      "post": {
+        "summary": "告警信息，参数中的 content 为 AlertInfos 的 JSON 字符串",
+        "operationId": "EgressService_MecAlertInfo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/egressEgressResp"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/egressControllerReq"
+            }
+          }
+        ],
+        "tags": [
+          "EgressService"
+        ]
+      }
+    },
+    "/v1/mec/egress/mec_basic_info": {
+      "post": {
+        "summary": "设备信息，参数中的 content 为 MecInfo 的 JSON 字符串",
+        "operationId": "EgressService_MecBasicInfo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/egressEgressResp"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/egressControllerReq"
+            }
+          }
+        ],
+        "tags": [
+          "EgressService"
+        ]
+      }
+    },
+    "/v1/mec/egress/mec_config_info": {
+      "post": {
+        "summary": "配置信息，参数中的 content 为 JSON 字符串",
+        "operationId": "EgressService_MecConfigInfo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/egressEgressResp"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/egressControllerReq"
+            }
+          }
+        ],
+        "tags": [
+          "EgressService"
+        ]
+      }
+    },
+    "/v1/mec/egress/mec_metrics_info": {
+      "post": {
+        "summary": "监控信息，参数中的 content 为 MecMetrics 的 JSON 字符串",
+        "operationId": "EgressService_MecMetricsInfo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/egressEgressResp"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/egressControllerReq"
+            }
+          }
+        ],
+        "tags": [
+          "EgressService"
+        ]
+      }
+    },
+    "/v1/mec/egress/report_ota_upgrade_progress": {
+      "post": {
+        "summary": "上报OTA升级过程中下载、升级的实时进展",
+        "operationId": "EgressService_ReportOTAUpgradeProgress",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/egressReportOTAUpgradeProgressResp"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/egressReportOTAUpgradeProgressReq"
+            }
+          }
+        ],
+        "tags": [
+          "EgressService"
+        ]
+      }
+    },
+    "/v1/mec/egress/report_ota_upgrade_record": {
+      "post": {
+        "summary": "上报应用升级记录",
+        "operationId": "EgressService_ReportOTAUpgradeRecord",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/egressReportOTAUpgradeRecordResp"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/egressReportOTAUpgradeRecordReq"
+            }
+          }
+        ],
+        "tags": [
+          "EgressService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "egressBusinessInfo": {
+      "type": "object",
+      "properties": {
+        "delete": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/enumsBizDataType"
+          },
+          "title": "需要删除的业务数据\n[EN] biz data should delete"
+        }
+      },
+      "title": "业务数据\n[EN]business info"
+    },
+    "egressControllerReq": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string"
+        }
+      }
+    },
+    "egressDownloadInfo": {
+      "type": "object",
+      "properties": {
+        "package_id": {
+          "type": "string",
+          "format": "int64",
+          "title": "安装包ID\n[EN] id"
+        },
+        "filename": {
+          "type": "string",
+          "title": "安装包名称\n[EN] file name"
+        },
+        "download_url": {
+          "type": "string",
+          "description": "安装包下载路径，此路径可能改变，当下载不可用时，需要重新获取路径\n download url of package, may change over time."
+        },
+        "md5": {
+          "type": "string",
+          "title": "安装包校验和\n checksum of downloaded package"
+        },
+        "manifest": {
+          "$ref": "#/definitions/egressManifest",
+          "description": "安装包描述清单\n manifest of package."
+        }
+      },
+      "title": "安装包下载信息\n download information of package"
+    },
+    "egressEgressResp": {
+      "type": "object",
+      "properties": {
+        "errCode": {
+          "type": "integer",
+          "format": "int32",
+          "title": "错误代码: 0正常，非0异常"
+        },
+        "errMsg": {
+          "type": "string",
+          "title": "错误消息： ok正常，非ok异常说明"
+        },
+        "errDetail": {
+          "type": "string",
+          "title": "详细错误信息，非debug模式为\"\""
+        }
+      }
+    },
+    "egressGetOTADownloadInfoReq": {
+      "type": "object",
+      "properties": {
+        "package_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          }
+        }
+      }
+    },
+    "egressGetOTADownloadInfoResp": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/egressDownloadInfo"
+          }
+        }
+      }
+    },
+    "egressGetOTAUpgradeVersionsReq": {
+      "type": "object",
+      "properties": {
+        "device_type": {
+          "type": "string",
+          "title": "设备类型,MEC设备为SENSETIME_MEC\n[EN] device type， mec device is SENSETIME_MEC"
+        },
+        "application_type": {
+          "type": "string",
+          "description": "应用名称，默认为\"SYSTEM\"\n[EN]application type, SYSTEM by default."
+        }
+      },
+      "title": "------------------------------------------------------------------------------\nGetOTAUpgradeVersions"
+    },
+    "egressGetOTAUpgradeVersionsResp": {
+      "type": "object",
+      "properties": {
+        "undone_package": {
+          "$ref": "#/definitions/egressPackage"
+        },
+        "upgradeable_package": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/egressPackage"
+          }
+        }
+      }
+    },
+    "egressManifest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "应用包名\n[EN]name"
+        },
+        "version": {
+          "type": "string",
+          "title": "[EN]version"
+        },
+        "supported_versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "支持升级的版本\n[EN]support version for upgrade"
+        }
+      },
+      "title": "安装包描述清单信息\n[EN]description of package"
+    },
+    "egressPackage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64",
+          "title": "安装包唯一编号\n[EN]package identifier"
+        },
+        "name": {
+          "type": "string",
+          "title": "安装包名称\n[EN] application package name"
+        },
+        "version": {
+          "type": "string",
+          "title": "安装包版本号\n[EN] package version"
+        },
+        "manifest": {
+          "$ref": "#/definitions/egressManifest",
+          "title": "清单\n[EN]manifest of package"
+        },
+        "config": {
+          "$ref": "#/definitions/egressUpgradeBizConfig",
+          "title": "升级过程中的业务数据处理\n[EN]biz data in upgrade progress"
+        }
+      },
+      "title": "安装包信息\n[EN]upgrade application information"
+    },
+    "egressPingResp": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "egressReportOTAUpgradeProgressReq": {
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "format": "int64",
+          "description": "云端生成的升级ID\n[EN]upgrade record id generated by cloud."
+        },
+        "serial_number": {
+          "type": "string",
+          "description": "边端生成的升级流水ID\n[EN]upgrade serial_number generated by edge."
+        },
+        "status": {
+          "$ref": "#/definitions/egressUpgradeStatus",
+          "title": "升级状态\n[EN] upgrade status"
+        },
+        "progress": {
+          "type": "string",
+          "format": "int64",
+          "description": "升级进度，当状态是下载中或者升级中时有效\n[EN]upgrade progress，valid when status in downloading or progressing."
+        },
+        "message": {
+          "type": "string",
+          "title": "升级状态变更简短说明\n[EN]message of status change"
+        },
+        "detail": {
+          "type": "string",
+          "title": "升级状态详细说明\n[EN]error message of upgrade"
+        }
+      }
+    },
+    "egressReportOTAUpgradeProgressResp": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32",
+          "title": "成功上报 code:0, msg:ok\n上报出错 code\u003c0, msg:详细的错误信息"
+        },
+        "msg": {
+          "type": "string"
+        }
+      }
+    },
+    "egressReportOTAUpgradeRecordReq": {
+      "type": "object",
+      "properties": {
+        "device_type": {
+          "type": "string",
+          "title": "设备类型,MEC设备为SENSETIME_MEC\n[EN] device type， mec device is SENSETIME_MEC"
+        },
+        "package_id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "config": {
+          "$ref": "#/definitions/egressUpgradeBizConfig"
+        }
+      }
+    },
+    "egressReportOTAUpgradeRecordResp": {
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "egressUpgradeBizConfig": {
+      "type": "object",
+      "properties": {
+        "business_info": {
+          "$ref": "#/definitions/egressBusinessInfo"
+        }
+      },
+      "description": "升级过程中的业务数据处理\n[EN]biz data process in upgrade progress."
+    },
+    "egressUpgradeStatus": {
+      "type": "string",
+      "enum": [
+        "Undefined",
+        "Initialing",
+        "Downloading",
+        "Installing",
+        "Success",
+        "RollBacking",
+        "RolledBack",
+        "Failed"
+      ],
+      "default": "Undefined",
+      "title": "- Undefined: 未定义\n - Initialing: 初始化\n - Downloading: 下载中\n - Installing: 安装中\n - Success: 升级成功\n - RollBacking: 回滚中\n - RolledBack: 回滚完成\n - Failed: 升级失败"
+    },
+    "enumsBizDataType": {
+      "type": "string",
+      "enum": [
+        "BizDataUndefined",
+        "BizDataBizData",
+        "BizDataSystemLog"
+      ],
+      "default": "BizDataUndefined",
+      "description": "- BizDataUndefined: 未定义\n[EN] undefined\n - BizDataBizData: 业务数据\n[EN]business data\n - BizDataSystemLog: 系统日志\n[EN]system log",
+      "title": "业务数据类型，用于升级时进行业务数据处理\n[EN]business data enums, used for upgrade in general"
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

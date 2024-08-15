@@ -1,0 +1,253 @@
+syntax = "proto3";
+package sensetime.beacon.app.robox.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/robox-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/robox-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service FeedbackService {
+  // 创建反馈标签
+  rpc NewFeedbackTags (NewFeedbackTagsRequest) returns (NewFeedbackTagsReply)  {
+    option (google.api.http) = {
+      post: "/v1/feedback/tags"
+      body: "info"
+    };
+  }
+
+  // 获取反馈标签列表
+  rpc ListFeedbackTags (ListFeedbackTagsRequest) returns (ListFeedbackTagsReply) {
+    option (google.api.http) = {
+      get: "/v1/feedback/tags"
+    };
+  }
+
+  // 新增反馈
+  rpc NewFeedback (NewFeedbackRequest) returns (NewFeedbackReply)  {
+    option (google.api.http) = {
+      post: "/v1/feedbacks"
+      body: "info"
+    };
+  }
+
+  // 反馈详情
+  rpc GetFeedback (GetFeedbackRequest) returns (GetFeedbackReply) {
+    option (google.api.http) = {
+      get: "/v1/feedbacks/{id}"
+    };
+  }
+
+  // 反馈列表
+  rpc ListFeedbacks (ListFeedbacksRequest) returns (ListFeedbacksReply) {
+    option (google.api.http) = {
+      get: "/v1/feedbacks"
+    };
+  }
+
+  // 新增反馈回复
+  rpc NewFeedbackComment (NewFeedbackCommentRequest) returns (NewFeedbackCommentReply)  {
+    option (google.api.http) = {
+      post: "/v1/feedbacks/{id}/comments"
+      body: "info"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 创建反馈标签请求结构
+message NewFeedbackTagsRequest {
+  message TagInfo {
+    // 反馈标签信息
+    repeated string tags = 1 [(validate.rules).repeated = {min_items: 1, max_items: 20, items {message {required: true}}}];
+    // 租户ID 默认为当前用户所属租户ID
+    uint64 tenant_id = 2 [(validate.rules).uint64.gte = 0];
+  }
+
+  // 反馈标签
+  TagInfo info = 1 [(validate.rules).message.required = true];
+}
+
+// 创建反馈标签返回结构
+message NewFeedbackTagsReply {}
+
+// 获取反馈标签列表请求结构
+message ListFeedbackTagsRequest {
+  // 租户ID 默认为当前用户所属租户ID
+  uint64 tenant_id = 1 [(validate.rules).uint64.gte = 0];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取反馈标签列表返回结构
+message ListFeedbackTagsReply {
+  // 反馈标签列表
+  repeated FeedbackTag items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 新增反馈请求结构
+message NewFeedbackRequest {
+  // 新增反馈信息
+  FeedbackUpsert info = 1;
+}
+
+// 新增反馈返回结构
+message NewFeedbackReply {
+  // 反馈编号
+  uint64 id = 1;
+}
+
+// 反馈详情请求结构
+message GetFeedbackRequest {
+  // 反馈ID
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 反馈详情返回结构
+message GetFeedbackReply {
+  // 反馈信息
+  Feedback item = 1;
+}
+
+//反馈列表请求结构
+message ListFeedbacksRequest {
+  // 可选，反馈状态enum = {defined_only: true}];
+  repeated Feedback.Status status = 1 [(validate.rules).repeated = {unique: true, ignore_empty: true, items: {enum: {defined_only: true}}}];
+  // 可选，手机号
+  google.protobuf.StringValue mobile = 2 [(validate.rules).string = {ignore_empty:true, min_len: 1}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 反馈列表返回结构
+message ListFeedbacksReply {
+  repeated Feedback items = 1;
+  // 分页信息
+  common.Page page = 20;
+
+}
+
+// 新增反馈回复请求结构
+message NewFeedbackCommentRequest {
+  message Info {
+     string comment = 1 [(validate.rules).string = {min_len: 1, max_len: 500}];
+  }
+
+  // 反馈ID
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 反馈回复内容
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 新增反馈回复返回结构
+message NewFeedbackCommentReply {}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 反馈新增/修改结构
+message FeedbackUpsert {
+  // 反馈标签
+  repeated string tags = 1 [(validate.rules).repeated = {min_items: 1, max_items: 5, items {string {min_len: 1, max_len: 20}}}];
+  // 反馈内容
+  string msg = 2 [(validate.rules).string = {min_len: 0, max_len: 500}];
+  // 上传图片url
+  repeated string  images = 3 [(validate.rules).repeated = {min_items: 0, max_items: 5, items {string {min_len: 1, max_len: 100}}}];
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+
+// 反馈标签信息
+message FeedbackTag {
+  // 反馈标签ID
+  uint64 id = 1;
+  // 反馈标签内容
+  string tag = 2;
+  // 租户ID
+  uint64 tenant_id = 3;
+  // 创建人员
+  uint64 created_by = 20;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 21;
+  // 更新人员
+  uint64 updated_by = 22;
+  // 更新时间
+  google.protobuf.Timestamp updated_at = 23;
+}
+
+// 反馈信息
+message Feedback {
+  enum Status {
+    // 占位，不用
+    STATUS_NONE = 0;
+    // 未处理
+    STATUS_UNPROCESSED = 1;
+    // 已处理
+    STATUS_PROCESSED = 2;
+  }
+  //反馈标签ID
+  uint64 id = 1;
+  // 反馈标签内容
+  repeated string tags = 2;
+  // 反馈内容
+  string msg = 3;
+  // 反馈图片信息
+  repeated string images = 4;
+  // 用户手机号
+  string mobile = 5;
+  // 反馈回复信息
+  string comment = 6;
+  // 回复人
+  string comment_user = 7;
+  // 反馈处理状态
+  Status status = 8;
+  // 租户ID
+  uint64 tenant_id = 9;
+  // 创建此记录的人员id
+  uint64 created_by = 17;
+  // 创建此记录的时间
+  google.protobuf.Timestamp created_at = 18;
+  // 更新此订单的人员
+  uint64 updated_by = 19;
+  // 更新此记录数据的时间
+  google.protobuf.Timestamp updated_at = 20;
+}

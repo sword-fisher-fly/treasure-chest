@@ -1,0 +1,2807 @@
+{
+  "basePath": "/matrix/v2x-auth",
+  "consumes": [
+    "application/json"
+  ],
+  "definitions": {
+    "DataTenantSimplifyVO": {
+      "properties": {
+        "id": {
+          "title": "租户ID",
+          "type": "string"
+        },
+        "name": {
+          "title": "租户名",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ListClientSystemsReplyData": {
+      "properties": {
+        "pageNum": {
+          "format": "int32",
+          "title": "当前页页码",
+          "type": "integer"
+        },
+        "pageSize": {
+          "format": "int32",
+          "title": "每页记录数",
+          "type": "integer"
+        },
+        "pages": {
+          "format": "int32",
+          "title": "总页数",
+          "type": "integer"
+        },
+        "resultList": {
+          "items": {
+            "$ref": "#/definitions/systemClientSystemVO"
+          },
+          "title": "结果数据集合",
+          "type": "array"
+        },
+        "size": {
+          "format": "int32",
+          "title": "当前页数据量",
+          "type": "integer"
+        },
+        "total": {
+          "format": "int32",
+          "title": "总记录数",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ListOperationLogsReplyData": {
+      "properties": {
+        "pageNum": {
+          "format": "int32",
+          "title": "当前页页码",
+          "type": "integer"
+        },
+        "pageSize": {
+          "format": "int32",
+          "title": "每页记录数",
+          "type": "integer"
+        },
+        "pages": {
+          "format": "int32",
+          "title": "总页数",
+          "type": "integer"
+        },
+        "resultList": {
+          "items": {
+            "$ref": "#/definitions/logOperationLogVO"
+          },
+          "title": "结果数据集合",
+          "type": "array"
+        },
+        "size": {
+          "format": "int32",
+          "title": "当前页数据量",
+          "type": "integer"
+        },
+        "total": {
+          "format": "int32",
+          "title": "总记录数",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ListRolesReplyData": {
+      "properties": {
+        "pageNum": {
+          "format": "int32",
+          "title": "当前页页码",
+          "type": "integer"
+        },
+        "pageSize": {
+          "format": "int32",
+          "title": "每页记录数",
+          "type": "integer"
+        },
+        "pages": {
+          "format": "int32",
+          "title": "总页数",
+          "type": "integer"
+        },
+        "resultList": {
+          "items": {
+            "$ref": "#/definitions/roleRoleVO"
+          },
+          "title": "结果数据集合",
+          "type": "array"
+        },
+        "size": {
+          "format": "int32",
+          "title": "当前页数据量",
+          "type": "integer"
+        },
+        "total": {
+          "format": "int32",
+          "title": "总记录数",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ListTenantsReplyData": {
+      "properties": {
+        "pageNum": {
+          "format": "int32",
+          "title": "当前页页码",
+          "type": "integer"
+        },
+        "pageSize": {
+          "format": "int32",
+          "title": "每页记录数",
+          "type": "integer"
+        },
+        "pages": {
+          "format": "int32",
+          "title": "总页数",
+          "type": "integer"
+        },
+        "resultList": {
+          "items": {
+            "$ref": "#/definitions/tenantTenantVO"
+          },
+          "title": "结果数据集合",
+          "type": "array"
+        },
+        "size": {
+          "format": "int32",
+          "title": "当前页数据量",
+          "type": "integer"
+        },
+        "total": {
+          "format": "int32",
+          "title": "总记录数",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ListUsersReplyData": {
+      "properties": {
+        "pageNum": {
+          "format": "int32",
+          "title": "当前页页码",
+          "type": "integer"
+        },
+        "pageSize": {
+          "format": "int32",
+          "title": "每页记录数",
+          "type": "integer"
+        },
+        "pages": {
+          "format": "int32",
+          "title": "总页数",
+          "type": "integer"
+        },
+        "resultList": {
+          "items": {
+            "$ref": "#/definitions/userUserVO"
+          },
+          "title": "结果数据集合",
+          "type": "array"
+        },
+        "size": {
+          "format": "int32",
+          "title": "当前页数据量",
+          "type": "integer"
+        },
+        "total": {
+          "format": "int32",
+          "title": "总记录数",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "UserGroupVOUserVO": {
+      "properties": {
+        "id": {
+          "title": "用户主键",
+          "type": "string"
+        },
+        "realName": {
+          "title": "姓名",
+          "type": "string"
+        },
+        "userName": {
+          "title": "用户名",
+          "type": "string"
+        },
+        "userType": {
+          "format": "int32",
+          "title": "用户类型",
+          "type": "integer"
+        }
+      },
+      "title": "用户信息结构体",
+      "type": "object"
+    },
+    "UserVORoleVO": {
+      "properties": {
+        "clientSystemId": {
+          "title": "所属客户系统ID",
+          "type": "string"
+        },
+        "clientSystemName": {
+          "title": "所属客户系统名",
+          "type": "string"
+        },
+        "id": {
+          "title": "主键",
+          "type": "string"
+        },
+        "roleName": {
+          "title": "角色名",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "UserVOTenantInfo": {
+      "properties": {
+        "id": {
+          "title": "主键",
+          "type": "string"
+        },
+        "name": {
+          "title": "企业名称",
+          "type": "string"
+        }
+      },
+      "title": "租户信息结构体",
+      "type": "object"
+    },
+    "UserVOUserGroupVO": {
+      "properties": {
+        "id": {
+          "title": "主键",
+          "type": "string"
+        },
+        "roleList": {
+          "items": {
+            "$ref": "#/definitions/UserVORoleVO"
+          },
+          "title": "角色列表",
+          "type": "array"
+        },
+        "userGroupName": {
+          "title": "用户组名",
+          "type": "string"
+        }
+      },
+      "title": "用户组结构体",
+      "type": "object"
+    },
+    "commonListOptions": {
+      "properties": {
+        "disablePage": {
+          "title": "是否禁用分页功能，默认false（true-查询全量，false-分页查询）",
+          "type": "boolean"
+        },
+        "enableSimplify": {
+          "title": "是否启用简化查询，默认false(true-仅查询id和client_name，false-查询完整信息)",
+          "type": "boolean"
+        }
+      },
+      "title": "列表查询可选功能项",
+      "type": "object"
+    },
+    "groupDeleteUserGroupReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/usergroupEmptyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "删除返回结构",
+      "type": "object"
+    },
+    "groupDetailUserGroupReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/groupUserGroupVO",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "详情查询返回结构",
+      "type": "object"
+    },
+    "groupListUserGroupsReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/groupListUserGroupsReplyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "列表查询返回结构",
+      "type": "object"
+    },
+    "groupListUserGroupsReplyData": {
+      "properties": {
+        "pageNum": {
+          "format": "int32",
+          "title": "当前页页码",
+          "type": "integer"
+        },
+        "pageSize": {
+          "format": "int32",
+          "title": "每页记录数",
+          "type": "integer"
+        },
+        "pages": {
+          "format": "int32",
+          "title": "总页数",
+          "type": "integer"
+        },
+        "resultList": {
+          "items": {
+            "$ref": "#/definitions/groupUserGroupVO"
+          },
+          "title": "结果数据集合",
+          "type": "array"
+        },
+        "size": {
+          "format": "int32",
+          "title": "当前页数据量",
+          "type": "integer"
+        },
+        "total": {
+          "format": "int32",
+          "title": "总记录数",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "groupNewUserGroupReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/usergroupEmptyData",
+          "title": "空对象"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "新增返回结构",
+      "type": "object"
+    },
+    "groupNewUserGroupRequest": {
+      "properties": {
+        "roleIdList": {
+          "items": {
+            "type": "string"
+          },
+          "title": "角色列表",
+          "type": "array"
+        },
+        "userGroupName": {
+          "title": "用户组名",
+          "type": "string"
+        },
+        "userIdList": {
+          "items": {
+            "type": "string"
+          },
+          "title": "用户列表",
+          "type": "array"
+        }
+      },
+      "title": "新增请求结构",
+      "type": "object"
+    },
+    "groupUpdateUserGroupReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/usergroupEmptyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "修改返回结构",
+      "type": "object"
+    },
+    "groupUserGroupVO": {
+      "properties": {
+        "id": {
+          "title": "用户组主键",
+          "type": "string"
+        },
+        "roleList": {
+          "items": {
+            "$ref": "#/definitions/roleRoleVO"
+          },
+          "title": "所属客户系统名",
+          "type": "array"
+        },
+        "updatedTime": {
+          "format": "date-time",
+          "title": "修改时间",
+          "type": "string"
+        },
+        "userGroupName": {
+          "title": "用户组名",
+          "type": "string"
+        },
+        "userList": {
+          "items": {
+            "$ref": "#/definitions/UserGroupVOUserVO"
+          },
+          "title": "所属客户系统ID",
+          "type": "array"
+        }
+      },
+      "title": "用户组展示信息结构体",
+      "type": "object"
+    },
+    "logListOperationLogsReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/ListOperationLogsReplyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "列表查询返回结构",
+      "type": "object"
+    },
+    "logOperationLogVO": {
+      "properties": {
+        "id": {
+          "title": "客户系统主键",
+          "type": "string"
+        },
+        "objectName": {
+          "title": "被操作的对象名：user表user_name，role表role_name等",
+          "type": "string"
+        },
+        "operationObject": {
+          "title": "操作对象",
+          "type": "string"
+        },
+        "operationTime": {
+          "format": "date-time",
+          "title": "操作时间戳",
+          "type": "string"
+        },
+        "operationType": {
+          "title": "操作类型",
+          "type": "string"
+        },
+        "operationUser": {
+          "title": "操作人，对应user表user_name",
+          "type": "string"
+        }
+      },
+      "title": "操作日志展示信息结构体",
+      "type": "object"
+    },
+    "loginCaptchaReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/loginCaptchaReplyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "验证码返回结构",
+      "type": "object"
+    },
+    "loginCaptchaReplyData": {
+      "properties": {
+        "captcha": {
+          "title": "验证码Base64图片",
+          "type": "string"
+        },
+        "captchaId": {
+          "title": "验证码ID",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "loginLoginByAKSKReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/loginLoginByAKSKReplyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "AK/SK获取token返回结构",
+      "type": "object"
+    },
+    "loginLoginByAKSKReplyData": {
+      "properties": {
+        "accessToken": {
+          "title": "jwt格式Token",
+          "type": "string"
+        },
+        "refreshToken": {
+          "title": "刷新Token",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "loginLoginByAKSKRequest": {
+      "properties": {
+        "accessKey": {
+          "title": "ak",
+          "type": "string"
+        },
+        "secretKey": {
+          "title": "sk",
+          "type": "string"
+        }
+      },
+      "title": "AK/SK获取token请求结构",
+      "type": "object"
+    },
+    "loginLoginByPwdReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/loginLoginByPwdReplyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "登录返回结构",
+      "type": "object"
+    },
+    "loginLoginByPwdReplyData": {
+      "properties": {
+        "id": {
+          "title": "用户ID",
+          "type": "string"
+        },
+        "isAlreadyUpdatePwd": {
+          "title": "是否已经改过密码",
+          "type": "boolean"
+        },
+        "refreshToken": {
+          "title": "刷新Token",
+          "type": "string"
+        },
+        "tenantInfo": {
+          "$ref": "#/definitions/DataTenantSimplifyVO",
+          "title": "租户信息"
+        },
+        "token": {
+          "title": "jwt格式Token，格式：Bearer token字符串",
+          "type": "string"
+        },
+        "userName": {
+          "title": "用户名",
+          "type": "string"
+        },
+        "userType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "用户类型"
+        }
+      },
+      "type": "object"
+    },
+    "loginLoginByPwdRequest": {
+      "properties": {
+        "captchaId": {
+          "title": "验证码ID",
+          "type": "string"
+        },
+        "captchaValue": {
+          "title": "验证码",
+          "type": "string"
+        },
+        "clientId": {
+          "title": "客户端ID",
+          "type": "string"
+        },
+        "password": {
+          "title": "密码（经过Base64转码）",
+          "type": "string"
+        },
+        "userName": {
+          "title": "用户名",
+          "type": "string"
+        }
+      },
+      "title": "登录请求结构",
+      "type": "object"
+    },
+    "loginLogoutReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/loginLogoutReplyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "登出响应",
+      "type": "object"
+    },
+    "loginLogoutReplyData": {
+      "type": "object"
+    },
+    "loginLogoutRequest": {
+      "title": "登出请求",
+      "type": "object"
+    },
+    "loginRefreshTokenReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/loginRefreshTokenReplyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "刷新Token返回结构",
+      "type": "object"
+    },
+    "loginRefreshTokenReplyData": {
+      "properties": {
+        "token": {
+          "title": "token",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "loginRefreshTokenRequest": {
+      "properties": {
+        "clientId": {
+          "title": "客户端ID",
+          "type": "string"
+        },
+        "refreshToken": {
+          "title": "刷新Token",
+          "type": "string"
+        }
+      },
+      "title": "刷新Token请求结构",
+      "type": "object"
+    },
+    "roleDeleteRoleReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/roleEmptyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "删除返回结构",
+      "type": "object"
+    },
+    "roleDetailRoleReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/roleRoleVO",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "详情查询返回结构",
+      "type": "object"
+    },
+    "roleEmptyData": {
+      "title": "空结构",
+      "type": "object"
+    },
+    "roleListRolesReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/ListRolesReplyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "列表查询返回结构",
+      "type": "object"
+    },
+    "roleNewRoleReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/roleEmptyData",
+          "title": "空对象"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "新增返回结构",
+      "type": "object"
+    },
+    "roleNewRoleRequest": {
+      "properties": {
+        "clientSystemId": {
+          "title": "所属客户系统编号",
+          "type": "string"
+        },
+        "roleName": {
+          "title": "角色名",
+          "type": "string"
+        }
+      },
+      "title": "新增请求结构",
+      "type": "object"
+    },
+    "roleRoleVO": {
+      "properties": {
+        "clientSystemId": {
+          "title": "所属客户系统ID",
+          "type": "string"
+        },
+        "clientSystemName": {
+          "title": "所属客户系统名",
+          "type": "string"
+        },
+        "id": {
+          "title": "角色主键",
+          "type": "string"
+        },
+        "roleName": {
+          "title": "角色名",
+          "type": "string"
+        },
+        "updatedTime": {
+          "format": "date-time",
+          "title": "修改时间",
+          "type": "string"
+        }
+      },
+      "title": "角色展示信息结构体",
+      "type": "object"
+    },
+    "roleUpdateRoleReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/roleEmptyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "修改返回结构",
+      "type": "object"
+    },
+    "systemClientSystemVO": {
+      "properties": {
+        "bannerPath": {
+          "title": "系统logo图片地址，图片存储在前端，本值由前端提供，后端存储",
+          "type": "string"
+        },
+        "clientDesc": {
+          "title": "客户端描述",
+          "type": "string"
+        },
+        "clientId": {
+          "title": "客户端ID",
+          "type": "string"
+        },
+        "clientName": {
+          "title": "客户系统中文名",
+          "type": "string"
+        },
+        "id": {
+          "title": "客户系统主键",
+          "type": "string"
+        },
+        "orderNo": {
+          "format": "int32",
+          "title": "排序编号",
+          "type": "integer"
+        },
+        "systemUrl": {
+          "title": "客户系统的跳转地址",
+          "type": "string"
+        }
+      },
+      "title": "客户系统展示信息结构体",
+      "type": "object"
+    },
+    "systemListClientSystemsReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/ListClientSystemsReplyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "列表查询返回结构",
+      "type": "object"
+    },
+    "tenantDetailTenantReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/tenantTenantVO",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "详情查询返回结构",
+      "type": "object"
+    },
+    "tenantEmptyData": {
+      "title": "空结构",
+      "type": "object"
+    },
+    "tenantListTenantsReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/ListTenantsReplyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "列表查询返回结构",
+      "type": "object"
+    },
+    "tenantNewTenantReply": {
+      "properties": {
+        "data": {
+          "title": "新增的数据主键",
+          "type": "string"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "新增返回结构",
+      "type": "object"
+    },
+    "tenantNewTenantRequest": {
+      "properties": {
+        "credentialNumber": {
+          "title": "身份证号",
+          "type": "string"
+        },
+        "email": {
+          "title": "联系人邮箱",
+          "type": "string"
+        },
+        "leaseEnd": {
+          "format": "uint64",
+          "title": "租期结束时间",
+          "type": "string"
+        },
+        "leaseStart": {
+          "format": "uint64",
+          "title": "租期开始时间（大于2023-01-01）",
+          "type": "string"
+        },
+        "name": {
+          "title": "企业名称",
+          "type": "string"
+        },
+        "ownerName": {
+          "title": "超管账号",
+          "type": "string"
+        },
+        "ownerRealName": {
+          "title": "平台联系人",
+          "type": "string"
+        },
+        "phone": {
+          "title": "联系人电话",
+          "type": "string"
+        }
+      },
+      "title": "新增请求结构",
+      "type": "object"
+    },
+    "tenantResetPasswordTenantReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/tenantEmptyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "重置密码返回结构",
+      "type": "object"
+    },
+    "tenantTenantVO": {
+      "properties": {
+        "createdTime": {
+          "format": "date-time",
+          "title": "创建时间",
+          "type": "string"
+        },
+        "credentialNumber": {
+          "title": "身份证号",
+          "type": "string"
+        },
+        "email": {
+          "title": "联系人邮箱",
+          "type": "string"
+        },
+        "id": {
+          "title": "租户主键",
+          "type": "string"
+        },
+        "leaseEnd": {
+          "format": "date-time",
+          "title": "租期结束时间",
+          "type": "string"
+        },
+        "leaseStart": {
+          "format": "date-time",
+          "title": "租期开始时间",
+          "type": "string"
+        },
+        "name": {
+          "title": "企业名称",
+          "type": "string"
+        },
+        "ownerId": {
+          "title": "租户管理员ID",
+          "type": "string"
+        },
+        "ownerName": {
+          "title": "超管账号",
+          "type": "string"
+        },
+        "ownerRealName": {
+          "title": "平台联系人",
+          "type": "string"
+        },
+        "phone": {
+          "title": "联系人电话",
+          "type": "string"
+        }
+      },
+      "title": "租户展示信息结构体",
+      "type": "object"
+    },
+    "tenantUpdateTenantReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/tenantEmptyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "修改返回结构",
+      "type": "object"
+    },
+    "userDetailUserReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/userUserVO",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "详情查询返回结构",
+      "type": "object"
+    },
+    "userDisableUserReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/userEmptyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "停用返回结构",
+      "type": "object"
+    },
+    "userEmptyData": {
+      "title": "空结构",
+      "type": "object"
+    },
+    "userEnableUserReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/userEmptyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "启用返回结构",
+      "type": "object"
+    },
+    "userListUsersReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/ListUsersReplyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "列表查询返回结构",
+      "type": "object"
+    },
+    "userNewUserReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/userEmptyData",
+          "title": "新增的数据主键"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "新增返回结构",
+      "type": "object"
+    },
+    "userNewUserRequest": {
+      "properties": {
+        "credentialNumber": {
+          "title": "身份证号",
+          "type": "string"
+        },
+        "email": {
+          "title": "邮箱",
+          "type": "string"
+        },
+        "password": {
+          "title": "密码（经过base64编码）",
+          "type": "string"
+        },
+        "phone": {
+          "title": "电话",
+          "type": "string"
+        },
+        "realName": {
+          "title": "姓名",
+          "type": "string"
+        },
+        "tenantId": {
+          "title": "租户ID",
+          "type": "string"
+        },
+        "userGroupId": {
+          "items": {
+            "type": "string"
+          },
+          "title": "用户组ID列表",
+          "type": "array"
+        },
+        "userName": {
+          "title": "用户名",
+          "type": "string"
+        },
+        "userType": {
+          "format": "int32",
+          "title": "用户类型",
+          "type": "integer"
+        }
+      },
+      "title": "新增请求结构",
+      "type": "object"
+    },
+    "userResetPasswordUserReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/userEmptyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "重置密码返回结构",
+      "type": "object"
+    },
+    "userUpdatePasswordUserReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/userEmptyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "修改密码返回结构",
+      "type": "object"
+    },
+    "userUpdateUserReply": {
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/userEmptyData",
+          "title": "数据"
+        },
+        "errorCode": {
+          "title": "错误码",
+          "type": "string"
+        },
+        "errorMsg": {
+          "title": "错误详情",
+          "type": "string"
+        },
+        "success": {
+          "title": "是否成功访问",
+          "type": "boolean"
+        }
+      },
+      "title": "修改返回结构",
+      "type": "object"
+    },
+    "userUserVO": {
+      "properties": {
+        "createdBy": {
+          "title": "创建人",
+          "type": "string"
+        },
+        "createdTime": {
+          "format": "date-time",
+          "title": "创建时间",
+          "type": "string"
+        },
+        "credentialNumber": {
+          "title": "身份证号",
+          "type": "string"
+        },
+        "email": {
+          "title": "邮箱",
+          "type": "string"
+        },
+        "id": {
+          "title": "用户主键",
+          "type": "string"
+        },
+        "lastLoginTime": {
+          "format": "date-time",
+          "title": "最后登录时间",
+          "type": "string"
+        },
+        "phone": {
+          "title": "电话",
+          "type": "string"
+        },
+        "realName": {
+          "title": "姓名",
+          "type": "string"
+        },
+        "status": {
+          "format": "int32",
+          "title": "状态",
+          "type": "integer"
+        },
+        "tenantInfo": {
+          "$ref": "#/definitions/UserVOTenantInfo",
+          "title": "租户信息"
+        },
+        "updatedBy": {
+          "title": "修改人",
+          "type": "string"
+        },
+        "updatedTime": {
+          "format": "date-time",
+          "title": "修改时间",
+          "type": "string"
+        },
+        "userGroupList": {
+          "items": {
+            "$ref": "#/definitions/UserVOUserGroupVO"
+          },
+          "title": "用户组列表",
+          "type": "array"
+        },
+        "userName": {
+          "title": "用户名",
+          "type": "string"
+        },
+        "userType": {
+          "format": "int32",
+          "title": "用户类型",
+          "type": "integer"
+        }
+      },
+      "title": "用户展示信息结构体",
+      "type": "object"
+    },
+    "usergroupEmptyData": {
+      "title": "空结构",
+      "type": "object"
+    }
+  },
+  "host": "127.0.0.1:8080",
+  "info": {
+    "title": "v2x-auth-center/user_group.proto",
+    "version": "version not set"
+  },
+  "paths": {
+    "/v1/captcha": {
+      "get": {
+        "operationId": "LoginService_Captcha",
+        "parameters": [
+          {
+            "description": "客户端ID.",
+            "in": "query",
+            "name": "clientId",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/loginCaptchaReply"
+            }
+          }
+        },
+        "summary": "验证码",
+        "tags": [
+          "LoginService"
+        ]
+      }
+    },
+    "/v1/client-systems": {
+      "get": {
+        "operationId": "ClientSystemService_ListClientSystems",
+        "parameters": [
+          {
+            "description": "每页记录数.",
+            "format": "int32",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "当前页码.",
+            "format": "int32",
+            "in": "query",
+            "name": "pageNum",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "客户系统名（模糊查询）.",
+            "in": "query",
+            "name": "clientName",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "collectionFormat": "multi",
+            "description": "管理系统ID（多选）.",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "clientIds",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "description": "是否禁用分页功能，默认false（true-查询全量，false-分页查询）.",
+            "in": "query",
+            "name": "opts.disablePage",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "description": "是否启用简化查询，默认false(true-仅查询id和client_name，false-查询完整信息).",
+            "in": "query",
+            "name": "opts.enableSimplify",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/systemListClientSystemsReply"
+            }
+          }
+        },
+        "summary": "客户系统列表查询",
+        "tags": [
+          "ClientSystemService"
+        ]
+      }
+    },
+    "/v1/login": {
+      "put": {
+        "operationId": "LoginService_LoginByPwd",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/loginLoginByPwdRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/loginLoginByPwdReply"
+            }
+          }
+        },
+        "summary": "登录（用户名 + 密码 + 验证码）",
+        "tags": [
+          "LoginService"
+        ]
+      }
+    },
+    "/v1/login-by-aksk": {
+      "put": {
+        "operationId": "LoginService_LoginByAKSK",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/loginLoginByAKSKRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/loginLoginByAKSKReply"
+            }
+          }
+        },
+        "summary": "登录（ak + sk）",
+        "tags": [
+          "LoginService"
+        ]
+      }
+    },
+    "/v1/logout": {
+      "delete": {
+        "operationId": "LoginService_Logout",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/loginLogoutRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/loginLogoutReply"
+            }
+          }
+        },
+        "summary": "登出\n 根据http header中authorization存放的token，获取当前登录账号信息，登出账号",
+        "tags": [
+          "LoginService"
+        ]
+      }
+    },
+    "/v1/operation-logs": {
+      "get": {
+        "operationId": "OperationLogService_ListOperationLogs",
+        "parameters": [
+          {
+            "description": "每页记录数.",
+            "format": "int32",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "当前页码.",
+            "format": "int32",
+            "in": "query",
+            "name": "pageNum",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "操作用户.",
+            "in": "query",
+            "name": "operationUser",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "操作类型.",
+            "in": "query",
+            "name": "operationType",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "操作对象.",
+            "in": "query",
+            "name": "operationObject",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "被操作的对象名.",
+            "in": "query",
+            "name": "objectName",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "操作起始时间.",
+            "format": "uint64",
+            "in": "query",
+            "name": "operationTimeStart",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "操作终止时间.",
+            "format": "uint64",
+            "in": "query",
+            "name": "operationTimeEnd",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/logListOperationLogsReply"
+            }
+          }
+        },
+        "summary": "操作日志列表查询",
+        "tags": [
+          "OperationLogService"
+        ]
+      }
+    },
+    "/v1/refresh-token": {
+      "put": {
+        "operationId": "LoginService_RefreshToken",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/loginRefreshTokenRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/loginRefreshTokenReply"
+            }
+          }
+        },
+        "summary": "token刷新",
+        "tags": [
+          "LoginService"
+        ]
+      }
+    },
+    "/v1/roles": {
+      "get": {
+        "operationId": "RoleService_ListRoles",
+        "parameters": [
+          {
+            "description": "每页记录数.",
+            "format": "int32",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "当前页码.",
+            "format": "int32",
+            "in": "query",
+            "name": "pageNum",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "角色名（模糊查询）.",
+            "in": "query",
+            "name": "roleName",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "collectionFormat": "multi",
+            "description": "管理系统ID.",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "clientSystemIds",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "description": "更新起始时间.",
+            "format": "uint64",
+            "in": "query",
+            "name": "updatedTimeStart",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "更新终止时间.",
+            "format": "uint64",
+            "in": "query",
+            "name": "updatedTimeEnd",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "是否禁用分页功能，默认false（true-查询全量，false-分页查询）.",
+            "in": "query",
+            "name": "opts.disablePage",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "description": "是否启用简化查询，默认false(true-仅查询id和client_name，false-查询完整信息).",
+            "in": "query",
+            "name": "opts.enableSimplify",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roleListRolesReply"
+            }
+          }
+        },
+        "summary": "角色列表查询",
+        "tags": [
+          "RoleService"
+        ]
+      },
+      "post": {
+        "operationId": "RoleService_NewRole",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/roleNewRoleRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roleNewRoleReply"
+            }
+          }
+        },
+        "summary": "角色新增",
+        "tags": [
+          "RoleService"
+        ]
+      }
+    },
+    "/v1/roles/{id}": {
+      "delete": {
+        "operationId": "RoleService_DeleteRole",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roleDeleteRoleReply"
+            }
+          }
+        },
+        "summary": "角色删除",
+        "tags": [
+          "RoleService"
+        ]
+      },
+      "get": {
+        "operationId": "RoleService_DetailRole",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roleDetailRoleReply"
+            }
+          }
+        },
+        "summary": "角色详情查询",
+        "tags": [
+          "RoleService"
+        ]
+      },
+      "put": {
+        "operationId": "RoleService_UpdateRole",
+        "parameters": [
+          {
+            "description": "主键",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "properties": {
+                "clientSystemId": {
+                  "title": "所属客户系统编号",
+                  "type": "string"
+                },
+                "roleName": {
+                  "title": "角色名",
+                  "type": "string"
+                }
+              },
+              "title": "修改请求结构",
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/roleUpdateRoleReply"
+            }
+          }
+        },
+        "summary": "角色修改",
+        "tags": [
+          "RoleService"
+        ]
+      }
+    },
+    "/v1/tenants": {
+      "get": {
+        "operationId": "TenantService_ListTenants",
+        "parameters": [
+          {
+            "description": "每页记录数.",
+            "format": "int32",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "当前页码.",
+            "format": "int32",
+            "in": "query",
+            "name": "pageNum",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "租户名（模糊查询）.",
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "是否禁用分页功能，默认false（true-查询全量，false-分页查询）.",
+            "in": "query",
+            "name": "opts.disablePage",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "description": "是否启用简化查询，默认false(true-仅查询id和client_name，false-查询完整信息).",
+            "in": "query",
+            "name": "opts.enableSimplify",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/tenantListTenantsReply"
+            }
+          }
+        },
+        "summary": "租户列表查询",
+        "tags": [
+          "TenantService"
+        ]
+      },
+      "post": {
+        "operationId": "TenantService_NewTenant",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/tenantNewTenantRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/tenantNewTenantReply"
+            }
+          }
+        },
+        "summary": "租户新增",
+        "tags": [
+          "TenantService"
+        ]
+      }
+    },
+    "/v1/tenants/{id}": {
+      "get": {
+        "operationId": "TenantService_DetailTenant",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/tenantDetailTenantReply"
+            }
+          }
+        },
+        "summary": "租户详情查询",
+        "tags": [
+          "TenantService"
+        ]
+      },
+      "put": {
+        "operationId": "TenantService_UpdateTenant",
+        "parameters": [
+          {
+            "description": "主键",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "properties": {
+                "credentialNumber": {
+                  "title": "身份证号",
+                  "type": "string"
+                },
+                "email": {
+                  "title": "联系人邮箱",
+                  "type": "string"
+                },
+                "leaseEnd": {
+                  "format": "uint64",
+                  "title": "租期结束时间",
+                  "type": "string"
+                },
+                "leaseStart": {
+                  "format": "uint64",
+                  "title": "租期开始时间（大于2023-01-01）",
+                  "type": "string"
+                },
+                "name": {
+                  "title": "企业名称",
+                  "type": "string"
+                },
+                "ownerRealName": {
+                  "title": "平台联系人",
+                  "type": "string"
+                },
+                "phone": {
+                  "title": "联系人电话",
+                  "type": "string"
+                }
+              },
+              "title": "修改请求结构",
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/tenantUpdateTenantReply"
+            }
+          }
+        },
+        "summary": "租户修改",
+        "tags": [
+          "TenantService"
+        ]
+      }
+    },
+    "/v1/tenants/{id}/reset-password": {
+      "put": {
+        "operationId": "TenantService_ResetPasswordTenant",
+        "parameters": [
+          {
+            "description": "主键",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/tenantResetPasswordTenantReply"
+            }
+          }
+        },
+        "summary": "租户超管重置密码",
+        "tags": [
+          "TenantService"
+        ]
+      }
+    },
+    "/v1/user-groups": {
+      "get": {
+        "operationId": "UserGroupService_ListUserGroups",
+        "parameters": [
+          {
+            "description": "每页记录数.",
+            "format": "int32",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "当前页码.",
+            "format": "int32",
+            "in": "query",
+            "name": "pageNum",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "用户组名（模糊查询）.",
+            "in": "query",
+            "name": "userGroupName",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "collectionFormat": "multi",
+            "description": "管理系统ID.",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "clientSystemIds",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "description": "更新起始时间.",
+            "format": "uint64",
+            "in": "query",
+            "name": "updatedTimeStart",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "更新终止时间.",
+            "format": "uint64",
+            "in": "query",
+            "name": "updatedTimeEnd",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "用户名（模糊查询）.",
+            "in": "query",
+            "name": "userName",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "是否禁用分页功能，默认false（true-查询全量，false-分页查询）.",
+            "in": "query",
+            "name": "opts.disablePage",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "description": "是否启用简化查询，默认false(true-仅查询id和client_name，false-查询完整信息).",
+            "in": "query",
+            "name": "opts.enableSimplify",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/groupListUserGroupsReply"
+            }
+          }
+        },
+        "summary": "用户组列表查询",
+        "tags": [
+          "UserGroupService"
+        ]
+      },
+      "post": {
+        "operationId": "UserGroupService_NewUserGroup",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/groupNewUserGroupRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/groupNewUserGroupReply"
+            }
+          }
+        },
+        "summary": "用户组新增",
+        "tags": [
+          "UserGroupService"
+        ]
+      }
+    },
+    "/v1/user-groups/{id}": {
+      "delete": {
+        "operationId": "UserGroupService_DeleteUserGroup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/groupDeleteUserGroupReply"
+            }
+          }
+        },
+        "summary": "用户组删除",
+        "tags": [
+          "UserGroupService"
+        ]
+      },
+      "get": {
+        "operationId": "UserGroupService_DetailUserGroup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/groupDetailUserGroupReply"
+            }
+          }
+        },
+        "summary": "用户组详情查询",
+        "tags": [
+          "UserGroupService"
+        ]
+      },
+      "put": {
+        "operationId": "UserGroupService_UpdateUserGroup",
+        "parameters": [
+          {
+            "description": "主键",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "properties": {
+                "roleIdList": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "角色列表",
+                  "type": "array"
+                },
+                "userGroupName": {
+                  "title": "用户组名",
+                  "type": "string"
+                },
+                "userIdList": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "用户列表",
+                  "type": "array"
+                }
+              },
+              "title": "修改请求结构",
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/groupUpdateUserGroupReply"
+            }
+          }
+        },
+        "summary": "用户组修改",
+        "tags": [
+          "UserGroupService"
+        ]
+      }
+    },
+    "/v1/users": {
+      "get": {
+        "operationId": "UserService_ListUsers",
+        "parameters": [
+          {
+            "description": "每页记录数.",
+            "format": "int32",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "当前页码.",
+            "format": "int32",
+            "in": "query",
+            "name": "pageNum",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "用户名（模糊查询）.",
+            "in": "query",
+            "name": "userName",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "姓名（模糊查询）.",
+            "in": "query",
+            "name": "realName",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "collectionFormat": "multi",
+            "description": "用户类型.",
+            "in": "query",
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "name": "userTypes",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "collectionFormat": "multi",
+            "description": "用户状态.",
+            "in": "query",
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "name": "statuses",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "collectionFormat": "multi",
+            "description": "用户组ID.",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "userGroupIds",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "description": "登录起始时间.",
+            "format": "uint64",
+            "in": "query",
+            "name": "loginTimeStart",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "登录终止时间.",
+            "format": "uint64",
+            "in": "query",
+            "name": "loginTimeEnd",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "是否禁用分页功能，默认false（true-查询全量，false-分页查询）.",
+            "in": "query",
+            "name": "opts.disablePage",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "description": "是否启用简化查询，默认false(true-仅查询id和client_name，false-查询完整信息).",
+            "in": "query",
+            "name": "opts.enableSimplify",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/userListUsersReply"
+            }
+          }
+        },
+        "summary": "用户列表查询",
+        "tags": [
+          "UserService"
+        ]
+      },
+      "post": {
+        "operationId": "UserService_NewUser",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/userNewUserRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/userNewUserReply"
+            }
+          }
+        },
+        "summary": "用户新增",
+        "tags": [
+          "UserService"
+        ]
+      }
+    },
+    "/v1/users/{id}": {
+      "get": {
+        "operationId": "UserService_DetailUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/userDetailUserReply"
+            }
+          }
+        },
+        "summary": "用户详情查询",
+        "tags": [
+          "UserService"
+        ]
+      },
+      "put": {
+        "operationId": "UserService_UpdateUser",
+        "parameters": [
+          {
+            "description": "主键",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "properties": {
+                "credentialNumber": {
+                  "title": "身份证号",
+                  "type": "string"
+                },
+                "email": {
+                  "title": "邮箱",
+                  "type": "string"
+                },
+                "phone": {
+                  "title": "电话",
+                  "type": "string"
+                },
+                "realName": {
+                  "title": "姓名",
+                  "type": "string"
+                },
+                "userGroupId": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "用户组ID列表",
+                  "type": "array"
+                },
+                "userType": {
+                  "format": "int32",
+                  "title": "用户类型",
+                  "type": "integer"
+                }
+              },
+              "title": "修改请求结构",
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/userUpdateUserReply"
+            }
+          }
+        },
+        "summary": "用户修改",
+        "tags": [
+          "UserService"
+        ]
+      }
+    },
+    "/v1/users/{id}/disable": {
+      "put": {
+        "operationId": "UserService_DisableUser",
+        "parameters": [
+          {
+            "description": "主键",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/userDisableUserReply"
+            }
+          }
+        },
+        "summary": "用户停用",
+        "tags": [
+          "UserService"
+        ]
+      }
+    },
+    "/v1/users/{id}/enable": {
+      "put": {
+        "operationId": "UserService_EnableUser",
+        "parameters": [
+          {
+            "description": "主键",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/userEnableUserReply"
+            }
+          }
+        },
+        "summary": "用户启用",
+        "tags": [
+          "UserService"
+        ]
+      }
+    },
+    "/v1/users/{id}/reset-password": {
+      "put": {
+        "operationId": "UserService_ResetPasswordUser",
+        "parameters": [
+          {
+            "description": "主键",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "properties": {
+                "newPwd": {
+                  "title": "新密码",
+                  "type": "string"
+                }
+              },
+              "title": "重置密码请求结构",
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/userResetPasswordUserReply"
+            }
+          }
+        },
+        "summary": "用户重置密码",
+        "tags": [
+          "UserService"
+        ]
+      }
+    },
+    "/v1/users/{id}/update-password": {
+      "put": {
+        "operationId": "UserService_UpdatePasswordUser",
+        "parameters": [
+          {
+            "description": "主键",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "properties": {
+                "newPwd": {
+                  "title": "新密码（经过base64编码）",
+                  "type": "string"
+                },
+                "oldPwd": {
+                  "title": "旧密码（经过base64编码）",
+                  "type": "string"
+                }
+              },
+              "title": "修改密码请求结构",
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/userUpdatePasswordUserReply"
+            }
+          }
+        },
+        "summary": "用户修改密码",
+        "tags": [
+          "UserService"
+        ]
+      }
+    }
+  },
+  "produces": [
+    "application/json"
+  ],
+  "schemes": [
+    "http"
+  ],
+  "security": [
+    {
+      "Bearer": []
+    }
+  ],
+  "securityDefinitions": {
+    "Bearer": {
+      "in": "header",
+      "name": "Authorization",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "name": "UserGroupService"
+    }
+  ]
+}

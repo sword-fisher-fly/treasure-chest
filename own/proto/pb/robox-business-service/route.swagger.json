@@ -1,0 +1,938 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "robox-business-service/route.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "RouteService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/robox-business-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/routes": {
+      "get": {
+        "summary": "查询路线详情列表",
+        "operationId": "RouteService_ListRoutes",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListRoutesReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ids",
+            "description": "可选，路线id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "attributes",
+            "description": "可选，路线类型.\n\n - ATTRIBUTE_UNKNOWN: 不使用该值\n - ATTRIBUTE_LOOP: 环线\n - ATTRIBUTE_NOTLOOP: 非环线",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ATTRIBUTE_UNKNOWN",
+                "ATTRIBUTE_LOOP",
+                "ATTRIBUTE_NOTLOOP"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "types",
+            "description": "可选，路线类型.\n\n - TYPE_UNKNOWN: 不使用该值\n - TYPE_TAXI: 打车\n - TYPE_BUS: 驳车\n - TYPE_SPECIAL: 特殊路线",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "TYPE_UNKNOWN",
+                "TYPE_TAXI",
+                "TYPE_BUS",
+                "TYPE_SPECIAL"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "status",
+            "description": "可选，路线状态.\n\n - STATUS_EDITING: 编辑中\n - STATUS_DELETED: 已删除\n - STATUS_VALID: 有效",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STATUS_EDITING",
+                "STATUS_DELETED",
+                "STATUS_VALID"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "name",
+            "description": "可选，路线名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "need_sites",
+            "description": "可选，是否需要路线下的站点信息，默认为false.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "RouteService"
+        ]
+      },
+      "post": {
+        "summary": "创建路线",
+        "operationId": "RouteService_NewRoute",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewRouteReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1RouteUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "RouteService"
+        ]
+      }
+    },
+    "/v1/routes/{id}": {
+      "get": {
+        "summary": "查询单个路线详情",
+        "operationId": "RouteService_GetRoute",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetRouteReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "路线id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "need_sites",
+            "description": "可选，是否需要路线下的站点信息，默认为false.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "RouteService"
+        ]
+      },
+      "delete": {
+        "summary": "删除路线",
+        "operationId": "RouteService_DeleteRoute",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteRouteReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "路线id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "RouteService"
+        ]
+      },
+      "put": {
+        "summary": "编辑路线",
+        "operationId": "RouteService_UpdateRoute",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateRouteReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "路线id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "修改信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1RouteUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "RouteService"
+        ]
+      }
+    },
+    "/v1/routes/{id}/disable": {
+      "put": {
+        "summary": "禁用路线",
+        "operationId": "RouteService_DisableRoute",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DisableRouteReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "路线id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "RouteService"
+        ]
+      }
+    },
+    "/v1/routes/{id}/enable": {
+      "put": {
+        "summary": "启用路线",
+        "operationId": "RouteService_EnableRoute",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1EnableRouteReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "路线id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "RouteService"
+        ]
+      }
+    },
+    "/v1/routes/{id}/schedule-statistics": {
+      "get": {
+        "summary": "查询路线排班概览信息",
+        "operationId": "RouteService_GetRouteScheduleStatistics",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetRouteScheduleStatisticsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "路线id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "RouteService"
+        ]
+      }
+    },
+    "/v1/routes/{id}/sites": {
+      "put": {
+        "summary": "设置路线站点",
+        "operationId": "RouteService_UpdateRouteSite",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateRouteSiteReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "路线id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UpdateRouteSiteRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "RouteService"
+        ]
+      }
+    },
+    "/v1/routes/{id}/vehicle-position": {
+      "get": {
+        "summary": "查询车辆所在路线位置的列表",
+        "operationId": "RouteService_ListRouteVehiclePosition",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListRouteVehiclePositionReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "路线id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "device_ids",
+            "description": "可选，车辆id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          }
+        ],
+        "tags": [
+          "RouteService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "ListRouteVehiclePositionReplyVehiclePosition": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "车辆id"
+        },
+        "last_site_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "上一站的站点id"
+        },
+        "next_site_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "下一站的站点id"
+        },
+        "passengers_number": {
+          "type": "integer",
+          "format": "int32",
+          "title": "车辆当前乘车人数"
+        }
+      }
+    },
+    "RouteAttribute": {
+      "type": "string",
+      "enum": [
+        "ATTRIBUTE_UNKNOWN",
+        "ATTRIBUTE_LOOP",
+        "ATTRIBUTE_NOTLOOP"
+      ],
+      "default": "ATTRIBUTE_UNKNOWN",
+      "description": "- ATTRIBUTE_UNKNOWN: 不使用该值\n - ATTRIBUTE_LOOP: 环线\n - ATTRIBUTE_NOTLOOP: 非环线",
+      "title": "路线的属性"
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "v1DeleteRouteReply": {
+      "type": "object",
+      "title": "删除路线,返回体结构"
+    },
+    "v1Direction": {
+      "type": "string",
+      "enum": [
+        "DIRECTION_UNKNOWN",
+        "DIRECTION_UP",
+        "DIRECTION_DOWN"
+      ],
+      "default": "DIRECTION_UNKNOWN",
+      "description": "- DIRECTION_UNKNOWN: 不使用该值\n - DIRECTION_UP: 上行\n - DIRECTION_DOWN: 下行",
+      "title": "路线的方向"
+    },
+    "v1DisableRouteReply": {
+      "type": "object",
+      "title": "禁用路线,返回体结构"
+    },
+    "v1EnableRouteReply": {
+      "type": "object",
+      "title": "启用路线,返回体结构"
+    },
+    "v1GetRouteReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Route",
+          "title": "单个路线的详情"
+        }
+      },
+      "title": "获取单个路线的详情,返回体结构"
+    },
+    "v1GetRouteScheduleStatisticsReply": {
+      "type": "object",
+      "properties": {
+        "total_device": {
+          "type": "string",
+          "format": "uint64",
+          "title": "今日此路线所有排班车辆数"
+        },
+        "operating_device": {
+          "type": "string",
+          "format": "uint64",
+          "title": "今日此路线正在运营排班车辆数"
+        },
+        "average_speed": {
+          "type": "number",
+          "format": "double",
+          "title": "今日此路线所有运营车辆当前平均速度, 单位:km/h"
+        },
+        "total_schedule": {
+          "type": "string",
+          "format": "uint64",
+          "title": "今日此路线所有排班数"
+        },
+        "finish_schedule": {
+          "type": "string",
+          "format": "uint64",
+          "title": "今日此路线已完成排班数"
+        }
+      },
+      "title": "查询路线排班概览信息， 返回体结构"
+    },
+    "v1ListRouteVehiclePositionReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ListRouteVehiclePositionReplyVehiclePosition"
+          }
+        }
+      },
+      "title": "查询查询车辆所在站点位置的列表返回体结构"
+    },
+    "v1ListRoutesReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Route"
+          },
+          "title": "路线详情的列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "获取路线详情的列表,返回体结构"
+    },
+    "v1NewRouteReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "路线ID"
+        }
+      },
+      "title": "创建路线,返回体结构"
+    },
+    "v1Route": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "路线的唯一性id"
+        },
+        "name": {
+          "type": "string",
+          "title": "路线名称"
+        },
+        "type": {
+          "$ref": "#/definitions/v1RouteType",
+          "title": "路线类型"
+        },
+        "status": {
+          "$ref": "#/definitions/v1RouteStatus",
+          "title": "路线的状态"
+        },
+        "attribute": {
+          "$ref": "#/definitions/RouteAttribute",
+          "title": "路线的属性"
+        },
+        "upload_passenger_count": {
+          "type": "boolean",
+          "title": "是否需要虚拟领航员配置人数"
+        },
+        "sites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Site"
+          },
+          "title": "路线内的站点信息"
+        },
+        "direction": {
+          "$ref": "#/definitions/v1Direction",
+          "title": "路线的方向"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "该数据记录的创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "该数据记录的创建者信息"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "该数据记录的更新时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "该数据记录的更新者信息"
+        }
+      }
+    },
+    "v1RouteStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_EDITING",
+        "STATUS_DELETED",
+        "STATUS_VALID"
+      ],
+      "default": "STATUS_EDITING",
+      "description": "- STATUS_EDITING: 编辑中\n - STATUS_DELETED: 已删除\n - STATUS_VALID: 有效",
+      "title": "路线的状态"
+    },
+    "v1RouteType": {
+      "type": "string",
+      "enum": [
+        "TYPE_UNKNOWN",
+        "TYPE_TAXI",
+        "TYPE_BUS",
+        "TYPE_SPECIAL"
+      ],
+      "default": "TYPE_UNKNOWN",
+      "description": "- TYPE_UNKNOWN: 不使用该值\n - TYPE_TAXI: 打车\n - TYPE_BUS: 驳车\n - TYPE_SPECIAL: 特殊路线",
+      "title": "路线的类型"
+    },
+    "v1RouteUpsert": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/v1RouteType",
+          "title": "路线类型"
+        },
+        "attribute": {
+          "$ref": "#/definitions/RouteAttribute",
+          "title": "路线属性"
+        },
+        "name": {
+          "type": "string",
+          "title": "路线名称"
+        },
+        "upload_passenger_count": {
+          "type": "boolean",
+          "title": "是否需要虚拟领航员配置人数"
+        }
+      },
+      "title": "路线的新增/修改结构"
+    },
+    "v1Site": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "站点的唯一性id"
+        },
+        "route_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "路线的唯一性id"
+        },
+        "type": {
+          "$ref": "#/definitions/v1SiteType",
+          "title": "站点类型"
+        },
+        "name": {
+          "type": "string",
+          "title": "站点名称"
+        },
+        "order": {
+          "type": "string",
+          "format": "uint64",
+          "title": "站点顺序"
+        },
+        "long": {
+          "type": "number",
+          "format": "double",
+          "title": "站点经度"
+        },
+        "lat": {
+          "type": "number",
+          "format": "double",
+          "title": "站点纬度"
+        },
+        "geohash": {
+          "type": "string",
+          "title": "站点的经纬度编码"
+        },
+        "status": {
+          "$ref": "#/definitions/v1SiteStatus",
+          "title": "站点的状态"
+        },
+        "distance": {
+          "type": "number",
+          "format": "double",
+          "title": "站点与当前点的距离"
+        },
+        "radius": {
+          "type": "number",
+          "format": "double",
+          "title": "站点半径"
+        },
+        "order_count": {
+          "type": "string",
+          "format": "uint64",
+          "title": "根据请求参数返回站点预约人数"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "该数据记录的创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "该数据记录的创建者信息"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "该数据记录的更新时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "该数据记录的更新者信息"
+        }
+      }
+    },
+    "v1SiteStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_DELETED",
+        "STATUS_VALID"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_UNKNOWN: 不使用该值\n - STATUS_DELETED: 已删除\n - STATUS_VALID: 有效",
+      "title": "站点的状态"
+    },
+    "v1SiteType": {
+      "type": "string",
+      "enum": [
+        "TYPE_UNKNOWN",
+        "TYPE_VIRTUAL",
+        "TYPE_REAL",
+        "TYPE_TO_RETURN",
+        "TYPE_TO_PARK",
+        "TYPE_SHOW"
+      ],
+      "default": "TYPE_UNKNOWN",
+      "description": "- TYPE_UNKNOWN: 不使用该值\n - TYPE_VIRTUAL: 虚站点\n - TYPE_REAL: 实站点\n - TYPE_TO_RETURN: 还车点\n - TYPE_TO_PARK: 临时停车点\n - TYPE_SHOW: 前端画线点",
+      "title": "站点的类型"
+    },
+    "v1SiteUpsert": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/v1SiteType",
+          "title": "站点类型"
+        },
+        "name": {
+          "type": "string",
+          "title": "站点名称"
+        },
+        "long": {
+          "type": "number",
+          "format": "double",
+          "title": "站点经度"
+        },
+        "lat": {
+          "type": "number",
+          "format": "double",
+          "title": "站点纬度"
+        },
+        "radius": {
+          "type": "number",
+          "format": "double",
+          "title": "可选，站点半径，特殊点需要填写"
+        }
+      },
+      "title": "站点的新增/修改结构"
+    },
+    "v1UpdateRouteReply": {
+      "type": "object",
+      "title": "修改路线,返回体结构"
+    },
+    "v1UpdateRouteSiteReply": {
+      "type": "object",
+      "title": "设置路线站点,返回体结构"
+    },
+    "v1UpdateRouteSiteRequestInfo": {
+      "type": "object",
+      "properties": {
+        "sites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1SiteUpsert"
+          },
+          "title": "修改信息"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

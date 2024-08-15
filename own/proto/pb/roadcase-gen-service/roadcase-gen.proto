@@ -1,0 +1,184 @@
+syntax = "proto3";
+package sensetime.beacon.app.roadcasegen.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+import "v2x-device/cross.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/roadcase-gen-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/roadcase-gen-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service RoadCaseGenService {
+  // 创建case生成任务
+  rpc CreateCaseGenJob (CreateCaseGenJobRequest) returns (CreateCaseGenJobReply) {
+    option (google.api.http) = {
+      post: "/v1/case-gen-jobs"
+      body: "*"
+    };
+  }
+
+  // 查询case生成任务结果和状态
+  rpc GetCaseGenJob(GetCaseGenJobRequest) returns (GetCaseGenJobReply) {
+    option (google.api.http) = {
+      get: "/v1/case-gen-jobs/{id}"
+    };
+  }
+
+  // 取消case生成任务
+  rpc TerminateCaseGenJob (TerminateCaseGenJobRequest) returns (TerminateCaseGenJobReply) {
+    option (google.api.http) = {
+      put: "/v1/case-gen-jobs/{id}/terminate"
+    };
+  }
+
+  // 更新case生成任务状态
+  rpc UpdateCaseGenJobStatus (UpdateCaseGenJobStatusRequest) returns (UpdateCaseGenJobStatusReply) {
+    option (google.api.http) = {
+      put: "/v1/case-gen-jobs/{id}/status"
+      body: "*"
+    };
+  }
+
+  // 创建cases
+  rpc CreateCases (CreateCasesRequest) returns (CreateCasesReply) {
+    option (google.api.http) = {
+      post: "/v1/case-gen-jobs/{id}/cases"
+      body: "*"
+    };
+  }
+
+}
+
+
+
+message CreateCaseGenJobRequest {
+  // 始时间
+  uint64 start_time = 1;
+  // 结束时间
+  uint64 end_time = 2;
+  // 区域信息（json string）
+  string area = 3;
+  // 测试里程
+  float min_distance = 4;
+}
+
+message CreateCaseGenJobReply {
+  // job ID
+  uint64 id = 1;
+}
+
+message GetCaseGenJobRequest {
+  // job ID
+  uint64 id = 1;
+}
+
+message Case {
+  message Cross {
+    // 路口唯一编号
+    uint64 cross_no = 1;
+    // 路口编号
+    string cross_id = 2;
+    // 路口名称
+    string cross_name = 3;
+    // 路口类型
+    com.sensetime.iag.v2x.device.cross.CrossType cross_type= 4;
+  }
+
+  // case ID
+  uint64 id = 1;
+  // job ID
+  uint64 job_id = 2;
+  // 序号
+  uint32 seq_no = 3;
+  // 路口
+  Cross cross = 4;
+  // 是否过渡case
+  bool transitive = 5;
+  // 标签
+  string tag = 6;
+  // 里程
+  double mileage = 7;
+  // 时长
+  double duration = 8;
+  // case路径
+  string s3_case_path = 9;
+}
+
+enum JobStatus {
+  // 未开始
+  CREATED = 0;
+  // 开始运行
+  STARTED = 1;
+  // job完成
+  SUCCESS = 2;
+  // job失败
+  FAILED = 3;
+  // job终止
+  TERMINATED = 4;
+}
+
+message GetCaseGenJobReply {
+  // job ID
+  uint64 id = 1;
+  // job 状态
+  JobStatus job_status = 2;
+  // 错误信息
+  string error_message = 3;
+  // log路径
+  string s3_log_path = 4;
+  // case列表
+  repeated Case cases = 5;
+}
+
+message TerminateCaseGenJobRequest {
+  // job ID
+  uint64 id = 1;
+}
+
+message TerminateCaseGenJobReply {
+}
+
+message UpdateCaseGenJobStatusRequest {
+  // job ID
+  uint64 id = 1;
+  // job 状态
+  JobStatus status = 2;
+  // 错误信息
+  string error_message = 3;
+}
+
+message UpdateCaseGenJobStatusReply {
+}
+
+message CreateCasesRequest {
+  // job ID
+  uint64 id = 1;
+  // case列表
+  repeated Case cases = 2;
+}
+
+message CreateCasesReply {
+}

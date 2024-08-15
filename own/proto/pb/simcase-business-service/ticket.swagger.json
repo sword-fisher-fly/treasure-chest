@@ -1,0 +1,541 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "simcase-business-service/ticket.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "TicketService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/api/simcase-business-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/ticket": {
+      "get": {
+        "summary": "工单列表",
+        "operationId": "TicketService_ListTicket",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListTicketReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "description": "工单名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "operation_id",
+            "description": "提交人.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "status",
+            "description": "工单状态.\n\n - TICKET_STATUS_UNKNOWN: 未知类型\n - TICKET_STATUS_TO_FEEDBACK: 待反馈\n - TICKET_STATUS_FINISH: 已完成",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "TICKET_STATUS_UNKNOWN",
+              "TICKET_STATUS_TO_FEEDBACK",
+              "TICKET_STATUS_FINISH"
+            ],
+            "default": "TICKET_STATUS_UNKNOWN"
+          },
+          {
+            "name": "enable_all",
+            "description": "是否全量查询，默认执行分页查询.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "opts.enable_simple",
+            "description": "是否只查询id/name信息，默认给出全量结构信息.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "opts.enable_all",
+            "description": "是否全量查询，默认执行分页查询.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "TicketService"
+        ]
+      },
+      "post": {
+        "summary": "创建工单",
+        "operationId": "TicketService_NewTicket",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewTicketReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/NewTicketRequestNewTicket"
+            }
+          }
+        ],
+        "tags": [
+          "TicketService"
+        ]
+      }
+    },
+    "/v1/ticket/opt_user_list": {
+      "get": {
+        "summary": "工单所有操作人",
+        "operationId": "TicketService_GetTicketOperationUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetTicketOptUserReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "TicketService"
+        ]
+      }
+    },
+    "/v1/ticket/{id}": {
+      "get": {
+        "summary": "工单详情",
+        "operationId": "TicketService_GetTicket",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetTicketReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "TicketService"
+        ]
+      },
+      "delete": {
+        "summary": "删除工单",
+        "operationId": "TicketService_DeleteTicket",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteTicketReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "TicketService"
+        ]
+      },
+      "put": {
+        "summary": "更新工单",
+        "operationId": "TicketService_UpdateTicket",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateTicketReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "修改内容",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateTicketRequestUpdate"
+            }
+          }
+        ],
+        "tags": [
+          "TicketService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "GetTicketOptUserReplyOptUser": {
+      "type": "object",
+      "properties": {
+        "u_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "操作人 id"
+        },
+        "u_name": {
+          "type": "string",
+          "title": "操作人 name"
+        }
+      }
+    },
+    "ListTicketRequestQueryOptions": {
+      "type": "object",
+      "properties": {
+        "enable_simple": {
+          "type": "boolean",
+          "title": "是否只查询id/name信息，默认给出全量结构信息"
+        },
+        "enable_all": {
+          "type": "boolean",
+          "title": "是否全量查询，默认执行分页查询"
+        }
+      }
+    },
+    "NewTicketRequestNewTicket": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "工单名称"
+        },
+        "type": {
+          "$ref": "#/definitions/TicketConstTicketType",
+          "title": "工单 类型  1-》场景订阅"
+        },
+        "tenant_name": {
+          "type": "string",
+          "title": "企业名称"
+        },
+        "info": {
+          "type": "string",
+          "title": "工单信息"
+        },
+        "feedback": {
+          "type": "string",
+          "title": "反馈"
+        }
+      }
+    },
+    "TicketConstTicketStatus": {
+      "type": "string",
+      "enum": [
+        "TICKET_STATUS_UNKNOWN",
+        "TICKET_STATUS_TO_FEEDBACK",
+        "TICKET_STATUS_FINISH"
+      ],
+      "default": "TICKET_STATUS_UNKNOWN",
+      "title": "- TICKET_STATUS_UNKNOWN: 未知类型\n - TICKET_STATUS_TO_FEEDBACK: 待反馈\n - TICKET_STATUS_FINISH: 已完成"
+    },
+    "TicketConstTicketType": {
+      "type": "string",
+      "enum": [
+        "TICKET_TYPE_UNKNOWN",
+        "TICKET_TYPE_SIM"
+      ],
+      "default": "TICKET_TYPE_UNKNOWN",
+      "title": "- TICKET_TYPE_UNKNOWN: 未知类型\n - TICKET_TYPE_SIM: 场景订阅"
+    },
+    "UpdateTicketRequestUpdate": {
+      "type": "object",
+      "properties": {
+        "info": {
+          "type": "string",
+          "title": "工单信息"
+        },
+        "feedback": {
+          "type": "string",
+          "title": "反馈"
+        },
+        "type": {
+          "$ref": "#/definitions/TicketConstTicketType",
+          "title": "工单类型"
+        }
+      }
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1DeleteTicketReply": {
+      "type": "object"
+    },
+    "v1GetTicketOptUserReply": {
+      "type": "object",
+      "properties": {
+        "OptUserList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GetTicketOptUserReplyOptUser"
+          }
+        }
+      }
+    },
+    "v1GetTicketReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Ticket"
+        }
+      }
+    },
+    "v1ListTicketReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Ticket"
+          },
+          "title": "场景信息列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      }
+    },
+    "v1NewTicketReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64"
+        }
+      }
+    },
+    "v1Ticket": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "id"
+        },
+        "name": {
+          "type": "string",
+          "title": "工单名称"
+        },
+        "type": {
+          "$ref": "#/definitions/TicketConstTicketType",
+          "title": "工单类型"
+        },
+        "status": {
+          "$ref": "#/definitions/TicketConstTicketStatus",
+          "title": "工单状态"
+        },
+        "info": {
+          "type": "string",
+          "title": "工单信息"
+        },
+        "feedback": {
+          "type": "string",
+          "title": "描述"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户编号"
+        },
+        "tenant_name": {
+          "type": "string",
+          "title": "租户name"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "operation_by": {
+          "type": "string",
+          "title": "提交人name"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "提交人id"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "feedback_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "反馈时间"
+        }
+      }
+    },
+    "v1UpdateTicketReply": {
+      "type": "object"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

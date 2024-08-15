@@ -1,0 +1,191 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "robox-business-service/mobile_url.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "MobileURLService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/robox-business-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/mobile-url": {
+      "get": {
+        "summary": "查询移动端链接的信息",
+        "operationId": "MobileURLService_GetMobileURLs",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetMobileURLsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "MobileURLService"
+        ]
+      },
+      "put": {
+        "summary": "编辑移动端链接的信息",
+        "operationId": "MobileURLService_UpdateMobileURLs",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateMobileURLsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "请求体",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UpdateMobileURLsRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "MobileURLService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1GetMobileURLsReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1MobileURL"
+        }
+      },
+      "title": "查询移动端链接的信息, 返回体结构"
+    },
+    "v1MobileURL": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "数据库记录id"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户id"
+        },
+        "operator_url": {
+          "type": "string",
+          "title": "安全员的移动端链接"
+        },
+        "user_url": {
+          "type": "string",
+          "title": "乘客的移动端链接"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建者"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "更新者"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新时间"
+        }
+      },
+      "title": "移动端链接信息"
+    },
+    "v1UpdateMobileURLsReply": {
+      "type": "object",
+      "title": "编辑移动端链接的信息, 返回体结构"
+    },
+    "v1UpdateMobileURLsRequestInfo": {
+      "type": "object",
+      "properties": {
+        "operator_url": {
+          "type": "string",
+          "title": "安全员的移动端链接"
+        },
+        "user_url": {
+          "type": "string",
+          "title": "乘客的移动端链接"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

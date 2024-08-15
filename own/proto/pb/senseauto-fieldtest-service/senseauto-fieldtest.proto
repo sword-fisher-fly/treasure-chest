@@ -1,0 +1,174 @@
+syntax = "proto3";
+package sensetime.beacon.app.senseauto_fieldtest.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/senseauto-fieldtest-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/senseauto-fieldtest-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service SenseAutoFieldTestService {
+  // 查询路测记录
+  rpc GetRecord (GetRecordRequest) returns (GetRecordReply) {
+    option (google.api.http) = {
+      get: "/v1/record"
+    };
+  }
+
+  // 查询路测概览
+  rpc GetOverview (GetOverviewRequest) returns (GetOverviewReply) {
+    option (google.api.http) = {
+      get: "/v1/overviews"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+message GetRecordRequest {
+  // 必选，设备名称
+  string vehicle_name = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+}
+
+message GetRecordReply {
+  // 任务详情
+  Record item = 1;
+}
+
+message GetOverviewRequest {}
+
+message GetOverviewReply {
+  // 累计里程
+  double total_mileage = 1;
+  // 累计测试时长
+  int64 total_operating_time = 2;
+  // 车辆数
+  int32 vehicle_num = 3;
+  // 安全员数
+  int32 operator_num = 4;
+  // 测试数据量(TB)
+  double data_amount = 5;
+  // 测试牌照数量
+  int32 license_count = 6;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 测试记录
+message RecordUpsert {
+  // 测试记录编号
+  uint32 id = 1 [(validate.rules).uint32.gt = 0];
+  // 测试日期
+  string date = 2 [(validate.rules).string = {min_len: 1, max_len: 30}];
+  // 测试开始时间
+  uint32 start = 3 [(validate.rules).uint32.gte = 0];
+  // 测试结束时间
+  uint32 end = 4 [(validate.rules).uint32.gte = 0];
+  // 测试车辆
+  string vehicle = 5 [(validate.rules).string = {min_len: 1, max_len: 30}];
+  // 本次测试里程
+  double mileage = 6 [(validate.rules).double.gte = 0];
+  // 测试次数
+  uint32 frequency = 7 [(validate.rules).uint32.gte = 0];
+  // 领航员
+  string guider = 8 [(validate.rules).string = {min_len: 0, max_len: 30}];
+  // 驾驶员
+  string driver = 9 [(validate.rules).string = {min_len: 1, max_len: 30}];
+  // 安全员
+  string securityDriver = 10 [(validate.rules).string = {min_len: 1, max_len: 30}];
+  // 实际测试路线
+  string route = 11 [(validate.rules).string = {min_len: 0, max_len: 255}];
+}
+
+// 任务新增/修改结构
+message TaskUpsert {
+  // 工单编号
+  uint32 id = 1 [(validate.rules).uint32.gt = 0];
+  // 任务类型
+  string type = 2 [(validate.rules).string = {min_len: 1, max_len: 30}];
+  // 测试状态
+  string status = 3 [(validate.rules).string = {min_len: 1, max_len: 30}];
+  // 任务概要
+  string title = 4 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  // 所属模块
+  repeated string modules = 5 [(validate.rules).repeated = {min_items: 0, max_items:30, items { string {min_len: 1, max_len: 30}}}];
+  // 对接人
+  repeated string assignee = 6 [(validate.rules).repeated = {min_items: 0, max_items:10, items { string {min_len: 1, max_len: 8}}}];
+  // 创建人
+  string creator = 7 [(validate.rules).string = {min_len: 1, max_len: 30}];
+  // 创建日期
+  string create_date = 8 [(validate.rules).string = {min_len: 1, max_len: 30}];
+  // 创建时间
+  uint32 create_time = 9 [(validate.rules).uint32.gt = 0];
+  // 测试线路
+  repeated string routes = 10 [(validate.rules).repeated = {min_items: 1, max_items:10, items { string {min_len: 1, max_len: 8}}}];
+  // 具体描述
+  string description = 11 [(validate.rules).string = {min_len: 0}];
+  // 预期效果
+  string expectation = 12 [(validate.rules).string = {min_len: 0}];
+  // 任务项目
+  string project = 13 [(validate.rules).string = {min_len: 0, max_len: 30}];
+  // 标定参数
+  repeated string calibrations = 14 [(validate.rules).repeated = {min_items: 0, max_items:30, items { string {min_len: 1, max_len: 30}}}];
+  // 测试记录
+  repeated RecordUpsert test_record = 15 [(validate.rules).repeated = {min_items: 0, items {message {required: true}}}];
+}
+
+message Task {
+  // 任务编号
+  uint32 task_id = 1;
+  // 任务类型
+  string type = 2;
+  // 任务概要
+  string title = 3;
+  // 测试开始时间
+  google.protobuf.Timestamp start = 4;
+  // 领航员
+  string guider = 5;
+  // 驾驶员
+  string driver = 6;
+  // 安全员
+  string security_driver = 7;
+}
+
+// 测试记录
+message Record {
+  // 测试车辆的编号
+  string vehicle_name = 1;
+  // 测试车辆的车型
+  string vehicle_model = 2;
+  // 测试车辆的车牌
+  string vehicle_plate = 3;
+  // 测试记录对应任务信息
+  Task task = 4;
+}

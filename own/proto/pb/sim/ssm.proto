@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package sensetime.beacon.app.sim;
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/sim/v1";
+
+message SSM {
+
+  message GPSProto {
+    double Longitude = 1;
+    double Latitude = 2;
+    double Elevation = 3;
+  }
+
+  message PointProto {
+    double x = 1;
+    double y = 2;
+    double z = 3;
+  }
+
+  message SizeProto {
+    double Length = 1;
+    double Width = 2;
+    double Height = 3;
+  }
+  enum FusionType {
+    FT_HOST = 0;  // the perception data from host
+    FT_OBU = 1;   // the obstacle from obu
+    FT_MIXED = 2; // the intersection data of host and obu
+  }
+  enum TypeProto {
+    TypeProto_UNKNOWN = 0;
+    TypeProto_UNKNOWN_MOVABLE = 1;
+    TypeProto_UNKNOWN_UNMOVABLE = 2;
+    TypeProto_PEDESTRIAN = 3;
+    TypeProto_BICYCLE = 4;
+    TypeProto_VEHICLE = 5;
+  }
+
+  enum SubTypeProto {
+    SubTypeProto_UNKNOWN = 0;
+    SubTypeProto_UNKNOWN_MOVABLE = 1;
+    SubTypeProto_UNKNOWN_UNMOVABLE = 2;
+    SubTypeProto_CAR = 3;
+    SubTypeProto_VAN = 4;
+    SubTypeProto_TRUCK = 5;
+    SubTypeProto_BUS = 6;
+    SubTypeProto_CYCLIST = 7;
+    SubTypeProto_MOTORCYCLIST = 8;
+    SubTypeProto_TRICYCLIST = 9;
+    SubTypeProto_PEDESTRIAN = 10;
+    SubTypeProto_TRAFFICCONE = 11;
+    SubTypeProto_CAT = 12;
+    SubTypeProto_DOG = 13;
+    SubTypeProto_TRAFFICCONE_DOWN = 14;
+    SubTypeProto_SAFETY_TRIANGLE = 15;
+    SubTypeProto_SECURITY_ARM_BARRIER = 16;
+  }
+
+  message PtcProto {
+    string ID = 1;
+    TypeProto Type = 2;
+    SubTypeProto SubType = 3;
+    uint64 CapturedTime = 4;
+    GPSProto Position = 5;
+    double Speed = 6;
+    PointProto Velocity = 7;
+    double Heading = 8;
+    PointProto Acceleration = 9;
+    SizeProto Size = 10;
+    string Brand = 11;
+    string PlateNum = 12;
+    string Color = 13;
+    PointProto PositionENU = 14;
+    FusionType FusionType = 15;
+    // 融合使用的车侧障碍物ID
+    string VSMID = 16;
+    // 融合使用的路侧障碍物ID
+    string RSMID = 17;
+    // 融合置信度
+    float Confidence = 18;
+  }
+
+  string ProtocolVersion = 1;
+  uint64 SeqNo = 2;
+  string DevNo = 3;
+  uint64 Timestamp = 4;
+  repeated PtcProto PtcList = 5;
+  // 在ENU坐标系下，算法预估的路端与车端相对标定误差
+  PointProto FusionOffset = 6;
+  // 融合算法置信度，取值[0, 1]，越大表示融合效果越好
+  float FusionScore = 7;
+}

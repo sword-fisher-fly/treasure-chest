@@ -1,0 +1,485 @@
+syntax = "proto3";
+
+package com.sensetime.iag.v2x.device.mec;
+
+import "google/api/httpbody.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "v2x-device/base.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-device/v1";
+option java_package = "com.sensetime.iag.v2x.device.mec";
+option java_outer_classname = "MecProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-device";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service MecService {
+    // 创建MEC信息
+    rpc NewMec (NewMecRequest) returns (NewMecReply) {
+        option (google.api.http) = {
+            post: "/v1/mec"
+            body: "*"
+        };
+    }
+
+    // 获取MEC信息
+    rpc GetMec (GetMecRequest) returns (GetMecReply) {
+        option (google.api.http) = {
+            get: "/v1/mec/{mec_no}"
+        };
+    }
+
+    // 更新MEC信息
+    rpc UpdateMec (UpdateMecRequest) returns (UpdateMecReply) {
+        option (google.api.http) = {
+            put: "/v1/mec/{mec_no}"
+            body: "*"
+        };
+    }
+
+    // 删除MEC信息
+    rpc DeleteMec (OperationMecRequest) returns (OperationMecReply) {
+        option (google.api.http) = {
+            delete: "/v1/mec"
+            body: "*"
+        };
+    }
+
+    // 获取MEC设备列表
+    rpc ListMecs (ListMecRequest) returns (ListMecReply) {
+        option (google.api.http) = {
+            get: "/v1/mecs"
+        };
+    }
+
+    // 启用MEC设备
+    rpc EnableMecs (OperationMecRequest) returns (OperationMecReply) {
+        option (google.api.http) = {
+            put: "/v1/mec/enable"
+            body: "*"
+        };
+    }
+
+    // 停用MEC设备
+    rpc DisableMecs (OperationMecRequest) returns (OperationMecReply) {
+        option (google.api.http) = {
+            put: "/v1/mec/disable"
+            body: "*"
+        };
+    }
+
+    // MEC设备导入
+    rpc ImportMecs(google.api.HttpBody) returns (base.ImportResultReplyVo) {
+        option (google.api.http) = {
+            post: "/v1/mec/import"
+            body: "*"
+        };
+    }
+
+    // MEC设备导出
+    rpc ExportMecs (OperationMecRequest) returns (MecExportReply) {
+        option (google.api.http) = {
+            post: "/v1/mec/export"
+            body: "*"
+        };
+    }
+
+    // 上传高精地图
+    rpc UploadMap(UploadMapRequest) returns (UploadMapReply) {
+        option (google.api.http) = {
+            post: "/v1/mec/{mec_no}/map"
+            body: "*"
+        };
+    }
+
+    rpc GetMapPath(GetMapPathRequest) returns (GetMapPathReply) {
+        option (google.api.http) = {
+            get: "/v1/mec/{mec_no}/map"
+        };
+    }
+}
+
+
+message MecExportReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message GetMecRequest {
+    string mec_no = 1;
+}
+
+message UpdateMecReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+
+
+message ListMecRequest {
+    // MEC编号：不超过50个字符
+    string mec_id = 1 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // MEC名称：不超过50个字符
+    string mec_name = 2 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // 序列号：不超过50个字符
+    repeated string mec_sn = 3 [(validate.rules).repeated = {items: {string: {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}}}];
+    // 厂商:
+    // SENSETIME: 商汤
+    repeated MecSupplier supplier = 4;
+    // 联网状态：
+    // null : 全部
+    // OFFLINE: 离线
+    // ONLINE: 在线
+    base.Active active = 5;
+    // 使用状态：
+    // 1: 启用
+    // 0: 停用
+    google.protobuf.Int32Value status = 6 [(validate.rules).int32 = {gte: 0, lte: 1}];
+    // 所属路口：选填，下拉框选择，选项来自<基础信息管理-路口管理>
+    string cross_no = 7 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // 所属区域：选填
+    string area_no = 8 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // 故障级别 0-正常；1-常规；2-严重
+    google.protobuf.Int32Value fault_level = 9 [(validate.rules).int32 = {gte: 0, lte: 2}];
+    // 故障内容
+    string fault_detail = 10 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // 排序条件
+    ListRequestOrder order_by = 11;
+    // mec序号列表
+    repeated string mec_nos = 12;
+    // ingress编号
+    repeated string ingress_ids = 13;
+    // 第几页
+    int32 page_num = 14 [(validate.rules).int32 = {gte: 1}];
+    // 每页记录数
+    int32 page_size = 15 [(validate.rules).int32 = {gte: 1, lte: 500}];
+    // 可选，租户id
+    repeated uint64 tenant_ids = 16 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+    // 是否需要返回 统计信息
+    bool need_statistic = 17;
+}
+
+enum ListRequestOrder {
+    // The zero value enum should have the suffix UNSPECIFIED
+    LIST_REQUEST_ORDER_UNSPECIFIED = 0;
+    LIST_REQUEST_ORDER_FAULT_LEVEL_DESC_AND_FAULT_START_TIME_DESC = 1;
+}
+enum MecSupplier {
+    MEC_SUPPLIER_UNSPECIFIED = 0;
+    // 未知
+    MEC_SUPPLIER_UNKNOWN = 1;
+    // 商汤
+    MEC_SUPPLIER_SENSETIME = 2;
+    // 百度
+    MEC_SUPPLIER_BAIDU = 3;
+}
+
+message NewMecRequest {
+    // MEC编号：必填，大小写字母/数字/符号，不超过50个字符
+    string mec_id = 1 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // MEC名称：选填，格式不限，不超过50个字符
+    string mec_name = 2 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 序列号：必填，即设备SN码，大小写字母/数字/符号，不超过50个字符
+    string mec_sn = 3 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 型号：选填，格式无限制，不超过50个字符
+    string model = 4 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 厂商：必填 SENSETIME: 商汤
+    MecSupplier supplier = 5;
+    // 接口协议类型:STANDARD: 标准协议
+    // PRIVATE: 私有协议
+    MecProtocol protocol = 6;
+    // 接口协议版本：必填，格式无限制，不超过50个字符
+    string protocol_version = 7 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 所属路口：下拉框选择，选项来自<基础信息管理-路口管理>
+    string cross_no = 8 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 经度
+    double longitude = 9 [(validate.rules).double = {gte: -180, lte: 180}];
+    // 纬度
+    double latitude = 10 [(validate.rules).double = {gte: -90, lte: 90}];
+    // 备注
+    string remark = 11 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+enum MecProtocol {
+    // The zero value enum should have the suffix UNSPECIFIED
+    MEC_PROTOCOL_UNSPECIFIED = 0;
+    // 标准协议
+    MEC_PROTOCOL_STANDARD = 1;
+    // 私有协议
+    MEC_PROTOCOL_PRIVATE = 2;
+}
+
+message OperationMecRequest {
+    // 是否全选所有页
+    bool select_all = 1;
+    // 当selectAll=false时，当前值不为空，其中的值为mec设备业务编号列表
+    repeated string nos = 2;
+    // 当selectAll=true时，当前值可能不为空，其中的值为取消勾选的mec设备业务编号列表
+    repeated string excluded_nos = 3;
+    // 检索项
+    MecSearchCondition condition = 4;
+}
+
+message MecSearchCondition {
+    // MEC编号：不超过50个字符
+    string mec_id = 1 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // MEC名称：不超过50个字符
+    string mec_name = 2 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 序列号：不超过50个字符
+    string mec_sn = 3 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 厂商:
+    // SENSETIME: 商汤
+    MecSupplier supplier = 4;
+    // 联网状态：
+    // null : 全部
+    // OFFLINE: 离线
+    // ONLINE: 在线
+    base.Active active = 5;
+    // 使用状态：
+    // 1: 启用
+    // 0: 停用
+    google.protobuf.Int32Value status = 6 [(validate.rules).int32 = {gte: 0, lte: 1}];
+}
+
+message UpdateMecRequest {
+    string mec_no = 1;
+    // MEC编号：必填，大小写字母/数字/符号，不超过50个字符
+    string mec_id = 2 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // MEC名称：选填，格式不限，不超过50个字符
+    string mec_name = 3 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 型号：选填，格式无限制，不超过50个字符
+    string model = 4 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 厂商
+    MecSupplier supplier = 5;
+    // 接口协议类型:STANDARD: 标准协议
+    // PRIVATE: 私有协议
+    MecProtocol protocol = 6;
+    // 接口协议版本：必填，格式无限制，不超过50个字符
+    string protocol_version = 7 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 所属路口：选填，下拉框选择，选项来自<基础信息管理-路口管理>
+    string cross_no = 8 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 经度
+    double longitude = 9 [(validate.rules).double = {gte: -180, lte: 180}];
+    // 纬度
+    double latitude = 10 [(validate.rules).double = {gte: -90, lte: 90}];
+    // 用途
+    string remark = 11 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+message MecDetail {
+    // 业务唯一编号
+    string mec_no = 1;
+    // MEC编号
+    string mec_id = 2;
+    // MEC名称
+    string mec_name = 3;
+    // 序列号
+    string mec_sn = 4;
+    // 型号
+    string model = 5;
+    // 厂商
+    MecSupplier supplier = 6;
+    // 接口协议类型:STANDARD: 标准协议
+    // PRIVATE: 私有协议
+    MecProtocol protocol = 7;
+    // 接口协议版本
+    string protocol_version = 8;
+    // 所属路口：下拉框选择，选项来自<基础信息管理-路口管理>
+    string cross_no = 9;
+    // 所属路口名称
+    string cross_name = 10;
+    // 经度
+    double longitude = 11;
+    // 纬度
+    double latitude = 12;
+    // 用途
+    string remark = 13;
+    // 联网状态：
+    // OFFLINE: 离线
+    // ONLINE: 在线
+    // UNKNOWN: 未知
+    base.Active active = 14;
+    // 使用状态： 1: 启用 0: 停用
+    google.protobuf.Int32Value status = 15;
+    // 故障级别 0-正常；1-常规；2-严重
+    int32 fault_level = 16;
+    // 故障内容
+    string fault_detail = 17;
+    // 故障开始时间，单位是秒
+    int64 fault_start_time = 18;
+    // symphonyId
+    string symphony_id = 19;
+    // 创建时间
+    google.protobuf.Timestamp create_time = 20;
+    // 更新时间
+    google.protobuf.Timestamp update_time = 21;
+    // 创建人
+    string creator = 22;
+    // 更新人
+    string updater = 23;
+    // 租户编号
+    uint64 tenant_id = 24;
+    // 设备所属的哈希槽
+    uint64 slot = 25;
+    // 路口编号
+    string cross_id = 26;
+}
+
+message GetMecReply {
+    // 数据
+    MecDetail data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+message ListMecReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+    // 统计信息
+    repeated base.Statistics statistics = 5;
+
+    message Data {
+        // mec设备列表
+        repeated MecDetail mecs = 1;
+        // 在线总数
+        int32 online_total = 2;
+        // 离线总数
+        int32 offline_total = 3;
+        // 第几页
+        int32 page_num = 4;
+        // 每页记录数
+        int32 page_size = 5;
+        // 当前页记录数
+        int32 size = 6;
+        // 记录总数
+        int32 total = 7;
+        // 总页数
+        int32 pages = 8;
+    }
+}
+
+message NewMecReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // mec设备业务唯一编号
+        string mec_no = 1;
+    }
+}
+
+message OperationMecReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 操作成功的数量
+        int32 success_count = 1;
+        // 操作失败的数量
+        int32 fail_count = 2;
+    }
+}
+
+message UploadMapRequest {
+    // mec设备业务唯一编号
+    string mec_no = 1;
+    // 文件
+    google.api.HttpBody file = 2;
+}
+
+message UploadMapReply {
+    message Data {
+        // oss中的文件路径，可用于文件下载
+        string path = 1;
+    }
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+message GetMapPathRequest {
+    // mec设备业务唯一编号
+    string mec_no = 1;
+}
+
+message GetMapPathReply {
+    message Data {
+        // oss中的文件路径，可用于文件下载
+        string path = 1;
+    }
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+

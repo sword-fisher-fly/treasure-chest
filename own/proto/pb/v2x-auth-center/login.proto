@@ -1,0 +1,223 @@
+syntax = "proto3";
+
+package com.senseauto.iag.v2x.auth.login;
+
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-auth-center/v1";
+option java_package = "com.senseauto.iag.v2x.auth.center.client.grpc";
+option java_outer_classname = "LoginProto";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-auth";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service LoginService {
+    // 验证码
+    rpc Captcha(CaptchaRequest) returns (CaptchaReply) {
+        option (google.api.http) = {
+            get: "/v1/captcha"
+        };
+    }
+
+    // 登录（用户名 + 密码 + 验证码）
+    rpc LoginByPwd(LoginByPwdRequest) returns (LoginByPwdReply) {
+        option (google.api.http) = {
+            put: "/v1/login"
+            body: "*"
+        };
+    }
+
+    // 登录（ak + sk）
+    rpc LoginByAKSK(LoginByAKSKRequest) returns (LoginByAKSKReply) {
+        option (google.api.http) = {
+            put: "/v1/login-by-aksk"
+            body: "*"
+        };
+    }
+
+    /*
+     *  登出
+     *  根据http header中authorization存放的token，获取当前登录账号信息，登出账号
+     */
+    rpc Logout(LogoutRequest) returns (LogoutReply) {
+        option (google.api.http) = {
+            delete: "/v1/logout"
+            body: "*"
+        };
+    }
+
+    // token刷新
+    rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenReply) {
+        option (google.api.http) = {
+            put: "/v1/refresh-token"
+            body: "*"
+        };
+    }
+
+}
+
+// 验证码请求结构
+message CaptchaRequest {
+    // 客户端ID
+    string client_id = 1 [(validate.rules).string = {ignore_empty: true, max_len: 64}];
+}
+
+// 验证码返回结构
+message CaptchaReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 验证码ID
+        string captcha_id = 1;
+        // 验证码Base64图片
+        string captcha = 2;
+    }
+}
+
+// 登录请求结构
+message LoginByPwdRequest {
+    // 客户端ID
+    string client_id = 1 [(validate.rules).string = {min_len: 1, max_len: 64}];
+    // 用户名
+    string user_name = 2 [(validate.rules).string = {min_len: 1, max_len: 64}];
+    // 密码（经过Base64转码）
+    string password = 3 [(validate.rules).string = {min_len: 1, max_len: 128}];
+    // 验证码ID
+    string captcha_id = 4 [(validate.rules).string = {min_len: 1, max_len: 64}];
+    // 验证码
+    string captcha_value = 5 [(validate.rules).string = {min_len: 1, max_len: 64}];
+}
+
+// 登录返回结构
+message LoginByPwdReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // jwt格式Token，格式：Bearer token字符串
+        string token = 1;
+        // 用户名
+        string user_name = 2;
+        // 用户ID
+        string id = 3;
+        // 用户类型
+        int32 user_type = 4;
+        // 是否已经改过密码
+        bool is_already_update_pwd = 5;
+        // 刷新Token
+        string refresh_token = 6;
+        // 租户信息
+        TenantSimplifyVO tenant_info = 7;
+
+        message TenantSimplifyVO{
+            // 租户名
+            string name = 2;
+            // 租户ID
+            string id = 1;
+        }
+    }
+}
+
+// AK/SK获取token请求结构
+message LoginByAKSKRequest {
+    // ak
+    string access_key = 1 [(validate.rules).string = {min_len: 1, max_len: 64}];
+    // sk
+    string secret_key = 2 [(validate.rules).string = {min_len: 1, max_len: 64}];
+}
+
+// AK/SK获取token返回结构
+message LoginByAKSKReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // jwt格式Token
+        string access_token = 1;
+        // 刷新Token
+        string refresh_token = 2;
+    }
+}
+
+// 登出请求
+message LogoutRequest {
+}
+
+// 登出响应
+message LogoutReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+// 刷新Token请求结构
+message RefreshTokenRequest {
+    // 客户端ID
+    string client_id = 1 [(validate.rules).string = {min_len: 1, max_len: 64}];
+    // 刷新Token
+    string refresh_token = 2 [(validate.rules).string = {min_len: 1, max_len: 64}];
+}
+
+// 刷新Token返回结构
+message RefreshTokenReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // token
+        string token = 1;
+    }
+}

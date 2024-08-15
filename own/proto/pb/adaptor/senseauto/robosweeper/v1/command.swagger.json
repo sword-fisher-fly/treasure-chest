@@ -1,0 +1,90 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "adaptor/senseauto/robosweeper/v1/command.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "SweeperCommand"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {},
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "robocoreCommandResponse": {
+      "type": "object",
+      "properties": {
+        "time_ns": {
+          "type": "string",
+          "format": "uint64",
+          "title": "时间戳"
+        },
+        "result": {
+          "type": "boolean",
+          "title": "成功/失败"
+        },
+        "detail": {
+          "type": "string",
+          "title": "详情"
+        }
+      }
+    },
+    "robocoreDeviceGear": {
+      "type": "string",
+      "enum": [
+        "GEAR_UNCHANGED",
+        "GEAR_OFF",
+        "GEAR_ON",
+        "GEAR_LOW",
+        "GEAR_MEDIUM",
+        "GEAR_HIGH"
+      ],
+      "default": "GEAR_UNCHANGED",
+      "title": "- GEAR_UNCHANGED: 不更新\n - GEAR_OFF: 关闭\n - GEAR_ON: 启动\n - GEAR_LOW: 低\n - GEAR_MEDIUM: 中\n - GEAR_HIGH: 高"
+    },
+    "robocoreRoboMode": {
+      "type": "string",
+      "enum": [
+        "MODE_UNKNOWN",
+        "MODE_NORMAL",
+        "MODE_REMOTE_CTRL",
+        "MODE_STANDBY"
+      ],
+      "default": "MODE_UNKNOWN",
+      "title": "- MODE_NORMAL: 正常模式(任务模式)\n - MODE_REMOTE_CTRL: 遥控模式\n - MODE_STANDBY: 待机模式"
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

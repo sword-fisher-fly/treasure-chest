@@ -1,0 +1,113 @@
+syntax = "proto3";
+package sensetime.beacon.app.event.v1;
+
+import "google/api/annotations.proto";
+import "common/common.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "data-manager-service/data-schema.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/event-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.198.65.93:31088";
+  base_path: "/event-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service EventService {
+  // 查询Event事件列表
+  rpc ListEvents (ListEventsRequest) returns (ListEventsReply) {
+    option (google.api.http) = {
+      get: "/v1/events"
+    };
+  }
+
+  // 查询事件统计信息
+  rpc GetEventStatistics (GetEventStatisticsRequest) returns (GetEventStatisticsReply) {
+    option (google.api.http) = {
+      get: "/v1/events/statistics"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 查询Event设备列表请求结构
+message ListEventsRequest {
+  // 可选，车辆id
+  repeated uint64 device_ids = 1 [(validate.rules).repeated = {ignore_empty: true, max_items: 100, items {uint64 {gt: 0}}}];
+  // 可选，查询某日的事件列表，默认为当日, 输入参数为当日0点的毫秒数
+  google.protobuf.Timestamp date = 2 [(validate.rules).timestamp.gte.seconds = 0];
+  // 可选，租户id
+  repeated uint64 tenant_ids = 3 [(validate.rules).repeated = {ignore_empty: true, max_items: 100, items {uint64 {gt: 0}}}];
+  // 可选，事件类型查询
+  data_manager_service.TrafficEventType event_type = 4;
+  // 可选，开始时间, 如果请求通过开始时间、结束时间查询事件列表，则date字段无效
+  google.protobuf.Timestamp start_time = 5 [(validate.rules).timestamp.gte.seconds = 0];
+  // 可选，结束时间，必须大于开始时间，否则报错， 如果请求通过开始时间、结束时间查询事件列表，则date字段无效
+  google.protobuf.Timestamp end_time = 6 [(validate.rules).timestamp.gte.seconds = 0];
+  // 分页信息
+  common.PageWithState page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询Event设备列表返回结构
+message ListEventsReply {
+  message DeviceEvent {
+    // 设备id
+    uint64 device_id = 1;
+    // 事件内容
+    common.TrafficData event = 2;
+  }
+
+  // Event设备列表
+  repeated DeviceEvent items = 1;
+  // 分页信息
+  common.PageWithState page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询事件的统计信息
+message GetEventStatisticsRequest {
+  // 查询指定日期的统计信息
+  google.protobuf.Timestamp date = 1 [(validate.rules).timestamp = {required: true, gt {seconds: 0}}];
+  // 选填，租户id
+  repeated uint64 tenant_ids = 2  [(validate.rules).repeated = {ignore_empty: true, max_items: 100, items: {uint64: {gt: 0}}}];
+}
+
+// 查询指定Event设备信息返回结构
+message GetEventStatisticsReply {
+  // Event设备信息
+  repeated EventCount items = 1;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+message EventCount {
+  uint64 tenant_id = 1;
+  int64 type = 2;
+  int32 count = 3;
+}

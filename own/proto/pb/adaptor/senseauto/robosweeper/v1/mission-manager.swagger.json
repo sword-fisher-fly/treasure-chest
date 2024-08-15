@@ -1,0 +1,517 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "adaptor/senseauto/robosweeper/v1/mission-manager.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "MissionManager"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {},
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "robocoreAppendMissionRequest": {
+      "type": "object",
+      "properties": {
+        "param": {
+          "$ref": "#/definitions/robocoreMissionParam",
+          "title": "任务参数"
+        },
+        "user_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "用户ID"
+        }
+      },
+      "title": "添加任务请求"
+    },
+    "robocoreAppendMissionResponse": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "boolean",
+          "title": "成功/失败"
+        },
+        "detail": {
+          "type": "string",
+          "title": "详情"
+        },
+        "processed_param": {
+          "$ref": "#/definitions/robocoreMissionParam",
+          "title": "处理后的参数"
+        }
+      }
+    },
+    "robocoreAutoPilotDetail": {
+      "type": "object"
+    },
+    "robocoreChargeDetail": {
+      "type": "object"
+    },
+    "robocoreCommonResponse": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "boolean",
+          "title": "成功/失败"
+        },
+        "detail": {
+          "type": "string",
+          "title": "详情"
+        }
+      }
+    },
+    "robocoreCoordinateType": {
+      "type": "string",
+      "enum": [
+        "COORDINATE_UNKNOWN",
+        "COORDINATE_LLA",
+        "COORDINATE_ENU",
+        "COORDINATE_LOCAL",
+        "COORDINATE_PIXEL",
+        "COORDINATE_OTHER"
+      ],
+      "default": "COORDINATE_UNKNOWN",
+      "description": "- COORDINATE_LLA: 经纬高\n - COORDINATE_ENU: 东北天\n - COORDINATE_LOCAL: 局部坐标(车体坐标系或局部地图坐标系)\n - COORDINATE_PIXEL: 像素坐标\n - COORDINATE_OTHER: OTHER",
+      "title": "坐标系类型"
+    },
+    "robocoreGetMissionResponse": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "boolean",
+          "title": "成功/失败"
+        },
+        "detail": {
+          "type": "string",
+          "title": "详情"
+        },
+        "timestamp_ns": {
+          "type": "string",
+          "format": "uint64",
+          "title": "时间戳"
+        },
+        "mission": {
+          "$ref": "#/definitions/robocoreMissionInfo",
+          "title": "单个任务信息"
+        }
+      }
+    },
+    "robocoreInvokeMissionRequest": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "$ref": "#/definitions/robocoreMissionMethod",
+          "title": "任务操作类型: 这里可选 REMOVE, RESTORE, CANCEL, PAUSE, RESUME"
+        },
+        "uuid": {
+          "type": "string",
+          "title": "任务的UUID"
+        }
+      },
+      "title": "调用任务操作请求"
+    },
+    "robocoreListMissionsResponse": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "boolean",
+          "title": "成功/失败"
+        },
+        "detail": {
+          "type": "string",
+          "title": "详情"
+        },
+        "timestamp_ns": {
+          "type": "string",
+          "format": "uint64",
+          "title": "时间戳"
+        },
+        "missions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/robocoreMissionInfo"
+          },
+          "title": "所有任务信息"
+        }
+      }
+    },
+    "robocoreMissionInfo": {
+      "type": "object",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "title": "任务 UUID"
+        },
+        "creator": {
+          "type": "string",
+          "title": "任务创建者"
+        },
+        "create_time_ns": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建时间"
+        },
+        "updater": {
+          "type": "string",
+          "title": "更新者（通常仅针对任务参数的更新）"
+        },
+        "update_time_ns": {
+          "type": "string",
+          "format": "uint64",
+          "title": "更新时间（通常仅针对任务参数的更新）"
+        },
+        "mission_param": {
+          "$ref": "#/definitions/robocoreMissionParam",
+          "title": "任务参数"
+        },
+        "mission_status": {
+          "$ref": "#/definitions/robocoreMissionStatus",
+          "title": "任务状态"
+        },
+        "active_instance": {
+          "$ref": "#/definitions/robocoreMissionInstanceInfo",
+          "title": "当前任务实例（激活中的任务，正在运行或暂停中）"
+        },
+        "history_instances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/robocoreMissionInstanceInfo"
+          },
+          "title": "历史任务实例"
+        }
+      }
+    },
+    "robocoreMissionInstanceInfo": {
+      "type": "object",
+      "properties": {
+        "instance_uuid": {
+          "type": "string",
+          "title": "任务实例 UUID"
+        },
+        "instance_name": {
+          "type": "string",
+          "title": "任务实例名"
+        },
+        "mission_uuid": {
+          "type": "string",
+          "title": "对应任务的 UUID"
+        },
+        "time_start": {
+          "type": "string",
+          "format": "uint64",
+          "title": "任务开始时间戳"
+        },
+        "time_finish": {
+          "type": "string",
+          "format": "uint64",
+          "title": "任务结束时间戳"
+        },
+        "progress": {
+          "type": "number",
+          "format": "float",
+          "title": "任务进度"
+        },
+        "mission_type": {
+          "$ref": "#/definitions/robocoreMissionType",
+          "title": "任务类型"
+        },
+        "mission_status": {
+          "$ref": "#/definitions/robocoreMissionStatus",
+          "title": "任务状态"
+        },
+        "autopilot_detail": {
+          "$ref": "#/definitions/robocoreAutoPilotDetail",
+          "title": "自动驾驶任务详情"
+        },
+        "sweep_detail": {
+          "$ref": "#/definitions/robocoreSweepDetail",
+          "title": "清扫任务详情"
+        },
+        "charce_detail": {
+          "$ref": "#/definitions/robocoreChargeDetail",
+          "title": "充电任务详情"
+        },
+        "execution_time": {
+          "type": "number",
+          "format": "float",
+          "title": "清扫时长(seconds)"
+        },
+        "coverage_area": {
+          "type": "number",
+          "format": "float",
+          "title": "清扫面积(m^2)"
+        }
+      },
+      "title": "任务实例信息"
+    },
+    "robocoreMissionMethod": {
+      "type": "string",
+      "enum": [
+        "METHOD_UNKNOWN",
+        "METHOD_APPEND",
+        "METHOD_UPDATE",
+        "METHOD_REMOVE",
+        "METHOD_RESTORE",
+        "METHOD_CANCEL",
+        "METHOD_PAUSE",
+        "METHOD_ABORT",
+        "METHOD_RESUME",
+        "METHOD_ARCHIVE"
+      ],
+      "default": "METHOD_UNKNOWN",
+      "description": "- METHOD_APPEND: 添加任务\n - METHOD_UPDATE: 更新任务\n - METHOD_REMOVE: 删除任务\n - METHOD_RESTORE: 恢复任务\n - METHOD_CANCEL: 取消任务\n - METHOD_PAUSE: 暂停任务\n - METHOD_ABORT: 终止任务\n - METHOD_RESUME: 继续任务\n - METHOD_ARCHIVE: 归档任务",
+      "title": "任务操作类型"
+    },
+    "robocoreMissionParam": {
+      "type": "object",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "title": "UUID"
+        },
+        "name": {
+          "type": "string",
+          "title": "任务名"
+        },
+        "combine_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "组合任务id"
+        },
+        "priority": {
+          "type": "integer",
+          "format": "int32",
+          "title": "任务优先级"
+        },
+        "trigger_mode": {
+          "$ref": "#/definitions/robocoreTriggerMode",
+          "title": "触发模式"
+        },
+        "trig_timestamp_ns": {
+          "type": "string",
+          "format": "uint64",
+          "title": "下次触发的时间,0则为立即触发，否则以unix时间戳定时触发"
+        },
+        "trig_period_ns": {
+          "type": "string",
+          "format": "uint64",
+          "title": "触发周期 (仅周期模式生效，单位为ns)"
+        },
+        "duration_ns": {
+          "type": "string",
+          "format": "uint64",
+          "title": "持续时间(ns)"
+        },
+        "coordinate": {
+          "$ref": "#/definitions/robocoreCoordinateType",
+          "title": "坐标系类型"
+        },
+        "map_name": {
+          "type": "string",
+          "title": "坐标系或地图名称"
+        },
+        "mission_type": {
+          "$ref": "#/definitions/robocoreMissionType",
+          "title": "任务类型"
+        },
+        "special_points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/robocoreSpecialPoint"
+          },
+          "title": "特殊点"
+        },
+        "routing_items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/robocoreRoutingItem"
+          },
+          "title": "路径元素"
+        },
+        "avoid_areas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/robocorePolygon"
+          },
+          "title": "禁行区域ming"
+        },
+        "max_speed_m_s": {
+          "type": "number",
+          "format": "float",
+          "title": "最高车速 (m/s)"
+        },
+        "additional_args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "附加任务参数(reserved)"
+        },
+        "map_md5": {
+          "type": "string",
+          "title": "地图MD5"
+        }
+      },
+      "title": "Mission的参数"
+    },
+    "robocoreMissionStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_PLANNING",
+        "STATUS_PENDING",
+        "STATUS_RUNNING",
+        "STATUS_PAUSED",
+        "STATUS_DONE",
+        "STATUS_ABORTED",
+        "STATUS_FINISHED",
+        "STATUS_REMOVED",
+        "STATUS_ERROR",
+        "STATUS_ARCHIVED"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_PLANNING: 计划中\n - STATUS_PENDING: 等待中\n - STATUS_RUNNING: 运行中\n - STATUS_PAUSED: 暂停\n - STATUS_DONE: 已完成\n - STATUS_ABORTED: 已终止\n - STATUS_FINISHED: 任务结束\n - STATUS_REMOVED: 已移除\n - STATUS_ERROR: 错误\n - STATUS_ARCHIVED: 归档",
+      "title": "任务状态"
+    },
+    "robocoreMissionType": {
+      "type": "string",
+      "enum": [
+        "MISSION_NONE",
+        "MISSION_AUTOPILOT",
+        "MISSION_SWEEP",
+        "MISSION_CHARGE",
+        "MISSION_PURIFICATION",
+        "MISSION_DEBUG1",
+        "MISSION_DEBUG2",
+        "MISSION_DEBUG3",
+        "MISSION_PULLOVER"
+      ],
+      "default": "MISSION_NONE",
+      "description": "- MISSION_AUTOPILOT: 自动驾驶任务\n - MISSION_SWEEP: 清扫任务\n - MISSION_CHARGE: 充电任务\n - MISSION_PURIFICATION: 自净任务\n - MISSION_DEBUG1: DEBUG任务1\n - MISSION_DEBUG2: DEBUG任务2\n - MISSION_DEBUG3: DEBUG任务3\n - MISSION_PULLOVER: 靠边停车任务",
+      "title": "任务类型 （不限于以下任务类型，长期更新）"
+    },
+    "robocorePoint": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "format": "double"
+        },
+        "y": {
+          "type": "number",
+          "format": "double"
+        },
+        "z": {
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "title": "坐标点定义"
+    },
+    "robocorePolygon": {
+      "type": "object",
+      "properties": {
+        "pts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/robocorePoint"
+          }
+        }
+      },
+      "title": "多边形"
+    },
+    "robocoreRoutingItem": {
+      "type": "object",
+      "properties": {
+        "shape_type": {
+          "$ref": "#/definitions/robocoreShapeType",
+          "title": "形状类型：多边形或折线"
+        },
+        "tag": {
+          "type": "string",
+          "title": "标签"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/robocorePoint"
+          },
+          "title": "坐标点"
+        }
+      },
+      "title": "路径元素"
+    },
+    "robocoreShapeType": {
+      "type": "string",
+      "enum": [
+        "SHAPE_LINE",
+        "SHAPE_POLYGON"
+      ],
+      "default": "SHAPE_LINE",
+      "description": "- SHAPE_LINE: 折线\n - SHAPE_POLYGON: 多边形",
+      "title": "形状类型"
+    },
+    "robocoreSpecialPoint": {
+      "type": "object",
+      "properties": {
+        "point_tag": {
+          "type": "string",
+          "title": "标签"
+        },
+        "point": {
+          "$ref": "#/definitions/robocorePoint",
+          "title": "坐标点"
+        }
+      },
+      "title": "特殊点"
+    },
+    "robocoreSweepDetail": {
+      "type": "object"
+    },
+    "robocoreTriggerMode": {
+      "type": "string",
+      "enum": [
+        "ONCE",
+        "PERIODIC"
+      ],
+      "default": "ONCE",
+      "description": "- ONCE: 单次触发\n - PERIODIC: 周期触发",
+      "title": "触发模式类型"
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,175 @@
+syntax = "proto3";
+package sensetime.beacon.app.device.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/device-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/device-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service MissionService {
+  // 获取设备任务信息
+  rpc GetDeviceMission(GetDeviceMissionRequest) returns (GetDeviceMissionReply) {
+    option (google.api.http) = {
+      get: "/v1/devices/{id}/missions"
+    };
+  }
+
+  // 开始任务
+  rpc StartDeviceMission(StartDeviceMissionRequest) returns (StartDeviceMissionReply) {
+    option (google.api.http) = {
+      put: "/v1/devices/{id}/start-mission"
+      body: "info"
+    };
+  }
+
+  // 停止任务
+  rpc StopDeviceMission(StopDeviceMissionRequest) returns (StopDeviceMissionReply) {
+    option (google.api.http) = {
+      put: "/v1/devices/{id}/stop-mission"
+    };
+  }
+
+  // 查看轨迹线
+  rpc GetTrack(GetTrackRequest) returns (GetTrackReply) {
+    option (google.api.http) = {
+      get: "/v1/tracks/{id}"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+message GetDeviceMissionRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 路线编号
+  google.protobuf.UInt64Value track_id = 2 [(validate.rules).uint64 = {ignore_empty: true, gt: 0}];
+  // 任务编号
+  google.protobuf.UInt64Value mission_id = 3 [(validate.rules).uint64 = {ignore_empty: true, gt: 0}];
+}
+
+message GetDeviceMissionReply {
+  // 设备任务信息
+  Mission item = 1;
+}
+
+message StartDeviceMissionRequest {
+  message Info {
+    string name = 2 [(validate.rules).string = {min_len: 0, max_len: 1024}];
+    repeated common.Point points = 1 [(validate.rules).repeated = {min_items: 1, items {message {required: true}}}];
+  }
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 任务过程点。第一个元素为起点，最后一个元素为终点
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+message StartDeviceMissionReply {
+  // 任务编号
+  uint64 mission_id = 1;
+  // 路线编号
+  uint64 track_id = 2;
+}
+
+message StopDeviceMissionRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+message StopDeviceMissionReply {}
+
+message GetTrackRequest {
+  // 轨迹线编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+message GetTrackReply {
+  // 轨迹线信息
+  Track item = 1;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 任务信息
+message Mission {
+  // 状态
+  enum Status {
+    // 占位不用
+    STATUS_NONE = 0;
+    // 已开始
+    STATUS_START = 1;
+    // 已停止
+    STATUS_STOP = 2;
+  }
+
+  // 任务编号，分布式发号器生成
+  uint64 id = 1;
+  // 设备编号
+  uint64 device_id = 2;
+  // 轨迹线编号
+  uint64 track_id = 3;
+  // 过程点
+  repeated common.Point points = 4;
+  // 轨迹线点
+  repeated common.Point track_points = 5;
+  // 轨迹线总里程
+  uint64 total_mileage = 6;
+  // 任务状态
+  Status status = 7;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 创建人员
+  uint64 created_by = 21;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 修改人员
+  uint64 updated_by = 23;
+}
+
+message Track {
+  // 轨迹线编号，分布式发号器生成
+  uint64 id = 1;
+  // 轨迹线唯一性标识
+  string track_key = 2;
+  // 轨迹线点
+  repeated common.Point track_points = 3;
+  // 轨迹线总里程
+  uint64 total_mileage = 4;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 创建人员
+  uint64 created_by = 21;
+}

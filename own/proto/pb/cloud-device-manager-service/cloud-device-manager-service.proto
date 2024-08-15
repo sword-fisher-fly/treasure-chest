@@ -1,0 +1,190 @@
+syntax = "proto3";
+package sensetime.symphony.symphony_atom.device_manager;
+
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "symphony-protocols/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/cloud-device-manager-service";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  info: {
+    title: "cloud-device-manager-service"
+    version: "v0.1.0"
+  };
+  host: "10.54.0.107:31088";
+  base_path: "/cloud-device-manager-service";
+  schemes: HTTP;
+};
+
+service DeviceManagerService {
+  // 创建设备注册http回调URL地址.
+  // [EN] Create http callback url for device dynamic registration.
+  rpc DeviceRegistrationHttpCallbackURLSet(DeviceRegistrationHttpCallbackURLSetRequest) returns (DeviceRegistrationHttpCallbackURLSetResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/registration_callback_url"
+      body: "*"
+    };
+  }
+
+  // 设置设备上下线回调的HTTP URL.
+  // [EN] Setup device online/offline Http callback URL.
+  rpc DeviceStatusHttpCallbackURLSet(DeviceStatusHttpCallbackURLSetRequest) returns (DeviceStatusHttpCallbackURLSetResponse) {
+    option (google.api.http) = {
+      post : "/v1/registries/{registry_id}/http_callback_url"
+      body : "*"
+    };
+  };
+
+  // 删除指定设备.
+  // [EN] Delete the specified device.
+  rpc DeviceDelete(DeviceDeleteRequest) returns (DeviceDeleteResponse) {
+    option (google.api.http) = {
+      delete: "/v1/registries/{registry_id}/devices/{device_id}"
+    };
+  }
+
+  // 禁用指定设备.
+  // [EN] Disable the specified device.
+  rpc DeviceDisable(DeviceDisableRequest) returns (DeviceDisableResponse) {
+    option (google.api.http) = {
+      post: "/v1/registries/{registry_id}/devices/{device_id}/disable"
+    };
+  }
+
+  // 启用指定设备.
+  // [EN] Enable the specified device.
+  rpc DeviceEnable(DeviceEnableRequest) returns (DeviceEnableResponse) {
+    option (google.api.http) = {
+      post: "/v1/registries/{registry_id}/devices/{device_id}/enable"
+    };
+  }
+
+  // Bucket ACL token校验.
+  // [EN] Bucket ACL token auth.
+  rpc BucketACLAuth(BucketACLAuthRequest) returns (BucketACLAuthResponse) {
+    option (google.api.http) = {
+      post: "/v1/registries/{registry_id}/acl/buckets/auth"
+      body: "*"
+    };
+  }
+
+}
+
+// 设置设备注册业务回调URL请求.
+// [EN] Set request for Http callback URL of Device Registration.
+message DeviceRegistrationHttpCallbackURLSetRequest {
+  // 回调URL.
+  // [EN] Callback URL.
+  string url = 1;
+  // 证书信息.
+  // [EN] Certificate information.
+  protocols.common.CallbackTransportConfig transport_config = 2;
+}
+
+// 设置设备注册业务回调URL响应.
+// [EN] Set response for Http callback URL of Device Registration.
+message DeviceRegistrationHttpCallbackURLSetResponse {}
+
+// 设备数据上下线HTTP回调设置请求, 注意:同一租户下有且仅有一个回调地址设置, 相同租户设置，将会覆盖.
+// [EN] Edge/End device data reflow HTTP callback setup request.
+message DeviceStatusHttpCallbackURLSetRequest {
+  // 租户ID.
+  // [EN] registry ID.
+  string registry_id = 1;
+  // 回调url设置.
+  // [EN] callback http url.
+  string url = 2;
+  // http 证书信息.
+  // [EN] http Certificate information.
+  protocols.common.CallbackTransportConfig transport_config = 3;
+}
+
+// 设备上下线HTTP回调设置响应.
+// [EN] Device online/offline HTTP callback setup response.
+message DeviceStatusHttpCallbackURLSetResponse {}
+
+// 设备删除请求.
+// [EN] Delete device request.
+message DeviceDeleteRequest {
+  string registry_id = 1;
+  // 设备ID, 由SHA256({COMPANY_NAME}-{PRODUCT_NAME}-{DEVICE_SN})生成;[a-f0-9]{64}.
+  // [EN] Device ID.
+  string device_id = 2;
+}
+
+// 设备删除响应.
+// [EN] Delete device response.
+message DeviceDeleteResponse {}
+
+// 设备禁用请求.
+// [EN] Disable device request.
+message DeviceDisableRequest {
+  // 租户Registry编号.
+  // [EN] Registry ID.
+  string registry_id = 1;
+  // 设备ID, 由SHA256({COMPANY_NAME}-{PRODUCT_NAME}-{DEVICE_SN})生成;[a-f0-9]{64}.
+  // [EN] Device ID.
+  string device_id = 2;
+}
+
+// 设备禁用响应.
+// [EN] Disable device response.
+message DeviceDisableResponse {}
+
+// 设备启用请求.
+// [EN] Enable device request.
+message DeviceEnableRequest {
+  // 租户Registry编号.
+  // [EN] Registry ID.
+  string registry_id = 1;
+  // 设备ID, 由SHA256({COMPANY_NAME}-{PRODUCT_NAME}-{DEVICE_SN})生成;[a-f0-9]{64}.
+  // [EN] Device ID.
+  string device_id = 2;
+}
+
+// 设备启用响应.
+// [EN] Enable device response.
+message DeviceEnableResponse {}
+
+// Bucket ACL token校验请求.
+// [EN] Bucket ACL token auth request.
+message BucketACLAuthRequest {
+  // 租户Registry编号.
+  // [EN] Registry ID.
+  string registry_id = 1;
+  // 设备ID.
+  // [EN] Device ID.
+  string device_id = 2;
+  // 存储 bucket name.
+  // [EN] Storage bucket name.
+  repeated string buckets = 3;
+  // 访问策略.
+  // [EN] ACL Access.
+  Access access = 4;
+  // 使用设备私钥生成的token, 签名算法采用RSA2048withSHA256.
+  // [EN] Device token.
+  string token = 5;
+}
+
+// Bucket ACL token校验回复.
+// [EN] Bucket ACL token auth response.
+message BucketACLAuthResponse {
+  // Bucket ACL校验结果.
+  // [EN] Bucket ACL auth result.
+  repeated bool result = 1;
+}
+
+// 访问策略.
+// [EN] ACL Access.
+enum Access {
+  // 读.
+  // [EN] READ.
+  READ = 0;
+  // 写.
+  // [EN] WRITE.
+  WRITE = 1;
+  // 读写.
+  // [EN] READWRITE.
+  READWRITE = 2;
+}

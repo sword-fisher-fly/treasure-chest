@@ -1,0 +1,447 @@
+syntax = "proto3";
+
+package com.sensetime.iag.v2x.device.signal.light;
+
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
+import "google/api/httpbody.proto";
+import "v2x-device/base.proto";
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-device/v1";
+option java_package = "com.sensetime.iag.v2x.device.signal.light";
+option java_outer_classname = "SignalLightProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-device";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service TrafficSignalLightService {
+    // 获取交通信号灯列表信息
+    rpc ListSignalLight (ListSignalLightRequest) returns (ListSignalLightReply) {
+        option (google.api.http) = {
+            get: "/v1/traffic-signal-lights"
+        };
+    }
+
+    // 添加交通信号灯信息
+    rpc NewSignalLight (NewSignalLightRequest) returns (NewSignalLightReply) {
+        option (google.api.http) = {
+            post: "/v1/traffic-signal-light"
+            body: "*"
+        };
+    }
+
+    // 删除交通信号灯信息
+    rpc DeleteSignalLight (DeleteSignalLightRequest) returns (DeleteSignalLightReply) {
+        option (google.api.http) = {
+            delete: "/v1/traffic-signal-light/{light_no}"
+        };
+    }
+
+    // 更新交通信号灯信息
+    rpc UpdateSignalLight (UpdateSignalLightRequest) returns (UpdateSignalLightReply) {
+        option (google.api.http) = {
+            put: "/v1/traffic-signal-light/{light_no}"
+            body: "*"
+        };
+    }
+
+    // 查看交通信号灯信息详情
+    rpc GetSignalLight (GetSignalRequest) returns (GetSignalReply) {
+        option (google.api.http) = {
+            get: "/v1/traffic-signal-light/{light_no}"
+        };
+    }
+
+    // 信号机批量导入
+    rpc ImportSignalLight (google.api.HttpBody) returns (base.ImportResultReplyVo) {
+        option (google.api.http) = {
+            post: "/v1/traffic-signal-light/import"
+            body: "*"
+        };
+    }
+
+}
+
+message GetSignalRequest {
+    string light_no = 1;
+}
+
+message DeleteSignalLightRequest {
+    string light_no = 1;
+}
+
+message DeleteSignalLightReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message UpdateSignalLightReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message ListSignalLightRequest {
+    // 交通信号灯编号
+    repeated string light_id = 1 [(validate.rules).repeated = {items: {string: {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}}}];
+    // 交通信号灯名称
+    string light_name = 2 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // 交通信号灯类型:
+    // VEHICLE_CIRCULAR_LIGHT: 机动车圆盘灯
+    // VEHICLE_TURN_LEFT_LIGHT: 机动车左转灯
+    // VEHICLE_TURN_RIGHT_LIGHT: 机动车右转灯
+    // VEHICLE_STRAIGHT_FORWARD_LIGHT: 机动车直行灯
+    // VEHICLE_TURN_AROUND_LIGHT: 机动车掉头灯
+    // NON_VEHICLE_LIGHT: 非机车灯
+    // PEDESTRIAN_LIGHT: 人行灯
+    // COUNTDOWN_LIGHT: 倒计时灯
+    // VARIABLE_LANE_LIGHT: 机动车右转灯
+    // OTHER:  其他
+    repeated TrafficSignalLightType light_type = 3;
+    // 控制流向: 可多选
+    // STRAIGHT_FORWARD: 直行
+    // TURN_LEFT: 左转
+    // TURN_RIGHT: 右转
+    // STRAIGHT_OR_LEFT: 直左混行
+    // STRAIGHT_OR_RIGHT: 直右混行
+    // STRAIGHT_OR_LEFT_OR_RIGHT: 直左右混行
+    // TURN_LEFT_OR_RIGHT: 左右混行
+    // TURN_AROUND: 掉头
+    repeated TrafficSignalLightSign signs = 4;
+    // 所属路口
+    string cross_no = 5;
+    // 第几页
+    int32 page_num = 6 [(validate.rules).int32 = {gte: 1}];
+    // 每页记录数
+    int32 page_size = 7 [(validate.rules).int32 = {gte: 1, lte: 500}];
+    // 可选，租户id
+    repeated uint64 tenant_ids = 8 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+}
+
+enum TrafficSignalLightSign {
+    // The zero value enum should have the suffix UNSPECIFIED
+    TRAFFIC_SIGNAL_LIGHT_SIGN_UNSPECIFIED = 0;
+    // 直行
+    TRAFFIC_SIGNAL_LIGHT_SIGN_STRAIGHT_FORWARD = 1;
+    // 左转
+    TRAFFIC_SIGNAL_LIGHT_SIGN_TURN_LEFT = 2;
+    // 右转
+    TRAFFIC_SIGNAL_LIGHT_SIGN_TURN_RIGHT = 3;
+    // 直左混行
+    TRAFFIC_SIGNAL_LIGHT_SIGN_STRAIGHT_OR_LEFT = 4;
+    // 直右混行
+    TRAFFIC_SIGNAL_LIGHT_SIGN_STRAIGHT_OR_RIGHT = 5;
+    // 直左右混行
+    TRAFFIC_SIGNAL_LIGHT_SIGN_STRAIGHT_OR_LEFT_OR_RIGHT = 6;
+    // 左右混行
+    TRAFFIC_SIGNAL_LIGHT_SIGN_TURN_LEFT_OR_RIGHT = 7;
+    // 掉头
+    TRAFFIC_SIGNAL_LIGHT_SIGN_TURN_AROUND = 8;
+}
+
+enum TrafficSignalLightType {
+    // The zero value enum should have the suffix UNSPECIFIED
+    TRAFFIC_SIGNAL_LIGHT_TYPE_UNSPECIFIED = 0;
+    // 机动车圆盘灯
+    TRAFFIC_SIGNAL_LIGHT_TYPE_VEHICLE_CIRCULAR_LIGHT = 1;
+    // 机动车左转灯
+    TRAFFIC_SIGNAL_LIGHT_TYPE_VEHICLE_TURN_LEFT_LIGHT = 2;
+    // 机动车右转灯
+    TRAFFIC_SIGNAL_LIGHT_TYPE_VEHICLE_TURN_RIGHT_LIGHT = 3;
+    // 机动车直行灯
+    TRAFFIC_SIGNAL_LIGHT_TYPE_VEHICLE_STRAIGHT_FORWARD_LIGHT = 4;
+    // 机动车掉头灯
+    TRAFFIC_SIGNAL_LIGHT_TYPE_VEHICLE_TURN_AROUND_LIGHT = 5;
+    // 非机车灯
+    TRAFFIC_SIGNAL_LIGHT_TYPE_NON_VEHICLE_LIGHT = 6;
+    // 人行灯
+    TRAFFIC_SIGNAL_LIGHT_TYPE_PEDESTRIAN_LIGHT = 7;
+    // 倒计时灯
+    TRAFFIC_SIGNAL_LIGHT_TYPE_COUNTDOWN_LIGHT = 8;
+    // 可变车道灯
+    TRAFFIC_SIGNAL_LIGHT_TYPE_VARIABLE_LANE_LIGHT = 9;
+    // 其他
+    TRAFFIC_SIGNAL_LIGHT_TYPE_OTHER = 10;
+}
+
+message NewSignalLightRequest {
+    // 交通信号灯编号：大小写字母+数字+符号，不超过50个字符
+    string light_id = 1 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 交通信号灯名称 大小写字母+数字+符号，不超过50个字符
+    string light_name = 2 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 交通信号灯类型: 必填
+    // VEHICLE_CIRCULAR_LIGHT: 机动车圆盘灯
+    // VEHICLE_TURN_LEFT_LIGHT: 机动车左转灯
+    // VEHICLE_TURN_RIGHT_LIGHT: 机动车右转灯
+    // VEHICLE_STRAIGHT_FORWARD_LIGHT: 机动车直行灯
+    // VEHICLE_TURN_AROUND_LIGHT: 机动车掉头灯
+    // NON_VEHICLE_LIGHT: 非机车灯
+    // PEDESTRIAN_LIGHT: 人行灯
+    // COUNTDOWN_LIGHT: 倒计时灯
+    // VARIABLE_LANE_LIGHT: 机动车右转灯
+    // OTHER:  其他
+    TrafficSignalLightType light_type = 3;
+    // 控制流向: 可多选
+    // STRAIGHT_FORWARD: 直行
+    // TURN_LEFT: 左转
+    // TURN_RIGHT: 右转
+    // STRAIGHT_OR_LEFT: 直左混行
+    // STRAIGHT_OR_RIGHT: 直右混行
+    // STRAIGHT_OR_LEFT_OR_RIGHT: 直左右混行
+    // TURN_LEFT_OR_RIGHT: 左右混行
+    // TURN_AROUND: 掉头
+    repeated TrafficSignalLightSign signs = 4;
+    // 所属路口:全部，下拉选择路口名称，选项来自路口管理
+    string cross_no = 5 [(validate.rules).string = {min_len: 1}];
+    // 进口方向:
+    // EAST_TO_WEST: 东→西
+    // WEST_TO_EAST: 西→东
+    // SOUTH_TO_NORTH: 南→北
+    // NORTH_TO_SOUTH: 北→南
+    // NORTHEAST_TO_SOUTHWEST: 东北→西南
+    // SOUTHEAST_TO_NORTHWEST: 东南→西北
+    // SOUTHWEST_TO_NORTHEAST: 西南→东北
+    // NORTHWEST_TO_SOUTHEAST: 西北→东南
+    // OTHER: 其他
+    TrafficSignalLightTendency tendency = 6;
+    // 经度
+    double longitude = 7 [(validate.rules).double = {gte: -180, lte: 180}];
+    // 纬度
+    double latitude = 8 [(validate.rules).double = {gte: -90, lte: 90}];
+}
+
+enum TrafficSignalLightTendency {
+    // The zero value enum should have the suffix UNSPECIFIED
+    TRAFFIC_SIGNAL_LIGHT_TENDENCY_UNSPECIFIED = 0;
+    // 东→西
+    TRAFFIC_SIGNAL_LIGHT_TENDENCY_EAST_TO_WEST = 1;
+    // 西→东
+    TRAFFIC_SIGNAL_LIGHT_TENDENCY_WEST_TO_EAST = 2;
+    // 南→北
+    TRAFFIC_SIGNAL_LIGHT_TENDENCY_SOUTH_TO_NORTH = 3;
+    // 北→南
+    TRAFFIC_SIGNAL_LIGHT_TENDENCY_NORTH_TO_SOUTH = 4;
+    // 东北→西南
+    TRAFFIC_SIGNAL_LIGHT_TENDENCY_NORTHEAST_TO_SOUTHWEST = 5;
+    // 东南→西北
+    TRAFFIC_SIGNAL_LIGHT_TENDENCY_SOUTHEAST_TO_NORTHWEST = 6;
+    // 西南→东北
+    TRAFFIC_SIGNAL_LIGHT_TENDENCY_SOUTHWEST_TO_NORTHEAST = 7;
+    // 西北→东南
+    TRAFFIC_SIGNAL_LIGHT_TENDENCY_NORTHWEST_TO_SOUTHEAST = 8;
+    // 其他
+    TRAFFIC_SIGNAL_LIGHT_TENDENCY_OTHER = 9;
+}
+
+message UpdateSignalLightRequest {
+    // 交通信号灯业务唯一编号
+    string light_no = 1;
+    // 交通信号灯编号：大小写字母+数字+符号，不超过50个字符,当该区域被路段/路口/点位或设备选择为所属关联时，不可更改区域编号
+    string light_id = 2 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 交通信号灯名称 大小写字母+数字+符号，不超过50个字符
+    string light_name = 3 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 交通信号灯类型: 必填
+    // VEHICLE_CIRCULAR_LIGHT: 机动车圆盘灯
+    // VEHICLE_TURN_LEFT_LIGHT: 机动车左转灯
+    // VEHICLE_TURN_RIGHT_LIGHT: 机动车右转灯
+    // VEHICLE_STRAIGHT_FORWARD_LIGHT: 机动车直行灯
+    // VEHICLE_TURN_AROUND_LIGHT: 机动车掉头灯
+    // NON_VEHICLE_LIGHT: 非机车灯
+    // PEDESTRIAN_LIGHT: 人行灯
+    // COUNTDOWN_LIGHT: 倒计时灯
+    // VARIABLE_LANE_LIGHT: 机动车右转灯
+    // OTHER:  其他
+    TrafficSignalLightType light_type = 4;
+    // 控制流向: 可多选
+    // STRAIGHT_FORWARD: 直行
+    // TURN_LEFT: 左转
+    // TURN_RIGHT: 右转
+    // STRAIGHT_OR_LEFT: 直左混行
+    // STRAIGHT_OR_RIGHT: 直右混行
+    // STRAIGHT_OR_LEFT_OR_RIGHT: 直左右混行
+    // TURN_LEFT_OR_RIGHT: 左右混行
+    // TURN_AROUND: 掉头
+    repeated TrafficSignalLightSign signs = 5;
+    // 所属路口:全部，下拉选择路口名称，选项来自路口管理
+    string cross_no = 6 [(validate.rules).string = {min_len: 1}];
+    // 进口方向:
+    // EAST_TO_WEST: 东→西
+    // WEST_TO_EAST: 西→东
+    // SOUTH_TO_NORTH: 南→北
+    // NORTH_TO_SOUTH: 北→南
+    // NORTHEAST_TO_SOUTHWEST: 东北→西南
+    // SOUTHEAST_TO_NORTHWEST: 东南→西北
+    // SOUTHWEST_TO_NORTHEAST: 西南→东北
+    // NORTHWEST_TO_SOUTHEAST: 西北→东南
+    // OTHER: 其他
+    TrafficSignalLightTendency tendency = 7;
+    // 经度
+    double longitude = 8 [(validate.rules).double = {gte: -180, lte: 180}];
+    // 纬度
+    double latitude = 9 [(validate.rules).double = {gte: -90, lte: 90}];
+}
+
+message NewSignalLightReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 交通信号灯业务唯一编号
+        string light_no = 1;
+    }
+}
+
+message GetSignalReply {
+    // 数据
+    SignalLightDetail data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+}
+
+message SignalLightDetail {
+    // 业务唯一编号
+    string light_no = 1;
+    // 交通信号灯编号
+    string light_id = 2;
+    // 交通信号灯名称
+    string light_name = 3;
+    // 交通信号灯类型:
+    // VEHICLE_CIRCULAR_LIGHT: 机动车圆盘灯
+    // VEHICLE_TURN_LEFT_LIGHT: 机动车左转灯
+    // VEHICLE_TURN_RIGHT_LIGHT: 机动车右转灯
+    // VEHICLE_STRAIGHT_FORWARD_LIGHT: 机动车直行灯
+    // VEHICLE_TURN_AROUND_LIGHT: 机动车掉头灯
+    // NON_VEHICLE_LIGHT: 非机车灯
+    // PEDESTRIAN_LIGHT: 人行灯
+    // COUNTDOWN_LIGHT: 倒计时灯
+    // VARIABLE_LANE_LIGHT: 机动车右转灯
+    // OTHER:  其他
+    TrafficSignalLightType light_type = 4;
+    // 控制流向:
+    // STRAIGHT_FORWARD: 直行
+    // TURN_LEFT: 左转
+    // TURN_RIGHT: 右转
+    // STRAIGHT_OR_LEFT: 直左混行
+    // STRAIGHT_OR_RIGHT: 直右混行
+    // STRAIGHT_OR_LEFT_OR_RIGHT: 直左右混行
+    // TURN_LEFT_OR_RIGHT: 左右混行
+    // TURN_AROUND: 掉头
+    repeated TrafficSignalLightSign signs = 5;
+    // 所属路口
+    string cross_no = 6;
+    // 所属路口名称
+    string cross_name = 7;
+    // 进口方向:
+    // EAST_TO_WEST: 东→西
+    // WEST_TO_EAST: 西→东
+    // SOUTH_TO_NORTH: 南→北
+    // NORTH_TO_SOUTH: 北→南
+    // NORTHEAST_TO_SOUTHWEST: 东北→西南
+    // SOUTHEAST_TO_NORTHWEST: 东南→西北
+    // SOUTHWEST_TO_NORTHEAST: 西南→东北
+    // NORTHWEST_TO_SOUTHEAST: 西北→东南
+    // OTHER: 其他
+    TrafficSignalLightTendency tendency = 8;
+    // 经度
+    double longitude = 9;
+    // 纬度
+    double latitude = 10;
+    // 联网状态：
+    // OFFLINE: 离线
+    // ONLINE: 在线
+    base.Active active = 11;
+    // 创建人
+    string creator = 12;
+    // 更新人
+    string updater = 13;
+    // 创建时间
+    google.protobuf.Timestamp create_time = 14;
+    // 更新时间
+    google.protobuf.Timestamp update_time = 15;
+    // 使用状态： 1: 启用 0: 停用
+    google.protobuf.Int32Value status = 16;
+    // 租户编号
+    uint64 tenant_id = 17;
+}
+
+message ListSignalLightReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+    // 统计信息
+    repeated base.Statistics statistics = 5;
+
+    message Data {
+        // 交通信号灯列表
+        repeated SignalLightDetail signals = 1;
+        // 在线总数
+        int32 online_total = 2;
+        // 离线总数
+        int32 offline_total = 3;
+        // 第几页
+        int32 page_num = 4;
+        // 每页记录数
+        int32 page_size = 5;
+        // 当前页记录数
+        int32 size = 6;
+        // 记录总数
+        int32 total = 7;
+        // 总页数
+        int32 pages = 8;
+    }
+}
+
+

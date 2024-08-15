@@ -1,0 +1,436 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "roadcase-gen-service/roadcase-gen.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "RoadCaseGenService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/roadcase-gen-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/case-gen-jobs": {
+      "post": {
+        "summary": "创建case生成任务",
+        "operationId": "RoadCaseGenService_CreateCaseGenJob",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateCaseGenJobReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CreateCaseGenJobRequest"
+            }
+          }
+        ],
+        "tags": [
+          "RoadCaseGenService"
+        ]
+      }
+    },
+    "/v1/case-gen-jobs/{id}": {
+      "get": {
+        "summary": "查询case生成任务结果和状态",
+        "operationId": "RoadCaseGenService_GetCaseGenJob",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetCaseGenJobReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "job ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "RoadCaseGenService"
+        ]
+      }
+    },
+    "/v1/case-gen-jobs/{id}/cases": {
+      "post": {
+        "summary": "创建cases",
+        "operationId": "RoadCaseGenService_CreateCases",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateCasesReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "job ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "cases": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/v1Case"
+                  },
+                  "title": "case列表"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "RoadCaseGenService"
+        ]
+      }
+    },
+    "/v1/case-gen-jobs/{id}/status": {
+      "put": {
+        "summary": "更新case生成任务状态",
+        "operationId": "RoadCaseGenService_UpdateCaseGenJobStatus",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateCaseGenJobStatusReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "job ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "$ref": "#/definitions/v1JobStatus",
+                  "title": "job 状态"
+                },
+                "error_message": {
+                  "type": "string",
+                  "title": "错误信息"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "RoadCaseGenService"
+        ]
+      }
+    },
+    "/v1/case-gen-jobs/{id}/terminate": {
+      "put": {
+        "summary": "取消case生成任务",
+        "operationId": "RoadCaseGenService_TerminateCaseGenJob",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1TerminateCaseGenJobReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "job ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "RoadCaseGenService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "CaseCross": {
+      "type": "object",
+      "properties": {
+        "cross_no": {
+          "type": "string",
+          "format": "uint64",
+          "title": "路口唯一编号"
+        },
+        "cross_id": {
+          "type": "string",
+          "title": "路口编号"
+        },
+        "cross_name": {
+          "type": "string",
+          "title": "路口名称"
+        },
+        "cross_type": {
+          "$ref": "#/definitions/crossCrossType",
+          "title": "路口类型"
+        }
+      }
+    },
+    "crossCrossType": {
+      "type": "string",
+      "enum": [
+        "CROSS_TYPE_UNSPECIFIED",
+        "CROSS_TYPE_UNKNOWN",
+        "CROSS_TYPE_TEN_CROSS",
+        "CROSS_TYPE_T_CROSS",
+        "CROSS_TYPE_Y_CROSS",
+        "CROSS_TYPE_L_CROSS",
+        "CROSS_TYPE_ONE_CROSS",
+        "CROSS_TYPE_ANNULUS_CROSS",
+        "CROSS_TYPE_OTHER"
+      ],
+      "default": "CROSS_TYPE_UNSPECIFIED",
+      "title": "- CROSS_TYPE_UNKNOWN: 未知\n - CROSS_TYPE_TEN_CROSS: 十字路口\n - CROSS_TYPE_T_CROSS: T字路口\n - CROSS_TYPE_Y_CROSS: Y字路口\n - CROSS_TYPE_L_CROSS: L字路口\n - CROSS_TYPE_ONE_CROSS: 一字路口\n - CROSS_TYPE_ANNULUS_CROSS: 环形路口\n - CROSS_TYPE_OTHER: 其他"
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string",
+          "description": "A URL/resource name that uniquely identifies the type of the serialized\nprotocol buffer message. This string must contain at least\none \"/\" character. The last segment of the URL's path must represent\nthe fully qualified name of the type (as in\n`path/google.protobuf.Duration`). The name should be in a canonical form\n(e.g., leading \".\" is not accepted).\n\nIn practice, teams usually precompile into the binary all types that they\nexpect it to use in the context of Any. However, for URLs which use the\nscheme `http`, `https`, or no scheme, one can optionally set up a type\nserver that maps type URLs to message definitions as follows:\n\n* If no scheme is provided, `https` is assumed.\n* An HTTP GET on the URL must yield a [google.protobuf.Type][]\n  value in binary format, or produce an error.\n* Applications are allowed to cache lookup results based on the\n  URL, or have them precompiled into a binary to avoid any\n  lookup. Therefore, binary compatibility needs to be preserved\n  on changes to types. (Use versioned type names to manage\n  breaking changes.)\n\nNote: this functionality is not currently available in the official\nprotobuf release, and it is not used for type URLs beginning with\ntype.googleapis.com.\n\nSchemes other than `http`, `https` (or the empty scheme) might be\nused with implementation specific semantics."
+        }
+      },
+      "additionalProperties": {},
+      "description": "`Any` contains an arbitrary serialized protocol buffer message along with a\nURL that describes the type of the serialized message.\n\nProtobuf library provides support to pack/unpack Any values in the form\nof utility functions or additional generated methods of the Any type.\n\nExample 1: Pack and unpack a message in C++.\n\n    Foo foo = ...;\n    Any any;\n    any.PackFrom(foo);\n    ...\n    if (any.UnpackTo(\u0026foo)) {\n      ...\n    }\n\nExample 2: Pack and unpack a message in Java.\n\n    Foo foo = ...;\n    Any any = Any.pack(foo);\n    ...\n    if (any.is(Foo.class)) {\n      foo = any.unpack(Foo.class);\n    }\n\nExample 3: Pack and unpack a message in Python.\n\n    foo = Foo(...)\n    any = Any()\n    any.Pack(foo)\n    ...\n    if any.Is(Foo.DESCRIPTOR):\n      any.Unpack(foo)\n      ...\n\nExample 4: Pack and unpack a message in Go\n\n     foo := \u0026pb.Foo{...}\n     any, err := anypb.New(foo)\n     if err != nil {\n       ...\n     }\n     ...\n     foo := \u0026pb.Foo{}\n     if err := any.UnmarshalTo(foo); err != nil {\n       ...\n     }\n\nThe pack methods provided by protobuf library will by default use\n'type.googleapis.com/full.type.name' as the type URL and the unpack\nmethods only use the fully qualified type name after the last '/'\nin the type URL, for example \"foo.bar.com/x/y.z\" will yield type\nname \"y.z\".\n\n\nJSON\n\nThe JSON representation of an `Any` value uses the regular\nrepresentation of the deserialized, embedded message, with an\nadditional field `@type` which contains the type URL. Example:\n\n    package google.profile;\n    message Person {\n      string first_name = 1;\n      string last_name = 2;\n    }\n\n    {\n      \"@type\": \"type.googleapis.com/google.profile.Person\",\n      \"firstName\": \u003cstring\u003e,\n      \"lastName\": \u003cstring\u003e\n    }\n\nIf the embedded message type is well-known and has a custom JSON\nrepresentation, that representation will be embedded adding a field\n`value` which holds the custom JSON in addition to the `@type`\nfield. Example (for message [google.protobuf.Duration][]):\n\n    {\n      \"@type\": \"type.googleapis.com/google.protobuf.Duration\",\n      \"value\": \"1.212s\"\n    }"
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1Case": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "case ID"
+        },
+        "job_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "job ID"
+        },
+        "seq_no": {
+          "type": "integer",
+          "format": "int64",
+          "title": "序号"
+        },
+        "cross": {
+          "$ref": "#/definitions/CaseCross",
+          "title": "路口"
+        },
+        "transitive": {
+          "type": "boolean",
+          "title": "是否过渡case"
+        },
+        "tag": {
+          "type": "string",
+          "title": "标签"
+        },
+        "mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "里程"
+        },
+        "duration": {
+          "type": "number",
+          "format": "double",
+          "title": "时长"
+        },
+        "s3_case_path": {
+          "type": "string",
+          "title": "case路径"
+        }
+      }
+    },
+    "v1CreateCaseGenJobReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "job ID"
+        }
+      }
+    },
+    "v1CreateCaseGenJobRequest": {
+      "type": "object",
+      "properties": {
+        "start_time": {
+          "type": "string",
+          "format": "uint64",
+          "title": "始时间"
+        },
+        "end_time": {
+          "type": "string",
+          "format": "uint64",
+          "title": "结束时间"
+        },
+        "area": {
+          "type": "string",
+          "title": "区域信息（json string）"
+        },
+        "min_distance": {
+          "type": "number",
+          "format": "float",
+          "title": "测试里程"
+        }
+      }
+    },
+    "v1CreateCasesReply": {
+      "type": "object"
+    },
+    "v1GetCaseGenJobReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "job ID"
+        },
+        "job_status": {
+          "$ref": "#/definitions/v1JobStatus",
+          "title": "job 状态"
+        },
+        "error_message": {
+          "type": "string",
+          "title": "错误信息"
+        },
+        "s3_log_path": {
+          "type": "string",
+          "title": "log路径"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Case"
+          },
+          "title": "case列表"
+        }
+      }
+    },
+    "v1JobStatus": {
+      "type": "string",
+      "enum": [
+        "CREATED",
+        "STARTED",
+        "SUCCESS",
+        "FAILED",
+        "TERMINATED"
+      ],
+      "default": "CREATED",
+      "title": "- CREATED: 未开始\n - STARTED: 开始运行\n - SUCCESS: job完成\n - FAILED: job失败\n - TERMINATED: job终止"
+    },
+    "v1TerminateCaseGenJobReply": {
+      "type": "object"
+    },
+    "v1UpdateCaseGenJobStatusReply": {
+      "type": "object"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

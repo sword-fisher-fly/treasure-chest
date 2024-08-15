@@ -1,0 +1,14 @@
+syntax = "proto3";
+package sensetime.beacon.symphony.oss_proxy.v1;
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/cloud-oss-proxy/v1";
+
+// 获取cloud-oss-proxy的访问地址请求.
+// [EN] Get cloud-oss-proxy service address for object upload / download.
+message GetOSSProxyAddressRequest {}
+
+message GetOSSProxyAddressReply {
+  // 对象存储的设备可访问地址, 用于通过http proxy进行文件上传下载. 若云侧未配置proxy则为空.
+  // [EN] cloud-oss-proxy service address accessible by devices. Empty if proxy is not configured.
+  string address = 1;
+}

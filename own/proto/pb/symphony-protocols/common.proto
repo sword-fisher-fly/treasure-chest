@@ -1,0 +1,184 @@
+syntax = "proto3";
+package sensetime.symphony.protocols.common;
+
+option go_package="gitlab.senseauto.com/beacon/app/proto/api/symphony-protocols/common";
+
+option java_package = "com.sensetime.beacon.app.symphony.protocols.common";
+option java_outer_classname = "CommonProtos";
+option java_generate_equals_and_hash = true;
+
+enum StatusCode {
+  SC_OK = 0;
+
+  SC_SC_CANCELLED = 1;
+  SC_UNKNOWN = 2;
+  SC_INVALID_ARGUMENT = 3;
+  SC_DEADLINE_EXCEEDED = 4;
+  SC_NOT_FOUND = 5;
+  SC_ALREADY_EXISTS = 6;
+  SC_PERMISSION_DENIED = 7;
+  SC_UNAUTHENTICATED = 16;
+  SC_RESOURCE_EXHAUSTED = 8;
+  SC_FAILED_PRECONDITION = 9;
+  SC_ABORTED = 10;
+  SC_OUT_OF_RANGE = 11;
+  SC_UNIMPLEMENTED = 12;
+  SC_INTERNAL = 13;
+  SC_UNAVAILABLE = 14;
+  SC_DATA_LOSS = 15;
+
+  reserved 17 to 31;
+
+  SC_DEVICE_UNREACHABLE = 32;
+  SC_DEVICE_TIME_NOT_SYNC = 34;
+}
+
+// 通用处理结果返回. 通常在Batch类请求中返回每个子请求的错误状态.
+message Result {
+  // 通用服务、系统错误码, 对应HTTP错误及语义见系统标准错误表.
+  // 若为业务特定错误, code应返回0, 详情见status及对应错误.
+  int32 code = 1;
+  // 错误详细描述.
+  string error = 2;
+  // 业务错误码.
+  StatusCode status = 3;
+}
+
+enum HeaderCodecType {
+  HCT_PROTOBUF = 0;
+  HCT_JSONPB = 1;
+}
+
+enum HeaderEncryptType {
+  HET_PLAINTEXT = 0;
+  HET_SM1 = 1;
+}
+
+enum ContentEncodeType {
+  //  原始数据.
+  CET_UNCOMPRESS = 0;
+  // GNU zip编码压缩.
+  CET_GZIP = 1;
+  reserved 2,3;
+}
+
+enum SystemFrameType {
+  FT_UNKNOWN = 0;
+
+  // IoT RPC
+
+  FT_RPC_REQUEST = 1;
+  FT_RPC_RESPONSE = 2;
+
+  FT_DS_CONFIG = 3;
+  FT_DS_CONFIG_ACK = 4;
+  FT_DS_STATE = 5;
+
+  // RSM
+  FT_RSM_META = 6;
+  FT_RSM_OPLOG = 7;
+  FT_RSM_OPLOG_REQUEST = 8;
+  FT_RSM_OPLOG_RESPONSE = 9;
+  FT_RSM_SNAPSHOT_REQUEST = 10;
+  FT_RSM_SNAPSHOT_RESPONSE = 11;
+  FT_RSM_LIST = 12;
+
+  FT_USER_PAYLOAD = 127;
+}
+
+enum DeviceType {
+  TT_UNKNOWN = 0;
+  TT_EDGE_GATEWAY =  1;
+  TT_EDGE_DEVICE =  2;
+  TT_END_SUBDEVICE = 3;
+}
+
+// Core concepts and entities.
+
+// AWS IoT provides a registry that helps you manage things. A thing is a
+// representation of a specific device or logical entity. It can be a physical
+// device or sensor (for example, a light bulb or a switch on a wall). It can
+// also be a logical entity like an instance of an application or physical entity
+// that does not connect to AWS IoT but is related to other devices that do (for
+// example, a car that has engine sensors or a control panel).
+
+message Device {
+  // 设备ID, 由SHA256({COMPANY_NAME}-{PRODUCT_NAME}-{DEVICE_SN})生成;[a-f0-9]{64}.
+  string device_id = 1;
+  // 设备序列号，由厂家生成, 没有的设备可不填.
+  string device_sn = 2;
+  // 公司名称.
+  string company_name = 3;
+  // 产品名称.
+  string product_name = 4;
+  // 设备类型.
+  DeviceType type = 5;
+  // 产品型号.
+  string device_kind = 6;
+  // 设备静态属性,最多128个键值对; key:[a-zA-Z][a-zA-Z0-9-_.+~%]+,length < 128bytes; value: size < 32KB.
+  map<string, string> metadata = 7;
+  // 设备描述信息.
+  // [EN] Device property description information.
+  string description = 8;
+  // 拓展附加信息.
+  bytes extra_info = 9;
+}
+
+message Application {
+}
+
+// MQTT的QoS.
+// [EN] Quality of Service in MQTT.
+enum QoS {
+  // 最多一次.
+  // [EN] At most once.
+  QOS_0 = 0;
+  // 最少一次.
+  // [EN] At least once.
+  QOS_1 = 1;
+  // 只一次.
+  // [EN] Exactly Once.
+  QOS_2 = 2;
+}
+
+// 设备的状态.
+// [EN] status of device.
+enum DeviceStatus {
+  // 未激活状态.
+  DS_UNACTIVED = 0;
+  // 已激活状态.
+  DS_ACTIVED = 1;
+  // 在线状态.
+  DS_ONLINE = 2;
+  // 离线状态.
+  DS_OFFLINE = 3;
+  // 禁用状态.
+  DS_DISABLED = 4;
+}
+
+message Paging {
+  int32 offset = 1;
+  int32 limit = 2;
+  int32 total = 3;
+}
+
+
+// http callback common proto define.
+message TLSKeyPair {
+  // TLS证书 (PEM格式) .
+  // [EN] TLS certifications (PEM format) .
+  string certificate = 1;
+  // TLS证书私钥 (PEM Private Key格式) .
+  // [EN] TLS private key (PEM Private Key format).
+  string private_key = 2;
+}
+
+message CallbackTransportConfig {
+  // 服务器端TLS证书 (PEM格式).
+  // [EN] Server TLS certifications (PEM format).
+  repeated string server_certificates = 1;
+
+  // 可选, 客户端TLS证书, 用于TLS客户端认证.
+  // [EN] Optional, client TLS certificate, used for TLS Client Authentification .
+  TLSKeyPair client_key_pair = 2;
+}

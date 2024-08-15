@@ -1,0 +1,217 @@
+syntax = "proto3";
+package sensetime.beacon.app.simcase.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/simcase-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/api/simcase-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service TicketService {
+  // 创建工单
+  rpc NewTicket(NewTicketRequest) returns (NewTicketReply) {
+    option (google.api.http) = {
+      post: "/v1/ticket"
+      body: "new_ticket"
+    };
+  }
+
+  // 工单详情
+  rpc GetTicket(GetTicketRequest) returns (GetTicketReply) {
+    option (google.api.http) = {
+      get: "/v1/ticket/{id}"
+    };
+  }
+
+  // 工单所有操作人
+  rpc GetTicketOperationUser(GetTicketOptUserRequest) returns (GetTicketOptUserReply) {
+    option (google.api.http) = {
+      get: "/v1/ticket/opt_user_list"
+    };
+  }
+
+  // 工单列表
+  rpc ListTicket(ListTicketRequest) returns (ListTicketReply) {
+    option (google.api.http) = {
+      get: "/v1/ticket"
+    };
+  }
+
+  // 更新工单
+  rpc UpdateTicket(UpdateTicketRequest) returns (UpdateTicketReply) {
+    option (google.api.http) = {
+      put: "/v1/ticket/{id}"
+      body: "update_ticket"
+    };
+  }
+
+  // 删除工单
+  rpc DeleteTicket(DeleteTicketRequest) returns (DeleteTicketReply) {
+    option (google.api.http) = {
+      delete: "/v1/ticket/{id}"
+    };
+  }
+
+}
+
+message NewTicketRequest {
+  message  NewTicket {
+    // 工单名称
+    string name = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 工单 类型  1-》场景订阅
+    TicketConst.TicketType type = 2 ;
+    // 企业名称
+    string tenant_name = 3 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 工单信息
+    string info = 4 [(validate.rules).string = {min_len: 1, max_len: 1000}];
+    // 反馈
+    string feedback = 5 [(validate.rules).string = {max_len: 1000}];
+  }
+
+  NewTicket new_ticket = 1 [(validate.rules).message.required = true];
+}
+
+message NewTicketReply {
+  uint64 id = 1;
+}
+
+message GetTicketRequest{
+  uint64 id = 1;
+}
+
+message GetTicketReply {
+  Ticket item = 1;
+}
+
+message ListTicketRequest {
+  message QueryOptions{
+    // 是否只查询id/name信息，默认给出全量结构信息
+    bool enable_simple = 1;
+    // 是否全量查询，默认执行分页查询
+    bool enable_all = 2;
+  }
+  // 工单名称
+  string name = 1;
+  // 提交人
+  uint64 operation_id = 2;
+  // 工单状态
+  TicketConst.TicketStatus status = 3;
+  // 是否全量查询，默认执行分页查询
+  bool enable_all = 4;
+  // 分页参数
+  common.Page page = 20;
+  QueryOptions opts = 21;
+}
+
+message ListTicketReply {
+  // 场景信息列表
+  repeated Ticket items = 1;
+  // 分页信息
+  common.Page page = 20;
+
+}
+
+message TicketConst{
+  enum TicketType {
+    // 未知类型
+    TICKET_TYPE_UNKNOWN = 0;
+    // 场景订阅
+    TICKET_TYPE_SIM = 1;
+  }
+  enum TicketStatus{
+    // 未知类型
+    TICKET_STATUS_UNKNOWN = 0;
+    // 待反馈
+    TICKET_STATUS_TO_FEEDBACK = 1;
+    // 已完成
+    TICKET_STATUS_FINISH = 2;
+  }
+}
+
+message Ticket {
+  // id
+  uint64 id = 1;
+  // 工单名称
+  string name = 2;
+  // 工单类型
+  TicketConst.TicketType type = 3;
+  // 工单状态
+  TicketConst.TicketStatus status = 4;
+  // 工单信息
+  string info = 5;
+  // 描述
+  string feedback = 6;
+  // 租户编号
+  uint64 tenant_id = 7;
+  // 租户name
+  string tenant_name = 8;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 9;
+  // 提交人name
+  string operation_by = 10;
+  // 提交人id
+  uint64 operation_id = 11;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 12;
+  // 反馈时间
+  google.protobuf.Timestamp feedback_at = 13;
+}
+
+
+message UpdateTicketRequest {
+  message Update {
+    // 工单信息
+    string info = 1;
+    // 反馈
+    string feedback = 2;
+    // 工单类型
+    TicketConst.TicketType type = 3;
+  }
+  // id
+  uint64 id = 1;
+  // 修改内容
+  Update update_ticket = 2 [(validate.rules).message.required = true];
+}
+
+message UpdateTicketReply {}
+
+message DeleteTicketRequest {
+  uint64 id = 1;
+}
+
+message DeleteTicketReply {}
+
+message GetTicketOptUserRequest{}
+
+message GetTicketOptUserReply{
+  message OptUser {
+    //操作人 id
+    uint64 u_id =1;
+    // 操作人 name
+    string u_name =2;
+  }
+  repeated OptUser OptUserList =1;
+}

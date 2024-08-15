@@ -1,0 +1,175 @@
+syntax = "proto3";
+package sensetime.beacon.app.sweeper.v1;
+
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/sweeper-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/sweeper-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service DeviceService {
+  // 删除设备
+  rpc DeleteDevice(DeleteDeviceRequest) returns (DeleteDeviceReply) {
+    option (google.api.http) = {
+      delete: "/v1/devices/{id}"
+    };
+  }
+
+  // 车辆关机
+  rpc PoweroffDevice(PoweroffDeviceRequest) returns (PoweroffDeviceReply) {
+    option (google.api.http) = {
+      put: "/v1/devices/{id}/poweroff",
+      body: "info"
+    };
+  }
+
+  // 车辆重启
+  rpc RebootDevice(RebootDeviceRequest) returns (RebootDeviceReply) {
+    option (google.api.http) = {
+      put: "/v1/devices/{id}/reboot",
+      body: "info"
+    };
+  }
+
+  // 节点重启
+  rpc RestartNode(RestartNodeRequest) returns (RestartNodeReply) {
+    option (google.api.http) = {
+      put: "/v1/devices/{id}/nodes/restart",
+      body: "info"
+    };
+  }
+
+  // 获取车辆统计信息（面积和时长）
+  rpc GetVehicleStatistic(GetVehicleStatisticRequest) returns (GetVehicleStatisticReply) {
+    option (google.api.http) = {
+      get: "/v1/devices/{id}/statistic",
+    };
+  }
+
+  // 获取车辆统计信息列表（面积和时长）
+  rpc ListVehicleStatistic(ListVehicleStatisticRequest) returns (ListVehicleStatisticReply) {
+    option (google.api.http) = {
+      get: "/v1/devices/statistics",
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 删除设备信息请求结构
+message DeleteDeviceRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除设备信息返回结构
+message DeleteDeviceReply {}
+
+// 车辆关机请求结构
+message PoweroffDeviceRequest {
+  // 请求信息
+  message Info {
+    // 关机模式
+    bool is_soft_mode = 1; // false=include system and peripherals; true: only system
+  }
+
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 请求信息
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 车辆关机返回结构
+message PoweroffDeviceReply {}
+
+// 车辆重启请求结构
+message RebootDeviceRequest {
+  // 请求信息
+  message Info {
+    // 重启模式
+    bool is_soft_mode = 1; // false=include system and peripherals; true: only system
+  }
+
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 请求信息
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 车辆重启返回结构
+message RebootDeviceReply {}
+
+// 节点重启请求结构
+message RestartNodeRequest {
+  // 请求信息
+  message Info {
+    // 模块名称
+    repeated string module_names = 1 [(validate.rules).repeated = {min_items: 1, items { string {min_len: 1, max_len: 100}}}];
+  }
+
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 请求信息
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 节点重启返回结构
+message RestartNodeReply {}
+
+message Statistic {
+  // 设备编号
+  uint64 id = 1;
+  // 累计清扫时长（s）
+  uint64 execution_time = 2;
+  // 累计清扫面积（m^2）
+  double coverage_area = 3;
+}
+
+// 获取车辆统计信息（面积和时长）请求结构
+message GetVehicleStatisticRequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 获取车辆统计信息（面积和时长）返回结构
+message GetVehicleStatisticReply {
+  // 设备统计信息
+  Statistic item = 1;
+}
+
+// 获取车辆统计信息列表（面积和时长）请求结构
+message ListVehicleStatisticRequest {
+  // 设备编号列表
+  repeated uint64 ids = 1 [(validate.rules).repeated = {min_items: 1, items {uint64 {gt: 0}}}];
+}
+
+// 获取车辆统计信息列表（面积和时长）返回结构
+message ListVehicleStatisticReply {
+  // 设备统计信息列表
+  repeated Statistic items = 1;
+}

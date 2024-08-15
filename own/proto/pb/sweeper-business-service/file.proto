@@ -1,0 +1,60 @@
+syntax = "proto3";
+package sensetime.beacon.app.sweeper.v1;
+
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/sweeper-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/sweeper-business-service";
+  schemes: HTTP;
+};
+
+service FileService {
+  // 下载地图文件
+  rpc DownloadMapFile(DownloadMapFileRequest) returns (DownloadMapFileReply) {
+    option (google.api.http) = {
+      get: "/v1/maps/{id}/files"
+    };
+  }
+
+  // 下载任务清扫报告图片
+  rpc DownloadReportImage(DownloadReportImageRequest) returns (DownloadReportImageReply) {
+    option (google.api.http) = {
+      get: "/v1/missions/{id}/report/image"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 下载地图文件请求结构
+message DownloadMapFileRequest {
+  // 地图编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 可选：任务编号
+  uint64 mission_id = 2 [(validate.rules).uint64.gte = 0];
+  // 下载文件地址
+  string url = 3 [(validate.rules).string = {min_len: 7, max_len: 1087}];
+}
+
+// 上传地图文件返回结构
+message DownloadMapFileReply{}
+
+// 任务清扫报告图片请求结构
+message DownloadReportImageRequest {
+  // 任务编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 下载文件地址
+  string url = 2 [(validate.rules).string = {min_len: 7, max_len: 1087}];
+}
+
+// 任务清扫报告图片返回结构
+message DownloadReportImageReply {}

@@ -1,0 +1,847 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "user-service/tenant.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "TenantService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/user-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/tenants": {
+      "get": {
+        "summary": "获取租户列表\n该接口返回的是已脱敏的租户信息",
+        "operationId": "TenantService_ListTenants",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListTenantsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "status",
+            "description": "租户状态enum = {defined_only: true}];.\n\n - STATUS_UNKNOWN: 占位，不用\n - STATUS_DELETED: 已删除\n - STATUS_VALID: 已启用\n - STATUS_INVALID: 未启用",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STATUS_UNKNOWN",
+                "STATUS_DELETED",
+                "STATUS_VALID",
+                "STATUS_INVALID"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "ids",
+            "description": "查看的租户列表ID.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "type",
+            "description": "可选，租户类型.\n\n - TYPE_UNKNOWN: 占位，不用\n - TYPE_SPECIAL: 特殊租户\n - TYPE_NORMAL: 普通租户",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "TYPE_UNKNOWN",
+                "TYPE_SPECIAL",
+                "TYPE_NORMAL"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "name",
+            "description": "可选，租户名称，支持模糊查询.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "owner_name",
+            "description": "可选，租户超管账号名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "lease_start",
+            "description": "可选，租期开始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "lease_end",
+            "description": "可选，租期结束时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "TenantService"
+        ]
+      },
+      "post": {
+        "summary": "新增租户",
+        "operationId": "TenantService_NewTenant",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewTenantReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "租户新增信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1TenantInsert"
+            }
+          },
+          {
+            "name": "ignore_role",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "TenantService"
+        ]
+      }
+    },
+    "/v1/tenants/status": {
+      "put": {
+        "summary": "定时修改租户状态信息",
+        "operationId": "TenantService_CheckTenantStatus",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CheckTenantStatusReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "TenantService"
+        ]
+      }
+    },
+    "/v1/tenants/{id}": {
+      "get": {
+        "summary": "获取单个租户\n该接口返回的是已脱敏的租户信息",
+        "operationId": "TenantService_GetTenant",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetTenantReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "租户编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "TenantService"
+        ]
+      },
+      "post": {
+        "summary": "获取单个租户非脱敏信息",
+        "operationId": "TenantService_GetSensitiveTenant",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetSensitiveTenantReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "租户编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "密码登录信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1GetSensitiveTenantRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "TenantService"
+        ]
+      },
+      "put": {
+        "summary": "修改租户",
+        "operationId": "TenantService_UpdateTenant",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateTenantReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "租户编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "租户修改信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1TenantUpdate"
+            }
+          }
+        ],
+        "tags": [
+          "TenantService"
+        ]
+      }
+    },
+    "/v1/tenants/{id}/events": {
+      "get": {
+        "summary": "查看租户历史变更记录",
+        "operationId": "TenantService_ListTenantEvents",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListTenantEventsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "租户编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "TenantService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "UserCredentialType": {
+      "type": "string",
+      "enum": [
+        "CREDENTIAL_NONE",
+        "CREDENTIAL_IDCARD"
+      ],
+      "default": "CREDENTIAL_NONE",
+      "title": "- CREDENTIAL_NONE: 占位，不用\n - CREDENTIAL_IDCARD: 身份证"
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "v1CheckTenantStatusReply": {
+      "type": "object",
+      "title": "定时修改租户状态信息返回结构"
+    },
+    "v1GetSensitiveTenantReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Tenant",
+          "title": "租户信息"
+        }
+      },
+      "title": "获取单个租户非脱敏信息返回结构"
+    },
+    "v1GetSensitiveTenantRequestInfo": {
+      "type": "object",
+      "properties": {
+        "password": {
+          "type": "string",
+          "title": "密码"
+        }
+      },
+      "title": "密码登录信息"
+    },
+    "v1GetTenantReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Tenant",
+          "title": "租户信息"
+        }
+      },
+      "title": "获取单个租户返回结构"
+    },
+    "v1ListTenantEventsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1TenantEvent"
+          },
+          "title": "租户历史变更信息列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查看租户历史变更记录返回结构"
+    },
+    "v1ListTenantsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Tenant"
+          },
+          "title": "租户信息列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "获取租户列表返回结构"
+    },
+    "v1NewTenantReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户编号"
+        }
+      },
+      "title": "新增租户返回结构"
+    },
+    "v1Tenant": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        },
+        "type": {
+          "$ref": "#/definitions/v1TenantType",
+          "title": "租户类型"
+        },
+        "name": {
+          "type": "string",
+          "title": "租户名称"
+        },
+        "manager": {
+          "type": "string",
+          "title": "租户联系人姓名"
+        },
+        "owner_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "超管账号ID"
+        },
+        "role_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "超管角色ID"
+        },
+        "owner_name": {
+          "type": "string",
+          "title": "超管账号名"
+        },
+        "mobile": {
+          "type": "string",
+          "title": "手机号"
+        },
+        "email": {
+          "type": "string",
+          "title": "邮箱"
+        },
+        "credential_type": {
+          "$ref": "#/definitions/UserCredentialType",
+          "title": "证件类型"
+        },
+        "credential_number": {
+          "type": "string",
+          "title": "证件号码"
+        },
+        "menus": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "租户可以使用的菜单列表"
+        },
+        "lease_start": {
+          "type": "string",
+          "format": "date-time",
+          "title": "租期开始时间"
+        },
+        "lease_end": {
+          "type": "string",
+          "format": "date-time",
+          "title": "租期结束时间"
+        },
+        "status": {
+          "$ref": "#/definitions/v1TenantStatus",
+          "title": "角色状态"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        }
+      }
+    },
+    "v1TenantEvent": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "变更信息id"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        },
+        "type": {
+          "$ref": "#/definitions/v1TenantType",
+          "title": "租户类型"
+        },
+        "name": {
+          "type": "string",
+          "title": "租户名称"
+        },
+        "manager": {
+          "type": "string",
+          "title": "租户联系人姓名"
+        },
+        "owner_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "超管账号ID"
+        },
+        "role_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "超管角色ID"
+        },
+        "owner_name": {
+          "type": "string",
+          "title": "超管账号名"
+        },
+        "mobile": {
+          "type": "string",
+          "title": "手机号"
+        },
+        "email": {
+          "type": "string",
+          "title": "邮箱"
+        },
+        "credential_type": {
+          "$ref": "#/definitions/UserCredentialType",
+          "title": "证件类型"
+        },
+        "credential_number": {
+          "type": "string",
+          "title": "证件号码"
+        },
+        "menus": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "租户可以使用的菜单列表"
+        },
+        "lease_start": {
+          "type": "string",
+          "format": "date-time",
+          "title": "租期开始时间"
+        },
+        "lease_end": {
+          "type": "string",
+          "format": "date-time",
+          "title": "租期结束时间"
+        },
+        "status": {
+          "$ref": "#/definitions/v1TenantStatus",
+          "title": "角色状态"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        }
+      }
+    },
+    "v1TenantInsert": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/v1TenantType",
+          "title": "租户类型"
+        },
+        "name": {
+          "type": "string",
+          "title": "租户名称"
+        },
+        "manager": {
+          "type": "string",
+          "title": "租户联系人姓名"
+        },
+        "owner_name": {
+          "type": "string",
+          "title": "超管账号名"
+        },
+        "mobile": {
+          "type": "string",
+          "title": "手机号 必填"
+        },
+        "email": {
+          "type": "string",
+          "title": "可选，邮箱"
+        },
+        "credential_type": {
+          "$ref": "#/definitions/UserCredentialType",
+          "title": "证件类型"
+        },
+        "credential_number": {
+          "type": "string",
+          "title": "证件号码"
+        },
+        "menus": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "租户可以使用的菜单列表"
+        },
+        "lease_start": {
+          "type": "string",
+          "format": "date-time",
+          "title": "租期开始时间"
+        },
+        "lease_end": {
+          "type": "string",
+          "format": "date-time",
+          "title": "租期结束时间"
+        }
+      },
+      "title": "租户新增结构"
+    },
+    "v1TenantStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_DELETED",
+        "STATUS_VALID",
+        "STATUS_INVALID"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "title": "- STATUS_UNKNOWN: 占位，不用\n - STATUS_DELETED: 已删除\n - STATUS_VALID: 已启用\n - STATUS_INVALID: 未启用"
+    },
+    "v1TenantType": {
+      "type": "string",
+      "enum": [
+        "TYPE_UNKNOWN",
+        "TYPE_SPECIAL",
+        "TYPE_NORMAL"
+      ],
+      "default": "TYPE_UNKNOWN",
+      "title": "- TYPE_UNKNOWN: 占位，不用\n - TYPE_SPECIAL: 特殊租户\n - TYPE_NORMAL: 普通租户"
+    },
+    "v1TenantUpdate": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "租户名称"
+        },
+        "manager": {
+          "type": "string",
+          "title": "租户联系人姓名"
+        },
+        "owner_name": {
+          "type": "string",
+          "title": "超管账号名"
+        },
+        "mobile": {
+          "type": "string",
+          "title": "手机号 必填"
+        },
+        "email": {
+          "type": "string",
+          "title": "可选，邮箱"
+        },
+        "credential_type": {
+          "$ref": "#/definitions/UserCredentialType",
+          "title": "证件类型"
+        },
+        "credential_number": {
+          "type": "string",
+          "title": "证件号码"
+        },
+        "lease_start": {
+          "type": "string",
+          "format": "date-time",
+          "title": "租期开始时间"
+        },
+        "lease_end": {
+          "type": "string",
+          "format": "date-time",
+          "title": "租期结束时间"
+        }
+      },
+      "title": "租户修改结构"
+    },
+    "v1UpdateTenantReply": {
+      "type": "object",
+      "title": "修改租户返回结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

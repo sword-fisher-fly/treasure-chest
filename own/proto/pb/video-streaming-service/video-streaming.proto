@@ -1,0 +1,154 @@
+syntax = "proto3";
+package sensetime.beacon.app.video_streaming.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/video-streaming-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/video-streaming-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service VideoStreamingService {
+  // 获取正在推流中的推流信息
+  rpc ListStreams(ListStreamsRequest) returns (ListStreamsReply) {
+    option (google.api.http) = {
+      get: "/v1/streams"
+    };
+  }
+
+  // 开启指定topic的推流
+  rpc StartStreaming(StartStreamingRequest) returns (StartStreamingReply) {
+    option (google.api.http) = {
+      put: "/v1/stream/start"
+      body: "info"
+    };
+  }
+
+  // 关闭指定topic的推流
+  rpc StopStreaming(StopStreamingRequest) returns (StopStreamingReply) {
+    option (google.api.http) = {
+      put: "/v1/stream/stop"
+      body: "info"
+    };
+  }
+
+  // 关闭指定topic的推流
+  rpc StopAllStreaming(StopAllStreamingRequest) returns (StopAllStreamingReply) {
+    option (google.api.http) = {
+      put: "/v1/stream/stop-all"
+    };
+  }
+}
+
+// 获取正在推流的信息请求结构
+message ListStreamsRequest {}
+
+// 获取正在推流的信息响应结构
+message ListStreamsReply {
+  // 视频流信息
+  message StreamInfo {
+    // rtsp topic
+    string topic = 1;
+    // 开始时间
+    google.protobuf.Timestamp start_time = 2;
+  }
+
+  // 正在推流中的视频流信息
+  repeated StreamInfo items = 1;
+  // 更新时间
+  google.protobuf.Timestamp updated_at = 2;
+}
+
+// 开启推流的请求结构
+message StartStreamingRequest {
+  // 认证信息
+  message Auth {
+    // 用户名
+    string username = 1 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 密码
+    string password = 2 [(validate.rules).string = {min_len: 0, max_len: 100}];
+  }
+
+  // 开启推流的视频流信息
+  message StreamInfo {
+    // rostopic 视频源信息
+    message RostopicInfo {
+      // ros topic
+      string topic = 1 [(validate.rules).string = {min_len: 1, max_len: 100}];
+      // 输入帧率
+      uint32 input_fps = 2 [(validate.rules).uint32.gt = 0];
+      // 输出帧率
+      uint32 output_fps = 3 [(validate.rules).uint32.gt = 0];
+      // 输入图像宽度
+      uint32 image_width = 4 [(validate.rules).uint32.gt = 0];
+      // 输入图像高度
+      uint32 image_height = 5 [(validate.rules).uint32.gt = 0];
+    }
+
+    // 视频流 topic
+    string topic = 1 [(validate.rules).string = {min_len: 1, max_len: 100}];
+    // 使用插件名称, 对应不同的视频流来源
+    string plugin = 2 [(validate.rules).string = {min_len: 1, max_len: 100}];
+    // 视频流来源
+    oneof source {
+      RostopicInfo rostopic_info = 3;
+    }
+  }
+
+  message Info {
+    // 流服务器地址
+    string server = 1 [(validate.rules).string = {min_len: 1, max_len: 100}];
+    // 认证信息
+    Auth auth = 2;
+    // 要开启推流的视频流信息
+    repeated StreamInfo items = 3;
+  }
+
+  // 请求信息
+  Info info = 1;
+}
+
+// 开始推流的响应结构
+message StartStreamingReply {}
+
+// 关闭推流的请求结构
+message StopStreamingRequest {
+  message Info {
+    // 需要关闭的视频流 topic
+    repeated string topics = 1 [(validate.rules).repeated = {items {string {min_len: 1, max_len: 200}}}];
+  }
+
+  // 请求信息
+  Info info = 1;
+}
+
+// 关闭推流的响应结构
+message StopStreamingReply {}
+
+// 关闭所有推流的请求结构
+message StopAllStreamingRequest {}
+
+// 关闭所有推流的响应结构
+message StopAllStreamingReply {}

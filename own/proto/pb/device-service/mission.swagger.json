@@ -1,0 +1,400 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "device-service/mission.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "MissionService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/device-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/devices/{id}/missions": {
+      "get": {
+        "summary": "获取设备任务信息",
+        "operationId": "MissionService_GetDeviceMission",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDeviceMissionReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "track_id",
+            "description": "路线编号.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "mission_id",
+            "description": "任务编号.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "MissionService"
+        ]
+      }
+    },
+    "/v1/devices/{id}/start-mission": {
+      "put": {
+        "summary": "开始任务",
+        "operationId": "MissionService_StartDeviceMission",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1StartDeviceMissionReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "任务过程点。第一个元素为起点，最后一个元素为终点",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1StartDeviceMissionRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "MissionService"
+        ]
+      }
+    },
+    "/v1/devices/{id}/stop-mission": {
+      "put": {
+        "summary": "停止任务",
+        "operationId": "MissionService_StopDeviceMission",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1StopDeviceMissionReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "MissionService"
+        ]
+      }
+    },
+    "/v1/tracks/{id}": {
+      "get": {
+        "summary": "查看轨迹线",
+        "operationId": "MissionService_GetTrack",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetTrackReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "轨迹线编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "MissionService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "commonPoint": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "y": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        }
+      },
+      "title": "坐标点定义"
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "v1GetDeviceMissionReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Mission",
+          "title": "设备任务信息"
+        }
+      }
+    },
+    "v1GetTrackReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Track",
+          "title": "轨迹线信息"
+        }
+      }
+    },
+    "v1Mission": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "任务编号，分布式发号器生成"
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备编号"
+        },
+        "track_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "轨迹线编号"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/commonPoint"
+          },
+          "title": "过程点"
+        },
+        "track_points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/commonPoint"
+          },
+          "title": "轨迹线点"
+        },
+        "total_mileage": {
+          "type": "string",
+          "format": "uint64",
+          "title": "轨迹线总里程"
+        },
+        "status": {
+          "$ref": "#/definitions/v1MissionStatus",
+          "title": "任务状态"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        }
+      },
+      "title": "任务信息"
+    },
+    "v1MissionStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_NONE",
+        "STATUS_START",
+        "STATUS_STOP"
+      ],
+      "default": "STATUS_NONE",
+      "description": "- STATUS_NONE: 占位不用\n - STATUS_START: 已开始\n - STATUS_STOP: 已停止",
+      "title": "状态"
+    },
+    "v1StartDeviceMissionReply": {
+      "type": "object",
+      "properties": {
+        "mission_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "任务编号"
+        },
+        "track_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "路线编号"
+        }
+      }
+    },
+    "v1StartDeviceMissionRequestInfo": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/commonPoint"
+          }
+        }
+      }
+    },
+    "v1StopDeviceMissionReply": {
+      "type": "object"
+    },
+    "v1Track": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "轨迹线编号，分布式发号器生成"
+        },
+        "track_key": {
+          "type": "string",
+          "title": "轨迹线唯一性标识"
+        },
+        "track_points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/commonPoint"
+          },
+          "title": "轨迹线点"
+        },
+        "total_mileage": {
+          "type": "string",
+          "format": "uint64",
+          "title": "轨迹线总里程"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

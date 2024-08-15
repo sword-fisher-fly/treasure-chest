@@ -1,0 +1,1116 @@
+syntax = "proto3";
+package sensetime.beacon.app.statistics.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "common/common.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/statistics-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/statistics-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service StatisticsService {
+  // 根据时间段查询事件数量
+  rpc ListEventCountByTime (ListEventCountByTimeRequest) returns (ListEventCountByTimeReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/events/by-time/count"
+    };
+  }
+
+  // 根据时间段查询设备上报数据量
+  rpc ListDeviceDataCountByTime(ListDeviceDataCountByTimeRequest) returns (ListDeviceDataCountByTimeReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/devices/by-time/data-count"
+    };
+  }
+
+  // 根据时间段查询车辆数量
+  rpc ListVehicleCountByTime(ListVehicleCountByTimeRequest) returns (ListVehicleCountByTimeReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/vehicles/by-time/count"
+    };
+  }
+
+  // 查询各时段的接管次数
+  rpc ListTakeOverCountByTime(ListTakeOverCountByTimeRequest) returns (ListTakeOverCountByTimeReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/vehicles/takeover/by-time/count"
+    };
+  }
+
+  // 查询各车速的接管次数
+  rpc ListTakeOverCountBySpeed(ListTakeOverCountBySpeedRequest) returns (ListTakeOverCountBySpeedReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/vehicles/takeover/by-speed/count"
+    };
+  }
+
+  // 查询各路段的接管次数
+  rpc ListTakeOverCountByRoute(ListTakeOverCountByRouteRequest) returns (ListTakeOverCountByRouteReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/vehicles/takeover/by-route/count"
+    };
+  }
+
+  // 查询各车企的接管占比
+  rpc ListTakeOverProportionByCompany(ListTakeOverProportionByCompanyRequest) returns (ListTakeOverProportionByCompanyReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/vehicles/takeover/by-company/proportion"
+    };
+  }
+
+  // 查询各车企的统计信息（行驶时长占比，行驶公里数占比，平均车速）
+  rpc ListVehicleProportionByCompany(ListVehicleProportionByCompanyRequest) returns (ListVehicleProportionByCompanyReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/vehicles/by-company/proportion"
+    };
+  }
+
+  // 查询接管统计总览
+  rpc GetTakeOverTotal(GetTakeOverTotalRequest) returns (GetTakeOverTotalReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/vehicles/takeover/total"
+    };
+  }
+
+  // 定时任务，定时更新设备的统计信息
+  rpc RefreshDeviceStatistics (RefreshDeviceStatisticsRequest) returns (RefreshDeviceStatisticsReply) {
+    option (google.api.http) = {
+      post: "/v1/statistics/devices"
+    };
+  }
+
+  // 定时任务，定时更新订单的统计信息
+  rpc RefreshOrderStatistics (RefreshOrderStatisticsRequest) returns (RefreshOrderStatisticsReply) {
+    option (google.api.http) = {
+      post: "/v1/statistics/orders"
+    };
+  }
+
+  // 查询车辆运营统计信息
+  rpc ListDeviceRunningStatistics(ListDeviceRunningStatisticsRequest) returns (ListDeviceRunningStatisticsReply) {
+    option (google.api.http) = {
+      get: "/v1/device/running-statistics"
+    };
+  }
+
+  // 查询车辆运营统计信息
+  rpc ListDeviceStatistics(ListDeviceStatisticsRequest) returns (ListDeviceStatisticsReply) {
+    option (google.api.http) = {
+      get: "/v1/device/statistics"
+    };
+  }
+
+  // 获取运营概览信息/区域运营实况信息
+  rpc GetOverview(GetOverviewRequest) returns (GetOverviewReply) {
+    option (google.api.http) = {
+      get: "/v1/operating/overview"
+    };
+  }
+
+  // 定时任务，更新用户小程序使用概览信息，调用用户服务的数据查询接口，将查询结果写入数据库
+  rpc UpdateUserStatistics(UpdateUserStatisticsRequest) returns (UpdateUserStatisticsReply) {
+    option (google.api.http) = {
+      post: "/v1/users/statistics"
+    };
+  }
+
+  // 定时任务，调用数据管理系统，查询路口流量信息，计算统计结果，更新路口流量统计信息
+  rpc UpdateCrossStatistics(UpdateCrossStatisticsRequest) returns (UpdateCrossStatisticsReply) {
+    option (google.api.http) = {
+      post: "/v1/cross/statistics"
+    };
+  }
+
+  // 查询用户小程序使用概览信息
+  rpc GetUserStatistics(GetUserStatisticsRequest) returns (GetUserStatisticsReply) {
+    option (google.api.http) = {
+      get: "/v1/users/statistics"
+    };
+  }
+
+  // 查询路口流量统计接口
+  rpc GetTrafficFlowByCross(GetTrafficFlowByCrossRequest) returns (GetTrafficFlowByCrossReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/traffic-flow/by-cross/count"
+    };
+  }
+
+  // 查询各时段的订单统计信息
+  rpc ListOrderStatisticsByTime(ListOrderStatisticsByTimeRequest) returns (ListOrderStatisticsByTimeReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/orders/by-time/count"
+    };
+  }
+
+  // 查询各个站点的订单统计信息
+  rpc ListOrderStatisticsBySiteType(ListOrderStatisticsBySiteTypeRequest) returns (ListOrderStatisticsBySiteTypeReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/orders/by-site/count"
+    };
+  }
+
+  // 查询各时段的排班统计信息
+  rpc ListScheduleStatisticsByTime(ListScheduleStatisticsByTimeRequest) returns (ListScheduleStatisticsByTimeReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/schedules/by-time/count"
+    };
+  }
+
+  // 查询车辆监管统计数据
+  rpc GetDeviceSupervisionStats(GetDeviceSupervisionStatsRequest) returns (GetDeviceSupervisionStatsReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/devices/{device_id}/supervision/stats"
+    };
+  }
+
+  // 查询车辆里程统计数据
+  rpc GetDeviceMileageStats(GetDeviceMileageStatsRequest) returns (GetDeviceMileageStatsReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/devices/{device_id}/mileage/stats"
+    };
+  }
+
+  // 查询车辆在线时长统计数据
+  rpc GetDeviceOnlineTimeStats(GetDeviceOnlineTimeStatsRequest) returns (GetDeviceOnlineTimeStatsReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/devices/{device_id}/online-time/stats"
+    };
+  }
+
+  // 查询车辆故障统计数据
+  rpc GetDeviceFaultsStats(GetDeviceFaultsStatsRequest) returns (GetDeviceFaultsStatsReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/devices/{device_id}/faults/stats"
+    };
+  }
+
+  rpc SimcaseCounts(Empty) returns (CountsReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/simcase/counts"
+    };
+  }
+
+  // 仿真测试任务
+  rpc SimcaseSimulationTasks(Empty) returns (HistogramReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/simcase/simulation_tasks"
+    };
+  }
+
+  // 场景库
+  rpc SimcaseCaseGroups(Empty) returns (HistogramReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/simcase/case_groups"
+    };
+  }
+
+  // 场景标签
+  rpc SimcaseCaseTags(Empty) returns (HistogramReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/simcase/case_tags"
+    };
+  }
+
+  // 场景来源
+  rpc SimcaseCaseDevices(Empty) returns (HistogramReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/simcase/case_devices"
+    };
+  }
+
+  // 节点cpu统计
+  rpc SimcaseCPUStatistic(CPUStatisticRequest) returns (CPUStatisticReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/simcase/cpu"
+    };
+  }
+
+  // 节点gpu统计
+  rpc SimcaseGPUStatistic(GPUStatisticRequest) returns (GPUStatisticReply) {
+    option (google.api.http) = {
+      get: "/v1/statistics/simcase/gpu"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 查询事件数量请求结构
+message ListEventCountByTimeRequest {
+  // 事件类型
+  repeated int32 event_types = 1 [(validate.rules).repeated = {ignore_empty: true, items {int32 {gt: 0}}}];
+  // 查询时间段
+  Period period = 2 [(validate.rules).message.required = true];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询事件数量返回结构
+message ListEventCountByTimeReply {
+  // 事件数量列表
+  repeated EventCountItem items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询设备上报数据量请求结构
+message ListDeviceDataCountByTimeRequest {
+  // 查询时间段
+  Period period = 1 [(validate.rules).message.required = true];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询设备上报数据量返回结构
+message ListDeviceDataCountByTimeReply {
+  // 设备上报数据量列表
+  repeated DeviceDataCountItem items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询车辆数量请求结构
+message ListVehicleCountByTimeRequest {
+  // 查询时间段
+  Period period = 1 [(validate.rules).message.required = true];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询车辆数量返回结构
+message ListVehicleCountByTimeReply {
+  // 车辆数量列表
+  repeated VehicleCountItem items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询各时段接管次数请求结构
+message ListTakeOverCountByTimeRequest {
+  // 查询时间段
+  Period period = 1 [(validate.rules).message.required = true];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询各时段接管次数返回结构
+message ListTakeOverCountByTimeReply {
+  // 各时段接管次数列表
+  repeated TakeOverCountByTimeItem items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询各车速接管次数请求结构
+message ListTakeOverCountBySpeedRequest {
+  // 可选 日期(精确到日即可，如果不填写该参数，则查询全部日期)
+  google.protobuf.Timestamp date = 1 [(validate.rules).timestamp.gte.seconds = 0];
+  // 查询速度段
+  SpeedInterval speed = 2 [(validate.rules).message.required = true];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询各车速接管次数返回结构
+message ListTakeOverCountBySpeedReply {
+  // 各车速接管次数列表
+  repeated TakeOverCountBySpeedItem items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询各路段的接管次数请求结构
+message ListTakeOverCountByRouteRequest {
+  // 可选 日期(精确到日即可，如果不填写该参数，则查询全部日期)
+  google.protobuf.Timestamp date = 1 [(validate.rules).timestamp.gte.seconds = 0];
+  // 可选，路段id(如果不填写该参数，则查询全部路段)
+  repeated string route_ids = 2 [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 1, max_len: 100}}}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询各路段的接管次数返回结构
+message ListTakeOverCountByRouteReply {
+  // 各路段接管次数列表
+  repeated TakeOverCountByRoute items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询各车企接管占比请求结构
+message ListTakeOverProportionByCompanyRequest {
+  // 可选 日期(精确到日即可，如果不填写该参数，则查询全部日期)
+  google.protobuf.Timestamp date = 1 [(validate.rules).timestamp.gte.seconds = 0];
+  // 可选 车企名称(如果不填写该参数，则查询全部公司)
+  repeated string companies = 2 [(validate.rules).repeated = {ignore_empty: true, items {string {max_len: 100}}}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询各车企接管占比返回结构
+message ListTakeOverProportionByCompanyReply {
+  // 各车企接管占比列表
+  repeated TakeOverProportionByCompanyItem items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询各车企的统计信息请求结构
+message ListVehicleProportionByCompanyRequest {
+  // 可选 车企名称(如果不填写该参数，则查询全部公司)
+  repeated string companies = 1 [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 3, max_len: 100}}}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询各车企的统计信息返回结构
+message ListVehicleProportionByCompanyReply {
+  // 各车企运营统计信息列表
+  repeated VehicleProportionByCompanyItem items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询接管统计总览请求结构
+message GetTakeOverTotalRequest {}
+
+// 查询接管统计总览返回结构
+message GetTakeOverTotalReply {
+  // 车辆接入总数
+  uint64 total_vehicle = 1;
+  // 总接管次数
+  uint64 total_takeover = 2;
+  // 总行驶里程
+  float total_mileage = 3;
+  // 总行驶时长
+  uint64 total_running_time = 4;
+  // 行驶平均速度
+  float average_speed = 5;
+}
+
+// 定时任务，定时更新设备的统计信息,请求结构
+message RefreshDeviceStatisticsRequest {}
+
+// 定时任务，定时更新设备的统计信息,返回结构
+message RefreshDeviceStatisticsReply {}
+
+// 定时任务，定时更新订单的统计信息,请求结构
+message RefreshOrderStatisticsRequest {}
+
+// 定时任务，定时更新订单的统计信息,返回结构
+message RefreshOrderStatisticsReply {}
+
+// 查询租户车辆运营统计信息请求结构
+message ListDeviceStatisticsRequest {
+  // 可选，设备编号,建议不要使用此字段，如果需要查询指定设备的运营信息，调用ListDeviceRunningStatistics接口
+  repeated uint64 ids = 1 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 可选，租户id
+  repeated uint64 tenant_ids = 2 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 可选，查询某日的租户设备运营时长，默认为当日, 输入参数为当日0点的毫秒数
+  google.protobuf.Timestamp date = 3 [(validate.rules).timestamp.gte.seconds = 0];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询租户车辆运营统计信息返回结构
+message ListDeviceStatisticsReply {
+  // 租户车辆统计信息列表
+  repeated DeviceStatistics items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询车辆运营统计信息请求结构
+message ListDeviceRunningStatisticsRequest {
+  // 可选，设备编号
+  repeated uint64 ids = 1 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 可选，租户id
+  repeated uint64 tenant_ids = 2 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+  // 可选，symphony 设备编号
+  repeated string symphony_ids = 3 [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 1, max_len: 100}}}];
+  // 可选，查询某日的设备运营时长，默认为当日, 输入参数为当日0点的毫秒数
+  google.protobuf.Timestamp date = 4 [(validate.rules).timestamp.gte.seconds = 0];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询车辆运营统计信息返回结构
+message ListDeviceRunningStatisticsReply {
+  // 订单信息列表
+  repeated DeviceRunningStatistics items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 获取运营概览信息/区域运营实况信息,请求体结构
+message GetOverviewRequest {
+  // 必选，开始时间
+  google.protobuf.Timestamp start_time = 1 [(validate.rules).timestamp = {required: true, gte: {seconds: 1631793872}}];
+  // 必选，结束时间
+  google.protobuf.Timestamp end_time = 2 [(validate.rules).timestamp = {required: true, gte: {seconds: 1631793872}}];
+  // 可选，时间间隔
+  uint64 time_duration = 3 [(validate.rules).uint64.gte = 0];
+  // 可选， 租户ID
+  repeated uint64 tenant_ids = 4 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+}
+
+// 获取运营概览信息/区域运营实况信息,返回体结构
+message GetOverviewReply {
+  // 总运营数据
+  TotalOverview total = 1;
+  // 当前的车辆运营数据
+  Vehicle vehicle = 2;
+  // 每段时间间隔内的运营数据
+  repeated Overview items = 3;
+}
+
+// 更新用户小程序使用概览信息请求结构
+message UpdateUserStatisticsRequest {}
+
+// 更新用户小程序使用概览信息返回结构
+message UpdateUserStatisticsReply {}
+
+// 更新用户小程序使用概览信息请求结构
+message UpdateCrossStatisticsRequest {}
+
+// 更新用户小程序使用概览信息返回结构
+message UpdateCrossStatisticsReply {}
+
+// 查询用户小程序使用概览信息请求结构
+message GetUserStatisticsRequest {
+  // 可选， 租户ID
+  repeated uint64 tenant_ids = 1 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+}
+
+// 查询用户小程序使用概览信息返回结构
+message GetUserStatisticsReply {
+  // 各租户求和后的用户小程序使用统计信息
+  TotalUserStatistics total = 1;
+  //  单个租户的用户小程序使用统计信息
+  repeated UserStatistics items = 2;
+}
+
+// 查询路口流量请求结构, 默认查询最近一分钟的所有路口流量
+message GetTrafficFlowByCrossRequest {
+  // 可选，路口编号
+  repeated string cross_ids = 1 [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 0, max_len: 100}}}];
+  // 可选，查询时间段
+  Period period = 2 [(validate.rules).message.required = false];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询路口流量返回结构
+message GetTrafficFlowByCrossReply {
+  // 路口流量列表
+  repeated CrossStatistics items = 1;
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询各时段订单统计信息请求结构
+message ListOrderStatisticsByTimeRequest {
+  // 查询时间段
+  Period period = 1 [(validate.rules).message.required = true];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询各时段订单统计信息返回结构
+message ListOrderStatisticsByTimeReply {
+  // 各时段订单统计信息列表
+  repeated OrderStatisticsByTime items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询各站点订单乘车次数统计信息请求结构
+message ListOrderStatisticsBySiteTypeRequest {
+  // 站点类型
+  enum SiteType {
+    TYPE_UNKNOWN = 0;
+    // 起点
+    TYPE_START = 1;
+    // 终点
+    TYPE_END = 2;
+  }
+
+  // 站点类型
+  SiteType site_type = 1 [(validate.rules).enum = {defined_only : true not_in : 0}];
+  // 查询时间段
+  Period period = 2 [(validate.rules).message.required = true];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询各站点订单乘车次数统计信息返回结构
+message ListOrderStatisticsBySiteTypeReply {
+  // 各站点订单乘车次数统计信息列表
+  repeated OrderStatisticsBySiteType items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询各时段排班统计信息请求结构
+message ListScheduleStatisticsByTimeRequest {
+  // 查询时间段
+  Period period = 1 [(validate.rules).message.required = true];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询各时段排班统计信息返回结构
+message ListScheduleStatisticsByTimeReply {
+  // 各时段排班统计信息列表
+  repeated ScheduleStatisticsByTime items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询车辆监管统计数据请求结构
+message GetDeviceSupervisionStatsRequest {
+  // 车辆id
+  uint64 device_id = 1 [(validate.rules).uint64.gt = 0];
+  // 开始时间
+  google.protobuf.Timestamp start_time = 2;
+  // 结束时间，必须大于开始时间，否则报错
+  google.protobuf.Timestamp end_time = 3;
+}
+
+// 查询车辆监管统计数据返回结构
+message GetDeviceSupervisionStatsReply {
+  // 车辆监管统计数据
+  DeviceSupervisionStats item = 1;
+}
+
+
+// 查询车辆里程统计数据请求结构
+message GetDeviceMileageStatsRequest {
+  // 车辆id
+  uint64 device_id = 1 [(validate.rules).uint64.gt = 0];
+  // 查询时间段
+  Period period = 2 [(validate.rules).message.required = true];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询车辆里程统计数据返回结构
+message GetDeviceMileageStatsReply {
+  // 车辆里程统计数据
+  repeated DeviceMileageStats items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询车辆在线时长统计数据请求结构
+message GetDeviceOnlineTimeStatsRequest {
+  // 车辆id
+  uint64 device_id = 1 [(validate.rules).uint64.gt = 0];
+  // 查询时间段
+  Period period = 2 [(validate.rules).message.required = true];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询车辆在线时长统计数据返回结构
+message GetDeviceOnlineTimeStatsReply {
+  // 车辆在线时长统计数据
+  repeated DeviceOnlineTimeStats items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询车辆故障统计数据请求结构
+message GetDeviceFaultsStatsRequest {
+  // 车辆id
+  uint64 device_id = 1 [(validate.rules).uint64.gt = 0];
+  // 查询时间段
+  Period period = 2 [(validate.rules).message.required = true];
+}
+
+// 查询车辆故障统计数据返回结构
+message GetDeviceFaultsStatsReply {
+  // 车辆故障统计数据
+  DeviceFaultsStats item = 1;
+}
+
+message Metric {
+  string nodeName = 1;
+}
+
+message Value {
+  int64 timestamp = 1;
+  string value = 2;
+}
+
+message Result {
+  Metric metric = 1;
+  repeated Value values = 2;
+}
+
+message CPUStatisticRequest{
+  // cpu统计查询步长
+  uint64 step = 1;
+}
+message CPUStatisticReply{
+  repeated Result result = 1;
+}
+
+message GPUStatisticRequest{
+  // gpu统计查询步长
+  uint64 step = 1;
+}
+message GPUStatisticReply{
+  repeated Result result = 1;
+}
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+message Empty {}
+
+message CountsReply {
+  // 场景总数
+  int64 case = 1;
+  // 场景库总数
+  int64 case_group = 2;
+  // 场景标签总数
+  int64 tag = 3;
+  // 场景挖掘任务数
+  int64 task = 4;
+  // 仿真测试任务数
+  int64 simulation_task = 5;
+  // 仿真测试车企数
+  int64 simulation_task_tenant = 6;
+  // 仿真测试车型数
+  int64 simulation_task_vehicle = 7;
+  // 场景挖掘算法类型数量
+  int64 mining_model_type = 8;
+}
+
+message HistogramReply {
+  message Item {
+    uint64 id = 1;
+    string name = 2;
+    int64 value = 3;
+  }
+
+  repeated Item items = 1;
+}
+
+
+// 时间范围结构
+message Period {
+  enum IntervalType {
+    TYPE_UNKNOWN = 0;
+    // 时间间隔单位：分钟
+    TYPE_MINUTE = 1;
+    // 时间间隔单位：小时
+    TYPE_HOUR = 6;
+    // 时间间隔单位：天
+    TYPE_DAY = 2;
+    // 时间间隔单位：月
+    TYPE_MONTH = 3;
+    // 时间间隔单位：年
+    TYPE_YEAR = 4;
+    // 时间间隔单位：周
+    TYPE_WEEK = 5;
+  }
+  // 开始时间
+  google.protobuf.Timestamp start_time = 1 [(validate.rules).timestamp.gt.seconds = 0];
+  // 结束时间，必须大于开始时间，否则报错
+  google.protobuf.Timestamp end_time = 2 [(validate.rules).timestamp.gt.seconds = 0];
+  // 可选，时间间隔, 以intervalType作为间隔单位，interval =1， type = TYPE_MONTH，则查询以1个月为间隔的统计数据
+  int32 interval = 3 [(validate.rules).int32.gte = 0];
+  // 可选，时间间隔单位
+  IntervalType interval_type = 4 [(validate.rules).enum = {defined_only : true}];
+}
+
+// 速度范围结构
+message SpeedInterval {
+  // 最小车速
+  int32 min = 1 [(validate.rules).int32.gte = 0];
+  // 最大车速，必须大于最小车速，否则报错
+  int32 max = 2 [(validate.rules).int32.gte = 0];
+  // 速度间隔,单位：km/h
+  int32 interval = 3 [(validate.rules).int32.gt = 0];
+}
+
+// 事件数量列表项
+message EventCountItem {
+  // 事件类型
+  int32 type = 1;
+  // 事件类型名称
+  string name = 2;
+  // 统计数量
+  int64 count = 3;
+  // 采样时间
+  google.protobuf.Timestamp timestamp = 4;
+}
+
+// 车辆数量列表项
+message VehicleCountItem {
+  // 统计数量
+  int64 count = 1;
+  // 采样时间
+  google.protobuf.Timestamp timestamp = 2;
+}
+
+// 设备上报数据量列表项
+message DeviceDataCountItem {
+  // 统计数量
+  int64 count = 1;
+  // 采样时间
+  google.protobuf.Timestamp timestamp = 2;
+}
+
+// 各时段接管次数列表项
+message TakeOverCountByTimeItem {
+  // 接管次数
+  int64 count = 1;
+  // 采样时间
+  google.protobuf.Timestamp timestamp = 2;
+}
+
+// 各速度接管次数列表项
+message TakeOverCountBySpeedItem {
+  // 日期
+  google.protobuf.Timestamp date = 1;
+  // 采样车速
+  SpeedInterval speed = 2;
+  // 接管次数
+  int64 count = 3;
+}
+
+// 各路段接管次数列表项
+message TakeOverCountByRoute {
+  // 日期
+  google.protobuf.Timestamp date = 1;
+  // 路段id
+  string route_id = 2;
+  // 路段名称
+  string route_name = 3;
+  // 接管次数
+  int64 count = 4;
+}
+
+// 查询各车企接管占比列表项
+message TakeOverProportionByCompanyItem {
+  // 车企名称
+  string company = 1;
+  // 接管次数
+  int64 count = 2;
+  // 接管占比
+  float proportion = 3;
+}
+
+// 各车企运营统计信息列表项
+message VehicleProportionByCompanyItem {
+  // 车企名称
+  string company = 1;
+  // 行驶里程占比
+  float mileage_proportion = 2;
+  // 行驶时长占比
+  float running_time_proportion = 3;
+  // 平均车速
+  float average_speed = 4;
+}
+
+// 暂时不调整
+message DeviceStatistics {
+  // 按租户来分组
+  uint64 tenant_id = 1;
+  // 指定日期的设备总运行时长
+  int64 today_operating_time = 2;
+  // 指定日期的上报实时数据的设备数
+  int64 operating_device_num = 3;
+  // 指定日期的设备运营里程数
+  double today_mileage = 4;
+  // 累计设备运营时长, 不受请求date影响
+  int64 total_operating_time = 5;
+  // 已接入设备总数，不受请求date影响
+  int64 total_device_num = 6;
+  // 累计设备运营里程，不受请求date影响
+  double total_mileage = 7;
+}
+
+// 设备运营数据
+message DeviceRunningStatistics {
+  // 设备编号
+  uint64 id = 1;
+  // 设备symphony编号
+  string symphony_id = 2;
+  // 车企名称
+  string company = 3;
+  // 车牌
+  string extra_sn = 10;
+  // 此设备今日运营时长 单位：毫秒
+  int64 today_operating_time = 4;
+  // 此设备累计运营时长 单位：毫秒
+  int64 total_operating_time = 5;
+  // 此设备今日自动驾驶里程 单位：米
+  double today_auto_mileage= 11;
+  // 此设备累计自动驾驶里程 单位：米
+  double total_auto_mileage= 12;
+  // 此设备今日运营里程 单位：米
+  double today_mileage= 8;
+  // 此设备累计运营里程 单位：米
+  double total_mileage= 9;
+  // 今日车辆最大速度 单位：米/秒
+  float today_max_speed = 13;
+  // 日期
+  google.protobuf.Timestamp date = 6;
+  // 租户编号
+  uint64 tenant_id = 7;
+}
+
+
+// 总运营数据
+message TotalOverview {
+  // 总运营时间
+  int64 total_operating_time = 1;
+  // 总运营里程
+  double total_mileage = 4;
+  // 总乘车人次
+  int64 total_passengers_num = 2;
+  // 总订单数
+  int64 total_order_num = 3;
+}
+
+// 车辆运营数据
+message Vehicle {
+  // 当前正在运行的车辆总数
+  int64 operating_vehicle_num = 1;
+  // 当前可用车辆总数
+  int64 enable_vehicle_num = 2;
+}
+
+// 单个时段的运营数据
+message Overview {
+  // 每日的总运营时长（单位：小时）
+  int64 operating_time = 1;
+  // 每日的总运营里程（单位：米）
+  double operating_mileage = 6;
+  // 单个时段的总乘车人次
+  int64 passengers_num = 2;
+  // 单个时段的订单个数
+  int64 order_num = 3;
+  // 单日排班数
+  int64 schedule_num = 4;
+  // 当前已完成排班数
+  int64 end_schedule_num = 5;
+  // 单个时段的开始时刻的数值
+  google.protobuf.Timestamp date = 10;
+}
+
+// 单个租户的用户小程序使用统计信息
+message UserStatistics {
+  // 租户编号
+  uint64 tenant_id = 1;
+  // 累计注册用户数
+  int64 register_user_num = 2;
+  // 日新增用户数
+  int64 day_register_user_num = 3;
+  // 日活用户数
+  int64 day_visit_user_num = 4;
+}
+
+// 各租户求和后的用户小程序使用统计信息
+message TotalUserStatistics {
+  // 累计注册用户数
+  int64 register_user_num = 1;
+  // 日新增用户数
+  int64 day_register_user_num = 2;
+  // 日活用户数
+  int64 day_visit_user_num = 3;
+}
+
+message CrossStatistics {
+  // 路口编号
+  string cross_id = 1;
+  // 采样时间
+  google.protobuf.Timestamp timestamp = 2;
+  // 路口名称
+  string cross_name = 3;
+  // 车流量
+  double vehicle_volume = 4;
+  // 平均速度(km/h)
+  double average_speed = 5;
+  // 平均车头间距(m)
+  double average_space_headway = 6;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 创建人员
+  uint64 created_by = 21;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 修改人员
+  uint64 updated_by = 23;
+}
+
+// 分集群租户的业务统计信息
+message BusinessStatistics {
+  message Statistic {
+    // 租户编号
+    uint64 tenant_id = 1;
+    // 日期
+    int64 date = 2;
+    // 总运营时长
+    uint64 total_operating_time = 3;
+    // 总乘车人次
+    uint32 total_passenger_num = 4;
+    // 总订单数
+    uint64 total_order_num = 5;
+    // 总运营里程
+    double total_mileage = 6;
+    // 当日运营时长
+    uint64 today_operation_time = 7;
+    // 当日乘车人次
+    uint32 today_passenger_num = 8;
+    // 当日订单数
+    uint64 today_order_num = 9;
+    // 当日运营里程
+    double today_mileage = 10;
+    // 累计注册用户数
+    uint32 register_user_num = 11;
+    // 日新增用户数
+    uint32 today_register_user_num = 12;
+    // 日活用户数
+    uint32 today_visit_user_num = 13;
+  }
+
+  repeated Statistic items = 1;
+}
+
+// 各时间段订单统计信息
+message OrderStatisticsByTime {
+  // 乘车人次
+  int64 passenger_count = 1;
+  // 订单数
+  int64 order_count = 2;
+  // 采样时间
+  google.protobuf.Timestamp timestamp = 3;
+}
+
+// 各站点乘车人次信息
+message OrderStatisticsBySiteType {
+  // 站点ID
+  uint64 site_id = 1;
+  // 站点名称
+  string site_name = 2;
+  // 乘车人次
+  int64 passenger_num = 3;
+}
+
+// 各时间段排班统计信息
+message ScheduleStatisticsByTime {
+  // 运营时长
+  int64 operating_time = 1;
+  // 运营里程
+  double operating_mileage = 2;
+  // 采样时间
+  google.protobuf.Timestamp timestamp = 3;
+}
+
+// 车辆监管统计数据
+message DeviceSupervisionStats {
+  // 车辆编号
+  uint64 device_id = 1;
+  // 总运营里程
+  double total_mileage = 2;
+  // 自动驾驶里程
+  double auto_mileage = 3;
+  // 手动驾驶里程
+  double manual_mileage = 4;
+  // 总在线时长
+  double total_online_time = 5;
+  // 自动驾驶在线时长
+  double auto_online_time = 6;
+  // 手动驾驶在线时长
+  double manual_online_time = 7;
+  // 总故障时长
+  double total_fault_time = 8;
+  // 总故障次数
+  uint32 total_fault_num = 9;
+
+  // 创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 21;
+}
+
+// 车辆里程统计数据
+message DeviceMileageStats {
+  // 总运营里程
+  double total_mileage = 1;
+  // 自动驾驶里程
+  double auto_mileage = 2;
+  // 手动驾驶里程
+  double manual_mileage = 3;
+  // 采样时间
+  google.protobuf.Timestamp timestamp = 20;
+}
+
+// 车辆在线时长统计数据
+message DeviceOnlineTimeStats {
+  // 总在线时长
+  double total_online_time = 1;
+  // 自动驾驶在线时长
+  double auto_online_time = 2;
+  // 手动驾驶在线时长
+  double manual_online_time = 3;
+  // 采样时间
+  google.protobuf.Timestamp timestamp = 20;
+}
+
+// 车辆故障统计数据
+message DeviceFaultsStats {
+  message NodeFaults {
+    // 节点名称
+    string node_name = 1;
+    // 故障时长
+    double fault_time = 2;
+    // 故障次数
+    uint32 fault_num = 3;
+  }
+
+  // 车辆自检状态故障时长
+  double self_check_uint_fault_time = 1;
+  // 检测响应单元状态故障时长
+  double detection_response_uint_fault_time = 2;
+  // 车辆自检状态故障次数
+  uint32 self_check_uint_fault_num = 3;
+  // 检测响应单元状态故障次数
+  uint32 detection_response_uint_fault_num = 4;
+  // 节点故障数据列表
+  repeated NodeFaults node_faults = 5 ;
+}
+

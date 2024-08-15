@@ -1,0 +1,531 @@
+syntax = "proto3";
+package sensetime.beacon.app.device.v1;
+
+import "google/protobuf/timestamp.proto";
+import "validate/validate.proto";
+import "adaptor/senseauto/robox/v2/data.proto";
+import "adaptor/senseauto/robosweeper/v1/data.proto";
+import "adaptor/senseauto/common.proto";
+import "common/common.proto";
+import "video-service/video-service.proto";
+import "rsu-ingress/rsu.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/device-service/v1";
+
+message DeviceData {
+  // 静态元信息
+  oneof meta_data {
+    VehicleMetaData vehicle_meta_data = 5;
+    SenseautoRobosweeperMetaV1 senseauto_robosweeper_meta_v1 = 6;
+    SenseautoRoboxMetaV2 senseauto_robox_meta_v2 = 9;
+    GeneralRsuMetaV1 general_rsu_meta_v1 = 14;
+  };
+
+  // 动态信息
+  oneof dynamic_data {
+    VehicleDynamicData vehicle_dynamic_data = 7;
+    SenseautoRobosweeperDynamicV1 senseauto_robosweeper_dynamic_v1 = 8;
+    SenseautoRoboxDynamicV2 senseauto_robox_dynamic_v2 = 10;
+    GeneralRsuDynamicV1 general_rsu_dynamic_v1 = 15;
+  };
+
+  oneof specific_data{
+    Mec mec = 11;
+    Rsu rsu = 12;
+    Sensor sensor = 13;
+    Camera camera = 16;
+    SignalLight signal_light = 17;
+    Radar radar = 18;
+  }
+
+  // 设备状态创建时间
+  google.protobuf.Timestamp created_at = 24;
+  // 设备状态创建时间
+  google.protobuf.Timestamp updated_at = 25;
+}
+
+// FRONT、REAR、LEFT、RIGHT
+message Sensor {
+  string position = 1;
+}
+
+// 信号灯位置
+message SignalLight {
+  // 经度
+  double longitude = 1 [(validate.rules).double = {gte:-180, lte:180}];
+  // 纬度
+  double latitude = 2 [(validate.rules).double = {gte:-90, lte:90}];
+}
+
+// 雷达位置
+message Radar {
+  // 经度
+  double longitude = 1 [(validate.rules).double = {gte:-180, lte:180}];
+  // 纬度
+  double latitude = 2 [(validate.rules).double = {gte:-90, lte:90}];
+}
+
+// 路侧摄像头
+message Camera {
+  // 经度
+  double longitude = 1 [(validate.rules).double = {gte:-180, lte:180}];
+  // 纬度
+  double latitude = 2 [(validate.rules).double = {gte:-90, lte:90}];
+  // RTSP的内部Path
+  string rtsp_path = 3 ;
+}
+
+// 车辆静态元信息
+message VehicleMetaData {
+  // 传感器配置
+  message SensorConfig {
+    // 车辆相机视频配置信息
+    message CameraConfig {
+      // topics
+      repeated string camera_topics = 1;
+      // 视频帧率
+      double freq_hz = 2;
+      // 图像高度
+      uint32 image_height = 3;
+      // 图像宽度
+      uint32 image_width = 4;
+    }
+
+    CameraConfig camera = 1;
+  }
+
+  // 相机配置
+  SensorConfig sensor_config = 1;
+}
+
+// 车辆动态信息
+message VehicleDynamicData {
+  // 设备状态
+  message DeviceState {
+    // 车辆位姿
+    message Pose {
+      // 经度
+      double longitude = 1;
+      // 纬度
+      double latitude = 2;
+      // 方向角 [-π, π], east: 0, north: π/2, west: π, south: -π/2
+      double heading = 3;
+    }
+
+    // 车门状态信息
+    message Door {
+      // 左前门
+      bool front_left = 1;
+      // 右前门
+      bool front_right = 2;
+      // 左后门
+      bool rear_left = 3;
+      // 右后门
+      bool rear_right = 4;
+      // 后备箱
+      bool trunk = 5;
+      // 引擎盖
+      bool hood = 6;
+    }
+
+    // 车灯状态信息
+    message Beam {
+      // 刹车灯
+      bool stop_lamp = 1;
+      // 左转向灯
+      bool turn_left_lamp = 2;
+      // 右转向灯
+      bool turn_right_lamp = 3;
+    }
+
+    // 档位类别
+    enum GearType {
+      // UNKNOWN / NONE
+      GEAR_UNKNOWN = 0;
+      // P档（Parking）：泊车档
+      GEAR_PARK = 1;
+      // R档（Reverse）：倒车档
+      GEAR_REVERSE = 2;
+      // N档（Neutral）：空挡
+      GEAR_NEUTRAL = 3;
+      // D档（Drive）：前进档
+      GEAR_DRIVE = 4;
+      // L档（Low）：低速档
+      GEAR_LOW = 5;
+      // S档（Sport）：低速档
+      GEAR_SPORT = 6;
+      // 1档
+      GEAR_1 = 7;
+      // 2档
+      GEAR_2 = 8;
+      // 3档
+      GEAR_3 = 9;
+      // 4档
+      GEAR_4 = 10;
+      // 5档
+      GEAR_5 = 11;
+    }
+
+    // 车辆档位信息
+    message Gear {
+      // 档位值，参考GearType
+      uint32 value = 1;
+    }
+
+    // 方向盘信息
+    message Steering {
+      // 方向盘转角
+      double value = 1;
+    }
+
+    // 加速踏板信息
+    message Throttle {
+      // 加速踏板开度（百分比）
+      double value = 1;
+    }
+
+    // 制动踏板信息
+    message Brake {
+      // 制动踏板开度（百分比）
+      double value = 1;
+    }
+
+    // 加速度/惯性测量信息
+    message Acceleration {
+      // 车体方向加速度
+      double accel_x = 1;
+      // 车体横向加速度
+      double accel_y = 2;
+      // 车体转向加速度
+      double gyro_z = 3;
+    }
+
+    // 驾驶模式
+    enum DrivingMode {
+      // 未知模式
+      MODE_UNKNOWN = 0;
+      // 手动驾驶
+      MODE_MANUAL = 1;
+      // 自动驾驶
+      MODE_AUTONOMOUS = 2;
+      // 云端支持下的人工驾驶
+      MODE_MANUAL_WITH_CLOUD = 3;
+      // 云端支持下的自动驾驶
+      MODE_AUTONOMOUS_WITH_CLOUD = 4;
+      // 脱离(非 AD 行程自动结束下的接管)
+      MODE_TAKE_OVER = 6;
+      // 远程驾驶(非现场人工驾驶)
+      MODE_REMOTE = 7;
+      // 未处于任何驾驶模式
+      MODE_NONE = 8;
+      // 其他未定义状态
+      MODE_OTHER = 9;
+    }
+
+    // 任务信息
+    message Mission {
+      // 任务编号
+      uint64 mission_id = 11;
+    }
+
+    // 视频流信息
+    message Video {
+      // 单视频流信息
+      message StreamInfo {
+        // 推流状态
+        enum Status {
+          // 未知状态
+          STATUS_UNKNOWN = 0;
+          // 推流中
+          STATUS_PUSHING = 1;
+          // 已关闭
+          STATUS_CLOSED = 2;
+        }
+
+        // 流名称
+        string name = 1;
+        // topic
+        string topic = 2;
+        // 推流状态
+        Status status = 3;
+        // 推流开关配置
+        video.v1.TopicInfo.Status topic_status = 4;
+      }
+
+      repeated StreamInfo streams = 1;
+    }
+
+    // 补充信息
+    message Extra {
+      // 计算属性
+      message Computed {
+        // 定位移动速度
+        double speed_by_frame = 1;
+        // 会话ID
+        uint64 session_id = 2;
+      }
+
+      // 数据标记
+      message Flag {
+        // 定位校验是否通过
+        bool location_invalid = 1;
+      }
+
+      // 计算属性
+      Computed computed = 1;
+      // 数据标记
+      Flag flag = 2;
+    }
+
+    // 故障状态定义
+    enum FaultStatus {
+      // 未知状态
+      STATUS_UNKNOWN = 0;
+      // 正常
+      STATUS_NORMAL = 1;
+      // 事故
+      STATUS_ACCIDENT = 2;
+      // 故障
+      STATUS_FAULT = 3;
+    }
+
+    enum StartupState {
+      // unknown
+      STATE_UNKNOWN = 0;
+      // 上电
+      STATE_POWER_ON = 1;
+      // 启动
+      STATE_RUNNING = 2;
+      // 熄火
+      STATE_POWER_OFF = 3;
+    }
+
+    // 定位信号强度
+    enum NavStatus {
+      // invalid
+      INVALID = 0;
+      // initializing, only as system is starting
+      INITIALIZING = 1;
+      // fatal accuracy, location is divergent
+      FATAL_ACCURACY = 2;
+      // low accuracy, road level localization accuracy
+      LOW_ACCURACY = 3;
+      // middle accuracy, lane level localization accuracy
+      MID_ACCURACY = 4;
+      // high accuracy, 10cm level localization accuracy
+      HIGH_ACCURACY = 5;
+    }
+
+    // 车速: m/s
+    double speed = 1;
+    // 位置方向
+    Pose pose = 2;
+    // 车门状态
+    Door door = 3;
+    // 车灯状态
+    Beam beam = 4;
+    // 车辆档位
+    Gear gear = 5;
+    // 方向盘信息
+    Steering steering = 6;
+    // 加速踏板信息
+    Throttle throttle = 7;
+    // 制动踏板信息
+    Brake brake = 8;
+    // 加速度/惯性测量信息
+    Acceleration accel = 9;
+    // 驾驶模式
+    DrivingMode driving_mode = 10;
+    // 任务信息
+    Mission mission = 11;
+    // 视频流信息
+    Video video = 12;
+    // 车辆行驶总里程 (km)
+    double total_mileage = 13;
+    // 车辆启动状态
+    StartupState startup_state = 14;
+    // 定位信号强度
+    NavStatus nav_status = 15;
+    // 补充信息
+    Extra extra = 21;
+    // 故障状态
+    FaultStatus fault_status = 46;
+    // 数据上报时间
+    google.protobuf.Timestamp updated_at = 20;
+    // 当日行驶里程
+    double today_mileage =22;
+    // 当日自动驾驶里程
+    double today_auto_mileage =23;
+    // 累计自动驾驶里程
+    double total_auto_mileage =24;
+  }
+
+  // 设备状态额外信息
+  message DeviceExtraState {
+    // 视频流信息
+    DeviceState.Video video = 1;
+    // 故障状态
+    DeviceState.FaultStatus fault_status = 2;
+    // 车辆行驶总里程
+    double total_mileage = 3;
+    // 车辆启动状态
+    DeviceState.StartupState startup_state = 4;
+    // 数据上报时间
+    google.protobuf.Timestamp updated_at = 20;
+  }
+
+  // 系统资源信息
+  message SystemResource {
+    // CPU
+    message CPU {
+      // 使用率
+      double usage = 1;
+      // CPU 平均温度
+      double avg_temperature = 2;
+      // CPU 最高温度
+      double max_temperature = 3;
+    }
+
+    // Memory
+    message Memory {
+      // 使用率
+      double usage = 1;
+    }
+
+    // Network
+    message Network {
+      // 上行通信速率
+      double upstream_rate = 1;
+      // 下行通信速率
+      double downstream_rate = 2;
+    }
+
+    // CPU
+    CPU cpu = 1;
+    // Memory
+    Memory memory = 2;
+    // Network
+    Network network = 3;
+    // 数据上报时间
+    google.protobuf.Timestamp updated_at = 20;
+  }
+
+  // 节点状态
+  message NodeState {
+    enum Status {
+      // 未知状态
+      STATUS_UNKNOWN = 0;
+      // 运行中
+      STATUS_RUNNING = 1;
+      // 已关闭
+      STATUS_STOPPED = 2;
+      // 异常或故障
+      STATUS_ERROR = 3;
+    }
+
+    // 节点名称
+    string name = 1;
+    // 节点状态
+    Status status = 2;
+  }
+
+  // 系统节点信息
+  message SystemNode {
+    // 车辆模块信息
+    message VehicleModuleInfo {
+      // 状态
+      enum Status {
+        // unknown
+        STATUS_UNKNOWN = 0;
+        // 正常
+        STATUS_NORMAL = 1;
+        // 异常
+        STATUS_ABNORMAL = 2;
+        // 自检中
+        STATUS_CHECKING = 3;
+        // 初始化中
+        STATUS_INITIALIZING = 4;
+      }
+
+      // 数据采集单元
+      Status data_collection_unit = 1;
+      // 检测响应单元
+      Status detection_response_unit = 2;
+      // 数据存储单元
+      Status data_storage_unit = 3;
+      // 状态分析单元
+      Status status_analysis_unit = 4;
+      // 无线通信单元
+      Status wireless_communication_unit = 5;
+      // 车辆自检状态，新增
+      Status self_check_unit = 6;
+      // 车辆融合状态， 新增
+      Status vehicle_fusion_unit = 7;
+    }
+
+    // 节点状态
+    repeated NodeState node_state = 1;
+    // 车辆模块信息
+    VehicleModuleInfo vehicle_module_info = 2;
+    // 数据上报时间
+    google.protobuf.Timestamp updated_at = 20;
+  }
+
+  // 设备状态
+  DeviceState device_state = 1;
+  // 系统资源
+  SystemResource system_resource = 2;
+  // 系统节点信息
+  SystemNode system_node = 3;
+  // 设备状态额外信息，存放的是不应该随着无效帧丢弃的数据
+  DeviceExtraState device_extra_state = 4;
+}
+
+// 清扫车
+message SenseautoRobosweeperDynamicV1 {
+  senseauto.robocore.VehicleData vehicle_data = 1;
+  senseauto.robocore.VehicleHardwareData hardware_data = 2;
+  senseauto.robocore.VehicleSoftwareData software_data = 3;
+  senseauto.robocore.MissionData mission_data = 4;
+}
+
+message SenseautoRobosweeperMetaV1 {
+  senseauto.robocore.Metadata meta_data = 1;
+}
+
+// 接驳车 v2
+message SenseautoRoboxDynamicV2 {
+  adaptor.senseauto.robox.v2.VehicleData vehicle_data = 1;
+  adaptor.senseauto.robox.v2.VehicleHardwareData hardware_data = 2;
+  adaptor.senseauto.robox.v2.VehicleSoftwareData software_data = 3;
+}
+
+message SenseautoRoboxMetaV2 {
+  adaptor.senseauto.robox.v2.Metadata meta_data = 1;
+}
+
+// RSU v1
+message GeneralRsuDynamicV1 {
+  rsu.v1.BasicInfo basic_info = 1;
+  rsu.v1.RunningState running_state = 2;
+}
+
+message GeneralRsuMetaV1 {}
+
+message Mec {
+  // 经度
+  double longitude = 1 [(validate.rules).double = {gte:-180, lte:180}];
+  // 纬度
+  double latitude = 2 [(validate.rules).double = {gte:-90, lte:90}];
+  // 证书状态
+  common.CertificateStatus certificate_status = 3 [(validate.rules).enum = {defined_only: true}];
+}
+
+message Rsu {
+  // 经度
+  double longitude = 1 [(validate.rules).double = {gte:-180, lte:180}];
+  // 纬度
+  double latitude = 2 [(validate.rules).double = {gte:-90, lte:90}];
+  // 证书状态
+  common.CertificateStatus certificate_status = 3 [(validate.rules).enum = {defined_only: true}];
+}

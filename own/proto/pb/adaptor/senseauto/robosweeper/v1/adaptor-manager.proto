@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+package sensetime.senseauto.robocore;
+
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/adaptor/senseauto/robosweeper/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "127.0.0.1:8087";
+  base_path: "/";
+  schemes: HTTP;
+};
+
+
+service AdaptorManagerService {
+  // 地图文件上传
+  rpc UploadMapFile(UploadMapFileRequest) returns (UploadMapFileReply) {
+    option (google.api.http) = {
+      post: "/v1/maps/upload"
+      body: "info"
+    };
+  }
+
+  // 清扫报告图片上传
+  rpc UploadCleaningReportImage(UploadCleaningReportImageRequest) returns (UploadCleaningReportImageReply) {
+    option (google.api.http) = {
+      post: "/v1/cleaning-report/image/upload"
+      body: "info"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 地图文件上传请求结构
+message UploadMapFileRequest {
+  // 地图文件上传信息
+  MapFileUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 地图文件上传结构
+message MapFileUpsert {
+  // 地图名称
+  string name = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+  // 车-云地图匹配码
+  uint64 map_key = 2 [(validate.rules).uint64.gte = 0];
+  // 地图数据唯一标识码
+  uint64 data_id = 3 [(validate.rules).uint64.gte = 0];
+  // 地图描述信息
+  string message = 4 [(validate.rules).string = {min_len: 1, max_len: 140}];
+  // 地图文件路径
+  string file_path = 5 [(validate.rules).string = {min_len: 1, max_len: 250}];
+  // 地图MD5
+  string md5 = 6 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+  // 地图宽度
+  uint64 width = 7 [(validate.rules).uint64.gt = 0];
+  // 地图高度
+  uint64 height = 8 [(validate.rules).uint64.gt = 0];
+  // 地图比例（一像素对应多少米）
+  double scale = 9 [(validate.rules).double.gt = 0];
+  // 基站坐标x
+  double base_station_x = 10 [(validate.rules).double.gt = 0];
+  // 基站坐标y
+  double base_station_y = 11 [(validate.rules).double.gt = 0];
+}
+
+// 地图文件上传响应结构
+message UploadMapFileReply {
+  // 成功/失败
+  bool result = 1;
+}
+
+// 清扫报告图片上传请求结构
+message UploadCleaningReportImageRequest {
+  // 上传信息
+  message Info {
+    // 组合任务编号
+    uint64 combine_id = 1;
+    // 文件路径
+    string file_path = 2 [(validate.rules).string = {min_len: 1, max_len: 250}];
+    // MD5
+    string md5 = 3 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+  }
+
+  // 清扫报告图片上传信息
+  Info info = 1 [(validate.rules).message.required = true];
+}
+
+// 清扫报告图片上传响应结构
+message UploadCleaningReportImageReply {
+  // 成功/失败
+  bool result = 1;
+}

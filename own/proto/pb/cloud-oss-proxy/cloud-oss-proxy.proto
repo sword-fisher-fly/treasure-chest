@@ -1,0 +1,47 @@
+syntax = "proto3";
+package sensetime.beacon.symphony.oss_proxy.v1;
+
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/cloud-oss-proxy/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/cloud-oss-proxy";
+  schemes: HTTP;
+};
+
+service ProxyService {
+  // 上传文件
+  rpc UploadFile(UploadFileRequest) returns (UploadFileReply) {
+    option (google.api.http) = {
+      post: "/v1/registries/{registry_id}/buckets/{bucket_name}/files"
+      body: "info"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 上传文件请求结构
+message UploadFileRequest {
+  message Info {}
+
+  // 租户编号
+  string registry_id = 1 [(validate.rules).string = {min_len: 5, max_len: 14}];
+  // bucket名字
+  string bucket_name = 2 [(validate.rules).string = {min_len: 3, max_len: 63}];
+  // 对象名称
+  string object_name = 3 [(validate.rules).string = {min_len: 3, max_len: 1024}];
+  // 上传文件信息
+  Info info = 4 [(validate.rules).message.required = true];
+}
+
+// 上传文件返回结构
+message UploadFileReply{}

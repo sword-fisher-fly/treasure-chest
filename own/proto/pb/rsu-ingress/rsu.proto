@@ -1,0 +1,886 @@
+syntax = "proto3";
+package sensetime.beacon.app.rsu.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/rsu-ingress/v1";
+option java_package = "com.sensetime.iag.v2x.rsu";
+option java_outer_classname = "RsuProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/rsu-ingress";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service RSUIngress {
+  // 获取指定RSU的信息
+  rpc GetRSU(GetRSURequest) returns (GetRSUReply) {
+    option (google.api.http) = {
+      get: "/v1/rsu/{id}"
+    };
+  }
+
+  // 查询RSU设备列表
+  rpc ListRSUs(ListRSUsRequest) returns (ListRSUsReply) {
+    option (google.api.http) = {
+      get: "/v1/rsu"
+    };
+  }
+
+  // 注册RSU
+  rpc NewRSU(NewRSURequest) returns (NewRSUReply) {
+    option (google.api.http) = {
+      post: "/v1/rsu"
+      body: "info"
+    };
+  }
+
+  // 修改RSU
+  rpc UpdateRSU(UpdateRSURequest) returns (UpdateRSUReply) {
+    option (google.api.http) = {
+      put: "/v1/rsu/{id}"
+      body: "info"
+    };
+  }
+
+  // 启用RSU
+  rpc EnableRSU(EnableRSURequest) returns (EnableRSUReply) {
+    option (google.api.http) = {
+      put: "/v1/rsu/{id}/enable"
+    };
+  }
+
+  // 禁用RSU
+  rpc DisableRSU(DisableRSURequest) returns (DisableRSUReply) {
+    option (google.api.http) = {
+      put: "/v1/rsu/{id}/disable"
+    };
+  }
+
+  //  删除RSU
+  rpc DeleteRSU(DeleteRSURequest) returns (DeleteRSUReply) {
+    option (google.api.http) = {
+      delete: "/v1/rsu/{id}"
+    };
+  }
+
+  // 获取注册相关的地址信息
+  rpc GetRegistry (GetRegistryRequest) returns (GetRegistryReply) {
+    option (google.api.http) = {
+      get: "/v1/rsu/registry"
+    };
+  }
+
+  // 向RSU设备下发路侧信息
+  rpc SendRSIMessage(SendRSIMessageRequest) returns (SendRSIMessageReply) {
+    option (google.api.http) = {
+      post: "/v1/rsu/rsi/down"
+      body: "info"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 查询RSU设备列表请求结构
+message ListRSUsRequest {
+  // 位置筛选范围
+  message Scope {
+    // 距离(单位：米)
+    int32 distance = 1;
+    // 范围位置中心的经纬度
+    common.Position center = 2;
+  }
+
+  // 可选，RSU设备id
+  repeated uint64 ids = 1 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，不需要查询的RSU设备id
+  repeated uint64 exclude_ids = 2 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，RSU设备SN编码
+  repeated string device_sns = 3 [(validate.rules).repeated = {ignore_empty: true, unique: true, min_items: 1, items {string {min_len: 1, max_len: 100}}}];
+  // 可选，设备名称
+  google.protobuf.StringValue name = 4 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，公司名称
+  google.protobuf.StringValue company = 5 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，设备制造商
+  google.protobuf.StringValue manufacturer = 6 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，设备型号
+  google.protobuf.StringValue model = 7 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，状态: -1=被删除，0=未激活，1=在线，2=离线，3=启用，4=禁用
+  repeated RSUExtra.Status status = 8 [(validate.rules).repeated = {ignore_empty: true, items {enum {defined_only: true}}}];
+  // 可选，查询结果排列索引
+  repeated string order_by = 9  [(validate.rules).repeated = {ignore_empty: true, items {string {min_len: 1, max_len: 50}}}];
+  // 可选, RSU的位置筛选范围
+  Scope scope = 10;
+  // 可选，如果没有设备，则以证书为主
+  bool certificate_based = 11;
+
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 查询RSU设备列表响应结构
+message ListRSUsReply {
+  // RSU设备详情的列表
+  repeated RSUExtra items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 查询指定RSU设备响应结构
+message GetRSUReply {
+  // 设备信息
+  RSUExtra item = 1;
+}
+
+// 查询指定RSU设备请求结构
+message GetRSURequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 新建RSU设备请求结构
+message NewRSURequest {
+  // 设备创建信息
+  RSUUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+//  新建RSU设备响应结构
+message NewRSUReply {
+  // 设备编号
+  uint64 id = 1;
+}
+
+// 更新RSU设备信息请求结构
+message UpdateRSURequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 设备修改信息
+  RSUUpsert info = 2 [(validate.rules).message.required = true];
+}
+
+// 更新RSU设备信息响应结构
+message UpdateRSUReply {}
+
+// 启用RSU设备请求结构
+message EnableRSURequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 启用RSU设备响应结构
+message EnableRSUReply {}
+
+// 禁用RSU设备请求结构
+message DisableRSURequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 禁用RSU设备响应结构
+message DisableRSUReply {}
+
+// 删除RSU设备请求结构
+message DeleteRSURequest {
+  // 设备编号
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 删除RSU设备响应结构
+message DeleteRSUReply {}
+
+// 获取注册相关地址请求结构
+message GetRegistryRequest {
+  // 设备序列号
+  string device_sn = 1 [(validate.rules).string = {min_len: 1, max_len: 50}];
+}
+
+// 获取注册相关地址返回结构
+message GetRegistryReply {
+  // MQTT 连接地址
+  string mqtt_url = 1;
+  // 设备证书开放下载地址
+  string cert_url = 2;
+}
+
+// RSU下发消息RSI请求结构
+message SendRSIMessageRequest {
+  message Info {
+    // 设备编号
+    repeated uint64 ids = 1 [(validate.rules).repeated = {items {uint64 {gt: 0}}}];
+    // 可选，事件来源设备唯一编号
+    string rsi_source_id = 2 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+    // rsi消息数据列表
+    repeated RsiData rsi_datas = 3 [(validate.rules).repeated = {min_items: 1}];
+  }
+
+  Info info = 1 [(validate.rules).message.required = true];
+}
+
+// 三维坐标
+message Position3D {
+  // 经度
+  double lon = 1;
+  // 维度
+  double lat = 2;
+  // 高度
+  double ele = 3;
+}
+
+// rsi 消息体
+message RsiData {
+  // 道路交通事件
+  message RTE {
+    // RTE ID
+    int32 rte_id = 1;
+    // 事件类型
+    int32 event_type = 2;
+    // 事件来源
+    int32 event_source = 3;
+    // 事件发生位置
+    Position3D event_position = 4;
+    // 事件影响半径，单位10厘米
+    int32 event_radius = 5;
+    // 事件描述信息
+    string event_description = 6;
+    // 生效时间属性
+    TimeDetails time_details = 7;
+    // 优先级
+    int32 event_priority = 8;
+    // 事件置信水平，单位0.005，最大值200
+    int32 event_confidence = 9;
+    // 持续时间，0广播一次
+    int32 duration = 10;
+    // 事件状态, 0 cancel; 1 active; 默认激活，显式带0取消
+    int32 event_status = 11;
+    // 影响路径path
+    repeated ReferencePath reference_paths = 12;
+    // 影响路径link
+    repeated ReferenceLink reference_links = 13;
+  }
+
+  // 道路交通标志
+  message RTS {
+    // RTS ID
+    int32 rts_id = 1;
+    // 道路交通标志类型
+    int32 sign_type = 2;
+    // 道路交通标志位置
+    Position3D sign_position = 3;
+    // 道路交通标志描述
+    string sign_description = 4;
+    // 生效时间属性
+    TimeDetails time_details = 5;
+    // 优先级
+    int32 sign_priority = 6;
+    // 影响路径path
+    repeated ReferencePath reference_paths = 7;
+    // 影响路径link
+    repeated ReferenceLink reference_links = 8;
+  }
+
+  // 生效时间属性
+  message TimeDetails {
+    // 开始时间，精确到分钟
+    int32 start_time = 1;
+    // 结束时间，精确到分钟
+    int32 end_time = 2;
+    // 结束时间置信度，百分比
+    int32 end_time_confidence = 3;
+  }
+
+  // 关联路径path
+  message ReferencePath {
+    // 影响路径点集
+    repeated Position3D active_path = 1;
+    // 影响范围半径，单位分米
+    int32 path_radius = 2;
+  }
+
+  // 关联路径link
+  message ReferenceLink {
+    // 上游节点ID
+    NodeReferenceId up_stream_node_id = 1;
+    // 下游节点ID
+    NodeReferenceId down_stream_node_id = 2;
+    // 关联车道
+    ReferenceLane reference_lane = 3;
+  }
+
+  // 节点编号信息
+  message NodeReferenceId {
+    // 地区ID
+    int32 region = 1;
+    // 地区内部节点ID
+    int32 id = 2;
+  }
+
+  // 关联车道信息
+  message ReferenceLane {
+    bool reserve0 = 1;
+    bool lane1 = 2;
+    bool lane2 = 3;
+    bool lane3 = 4;
+    bool lane4 = 5;
+    bool lane5 = 6;
+    bool lane6 = 7;
+    bool lane7 = 8;
+    bool lane8 = 9;
+    bool lane9 = 10;
+    bool lane10 = 11;
+    bool lane11 = 12;
+    bool lane12 = 13;
+    bool lane13 = 14;
+    bool lane14 = 15;
+    bool lane15 = 16;
+  }
+
+  // 可选，RSU ID
+  string id = 1;
+  // 可选，时间戳
+  int32 timestamp = 2;
+  // 参考三维坐标
+  Position3D ref_pos = 3;
+  // 道路交通事件信息
+  repeated RTE rtes = 4;
+  // 道路交通标志
+  repeated RTS rtss = 5;
+}
+
+// RSU下发消息RSI请求结构
+message SendRSIMessageReply {
+  message Response {
+    // 设备编号
+    uint64 id = 1;
+    // 是否成功
+    bool result = 2;
+    // 错误信息
+    string error = 3;
+    // 原始响应数据
+    bytes data = 4;
+  }
+
+  // 响应集合
+  repeated Response items = 1;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// RSU设备新增/修改结构
+message RSUUpsert {
+  // 设备序列号
+  google.protobuf.StringValue device_sn = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+  // 可选，设备名称
+  google.protobuf.StringValue name = 2 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，设备所属公司的名称
+  google.protobuf.StringValue company = 3 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，设备制造商
+  google.protobuf.StringValue manufacturer = 4 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，设备类型
+  google.protobuf.StringValue model = 5 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，设备描述信息
+  google.protobuf.StringValue description = 6 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 200}];
+  // 可选，设备位置经度
+  double longitude = 7 [(validate.rules).double = {ignore_empty: true, gte: -180, lte: 180}];
+  // 可选，设备位置纬度
+  double latitude = 8 [(validate.rules).double = {ignore_empty: true, gte: -90, lte: 90}];
+  // 可选，设备状态
+  RSUExtra.Status status = 11 [(validate.rules).enum = {defined_only: true, not_in: [-1]}];
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+message RSUExtra {
+  // RSU状态
+  enum Status {
+    // 占位不用
+    STATUS_NONE = 0;
+    // 已删除
+    STATUS_DELETED = -1;
+    // 已启用
+    STATUS_ENABLED = 1;
+    // 已禁用
+    STATUS_DISABLED = 2;
+  }
+
+  // RSU运行状态
+  enum RunningState {
+    // 离线
+    RUNNING_STATE_OFFLINE = 0;
+    // 在线
+    RUNNING_STATE_ONLINE = 1;
+    // 故障
+    RUNNING_STATE_FAULT = 2;
+  }
+
+  // 设备编号
+  uint64 id = 1;
+  // 设备序列号
+  string device_sn = 2;
+  // 设备名称
+  string name = 3;
+  // 设备所属公司的名称
+  string company = 4;
+  // 设备制造商
+  string manufacturer = 5;
+  // 设备型号
+  string model = 6;
+  // 设备描述信息
+  string description = 7;
+  // 设备位置经度
+  double longitude = 8;
+  // 设备位置纬度
+  double latitude = 9;
+  // 设备状态
+  Status status = 12;
+  // 运行状态
+  RunningState running_state = 13;
+  // 设备数据来源或接入插件
+  string source = 14;
+  // 证书状态
+  common.CertificateStatus certificate_status = 15;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 创建人员
+  uint64 created_by = 21;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 修改人员
+  uint64 updated_by = 23;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 交互相关数据结构
+//
+// ////////////////////////////////////////////////////////////
+
+// RSI信息
+message RsiMessage {
+  // 请求序号
+  string seq_num = 1;
+  // RSI 来源设备ID
+  string rsi_source_id = 2;
+  // RSI Data
+  repeated RsiData rsi_datas = 3;
+  // 确认
+  bool ack = 4;
+  // 数据上报时间
+  google.protobuf.Timestamp updated_at = 20;
+}
+
+// 设备基本信息
+message BasicInfo {
+  // 位置
+  message Location {
+    // 经度
+    double lon = 1;
+    // 纬度
+    double lat = 2;
+    // 高度
+    double alt = 3;
+  }
+
+  // 请求序号
+  string seq_num = 1;
+  // RSU 序列号
+  string device_sn = 2;
+  // RSU 状态
+  RSUStatus status = 3;
+  // 协议版本
+  string protocol_version = 4;
+  // 软件版本
+  string software_version = 5;
+  // 硬件版本
+  string hardware_version = 6;
+  // 位置坐标
+  Location location = 7;
+  // 固件版本
+  string firmware_version = 8;
+  // IP地址
+  string ip_address = 9;
+  // 数据上报时间
+  google.protobuf.Timestamp updated_at = 20;
+}
+
+// 设备心跳信息
+message Heartbeat {
+  // 请求序号
+  string seq_num = 1;
+  // RSU 序列号
+  string device_sn = 2;
+  // RSU 状态
+  RSUStatus status = 3;
+  // 协议版本
+  string protocol_version = 4;
+  // 数据上报时间
+  google.protobuf.Timestamp updated_at = 20;
+}
+
+// RSU 状态
+enum RSUStatus {
+  // 未知
+  STATUS_UNKNOWN = 0;
+  // 正常
+  STATUS_HEALTHY = 1;
+  // 异常
+  STATUS_EXCEPTION = 2;
+}
+
+// 运行状态信息
+message RunningState {
+  // 设备运行状态信息
+  message RunningInfo {
+    // CPU
+    message CpuInfo {
+      // Cpu 负载
+      double load = 1;
+      // Cpu 利用率，多个 cpu 间逗号分割
+      string uti = 2;
+    }
+
+    // 内存
+    message MemInfo {
+      // 内存总量（m）
+      double total = 1;
+      // 已用内存（m）
+      double used = 2;
+      // 可用内存（m）
+      double free = 3;
+    }
+
+    // 磁盘
+    message DiskInfo {
+      // 内存磁盘（m）
+      double total = 1;
+      // 已用磁盘（m）
+      double used = 2;
+      // 可用磁盘（m）
+      double free = 3;
+      // 每秒 io 请求数
+      uint64 tps = 4;
+      // 每秒写入磁盘数据量（k）
+      double write = 5;
+      // 每秒读取磁盘数据量（k）
+      double read = 6;
+    }
+
+    // 网络
+    message NetInfo {
+      // 每秒接收数据包数量
+      uint64 rx = 1;
+      // 每秒发送数据包数量
+      uint64 tx = 2;
+      // 每秒接收数据字节数
+      double rx_byte = 3;
+      // 每秒发送数据字节数
+      double tx_byte = 4;
+    }
+
+    // CPU
+    CpuInfo cpu = 1;
+    // 内存
+    MemInfo mem = 2;
+    // 磁盘
+    DiskInfo disk = 3;
+    // 网络
+    NetInfo net = 4;
+  }
+
+  // 请求序号
+  string seq_num = 1;
+  // RSU 序列号
+  string device_sn = 2;
+  // 协议版本
+  string protocol_version = 3;
+  // 设备运行状态信息
+  RunningInfo running_info =4;
+  // 数据上报时间
+  google.protobuf.Timestamp updated_at = 20;
+}
+
+// RSM信息
+message RsmMessage {
+  // RSM 数据
+  repeated RSM rsm = 1;
+  // 数据上报时间
+  google.protobuf.Timestamp updated_at = 20;
+}
+
+// RSM 数据
+message RSM {
+  // 参与者
+  message Participant {
+    // 目标临时 ID
+    int64 ptc_id = 1;
+    // 交通参与者类型
+    PtcType ptc_type = 2;
+
+    int64 source = 3;
+
+    int64 sec_mark = 4;
+    // 目标坐标
+    Position3D pos = 5;
+
+    string accuracy = 6;
+    //目标速度
+    int64 speed = 7;
+    //目标朝向
+    int64 heading = 8;
+    //参与者尺寸
+    ParticipantSize size = 9;
+  }
+
+  // 交通参与者类型
+  enum PtcType {
+    // 未知
+    PTC_UNKNOWN = 0;
+    // 机动车
+    PTC_MOTOR_VEHICLE = 1;
+    // 非机动车
+    PTC_NON_MOTOR_VEHICLE = 2;
+    // 行人
+    PTC_PEDESTRIAN = 3;
+    // rsu
+    PTC_RSU = 4;
+  }
+
+  // 参与者尺寸
+  message ParticipantSize {
+    // 宽度
+    int64 width = 1;
+    // 长度
+    int64 length = 2;
+    // 高度
+    int64 height = 3;
+  }
+
+  // 参与者
+  repeated Participant participants = 1;
+  // 参与者列表基准坐标
+  Position3D ref_pos = 2;
+}
+
+// SPAT信息
+message SpatMessage {
+  message IntersectionState {
+    // 路口 ID，根据 RegionId、NodeId 生成
+    string intersection_id = 1;
+    int32 status = 2;
+    Phase phases = 3;
+  }
+
+  // Phase 数据
+  message Phase {
+    // 相位id 范围(0~255)
+    int64 phase_id = 1;
+    PhaseState phase_states = 2;
+  }
+
+  message PhaseState {
+    enum Light {
+      // 占位不用
+      LIGHT_NONE = 0;
+      LIGHT_GREEN = 1;
+      LIGHT_RED = 2;
+      LIGHT_YELLOW = 3;
+    }
+
+    message TimeChangeDetails {
+      TimeCountingDown counting = 1;
+      UTCTiming utc_timing = 2;
+      // 开始时间
+      int64 start_time = 3;
+      // 可能结束时间
+      int64 likely_end_time = 4;
+    }
+
+    message TimeCountingDown {
+      TimeMark start_time = 1;
+      TimeMark min_end_time = 2;
+      TimeMark max_end_time = 3;
+      TimeMark likely_end_time = 4;
+      int64 time_confidence = 5;
+      TimeMark next_start_time = 6;
+      TimeMark next_duration = 7;
+    }
+
+    message UTCTiming {
+      TimeMark start_utc_time = 1;
+      TimeMark min_end_utc_time = 2;
+      TimeMark max_end_utc_time = 3;
+      TimeMark likely_end_utc_time = 4;
+      int64 time_confidence = 5;
+      TimeMark next_start_utc_time = 6;
+      TimeMark next_end_utc_time = 7;
+    }
+
+    message TimeMark {
+      int64 time_mark = 1;
+    }
+
+    Light light = 1;
+    TimeChangeDetails timeing = 2;
+  }
+
+  string name = 1;
+  repeated IntersectionState intersections = 2;
+  // 数据上报时间
+  google.protobuf.Timestamp updated_at = 20;
+}
+
+// BSM信息
+message BsmMessage {
+  repeated BsmData bsm_datas = 1;
+  // 数据上报时间
+  google.protobuf.Timestamp updated_at = 20;
+}
+
+// BsmData
+message BsmData {
+  // 车辆 Id
+  string vehicle_id = 1;
+  // 车牌
+  string plate_no = 2;
+  // UTC 时间，毫秒级
+  int64 time_stamp = 3;
+  // 数值描述了 95%置信水平的时间精度，定义同标准，为 0 时 表示不可用
+  int64 time_confidence = 4;
+  Position3D pos = 5;
+  // 基于椭圆模型定义 一个定位系统自身的精度
+  PositionalAccuracy pos_accuracy = 6;
+  // 定义当前实时位置(经纬度和高程)的精度大小，包括水平 位置精度和高程精度，由系统自身进行实时计算和更新
+  PositionalConfidence pos_confidence = 7;
+  // 车辆档位状态
+  int64 transmission = 8;
+  // 车辆或其他交通参与者的速度大小。单位为 0.02 米每秒。值为 8191 时代表无效数值
+  int64 speed = 9;
+  // 为运动方向与正北方向的顺时针夹角。单位为0.0125°
+  int64 heading = 10;
+  // 定义车辆转向轮角度。向右为正，向左为负。 单位为 1.5°。值为 127 时代表无效值。
+  int64 angle = 11;
+  // 描述车辆运行状态的精度。包括车速精度、航向精度和方向盘转角的精度。
+  MotionConfidenceSet motion_confidence = 12;
+  // 定义车辆四轴加速度
+  AccelerationSet4Way accel_set = 13;
+  // 定义车辆的刹车系统状态。包括 7 种不同类型的状态。
+  BrakeSystemStatus brakes = 14;
+  // 定义车辆尺寸大小。由车辆长宽高三个维度来定义尺寸，其中高度数值为可选项。
+  VehicleSize size = 15;
+  //定义车辆类型。包含车辆基本类型以及燃料动力类型。
+  VehicleClassification vehicle_class = 16;
+
+  message PositionalAccuracy {
+    // 定义同标准
+    int64 semi_major = 1;
+    // 横向加速度
+    int64 semi_minor = 2;
+    // 垂直加速度
+    int64 orientation = 3;
+  }
+
+  message PositionalConfidence {
+    // 数值描述了 95%置信水平的车辆位置精度。0 表示不可用
+    int64 position_confidence = 1;
+    // 数值描述了 95%置信水平的车辆高程精度。0 表示不可以
+    int64 ele_confidence = 2;
+  }
+
+  message MotionConfidenceSet {
+    // 数值描述了 95%置信水平的车速精度，和标准定义一致
+    int64 speed_confidence = 1;
+    int64 heading_confidence = 2;
+    int64 steer_confidence = 3;
+  }
+
+  message AccelerationSet4Way {
+    // 纵向加速度，定义同标准，分辨率为 0.01m/s2，数值 2001 为无效数值
+    int64 long_accel = 1;
+    // 横向加速度
+    int64 lat_accel = 2;
+    // 垂直加速度
+    int64 vert_accel = 3;
+    // 定义 Z 轴方向的加速度大小，Z 轴方向竖直向下，沿着 Z 轴方向为正。分辨率为 0.02G。G 为重力加速度值 9.80665 米每平方秒
+    int64 yaw_rate = 4;
+  }
+
+  message BrakeSystemStatus {
+    // 指示刹车踏板状态。0 代表不可用;1 代表 OFF;2 代表 ON
+    int64 brake_padel_status = 1;
+    // 四轮分别的刹车状态
+    WheelBrakesStatus wheel_brakes_status = 2;
+    // 牵引力控制系统实时状态。0 代表系统未装备或不可用;1 代表系统处于关闭状态;2 代表系统处于开启状态，但未触发;3 代表系统被触发，处于作用状态。
+    int64 traction_status = 3;
+    // 刹车防抱死系统(ABS)状态。0 代表系统未装备或不可用;1 代表系统处于关闭状态;2 代表系统处于开启状态，但未触发;3 代表系统被触发，处于作用状态。
+    int64 abs_status = 4;
+    // 车辆动态稳定控制系统状态。0 代表系统未装备或不可用;1 代表系统处于关闭状态;2 代表系统处于开启状态，但未触发;3 代表系统被触发，处于作用状态。
+    int64 scs_status = 5;
+    // 车辆紧急刹车状态。0 代表系统未装备或不可用;1 代表系统处于关闭状态;2 代表系统处于开启状态。
+    int64 brake_boost_status = 6;
+    // 刹车辅助系统状态。0 代表系统未装备或不可用;1 代表系统处于关闭状态;2 代表系统处于开启状态;3 预留。
+    int64 aux_brakes_status = 7;
+  }
+
+  message WheelBrakesStatus {
+    // 车辆整体车轮制动可用状态，false 代表制动状态不可用
+    bool set_status = 1;
+    // 左前轮刹车状态
+    bool left_front = 2;
+    // 左后轮刹车状态
+    bool left_rear = 3;
+    // 右前轮刹车状态
+    bool right_front = 4;
+    // 右后轮刹车状态
+    bool right_rear = 5;
+  }
+
+  message VehicleSize {
+    // 车辆车身宽度。单位为 0.01 米。值为 0 时代表无效数值。
+    int64 width = 1;
+    // 车辆车身长度。单位为 0.01 米。值为 0 时代表无效数值。
+    int64 length = 2;
+    // 车辆车身高度。单位为 0.05 米。值为 0 时代表无效数值。
+    int64 height = 3;
+  }
+
+  message VehicleClassification {
+    // 定义同标准
+    int64 basic_vehicle_class = 1;
+    // 动力类型
+    int64 fuel_type = 2;
+  }
+}

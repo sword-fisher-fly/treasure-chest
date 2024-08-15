@@ -1,0 +1,402 @@
+syntax = "proto3";
+
+package com.sensetime.iag.v2x.device.radar;
+
+import "google/api/httpbody.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "v2x-device/base.proto";
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-device/v1";
+option java_package = "com.sensetime.iag.v2x.device.radar";
+option java_outer_classname = "RadarProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-device";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service RadarService {
+    // 创建雷达设备
+    rpc NewRadar (NewRadarRequest) returns (NewRadarReply) {
+        option (google.api.http) = {
+            post: "/v1/radar"
+            body: "*"
+        };
+    }
+
+    // 获取雷达设备信息
+    rpc GetRadar (GetRadarRequest) returns (GetRadarReply) {
+        option (google.api.http) = {
+            get: "/v1/radar/{radar_no}"
+        };
+    }
+
+    // 更新雷达设备信息
+    rpc UpdateRadar (UpdateRadarRequest) returns (UpdateRadarReply) {
+        option (google.api.http) = {
+            put: "/v1/radar/{radar_no}"
+            body: "*"
+        };
+    }
+
+    // 删除雷达设备信息
+    rpc DeleteRadar (OperationRadarRequest) returns (OperationRadarReply) {
+        option (google.api.http) = {
+            delete: "/v1/radar"
+            body: "*"
+        };
+    }
+
+    // 获取雷达设备信息列表
+    rpc ListRadar (ListRadarRequest) returns (ListRadarReply) {
+        option (google.api.http) = {
+            get: "/v1/radars"
+        };
+    }
+
+
+    // 启用雷达设备
+    rpc EnableRadar (OperationRadarRequest) returns (OperationRadarReply) {
+        option (google.api.http) = {
+            put: "/v1/radar/enable"
+            body: "*"
+        };
+    }
+
+    // 停用雷达设备
+    rpc DisableRadar (OperationRadarRequest) returns (OperationRadarReply) {
+        option (google.api.http) = {
+            put: "/v1/radar/disable"
+            body: "*"
+        };
+    }
+
+    // 雷达设备导入
+    rpc ImportRadars (google.api.HttpBody) returns (base.ImportResultReplyVo) {
+        option (google.api.http) = {
+            post: "/v1/radar/import"
+            body: "*"
+        };
+    }
+
+    // 雷达设备导出
+    rpc ExportRadars (OperationRadarRequest) returns (RadarExportReply) {
+        option (google.api.http) = {
+            post: "/v1/radar/export"
+            body: "*"
+        };
+    }
+}
+
+message RadarExportReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+
+message GetRadarRequest {
+    // 业务唯一编号
+    string radar_no = 1;
+}
+
+message UpdateRadarReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+
+message NewRadarRequest {
+    // 雷达编号
+    string radar_id = 1 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 雷达名称
+    string radar_name = 2 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 序列号：必填，即设备SN码
+    string radar_sn = 3 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 雷达类型:
+    // MILLIMETER_WAVE_RADAR: 毫米波雷达
+    // MICROWAVE_RADAR: 微波雷达
+    // LIDAR: 激光雷达
+    RadarType type = 4;
+    // 型号
+    string model = 5 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 厂商
+    string supplier = 6 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 经度
+    double longitude = 7 [(validate.rules).double = {gte: -180, lte: 180}];
+    // 纬度
+    double latitude = 8 [(validate.rules).double = {gte: -90, lte: 90}];
+    // 所属点位：选项来自<基础信息管理-点位管理>
+    string place_no = 9 [(validate.rules).string = {min_len: 1}];
+    // 备注
+    string remark = 10 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+enum RadarType {
+    // The zero value enum should have the suffix UNSPECIFIED
+    RADAR_TYPE_UNSPECIFIED = 0;
+    // 毫米波雷达
+    RADAR_TYPE_MILLIMETER_WAVE_RADAR = 1;
+    // 微波雷达
+    RADAR_TYPE_MICROWAVE_RADAR = 2;
+    // 激光雷达
+    RADAR_TYPE_LIDAR = 3;
+}
+
+message ListRadarRequest {
+    // 雷达类型:
+    // MILLIMETER_WAVE_RADAR: 毫米波雷达
+    // MICROWAVE_RADAR: 微波雷达
+    // LIDAR: 激光雷达
+    repeated RadarType type = 1;
+    // 雷达名称
+    string radar_name = 2 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 雷达编号
+    repeated string radar_id = 3 [(validate.rules).repeated = {items: {string: {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}}}];
+    // 序列号：必填，即设备SN码
+    repeated string radar_sn = 4 [(validate.rules).repeated = {items: {string: {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}}}];
+    // 厂商
+    string supplier = 5 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 联网状态：
+    // null : 全部
+    // OFFLINE: 离线
+    // ONLINE: 在线
+    base.Active active = 6;
+    // 使用状态：
+    // 1: 启用
+    // 0: 停用
+    google.protobuf.Int32Value status = 7 [(validate.rules).int32 = {gte: 0, lte: 1}];
+    // 第几页
+    int32 page_num = 8 [(validate.rules).int32 = {gte: 1}];
+    // 每页记录数
+    int32 page_size = 9 [(validate.rules).int32 = {gte: 1, lte: 500}];
+    // 可选，租户id
+    repeated uint64 tenant_ids = 10 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+    // 是否需要返回 统计信息
+    bool need_statistic = 11;
+}
+
+message OperationRadarRequest {
+    // 是否全选所有页
+    bool select_all = 1;
+    // 当selectAll=false时，当前值不为空，其中的值为雷达设备业务编号列表
+    repeated string nos = 2;
+    // 当selectAll=true时，当前值可能不为空，其中的值为取消勾选的雷达设备业务编号列表
+    repeated string excluded_nos = 3;
+    // 检索项
+    RadarSearchCondition condition = 4;
+}
+
+message RadarSearchCondition {
+    // 雷达类型:
+    // MILLIMETER_WAVE_RADAR: 毫米波雷达
+    // MICROWAVE_RADAR: 微波雷达
+    // LIDAR: 激光雷达
+    RadarType type = 1;
+    // 雷达名称
+    string radar_name = 2 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50}];
+    // 雷达编号
+    string radar_id = 3 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 序列号：必填，即设备SN码
+    string radar_sn = 4 [(validate.rules).string = {ignore_empty: true, min_len: 0, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 厂商
+    string supplier = 5 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 联网状态：
+    // null : 全部
+    // OFFLINE: 离线
+    // ONLINE: 在线
+    base.Active active = 6;
+    // 使用状态：
+    // 1: 启用
+    // 0: 停用
+    google.protobuf.Int32Value status = 7 [(validate.rules).int32 = {gte: 0, lte: 1}];
+}
+
+message UpdateRadarRequest {
+    // 业务唯一编号
+    string radar_no = 1;
+    // 雷达编号
+    string radar_id = 2 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 雷达名称
+    string radar_name = 3 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 雷达类型:
+    // MILLIMETER_WAVE_RADAR: 毫米波雷达
+    // MICROWAVE_RADAR: 微波雷达
+    // LIDAR: 激光雷达
+    RadarType type = 4;
+    // 型号
+    string model = 5 [(validate.rules).string = {min_len: 0, max_len: 50}];
+    // 厂商
+    string supplier = 6 [(validate.rules).string = {min_len: 1, max_len: 50}];
+    // 经度
+    double longitude = 7 [(validate.rules).double = {gte: -180, lte: 180}];
+    // 纬度
+    double latitude = 8 [(validate.rules).double = {gte: -90, lte: 90}];
+    // 所属点位：选项来自<基础信息管理-点位管理>
+    string place_no = 9 [(validate.rules).string = {min_len: 1}];
+    // 备注
+    string remark = 10 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+
+message NewRadarReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 业务唯一编号
+        string radar_no = 1;
+    }
+}
+
+message RadarDetail {
+    // 业务唯一编号
+    string radar_no = 1;
+    // 雷达编号
+    string radar_id = 2;
+    // 雷达名称
+    string radar_name = 3;
+    // 序列号：必填，即设备SN码
+    string radar_sn = 4;
+    // 雷达类型:
+    // MILLIMETER_WAVE_RADAR: 毫米波雷达
+    // MICROWAVE_RADAR: 微波雷达
+    // LIDAR: 激光雷达
+    RadarType type = 5;
+    // 型号
+    string model = 6;
+    // 厂商
+    string supplier = 7;
+    // 经度
+    double longitude = 8;
+    // 纬度
+    double latitude = 9;
+    // 所属点位业务唯一编号
+    string place_no = 10;
+    // 所属点位
+    string place_name = 11;
+    // 联网状态：
+    // OFFLINE: 离线
+    // ONLINE: 在线
+    base.Active active = 12;
+    // 备注
+    string remark = 13;
+    // 创建时间
+    google.protobuf.Timestamp create_time = 14;
+    // 更新时间
+    google.protobuf.Timestamp update_time = 15;
+    // 创建人
+    string creator = 16;
+    // 更新人
+    string updater = 17;
+    // 使用状态：
+    // 1: 启用
+    // 0: 停用
+    google.protobuf.Int32Value status = 18;
+    // 租户编号
+    uint64 tenant_id = 19;
+}
+
+message GetRadarReply {
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+    // 数据
+    RadarDetail data = 5;
+}
+
+message ListRadarReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+    // 统计信息
+    repeated base.Statistics statistics = 5;
+
+    message Data {
+        // 列表数据
+        repeated RadarDetail radars = 1;
+        // 在线总数
+        int32 online_total = 2;
+        // 离线总数
+        int32 offline_total = 3;
+        // 第几页
+        int32 page_num = 4;
+        // 每页记录数
+        int32 page_size = 5;
+        // 当前页记录数
+        int32 size = 6;
+        // 记录总数
+        int32 total = 7;
+        // 总页数
+        int32 pages = 8;
+    }
+}
+
+message OperationRadarReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 操作成功的数量
+        int32 success_count = 1;
+        // 操作失败的数量
+        int32 fail_count = 2;
+    }
+}
+

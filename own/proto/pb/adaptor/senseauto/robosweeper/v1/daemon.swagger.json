@@ -1,0 +1,213 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "adaptor/senseauto/robosweeper/v1/daemon.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "Daemon"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {},
+  "definitions": {
+    "QueryStatusResponseQueryNodeResponse": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "is_running": {
+          "type": "boolean"
+        },
+        "pid_or_ret": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "pid": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "status": {
+          "type": "string"
+        },
+        "is_nodelet": {
+          "type": "boolean"
+        },
+        "ignore_status": {
+          "type": "boolean"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "senseauto_daemonAttachProcessResponse": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": "string"
+        },
+        "timeout": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "senseauto_daemonCmdResponse": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "boolean"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "senseauto_daemonCopyRecordResponse": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "boolean"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "senseauto_daemonQueryOptionsResponse": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "vehicle": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "case": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "layouts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "place": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "route": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sensor_scheme": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "senseauto_daemonQueryStatusResponse": {
+      "type": "object",
+      "properties": {
+        "is_running": {
+          "type": "boolean"
+        },
+        "current_state": {
+          "type": "string"
+        },
+        "status": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/QueryStatusResponseQueryNodeResponse"
+          }
+        }
+      }
+    },
+    "senseauto_daemonQueryVisualizationNodesResponse": {
+      "type": "object",
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "senseauto_daemonReplayerStatusOnceResponse": {
+      "type": "object",
+      "properties": {
+        "replayer_status": {
+          "type": "string"
+        },
+        "is_replayer_running": {
+          "type": "boolean"
+        }
+      }
+    },
+    "senseauto_daemonStopRecordResponse": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "boolean"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

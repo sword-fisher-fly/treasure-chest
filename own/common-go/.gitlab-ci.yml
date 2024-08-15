@@ -1,0 +1,23 @@
+stages:
+  - lint
+  - test
+
+lint:
+  stage: lint
+  image:
+    name: registry.sensetime.com/beacon/ci/golangci-lint:v1.54.2
+    entrypoint: [ "" ]
+  script:
+    - make lint
+  tags:
+    - beacon
+    - amd64
+
+test:
+  stage: test
+  image: registry.sensetime.com/beacon/ci/golang:1.21.3-amd64
+  script:
+    - make test
+  tags:
+    - beacon
+    - amd64

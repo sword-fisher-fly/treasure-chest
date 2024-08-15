@@ -1,0 +1,224 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-auth-center/data_supply.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "DataSupplyService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/matrix/v2x-auth",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/data-supply/user-detail/{id}": {
+      "get": {
+        "summary": "用户详情查询",
+        "operationId": "DataSupplyService_UserDetailDataSupply",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/supplyUserDetailDataSupplyReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "DataSupplyService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "UserVORoleVO": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "主键"
+        },
+        "roleName": {
+          "type": "string",
+          "title": "角色名"
+        },
+        "clientSystemName": {
+          "type": "string",
+          "title": "所属客户系统名"
+        },
+        "clientSystemId": {
+          "type": "string",
+          "title": "所属客户系统ID"
+        }
+      }
+    },
+    "UserVOUserGroupVO": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "主键"
+        },
+        "userGroupName": {
+          "type": "string",
+          "title": "用户组名"
+        },
+        "roleList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UserVORoleVO"
+          },
+          "title": "角色列表"
+        }
+      },
+      "title": "用户组结构体"
+    },
+    "supplyUserDetailDataSupplyReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/userUserVO",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "用户详情查询返回结构"
+    },
+    "userUserVO": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "用户主键"
+        },
+        "userName": {
+          "type": "string",
+          "title": "用户名"
+        },
+        "realName": {
+          "type": "string",
+          "title": "姓名"
+        },
+        "userType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "用户类型"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "状态"
+        },
+        "phone": {
+          "type": "string",
+          "title": "电话"
+        },
+        "email": {
+          "type": "string",
+          "title": "邮箱"
+        },
+        "lastLoginTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "最后登录时间"
+        },
+        "tenantInfo": {
+          "$ref": "#/definitions/userUserVOTenantInfo",
+          "title": "租户信息"
+        },
+        "credentialNumber": {
+          "type": "string",
+          "title": "身份证号"
+        },
+        "userGroupList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UserVOUserGroupVO"
+          },
+          "title": "用户组列表"
+        },
+        "createdTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "updatedTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "createdBy": {
+          "type": "string",
+          "title": "创建人"
+        },
+        "updatedBy": {
+          "type": "string",
+          "title": "修改人"
+        },
+        "roleName": {
+          "type": "string",
+          "title": "角色名(仅用于支持云控使用)"
+        },
+        "roleId": {
+          "type": "string",
+          "title": "角色id (仅用于支持云控使用)"
+        }
+      },
+      "title": "用户展示信息结构体"
+    },
+    "userUserVOTenantInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "主键"
+        },
+        "name": {
+          "type": "string",
+          "title": "企业名称"
+        }
+      },
+      "title": "租户信息结构体"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

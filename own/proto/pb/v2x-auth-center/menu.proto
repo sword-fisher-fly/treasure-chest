@@ -1,0 +1,94 @@
+syntax = "proto3";
+
+package com.senseauto.iag.v2x.auth.function;
+
+import "common/common.proto";
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-auth-center/v1";
+option java_package = "com.senseauto.iag.v2x.auth.center.client.grpc";
+option java_outer_classname = "MenuProto";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-auth";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service MenuService {
+    // 初始化菜单信息
+    rpc InitMenu (InitMenuRequest) returns (InitMenuReply) {
+        option (google.api.http) = {
+            post: "/v1/menus/init"
+            body: "*"
+        };
+    }
+}
+
+message InitMenuReply {
+    // 响应数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message InitMenuRequest {
+    repeated InitMenu menus = 1;
+}
+
+message InitMenu {
+    // 是否本platform只有一个菜单，若为true，则只需提供platform即可，后端会自动生成menu信息，并将同platform下的所有function绑定到menu下；
+    // 若为false,则需要提供其他详细信息，后端会根据提供的menu信息，做更新动作
+    bool is_global_all = 1;
+    // 菜单对应平台
+    sensetime.beacon.app.common.Platform platform = 2 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+    // 菜单ID，非必填，填写则根据此属性merge库中数据，第1优先级
+    string id = 3 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 32}];
+    // 菜单名称
+    string name = 4 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 60}];
+    // 菜单Key，未填写id时，根据platform + key 对库中数据进行merge处理，第2优先级
+    string key = 5 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 60}];
+    // 菜单关联的系统功能ID
+    repeated string functions = 6 [(validate.rules).repeated = {ignore_empty: true, items: {string: {min_len: 1, max_len: 10}}}];
+    // 子菜单
+    repeated Menu children = 7;
+}
+
+message Menu {
+    // 菜单对应平台
+    int32 platform = 1 [(validate.rules).int32 = {ignore_empty: true, gt: 0}];
+    // 菜单ID，非必填，填写则根据此属性merge库中数据，第1优先级
+    string id = 2 [(validate.rules).string = {min_len: 1, max_len: 32}];
+    // 菜单名称
+    string name = 3 [(validate.rules).string = {min_len: 1, max_len: 60}];
+    // 菜单Key，未填写id时，根据platform + key 对库中数据进行merge处理，第2优先级
+    string key = 4 [(validate.rules).string = {min_len: 1, max_len: 60}];
+    // 菜单关联的系统功能ID
+    repeated string functions = 5 [(validate.rules).repeated = {ignore_empty: true, items: {string: {min_len: 1, max_len: 10}}}];
+    // 子菜单
+    repeated Menu children = 6;
+}

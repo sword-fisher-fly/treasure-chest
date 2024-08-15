@@ -1,0 +1,169 @@
+syntax = "proto3";
+
+package com.senseauto.iag.v2x.auth.function;
+
+import "google/protobuf/wrappers.proto";
+import "common/common.proto";
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "v2x-auth-center/auth_common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-auth-center/v1";
+option java_package = "com.senseauto.iag.v2x.auth.center.client.grpc";
+option java_outer_classname = "FunctionProto";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-auth";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service FunctionService {
+    // 初始化功能信息
+    rpc InitFunction (InitFunctionRequest) returns (InitFunctionReply) {
+        option (google.api.http) = {
+            post: "/v1/functions/init"
+            body: "*"
+        };
+    }
+
+    // 查询所有功能列表
+    rpc ListFunctions(ListFunctionsRequest) returns (ListFunctionsReply) {
+        option (google.api.http) = {
+            get: "/v1/functions"
+        };
+    }
+
+    // 查看用户所能访问的所有functionID信息
+    rpc GetFunctionIds(GetFunctionIdsRequest) returns (GetFunctionIdsReply) {
+        option (google.api.http) = {
+            get: "/v1/function-ids"
+        };
+    }
+
+}
+
+// 初始化功能请求结构
+message InitFunctionRequest {
+    repeated Function functions = 1;
+}
+
+// 系统功能结构体
+message Function {
+    // 可选，功能ID
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 10}];
+    // 功能名称
+    string name = 2 [(validate.rules).string = {min_len: 1, max_len: 60}];
+    // 功能对应平台
+    sensetime.beacon.app.common.Platform platform = 3 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+    // 功能对应接口名
+    string grpc = 4 [(validate.rules).string = {min_len: 1, max_len: 300}];
+    // 功能权限描述
+    Privilege privilege = 5 [(validate.rules).message.required = true];
+}
+
+// 功能权限描述
+message Privilege {
+    // 对应接口URL
+    string url = 1 [(validate.rules).string = {min_len: 1, max_len: 100}];
+    // 对应http接口
+    string method = 2 [(validate.rules).string = {min_len: 1, max_len: 10}];
+    // 是否为匿名接口
+    bool anonymous = 3;
+    // 是否为内部调用接口
+    bool internal = 4;
+    // 接口对应规则
+    repeated string rules = 5 [(validate.rules).repeated = {ignore_empty: true, items: {string: {min_len: 1, max_len: 200}}}];
+}
+
+// 初始化功能响应结构
+message InitFunctionReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+// 查看功能列表请求结构
+message ListFunctionsRequest {
+    // 可选，功能列表id
+    repeated string ids = 1;
+    // 可选，功能对应接口名
+    google.protobuf.StringValue grpc = 2 [(validate.rules).string = {ignore_empty: true}];
+    // 可选，功能所属平台
+    sensetime.beacon.app.common.Platform platform = 3 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+    // 列表查询可选功能项
+    auth.common.ListOptions opts = 4;
+}
+
+// 查看功能列表返回结构
+message ListFunctionsReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 当前页页码
+        int32 page_num = 1;
+        // 每页记录数
+        int32 page_size = 2;
+        // 总页数
+        int32 pages = 3;
+        // 当前页数据量
+        int32 size = 4;
+        // 总记录数
+        int32 total = 5;
+        // 结果数据集合
+        repeated Function result_list = 6;
+    }
+}
+
+// 查看用户所能访问的functionID信息请求结构
+message GetFunctionIdsRequest {
+    // 必填，token
+    string token = 1;
+    // 可选，功能对应接口名
+    google.protobuf.StringValue grpc = 2 [(validate.rules).string = {ignore_empty: true}];
+    // 可选，功能所属平台
+    sensetime.beacon.app.common.Platform platform = 3 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+}
+
+// 查看用户所能访问的functionID信息响应结构
+message GetFunctionIdsReply {
+    // 数据
+    repeated string data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}

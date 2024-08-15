@@ -1,0 +1,167 @@
+syntax = "proto3";
+package sensetime.beacon.app.user.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/user-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/user-service";
+  schemes: HTTP;
+};
+
+service WechatService {
+  // 微信小程序：用户登录小程序
+  rpc LoginWechat(LoginWechatRequest) returns (LoginWechatReply) {
+    option (google.api.http) = {
+      post: "/v1/login/wechat"
+      body: "info"
+    };
+  }
+
+  // 微信小程序：获取小程序的调用凭证
+  rpc GetWechatSignatureInfo(GetWechatSignatureInfoRequest) returns (GetWechatSignatureInfoReply) {
+    option (google.api.http) = {
+      get: "/v1/wechat/signature_info"
+    };
+  }
+
+  // 微信小程序：获取小程序对应的租户信息
+  rpc GetWechatTenant(GetWechatTenantRequest) returns (GetWechatTenantReply) {
+    option (google.api.http) = {
+      get: "/v1/wechat/tenant_id"
+    };
+  }
+
+  // 微信小程序：补全用户信息
+  rpc CompleteUserInfo(CompleteUserInfoRequest) returns (CompleteUserInfoReply) {
+    option (google.api.http) = {
+      put: "/v1/users/{login_id}/wechat_complete"
+      body: "info"
+    };
+  }
+
+  // 微信小程序：获取用户日活数量
+  rpc GetWechatUserStatistics(GetWechatUserStatisticsRequest) returns (GetWechatUserStatisticsReply) {
+    option (google.api.http) = {
+      get: "/v1/wechat/user-statistics"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 用户小程序登录 请求结构
+message LoginWechatRequest {
+  message Info {
+    // 动态令牌code，前端通过bindgetphonenumber事件回调获取到code
+    string code = 1 [(validate.rules).string = {min_len: 1, max_len: 200}];
+    // 小程序id
+    string app_id = 2 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  }
+
+  // 指定登录平台
+  common.Platform platform = 1 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 用户小程序登录 返回结构
+message LoginWechatReply {
+  // 登录编号
+  uint64 login_id = 1;
+}
+
+// 微信小程序：获取小程序的调用凭证 请求体结构
+message GetWechatSignatureInfoRequest {
+  // url
+  string url = 1 [(validate.rules).string = {min_len: 1, max_len: 500}];
+  // app_id的类型
+  TypeOfAppID type = 2 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+}
+
+// 微信小程序：获取小程序的调用凭证 返回体结构
+message GetWechatSignatureInfoReply {
+  // 签名
+  string signature = 1;
+  // 生成签名的时间戳
+  string timestamp = 2;
+  // 生成签名的随机串
+  string nonce_str = 3;
+  // 小程序id
+  string app_id = 4;
+}
+
+// 微信小程序：获取小程序对应的租户信息 请求体结构
+message GetWechatTenantRequest {
+  // 小程序id
+  string app_id = 1 [(validate.rules).string = {min_len: 1, max_len: 100}];
+}
+
+// 微信小程序：获取小程序对应的租户信息 返回体结构
+message GetWechatTenantReply {
+  // 租户id
+  uint64 tenant_id = 1;
+}
+
+// 微信小程序：补全用户信息,请求结构
+message CompleteUserInfoRequest {
+  message Info {
+    // 动态令牌code，前端通过bindgetphonenumber事件回调获取到code
+    string code = 1 [(validate.rules).string = {min_len: 1, max_len: 200}];
+    // 小程序id
+    string app_id = 2 [(validate.rules).string = {min_len: 1, max_len: 100}];
+  }
+
+  // 登录编号
+  uint64 login_id = 1 [(validate.rules).uint64.gt = 0];
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 微信小程序：补全用户信息,返回结构
+message CompleteUserInfoReply {}
+
+// 微信小程序：获取用户日活数量,请求结构
+message GetWechatUserStatisticsRequest {}
+
+// 微信小程序：获取用户日活数量,返回结构
+message GetWechatUserStatisticsReply {
+  message WechatUserStatistic {
+    // 新注册用户
+    int32 register_user_num = 1;
+    // 日注册用户
+    int32 day_register_user_num = 2;
+    // 日访问次数
+    int32 day_visit_user_num = 3;
+    // 租户id
+    uint64 tenant_id = 4;
+    // 日期
+    google.protobuf.Timestamp date = 5;
+  }
+
+  repeated WechatUserStatistic items = 1;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// app_id的类型
+enum TypeOfAppID {
+  // 不使用该值
+  TYPE_UNKNOWN = 0;
+  // 小程序
+  TYPE_APP = 1;
+  // 公众号
+  TYPE_PUBLIC = 2;
+}

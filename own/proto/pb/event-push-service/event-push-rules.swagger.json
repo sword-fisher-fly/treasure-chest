@@ -1,0 +1,329 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "event-push-service/event-push-rules.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "EventPushRulesService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/event-push-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/rule/{ruleId}": {
+      "get": {
+        "operationId": "EventPushRulesService_RuleDetail",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PushedRuleDetailReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ruleId",
+            "description": "事件发布规则ID",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "EventPushRulesService"
+        ]
+      },
+      "put": {
+        "operationId": "EventPushRulesService_EditRule",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PushedRulesEditReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ruleId",
+            "description": "事件发布规则ID",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "frequency": {
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "发布频率，只有1HZ和10HZ，只需要传数字即可，不需要传单位"
+                },
+                "scope": {
+                  "type": "string",
+                  "title": "发布范围，用户没有使用发布范围进行搜索则输入-1"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "EventPushRulesService"
+        ]
+      }
+    },
+    "/v1/rules": {
+      "post": {
+        "operationId": "EventPushRulesService_SearchRules",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1EventPushRulesReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1EventPushRulesRequest"
+            }
+          }
+        ],
+        "tags": [
+          "EventPushRulesService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "EventPushRulesReplyRecord": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件发布规则ID"
+        },
+        "trafficEventType": {
+          "type": "string",
+          "title": "交通事件类型"
+        },
+        "description": {
+          "type": "string",
+          "title": "事件名称"
+        },
+        "frequency": {
+          "type": "integer",
+          "format": "int32",
+          "title": "发布频率"
+        },
+        "scope": {
+          "type": "string",
+          "title": "发布范围"
+        },
+        "updateTime": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改时间"
+        }
+      }
+    },
+    "v1EventPushRulesReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/v1EventPushRulesReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "v1EventPushRulesReplyData": {
+      "type": "object",
+      "properties": {
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EventPushRulesReplyRecord"
+          },
+          "title": "事件搜索结果"
+        },
+        "current": {
+          "type": "integer",
+          "format": "int64",
+          "title": "当前页"
+        },
+        "size": {
+          "type": "integer",
+          "format": "int64",
+          "title": "每页显示条数，默认 10"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int64",
+          "title": "总记录数"
+        }
+      }
+    },
+    "v1EventPushRulesRequest": {
+      "type": "object",
+      "properties": {
+        "eventType": {
+          "type": "string",
+          "title": "事件类型"
+        },
+        "frequency": {
+          "type": "integer",
+          "format": "int32",
+          "title": "发布频率，只有1HZ和10HZ，只需要传数字即可，不需要传单位"
+        },
+        "scope": {
+          "type": "string",
+          "title": "发布范围，用户没有使用发布范围进行搜索则输入0"
+        },
+        "beginTime": {
+          "type": "string",
+          "format": "uint64",
+          "title": "事件开始时间"
+        },
+        "endTime": {
+          "type": "string",
+          "format": "uint64",
+          "title": "事件结束时间"
+        },
+        "current": {
+          "type": "integer",
+          "format": "int64",
+          "title": "当前页"
+        },
+        "size": {
+          "type": "integer",
+          "format": "int64",
+          "title": "每页显示条数，默认 10"
+        }
+      }
+    },
+    "v1PushedRuleDetailReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/v1PushedRuleDetailReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "v1PushedRuleDetailReplyData": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件发布规则ID"
+        },
+        "description": {
+          "type": "string",
+          "title": "事件名称"
+        },
+        "trafficEventType": {
+          "type": "string",
+          "title": "事件类型"
+        },
+        "frequency": {
+          "type": "integer",
+          "format": "int32",
+          "title": "发布频率"
+        },
+        "scope": {
+          "type": "string",
+          "title": "发布范围"
+        },
+        "updateTime": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改时间"
+        }
+      }
+    },
+    "v1PushedRulesEditReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/v1PushedRulesEditReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "v1PushedRulesEditReplyData": {
+      "type": "object"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

@@ -1,0 +1,3137 @@
+{
+  "basePath": "/statistics-service",
+  "consumes": [
+    "application/json"
+  ],
+  "definitions": {
+    "DeviceFaultsStatsNodeFaults": {
+      "properties": {
+        "fault_num": {
+          "format": "int64",
+          "title": "故障次数",
+          "type": "integer"
+        },
+        "fault_time": {
+          "format": "double",
+          "title": "故障时长",
+          "type": "number"
+        },
+        "node_name": {
+          "title": "节点名称",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "HistogramReplyItem": {
+      "properties": {
+        "id": {
+          "format": "uint64",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "format": "int64",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ListOrderStatisticsBySiteTypeRequestSiteType": {
+      "default": "TYPE_UNKNOWN",
+      "description": "- TYPE_START: 起点\n - TYPE_END: 终点",
+      "enum": [
+        "TYPE_UNKNOWN",
+        "TYPE_START",
+        "TYPE_END"
+      ],
+      "title": "站点类型",
+      "type": "string"
+    },
+    "PeriodIntervalType": {
+      "default": "TYPE_UNKNOWN",
+      "enum": [
+        "TYPE_UNKNOWN",
+        "TYPE_MINUTE",
+        "TYPE_HOUR",
+        "TYPE_DAY",
+        "TYPE_MONTH",
+        "TYPE_YEAR",
+        "TYPE_WEEK"
+      ],
+      "title": "- TYPE_MINUTE: 时间间隔单位：分钟\n - TYPE_HOUR: 时间间隔单位：小时\n - TYPE_DAY: 时间间隔单位：天\n - TYPE_MONTH: 时间间隔单位：月\n - TYPE_YEAR: 时间间隔单位：年\n - TYPE_WEEK: 时间间隔单位：周",
+      "type": "string"
+    },
+    "commonPage": {
+      "properties": {
+        "limit": {
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "offset": {
+          "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "total": {
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "protobufAny": {
+      "additionalProperties": {},
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "rpcStatus": {
+      "properties": {
+        "code": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "details": {
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          },
+          "type": "array"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1CountsReply": {
+      "properties": {
+        "case": {
+          "format": "int64",
+          "title": "场景总数",
+          "type": "string"
+        },
+        "case_group": {
+          "format": "int64",
+          "title": "场景库总数",
+          "type": "string"
+        },
+        "mining_model_type": {
+          "format": "int64",
+          "title": "场景挖掘算法类型数量",
+          "type": "string"
+        },
+        "simulation_task": {
+          "format": "int64",
+          "title": "仿真测试任务数",
+          "type": "string"
+        },
+        "simulation_task_tenant": {
+          "format": "int64",
+          "title": "仿真测试车企数",
+          "type": "string"
+        },
+        "simulation_task_vehicle": {
+          "format": "int64",
+          "title": "仿真测试车型数",
+          "type": "string"
+        },
+        "tag": {
+          "format": "int64",
+          "title": "场景标签总数",
+          "type": "string"
+        },
+        "task": {
+          "format": "int64",
+          "title": "场景挖掘任务数",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1CrossStatistics": {
+      "properties": {
+        "average_space_headway": {
+          "format": "double",
+          "title": "平均车头间距(m)",
+          "type": "number"
+        },
+        "average_speed": {
+          "format": "double",
+          "title": "平均速度(km/h)",
+          "type": "number"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "创建时间",
+          "type": "string"
+        },
+        "created_by": {
+          "format": "uint64",
+          "title": "创建人员",
+          "type": "string"
+        },
+        "cross_id": {
+          "title": "路口编号",
+          "type": "string"
+        },
+        "cross_name": {
+          "title": "路口名称",
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "采样时间",
+          "type": "string"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "修改时间",
+          "type": "string"
+        },
+        "updated_by": {
+          "format": "uint64",
+          "title": "修改人员",
+          "type": "string"
+        },
+        "vehicle_volume": {
+          "format": "double",
+          "title": "车流量",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "v1DeviceDataCountItem": {
+      "properties": {
+        "count": {
+          "format": "int64",
+          "title": "统计数量",
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "采样时间",
+          "type": "string"
+        }
+      },
+      "title": "设备上报数据量列表项",
+      "type": "object"
+    },
+    "v1DeviceFaultsStats": {
+      "properties": {
+        "detection_response_uint_fault_num": {
+          "format": "int64",
+          "title": "检测响应单元状态故障次数",
+          "type": "integer"
+        },
+        "detection_response_uint_fault_time": {
+          "format": "double",
+          "title": "检测响应单元状态故障时长",
+          "type": "number"
+        },
+        "node_faults": {
+          "items": {
+            "$ref": "#/definitions/DeviceFaultsStatsNodeFaults"
+          },
+          "title": "节点故障数据列表",
+          "type": "array"
+        },
+        "self_check_uint_fault_num": {
+          "format": "int64",
+          "title": "车辆自检状态故障次数",
+          "type": "integer"
+        },
+        "self_check_uint_fault_time": {
+          "format": "double",
+          "title": "车辆自检状态故障时长",
+          "type": "number"
+        }
+      },
+      "title": "车辆故障统计数据",
+      "type": "object"
+    },
+    "v1DeviceMileageStats": {
+      "properties": {
+        "auto_mileage": {
+          "format": "double",
+          "title": "自动驾驶里程",
+          "type": "number"
+        },
+        "manual_mileage": {
+          "format": "double",
+          "title": "手动驾驶里程",
+          "type": "number"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "采样时间",
+          "type": "string"
+        },
+        "total_mileage": {
+          "format": "double",
+          "title": "总运营里程",
+          "type": "number"
+        }
+      },
+      "title": "车辆里程统计数据",
+      "type": "object"
+    },
+    "v1DeviceOnlineTimeStats": {
+      "properties": {
+        "auto_online_time": {
+          "format": "double",
+          "title": "自动驾驶在线时长",
+          "type": "number"
+        },
+        "manual_online_time": {
+          "format": "double",
+          "title": "手动驾驶在线时长",
+          "type": "number"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "采样时间",
+          "type": "string"
+        },
+        "total_online_time": {
+          "format": "double",
+          "title": "总在线时长",
+          "type": "number"
+        }
+      },
+      "title": "车辆在线时长统计数据",
+      "type": "object"
+    },
+    "v1DeviceRunningStatistics": {
+      "properties": {
+        "company": {
+          "title": "车企名称",
+          "type": "string"
+        },
+        "date": {
+          "format": "date-time",
+          "title": "日期",
+          "type": "string"
+        },
+        "extra_sn": {
+          "title": "车牌",
+          "type": "string"
+        },
+        "id": {
+          "format": "uint64",
+          "title": "设备编号",
+          "type": "string"
+        },
+        "symphony_id": {
+          "title": "设备symphony编号",
+          "type": "string"
+        },
+        "tenant_id": {
+          "format": "uint64",
+          "title": "租户编号",
+          "type": "string"
+        },
+        "today_auto_mileage": {
+          "format": "double",
+          "title": "此设备今日自动驾驶里程 单位：米",
+          "type": "number"
+        },
+        "today_max_speed": {
+          "format": "float",
+          "title": "今日车辆最大速度 单位：米/秒",
+          "type": "number"
+        },
+        "today_mileage": {
+          "format": "double",
+          "title": "此设备今日运营里程 单位：米",
+          "type": "number"
+        },
+        "today_operating_time": {
+          "format": "int64",
+          "title": "此设备今日运营时长 单位：毫秒",
+          "type": "string"
+        },
+        "total_auto_mileage": {
+          "format": "double",
+          "title": "此设备累计自动驾驶里程 单位：米",
+          "type": "number"
+        },
+        "total_mileage": {
+          "format": "double",
+          "title": "此设备累计运营里程 单位：米",
+          "type": "number"
+        },
+        "total_operating_time": {
+          "format": "int64",
+          "title": "此设备累计运营时长 单位：毫秒",
+          "type": "string"
+        }
+      },
+      "title": "设备运营数据",
+      "type": "object"
+    },
+    "v1DeviceStatistics": {
+      "properties": {
+        "operating_device_num": {
+          "format": "int64",
+          "title": "指定日期的上报实时数据的设备数",
+          "type": "string"
+        },
+        "tenant_id": {
+          "format": "uint64",
+          "title": "按租户来分组",
+          "type": "string"
+        },
+        "today_mileage": {
+          "format": "double",
+          "title": "指定日期的设备运营里程数",
+          "type": "number"
+        },
+        "today_operating_time": {
+          "format": "int64",
+          "title": "指定日期的设备总运行时长",
+          "type": "string"
+        },
+        "total_device_num": {
+          "format": "int64",
+          "title": "已接入设备总数，不受请求date影响",
+          "type": "string"
+        },
+        "total_mileage": {
+          "format": "double",
+          "title": "累计设备运营里程，不受请求date影响",
+          "type": "number"
+        },
+        "total_operating_time": {
+          "format": "int64",
+          "title": "累计设备运营时长, 不受请求date影响",
+          "type": "string"
+        }
+      },
+      "title": "暂时不调整",
+      "type": "object"
+    },
+    "v1DeviceSupervisionStats": {
+      "properties": {
+        "auto_mileage": {
+          "format": "double",
+          "title": "自动驾驶里程",
+          "type": "number"
+        },
+        "auto_online_time": {
+          "format": "double",
+          "title": "自动驾驶在线时长",
+          "type": "number"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "创建时间",
+          "type": "string"
+        },
+        "device_id": {
+          "format": "uint64",
+          "title": "车辆编号",
+          "type": "string"
+        },
+        "manual_mileage": {
+          "format": "double",
+          "title": "手动驾驶里程",
+          "type": "number"
+        },
+        "manual_online_time": {
+          "format": "double",
+          "title": "手动驾驶在线时长",
+          "type": "number"
+        },
+        "total_fault_num": {
+          "format": "int64",
+          "title": "总故障次数",
+          "type": "integer"
+        },
+        "total_fault_time": {
+          "format": "double",
+          "title": "总故障时长",
+          "type": "number"
+        },
+        "total_mileage": {
+          "format": "double",
+          "title": "总运营里程",
+          "type": "number"
+        },
+        "total_online_time": {
+          "format": "double",
+          "title": "总在线时长",
+          "type": "number"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "修改时间",
+          "type": "string"
+        }
+      },
+      "title": "车辆监管统计数据",
+      "type": "object"
+    },
+    "v1EventCountItem": {
+      "properties": {
+        "count": {
+          "format": "int64",
+          "title": "统计数量",
+          "type": "string"
+        },
+        "name": {
+          "title": "事件类型名称",
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "采样时间",
+          "type": "string"
+        },
+        "type": {
+          "format": "int32",
+          "title": "事件类型",
+          "type": "integer"
+        }
+      },
+      "title": "事件数量列表项",
+      "type": "object"
+    },
+    "v1GetDeviceFaultsStatsReply": {
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1DeviceFaultsStats",
+          "title": "车辆故障统计数据"
+        }
+      },
+      "title": "查询车辆故障统计数据返回结构",
+      "type": "object"
+    },
+    "v1GetDeviceMileageStatsReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1DeviceMileageStats"
+          },
+          "title": "车辆里程统计数据",
+          "type": "array"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询车辆里程统计数据返回结构",
+      "type": "object"
+    },
+    "v1GetDeviceOnlineTimeStatsReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1DeviceOnlineTimeStats"
+          },
+          "title": "车辆在线时长统计数据",
+          "type": "array"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询车辆在线时长统计数据返回结构",
+      "type": "object"
+    },
+    "v1GetDeviceSupervisionStatsReply": {
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1DeviceSupervisionStats",
+          "title": "车辆监管统计数据"
+        }
+      },
+      "title": "查询车辆监管统计数据返回结构",
+      "type": "object"
+    },
+    "v1GetOverviewReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1Overview"
+          },
+          "title": "每段时间间隔内的运营数据",
+          "type": "array"
+        },
+        "total": {
+          "$ref": "#/definitions/v1TotalOverview",
+          "title": "总运营数据"
+        },
+        "vehicle": {
+          "$ref": "#/definitions/v1Vehicle",
+          "title": "当前的车辆运营数据"
+        }
+      },
+      "title": "获取运营概览信息/区域运营实况信息,返回体结构",
+      "type": "object"
+    },
+    "v1GetTakeOverTotalReply": {
+      "properties": {
+        "average_speed": {
+          "format": "float",
+          "title": "行驶平均速度",
+          "type": "number"
+        },
+        "total_mileage": {
+          "format": "float",
+          "title": "总行驶里程",
+          "type": "number"
+        },
+        "total_running_time": {
+          "format": "uint64",
+          "title": "总行驶时长",
+          "type": "string"
+        },
+        "total_takeover": {
+          "format": "uint64",
+          "title": "总接管次数",
+          "type": "string"
+        },
+        "total_vehicle": {
+          "format": "uint64",
+          "title": "车辆接入总数",
+          "type": "string"
+        }
+      },
+      "title": "查询接管统计总览返回结构",
+      "type": "object"
+    },
+    "v1GetTrafficFlowByCrossReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1CrossStatistics"
+          },
+          "title": "路口流量列表",
+          "type": "array"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询路口流量返回结构",
+      "type": "object"
+    },
+    "v1GetUserStatisticsReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1UserStatistics"
+          },
+          "title": "单个租户的用户小程序使用统计信息",
+          "type": "array"
+        },
+        "total": {
+          "$ref": "#/definitions/v1TotalUserStatistics",
+          "title": "各租户求和后的用户小程序使用统计信息"
+        }
+      },
+      "title": "查询用户小程序使用概览信息返回结构",
+      "type": "object"
+    },
+    "v1HistogramReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/HistogramReplyItem"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1ListDeviceDataCountByTimeReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1DeviceDataCountItem"
+          },
+          "title": "设备上报数据量列表",
+          "type": "array"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询设备上报数据量返回结构",
+      "type": "object"
+    },
+    "v1ListDeviceRunningStatisticsReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1DeviceRunningStatistics"
+          },
+          "title": "订单信息列表",
+          "type": "array"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询车辆运营统计信息返回结构",
+      "type": "object"
+    },
+    "v1ListDeviceStatisticsReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1DeviceStatistics"
+          },
+          "title": "租户车辆统计信息列表",
+          "type": "array"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询租户车辆运营统计信息返回结构",
+      "type": "object"
+    },
+    "v1ListEventCountByTimeReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1EventCountItem"
+          },
+          "title": "事件数量列表",
+          "type": "array"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询事件数量返回结构",
+      "type": "object"
+    },
+    "v1ListOrderStatisticsBySiteTypeReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1OrderStatisticsBySiteType"
+          },
+          "title": "各站点订单乘车次数统计信息列表",
+          "type": "array"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询各站点订单乘车次数统计信息返回结构",
+      "type": "object"
+    },
+    "v1ListOrderStatisticsByTimeReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1OrderStatisticsByTime"
+          },
+          "title": "各时段订单统计信息列表",
+          "type": "array"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询各时段订单统计信息返回结构",
+      "type": "object"
+    },
+    "v1ListScheduleStatisticsByTimeReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1ScheduleStatisticsByTime"
+          },
+          "title": "各时段排班统计信息列表",
+          "type": "array"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询各时段排班统计信息返回结构",
+      "type": "object"
+    },
+    "v1ListTakeOverCountByRouteReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1TakeOverCountByRoute"
+          },
+          "title": "各路段接管次数列表",
+          "type": "array"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询各路段的接管次数返回结构",
+      "type": "object"
+    },
+    "v1ListTakeOverCountBySpeedReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1TakeOverCountBySpeedItem"
+          },
+          "title": "各车速接管次数列表",
+          "type": "array"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询各车速接管次数返回结构",
+      "type": "object"
+    },
+    "v1ListTakeOverCountByTimeReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1TakeOverCountByTimeItem"
+          },
+          "title": "各时段接管次数列表",
+          "type": "array"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询各时段接管次数返回结构",
+      "type": "object"
+    },
+    "v1ListTakeOverProportionByCompanyReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1TakeOverProportionByCompanyItem"
+          },
+          "title": "各车企接管占比列表",
+          "type": "array"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询各车企接管占比返回结构",
+      "type": "object"
+    },
+    "v1ListVehicleCountByTimeReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1VehicleCountItem"
+          },
+          "title": "车辆数量列表",
+          "type": "array"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询车辆数量返回结构",
+      "type": "object"
+    },
+    "v1ListVehicleProportionByCompanyReply": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/v1VehicleProportionByCompanyItem"
+          },
+          "title": "各车企运营统计信息列表",
+          "type": "array"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询各车企的统计信息返回结构",
+      "type": "object"
+    },
+    "v1OrderStatisticsBySiteType": {
+      "properties": {
+        "passenger_num": {
+          "format": "int64",
+          "title": "乘车人次",
+          "type": "string"
+        },
+        "site_id": {
+          "format": "uint64",
+          "title": "站点ID",
+          "type": "string"
+        },
+        "site_name": {
+          "title": "站点名称",
+          "type": "string"
+        }
+      },
+      "title": "各站点乘车人次信息",
+      "type": "object"
+    },
+    "v1OrderStatisticsByTime": {
+      "properties": {
+        "order_count": {
+          "format": "int64",
+          "title": "订单数",
+          "type": "string"
+        },
+        "passenger_count": {
+          "format": "int64",
+          "title": "乘车人次",
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "采样时间",
+          "type": "string"
+        }
+      },
+      "title": "各时间段订单统计信息",
+      "type": "object"
+    },
+    "v1Overview": {
+      "properties": {
+        "date": {
+          "format": "date-time",
+          "title": "单个时段的开始时刻的数值",
+          "type": "string"
+        },
+        "end_schedule_num": {
+          "format": "int64",
+          "title": "当前已完成排班数",
+          "type": "string"
+        },
+        "operating_mileage": {
+          "format": "double",
+          "title": "每日的总运营里程（单位：米）",
+          "type": "number"
+        },
+        "operating_time": {
+          "format": "int64",
+          "title": "每日的总运营时长（单位：小时）",
+          "type": "string"
+        },
+        "order_num": {
+          "format": "int64",
+          "title": "单个时段的订单个数",
+          "type": "string"
+        },
+        "passengers_num": {
+          "format": "int64",
+          "title": "单个时段的总乘车人次",
+          "type": "string"
+        },
+        "schedule_num": {
+          "format": "int64",
+          "title": "单日排班数",
+          "type": "string"
+        }
+      },
+      "title": "单个时段的运营数据",
+      "type": "object"
+    },
+    "v1Period": {
+      "properties": {
+        "end_time": {
+          "format": "date-time",
+          "title": "结束时间，必须大于开始时间，否则报错",
+          "type": "string"
+        },
+        "interval": {
+          "format": "int32",
+          "title": "可选，时间间隔, 以intervalType作为间隔单位，interval =1， type = TYPE_MONTH，则查询以1个月为间隔的统计数据",
+          "type": "integer"
+        },
+        "interval_type": {
+          "$ref": "#/definitions/PeriodIntervalType",
+          "title": "可选，时间间隔单位"
+        },
+        "start_time": {
+          "format": "date-time",
+          "title": "开始时间",
+          "type": "string"
+        }
+      },
+      "title": "时间范围结构",
+      "type": "object"
+    },
+    "v1RefreshDeviceStatisticsReply": {
+      "title": "定时任务，定时更新设备的统计信息,返回结构",
+      "type": "object"
+    },
+    "v1RefreshOrderStatisticsReply": {
+      "title": "定时任务，定时更新订单的统计信息,返回结构",
+      "type": "object"
+    },
+    "v1ScheduleStatisticsByTime": {
+      "properties": {
+        "operating_mileage": {
+          "format": "double",
+          "title": "运营里程",
+          "type": "number"
+        },
+        "operating_time": {
+          "format": "int64",
+          "title": "运营时长",
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "采样时间",
+          "type": "string"
+        }
+      },
+      "title": "各时间段排班统计信息",
+      "type": "object"
+    },
+    "v1SpeedInterval": {
+      "properties": {
+        "interval": {
+          "format": "int32",
+          "title": "速度间隔,单位：km/h",
+          "type": "integer"
+        },
+        "max": {
+          "format": "int32",
+          "title": "最大车速，必须大于最小车速，否则报错",
+          "type": "integer"
+        },
+        "min": {
+          "format": "int32",
+          "title": "最小车速",
+          "type": "integer"
+        }
+      },
+      "title": "速度范围结构",
+      "type": "object"
+    },
+    "v1TakeOverCountByRoute": {
+      "properties": {
+        "count": {
+          "format": "int64",
+          "title": "接管次数",
+          "type": "string"
+        },
+        "date": {
+          "format": "date-time",
+          "title": "日期",
+          "type": "string"
+        },
+        "route_id": {
+          "title": "路段id",
+          "type": "string"
+        },
+        "route_name": {
+          "title": "路段名称",
+          "type": "string"
+        }
+      },
+      "title": "各路段接管次数列表项",
+      "type": "object"
+    },
+    "v1TakeOverCountBySpeedItem": {
+      "properties": {
+        "count": {
+          "format": "int64",
+          "title": "接管次数",
+          "type": "string"
+        },
+        "date": {
+          "format": "date-time",
+          "title": "日期",
+          "type": "string"
+        },
+        "speed": {
+          "$ref": "#/definitions/v1SpeedInterval",
+          "title": "采样车速"
+        }
+      },
+      "title": "各速度接管次数列表项",
+      "type": "object"
+    },
+    "v1TakeOverCountByTimeItem": {
+      "properties": {
+        "count": {
+          "format": "int64",
+          "title": "接管次数",
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "采样时间",
+          "type": "string"
+        }
+      },
+      "title": "各时段接管次数列表项",
+      "type": "object"
+    },
+    "v1TakeOverProportionByCompanyItem": {
+      "properties": {
+        "company": {
+          "title": "车企名称",
+          "type": "string"
+        },
+        "count": {
+          "format": "int64",
+          "title": "接管次数",
+          "type": "string"
+        },
+        "proportion": {
+          "format": "float",
+          "title": "接管占比",
+          "type": "number"
+        }
+      },
+      "title": "查询各车企接管占比列表项",
+      "type": "object"
+    },
+    "v1TotalOverview": {
+      "properties": {
+        "total_mileage": {
+          "format": "double",
+          "title": "总运营里程",
+          "type": "number"
+        },
+        "total_operating_time": {
+          "format": "int64",
+          "title": "总运营时间",
+          "type": "string"
+        },
+        "total_order_num": {
+          "format": "int64",
+          "title": "总订单数",
+          "type": "string"
+        },
+        "total_passengers_num": {
+          "format": "int64",
+          "title": "总乘车人次",
+          "type": "string"
+        }
+      },
+      "title": "总运营数据",
+      "type": "object"
+    },
+    "v1TotalUserStatistics": {
+      "properties": {
+        "day_register_user_num": {
+          "format": "int64",
+          "title": "日新增用户数",
+          "type": "string"
+        },
+        "day_visit_user_num": {
+          "format": "int64",
+          "title": "日活用户数",
+          "type": "string"
+        },
+        "register_user_num": {
+          "format": "int64",
+          "title": "累计注册用户数",
+          "type": "string"
+        }
+      },
+      "title": "各租户求和后的用户小程序使用统计信息",
+      "type": "object"
+    },
+    "v1UpdateCrossStatisticsReply": {
+      "title": "更新用户小程序使用概览信息返回结构",
+      "type": "object"
+    },
+    "v1UpdateUserStatisticsReply": {
+      "title": "更新用户小程序使用概览信息返回结构",
+      "type": "object"
+    },
+    "v1UserStatistics": {
+      "properties": {
+        "day_register_user_num": {
+          "format": "int64",
+          "title": "日新增用户数",
+          "type": "string"
+        },
+        "day_visit_user_num": {
+          "format": "int64",
+          "title": "日活用户数",
+          "type": "string"
+        },
+        "register_user_num": {
+          "format": "int64",
+          "title": "累计注册用户数",
+          "type": "string"
+        },
+        "tenant_id": {
+          "format": "uint64",
+          "title": "租户编号",
+          "type": "string"
+        }
+      },
+      "title": "单个租户的用户小程序使用统计信息",
+      "type": "object"
+    },
+    "v1Vehicle": {
+      "properties": {
+        "enable_vehicle_num": {
+          "format": "int64",
+          "title": "当前可用车辆总数",
+          "type": "string"
+        },
+        "operating_vehicle_num": {
+          "format": "int64",
+          "title": "当前正在运行的车辆总数",
+          "type": "string"
+        }
+      },
+      "title": "车辆运营数据",
+      "type": "object"
+    },
+    "v1VehicleCountItem": {
+      "properties": {
+        "count": {
+          "format": "int64",
+          "title": "统计数量",
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "采样时间",
+          "type": "string"
+        }
+      },
+      "title": "车辆数量列表项",
+      "type": "object"
+    },
+    "v1VehicleProportionByCompanyItem": {
+      "properties": {
+        "average_speed": {
+          "format": "float",
+          "title": "平均车速",
+          "type": "number"
+        },
+        "company": {
+          "title": "车企名称",
+          "type": "string"
+        },
+        "mileage_proportion": {
+          "format": "float",
+          "title": "行驶里程占比",
+          "type": "number"
+        },
+        "running_time_proportion": {
+          "format": "float",
+          "title": "行驶时长占比",
+          "type": "number"
+        }
+      },
+      "title": "各车企运营统计信息列表项",
+      "type": "object"
+    }
+  },
+  "host": "10.54.0.107:31088",
+  "info": {
+    "title": "statistics-service/statistics.proto",
+    "version": "version not set"
+  },
+  "paths": {
+    "/v1/cross/statistics": {
+      "post": {
+        "operationId": "StatisticsService_UpdateCrossStatistics",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateCrossStatisticsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "定时任务，调用数据管理系统，查询路口流量信息，计算统计结果，更新路口流量统计信息",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/device/running-statistics": {
+      "get": {
+        "operationId": "StatisticsService_ListDeviceRunningStatistics",
+        "parameters": [
+          {
+            "collectionFormat": "multi",
+            "description": "可选，设备编号.",
+            "in": "query",
+            "items": {
+              "format": "uint64",
+              "type": "string"
+            },
+            "name": "ids",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "collectionFormat": "multi",
+            "description": "可选，租户id.",
+            "in": "query",
+            "items": {
+              "format": "uint64",
+              "type": "string"
+            },
+            "name": "tenant_ids",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "collectionFormat": "multi",
+            "description": "可选，symphony 设备编号.",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "symphony_ids",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "description": "可选，查询某日的设备运营时长，默认为当日, 输入参数为当日0点的毫秒数.",
+            "format": "date-time",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "format": "int32",
+            "in": "query",
+            "name": "page.offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.total",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListDeviceRunningStatisticsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询车辆运营统计信息",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/device/statistics": {
+      "get": {
+        "operationId": "StatisticsService_ListDeviceStatistics",
+        "parameters": [
+          {
+            "collectionFormat": "multi",
+            "description": "可选，设备编号,建议不要使用此字段，如果需要查询指定设备的运营信息，调用ListDeviceRunningStatistics接口.",
+            "in": "query",
+            "items": {
+              "format": "uint64",
+              "type": "string"
+            },
+            "name": "ids",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "collectionFormat": "multi",
+            "description": "可选，租户id.",
+            "in": "query",
+            "items": {
+              "format": "uint64",
+              "type": "string"
+            },
+            "name": "tenant_ids",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "description": "可选，查询某日的租户设备运营时长，默认为当日, 输入参数为当日0点的毫秒数.",
+            "format": "date-time",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "format": "int32",
+            "in": "query",
+            "name": "page.offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.total",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListDeviceStatisticsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询车辆运营统计信息",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/operating/overview": {
+      "get": {
+        "operationId": "StatisticsService_GetOverview",
+        "parameters": [
+          {
+            "description": "必选，开始时间.",
+            "format": "date-time",
+            "in": "query",
+            "name": "start_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "必选，结束时间.",
+            "format": "date-time",
+            "in": "query",
+            "name": "end_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选，时间间隔.",
+            "format": "uint64",
+            "in": "query",
+            "name": "time_duration",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "collectionFormat": "multi",
+            "description": "可选， 租户ID.",
+            "in": "query",
+            "items": {
+              "format": "uint64",
+              "type": "string"
+            },
+            "name": "tenant_ids",
+            "required": false,
+            "type": "array"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetOverviewReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "获取运营概览信息/区域运营实况信息",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/devices": {
+      "post": {
+        "operationId": "StatisticsService_RefreshDeviceStatistics",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RefreshDeviceStatisticsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "定时任务，定时更新设备的统计信息",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/devices/{device_id}/faults/stats": {
+      "get": {
+        "operationId": "StatisticsService_GetDeviceFaultsStats",
+        "parameters": [
+          {
+            "description": "车辆id",
+            "format": "uint64",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "开始时间.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.start_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "结束时间，必须大于开始时间，否则报错.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.end_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选，时间间隔, 以intervalType作为间隔单位，interval =1， type = TYPE_MONTH，则查询以1个月为间隔的统计数据.",
+            "format": "int32",
+            "in": "query",
+            "name": "period.interval",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": "TYPE_UNKNOWN",
+            "description": "可选，时间间隔单位.\n\n - TYPE_MINUTE: 时间间隔单位：分钟\n - TYPE_HOUR: 时间间隔单位：小时\n - TYPE_DAY: 时间间隔单位：天\n - TYPE_MONTH: 时间间隔单位：月\n - TYPE_YEAR: 时间间隔单位：年\n - TYPE_WEEK: 时间间隔单位：周",
+            "enum": [
+              "TYPE_UNKNOWN",
+              "TYPE_MINUTE",
+              "TYPE_HOUR",
+              "TYPE_DAY",
+              "TYPE_MONTH",
+              "TYPE_YEAR",
+              "TYPE_WEEK"
+            ],
+            "in": "query",
+            "name": "period.interval_type",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDeviceFaultsStatsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询车辆故障统计数据",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/devices/{device_id}/mileage/stats": {
+      "get": {
+        "operationId": "StatisticsService_GetDeviceMileageStats",
+        "parameters": [
+          {
+            "description": "车辆id",
+            "format": "uint64",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "开始时间.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.start_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "结束时间，必须大于开始时间，否则报错.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.end_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选，时间间隔, 以intervalType作为间隔单位，interval =1， type = TYPE_MONTH，则查询以1个月为间隔的统计数据.",
+            "format": "int32",
+            "in": "query",
+            "name": "period.interval",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": "TYPE_UNKNOWN",
+            "description": "可选，时间间隔单位.\n\n - TYPE_MINUTE: 时间间隔单位：分钟\n - TYPE_HOUR: 时间间隔单位：小时\n - TYPE_DAY: 时间间隔单位：天\n - TYPE_MONTH: 时间间隔单位：月\n - TYPE_YEAR: 时间间隔单位：年\n - TYPE_WEEK: 时间间隔单位：周",
+            "enum": [
+              "TYPE_UNKNOWN",
+              "TYPE_MINUTE",
+              "TYPE_HOUR",
+              "TYPE_DAY",
+              "TYPE_MONTH",
+              "TYPE_YEAR",
+              "TYPE_WEEK"
+            ],
+            "in": "query",
+            "name": "period.interval_type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "format": "int32",
+            "in": "query",
+            "name": "page.offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.total",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDeviceMileageStatsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询车辆里程统计数据",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/devices/{device_id}/online-time/stats": {
+      "get": {
+        "operationId": "StatisticsService_GetDeviceOnlineTimeStats",
+        "parameters": [
+          {
+            "description": "车辆id",
+            "format": "uint64",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "开始时间.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.start_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "结束时间，必须大于开始时间，否则报错.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.end_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选，时间间隔, 以intervalType作为间隔单位，interval =1， type = TYPE_MONTH，则查询以1个月为间隔的统计数据.",
+            "format": "int32",
+            "in": "query",
+            "name": "period.interval",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": "TYPE_UNKNOWN",
+            "description": "可选，时间间隔单位.\n\n - TYPE_MINUTE: 时间间隔单位：分钟\n - TYPE_HOUR: 时间间隔单位：小时\n - TYPE_DAY: 时间间隔单位：天\n - TYPE_MONTH: 时间间隔单位：月\n - TYPE_YEAR: 时间间隔单位：年\n - TYPE_WEEK: 时间间隔单位：周",
+            "enum": [
+              "TYPE_UNKNOWN",
+              "TYPE_MINUTE",
+              "TYPE_HOUR",
+              "TYPE_DAY",
+              "TYPE_MONTH",
+              "TYPE_YEAR",
+              "TYPE_WEEK"
+            ],
+            "in": "query",
+            "name": "period.interval_type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "format": "int32",
+            "in": "query",
+            "name": "page.offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.total",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDeviceOnlineTimeStatsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询车辆在线时长统计数据",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/devices/{device_id}/supervision/stats": {
+      "get": {
+        "operationId": "StatisticsService_GetDeviceSupervisionStats",
+        "parameters": [
+          {
+            "description": "车辆id",
+            "format": "uint64",
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "开始时间.",
+            "format": "date-time",
+            "in": "query",
+            "name": "start_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "结束时间，必须大于开始时间，否则报错.",
+            "format": "date-time",
+            "in": "query",
+            "name": "end_time",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDeviceSupervisionStatsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询车辆监管统计数据",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/devices/by-time/data-count": {
+      "get": {
+        "operationId": "StatisticsService_ListDeviceDataCountByTime",
+        "parameters": [
+          {
+            "description": "开始时间.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.start_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "结束时间，必须大于开始时间，否则报错.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.end_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选，时间间隔, 以intervalType作为间隔单位，interval =1， type = TYPE_MONTH，则查询以1个月为间隔的统计数据.",
+            "format": "int32",
+            "in": "query",
+            "name": "period.interval",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": "TYPE_UNKNOWN",
+            "description": "可选，时间间隔单位.\n\n - TYPE_MINUTE: 时间间隔单位：分钟\n - TYPE_HOUR: 时间间隔单位：小时\n - TYPE_DAY: 时间间隔单位：天\n - TYPE_MONTH: 时间间隔单位：月\n - TYPE_YEAR: 时间间隔单位：年\n - TYPE_WEEK: 时间间隔单位：周",
+            "enum": [
+              "TYPE_UNKNOWN",
+              "TYPE_MINUTE",
+              "TYPE_HOUR",
+              "TYPE_DAY",
+              "TYPE_MONTH",
+              "TYPE_YEAR",
+              "TYPE_WEEK"
+            ],
+            "in": "query",
+            "name": "period.interval_type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "format": "int32",
+            "in": "query",
+            "name": "page.offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.total",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListDeviceDataCountByTimeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "根据时间段查询设备上报数据量",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/events/by-time/count": {
+      "get": {
+        "operationId": "StatisticsService_ListEventCountByTime",
+        "parameters": [
+          {
+            "collectionFormat": "multi",
+            "description": "事件类型.",
+            "in": "query",
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "name": "event_types",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "description": "开始时间.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.start_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "结束时间，必须大于开始时间，否则报错.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.end_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选，时间间隔, 以intervalType作为间隔单位，interval =1， type = TYPE_MONTH，则查询以1个月为间隔的统计数据.",
+            "format": "int32",
+            "in": "query",
+            "name": "period.interval",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": "TYPE_UNKNOWN",
+            "description": "可选，时间间隔单位.\n\n - TYPE_MINUTE: 时间间隔单位：分钟\n - TYPE_HOUR: 时间间隔单位：小时\n - TYPE_DAY: 时间间隔单位：天\n - TYPE_MONTH: 时间间隔单位：月\n - TYPE_YEAR: 时间间隔单位：年\n - TYPE_WEEK: 时间间隔单位：周",
+            "enum": [
+              "TYPE_UNKNOWN",
+              "TYPE_MINUTE",
+              "TYPE_HOUR",
+              "TYPE_DAY",
+              "TYPE_MONTH",
+              "TYPE_YEAR",
+              "TYPE_WEEK"
+            ],
+            "in": "query",
+            "name": "period.interval_type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "format": "int32",
+            "in": "query",
+            "name": "page.offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.total",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListEventCountByTimeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "根据时间段查询事件数量",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/orders": {
+      "post": {
+        "operationId": "StatisticsService_RefreshOrderStatistics",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RefreshOrderStatisticsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "定时任务，定时更新订单的统计信息",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/orders/by-site/count": {
+      "get": {
+        "operationId": "StatisticsService_ListOrderStatisticsBySiteType",
+        "parameters": [
+          {
+            "default": "TYPE_UNKNOWN",
+            "description": "站点类型.\n\n - TYPE_START: 起点\n - TYPE_END: 终点",
+            "enum": [
+              "TYPE_UNKNOWN",
+              "TYPE_START",
+              "TYPE_END"
+            ],
+            "in": "query",
+            "name": "site_type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "开始时间.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.start_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "结束时间，必须大于开始时间，否则报错.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.end_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选，时间间隔, 以intervalType作为间隔单位，interval =1， type = TYPE_MONTH，则查询以1个月为间隔的统计数据.",
+            "format": "int32",
+            "in": "query",
+            "name": "period.interval",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": "TYPE_UNKNOWN",
+            "description": "可选，时间间隔单位.\n\n - TYPE_MINUTE: 时间间隔单位：分钟\n - TYPE_HOUR: 时间间隔单位：小时\n - TYPE_DAY: 时间间隔单位：天\n - TYPE_MONTH: 时间间隔单位：月\n - TYPE_YEAR: 时间间隔单位：年\n - TYPE_WEEK: 时间间隔单位：周",
+            "enum": [
+              "TYPE_UNKNOWN",
+              "TYPE_MINUTE",
+              "TYPE_HOUR",
+              "TYPE_DAY",
+              "TYPE_MONTH",
+              "TYPE_YEAR",
+              "TYPE_WEEK"
+            ],
+            "in": "query",
+            "name": "period.interval_type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "format": "int32",
+            "in": "query",
+            "name": "page.offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.total",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListOrderStatisticsBySiteTypeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询各个站点的订单统计信息",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/orders/by-time/count": {
+      "get": {
+        "operationId": "StatisticsService_ListOrderStatisticsByTime",
+        "parameters": [
+          {
+            "description": "开始时间.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.start_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "结束时间，必须大于开始时间，否则报错.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.end_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选，时间间隔, 以intervalType作为间隔单位，interval =1， type = TYPE_MONTH，则查询以1个月为间隔的统计数据.",
+            "format": "int32",
+            "in": "query",
+            "name": "period.interval",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": "TYPE_UNKNOWN",
+            "description": "可选，时间间隔单位.\n\n - TYPE_MINUTE: 时间间隔单位：分钟\n - TYPE_HOUR: 时间间隔单位：小时\n - TYPE_DAY: 时间间隔单位：天\n - TYPE_MONTH: 时间间隔单位：月\n - TYPE_YEAR: 时间间隔单位：年\n - TYPE_WEEK: 时间间隔单位：周",
+            "enum": [
+              "TYPE_UNKNOWN",
+              "TYPE_MINUTE",
+              "TYPE_HOUR",
+              "TYPE_DAY",
+              "TYPE_MONTH",
+              "TYPE_YEAR",
+              "TYPE_WEEK"
+            ],
+            "in": "query",
+            "name": "period.interval_type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "format": "int32",
+            "in": "query",
+            "name": "page.offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.total",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListOrderStatisticsByTimeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询各时段的订单统计信息",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/schedules/by-time/count": {
+      "get": {
+        "operationId": "StatisticsService_ListScheduleStatisticsByTime",
+        "parameters": [
+          {
+            "description": "开始时间.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.start_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "结束时间，必须大于开始时间，否则报错.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.end_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选，时间间隔, 以intervalType作为间隔单位，interval =1， type = TYPE_MONTH，则查询以1个月为间隔的统计数据.",
+            "format": "int32",
+            "in": "query",
+            "name": "period.interval",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": "TYPE_UNKNOWN",
+            "description": "可选，时间间隔单位.\n\n - TYPE_MINUTE: 时间间隔单位：分钟\n - TYPE_HOUR: 时间间隔单位：小时\n - TYPE_DAY: 时间间隔单位：天\n - TYPE_MONTH: 时间间隔单位：月\n - TYPE_YEAR: 时间间隔单位：年\n - TYPE_WEEK: 时间间隔单位：周",
+            "enum": [
+              "TYPE_UNKNOWN",
+              "TYPE_MINUTE",
+              "TYPE_HOUR",
+              "TYPE_DAY",
+              "TYPE_MONTH",
+              "TYPE_YEAR",
+              "TYPE_WEEK"
+            ],
+            "in": "query",
+            "name": "period.interval_type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "format": "int32",
+            "in": "query",
+            "name": "page.offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.total",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListScheduleStatisticsByTimeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询各时段的排班统计信息",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/simcase/case_devices": {
+      "get": {
+        "operationId": "StatisticsService_SimcaseCaseDevices",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1HistogramReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "场景来源",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/simcase/case_groups": {
+      "get": {
+        "operationId": "StatisticsService_SimcaseCaseGroups",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1HistogramReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "场景库",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/simcase/case_tags": {
+      "get": {
+        "operationId": "StatisticsService_SimcaseCaseTags",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1HistogramReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "场景标签",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/simcase/counts": {
+      "get": {
+        "operationId": "StatisticsService_SimcaseCounts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CountsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/simcase/simulation_tasks": {
+      "get": {
+        "operationId": "StatisticsService_SimcaseSimulationTasks",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1HistogramReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "仿真测试任务",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/traffic-flow/by-cross/count": {
+      "get": {
+        "operationId": "StatisticsService_GetTrafficFlowByCross",
+        "parameters": [
+          {
+            "collectionFormat": "multi",
+            "description": "可选，路口编号.",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "cross_ids",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "description": "开始时间.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.start_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "结束时间，必须大于开始时间，否则报错.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.end_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选，时间间隔, 以intervalType作为间隔单位，interval =1， type = TYPE_MONTH，则查询以1个月为间隔的统计数据.",
+            "format": "int32",
+            "in": "query",
+            "name": "period.interval",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": "TYPE_UNKNOWN",
+            "description": "可选，时间间隔单位.\n\n - TYPE_MINUTE: 时间间隔单位：分钟\n - TYPE_HOUR: 时间间隔单位：小时\n - TYPE_DAY: 时间间隔单位：天\n - TYPE_MONTH: 时间间隔单位：月\n - TYPE_YEAR: 时间间隔单位：年\n - TYPE_WEEK: 时间间隔单位：周",
+            "enum": [
+              "TYPE_UNKNOWN",
+              "TYPE_MINUTE",
+              "TYPE_HOUR",
+              "TYPE_DAY",
+              "TYPE_MONTH",
+              "TYPE_YEAR",
+              "TYPE_WEEK"
+            ],
+            "in": "query",
+            "name": "period.interval_type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "format": "int32",
+            "in": "query",
+            "name": "page.offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.total",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetTrafficFlowByCrossReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询路口流量统计接口",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/vehicles/by-company/proportion": {
+      "get": {
+        "operationId": "StatisticsService_ListVehicleProportionByCompany",
+        "parameters": [
+          {
+            "collectionFormat": "multi",
+            "description": "可选 车企名称(如果不填写该参数，则查询全部公司).",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "companies",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "format": "int32",
+            "in": "query",
+            "name": "page.offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.total",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListVehicleProportionByCompanyReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询各车企的统计信息（行驶时长占比，行驶公里数占比，平均车速）",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/vehicles/by-time/count": {
+      "get": {
+        "operationId": "StatisticsService_ListVehicleCountByTime",
+        "parameters": [
+          {
+            "description": "开始时间.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.start_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "结束时间，必须大于开始时间，否则报错.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.end_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选，时间间隔, 以intervalType作为间隔单位，interval =1， type = TYPE_MONTH，则查询以1个月为间隔的统计数据.",
+            "format": "int32",
+            "in": "query",
+            "name": "period.interval",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": "TYPE_UNKNOWN",
+            "description": "可选，时间间隔单位.\n\n - TYPE_MINUTE: 时间间隔单位：分钟\n - TYPE_HOUR: 时间间隔单位：小时\n - TYPE_DAY: 时间间隔单位：天\n - TYPE_MONTH: 时间间隔单位：月\n - TYPE_YEAR: 时间间隔单位：年\n - TYPE_WEEK: 时间间隔单位：周",
+            "enum": [
+              "TYPE_UNKNOWN",
+              "TYPE_MINUTE",
+              "TYPE_HOUR",
+              "TYPE_DAY",
+              "TYPE_MONTH",
+              "TYPE_YEAR",
+              "TYPE_WEEK"
+            ],
+            "in": "query",
+            "name": "period.interval_type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "format": "int32",
+            "in": "query",
+            "name": "page.offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.total",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListVehicleCountByTimeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "根据时间段查询车辆数量",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/vehicles/takeover/by-company/proportion": {
+      "get": {
+        "operationId": "StatisticsService_ListTakeOverProportionByCompany",
+        "parameters": [
+          {
+            "description": "可选 日期(精确到日即可，如果不填写该参数，则查询全部日期).",
+            "format": "date-time",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "collectionFormat": "multi",
+            "description": "可选 车企名称(如果不填写该参数，则查询全部公司).",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "companies",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "format": "int32",
+            "in": "query",
+            "name": "page.offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.total",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListTakeOverProportionByCompanyReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询各车企的接管占比",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/vehicles/takeover/by-route/count": {
+      "get": {
+        "operationId": "StatisticsService_ListTakeOverCountByRoute",
+        "parameters": [
+          {
+            "description": "可选 日期(精确到日即可，如果不填写该参数，则查询全部日期).",
+            "format": "date-time",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "collectionFormat": "multi",
+            "description": "可选，路段id(如果不填写该参数，则查询全部路段).",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "route_ids",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "format": "int32",
+            "in": "query",
+            "name": "page.offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.total",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListTakeOverCountByRouteReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询各路段的接管次数",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/vehicles/takeover/by-speed/count": {
+      "get": {
+        "operationId": "StatisticsService_ListTakeOverCountBySpeed",
+        "parameters": [
+          {
+            "description": "可选 日期(精确到日即可，如果不填写该参数，则查询全部日期).",
+            "format": "date-time",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "最小车速.",
+            "format": "int32",
+            "in": "query",
+            "name": "speed.min",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "最大车速，必须大于最小车速，否则报错.",
+            "format": "int32",
+            "in": "query",
+            "name": "speed.max",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "速度间隔,单位：km/h.",
+            "format": "int32",
+            "in": "query",
+            "name": "speed.interval",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "format": "int32",
+            "in": "query",
+            "name": "page.offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.total",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListTakeOverCountBySpeedReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询各车速的接管次数",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/vehicles/takeover/by-time/count": {
+      "get": {
+        "operationId": "StatisticsService_ListTakeOverCountByTime",
+        "parameters": [
+          {
+            "description": "开始时间.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.start_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "结束时间，必须大于开始时间，否则报错.",
+            "format": "date-time",
+            "in": "query",
+            "name": "period.end_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选，时间间隔, 以intervalType作为间隔单位，interval =1， type = TYPE_MONTH，则查询以1个月为间隔的统计数据.",
+            "format": "int32",
+            "in": "query",
+            "name": "period.interval",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": "TYPE_UNKNOWN",
+            "description": "可选，时间间隔单位.\n\n - TYPE_MINUTE: 时间间隔单位：分钟\n - TYPE_HOUR: 时间间隔单位：小时\n - TYPE_DAY: 时间间隔单位：天\n - TYPE_MONTH: 时间间隔单位：月\n - TYPE_YEAR: 时间间隔单位：年\n - TYPE_WEEK: 时间间隔单位：周",
+            "enum": [
+              "TYPE_UNKNOWN",
+              "TYPE_MINUTE",
+              "TYPE_HOUR",
+              "TYPE_DAY",
+              "TYPE_MONTH",
+              "TYPE_YEAR",
+              "TYPE_WEEK"
+            ],
+            "in": "query",
+            "name": "period.interval_type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "可选, 开始位置, 取值>=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "format": "int32",
+            "in": "query",
+            "name": "page.offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "format": "int32",
+            "in": "query",
+            "name": "page.total",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListTakeOverCountByTimeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询各时段的接管次数",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/vehicles/takeover/total": {
+      "get": {
+        "operationId": "StatisticsService_GetTakeOverTotal",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetTakeOverTotalReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询接管统计总览",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/users/statistics": {
+      "get": {
+        "operationId": "StatisticsService_GetUserStatistics",
+        "parameters": [
+          {
+            "collectionFormat": "multi",
+            "description": "可选， 租户ID.",
+            "in": "query",
+            "items": {
+              "format": "uint64",
+              "type": "string"
+            },
+            "name": "tenant_ids",
+            "required": false,
+            "type": "array"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetUserStatisticsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "查询用户小程序使用概览信息",
+        "tags": [
+          "StatisticsService"
+        ]
+      },
+      "post": {
+        "operationId": "StatisticsService_UpdateUserStatistics",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateUserStatisticsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "summary": "定时任务，更新用户小程序使用概览信息，调用用户服务的数据查询接口，将查询结果写入数据库",
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    }
+  },
+  "produces": [
+    "application/json"
+  ],
+  "schemes": [
+    "http"
+  ],
+  "security": [
+    {
+      "Bearer": []
+    }
+  ],
+  "securityDefinitions": {
+    "Bearer": {
+      "in": "header",
+      "name": "Authorization",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "name": "StatisticsService"
+    }
+  ]
+}

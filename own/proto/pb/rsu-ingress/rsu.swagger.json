@@ -1,0 +1,1060 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "rsu-ingress/rsu.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "RSUIngress"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/rsu-ingress",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/rsu": {
+      "get": {
+        "summary": "查询RSU设备列表",
+        "operationId": "RSUIngress_ListRSUs",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListRSUsReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ids",
+            "description": "可选，RSU设备id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "exclude_ids",
+            "description": "可选，不需要查询的RSU设备id.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "device_sns",
+            "description": "可选，RSU设备SN编码.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "name",
+            "description": "可选，设备名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "company",
+            "description": "可选，公司名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "manufacturer",
+            "description": "可选，设备制造商.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "model",
+            "description": "可选，设备型号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "description": "可选，状态: -1=被删除，0=未激活，1=在线，2=离线，3=启用，4=禁用.\n\n - STATUS_NONE: 占位不用\n - STATUS_DELETED: 已删除\n - STATUS_ENABLED: 已启用\n - STATUS_DISABLED: 已禁用",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STATUS_NONE",
+                "STATUS_DELETED",
+                "STATUS_ENABLED",
+                "STATUS_DISABLED"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "order_by",
+            "description": "可选，查询结果排列索引.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "scope.distance",
+            "description": "距离(单位：米).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "scope.center.longitude",
+            "description": "经度.",
+            "in": "query",
+            "required": false,
+            "type": "number",
+            "format": "double"
+          },
+          {
+            "name": "scope.center.latitude",
+            "description": "纬度.",
+            "in": "query",
+            "required": false,
+            "type": "number",
+            "format": "double"
+          },
+          {
+            "name": "certificate_based",
+            "description": "可选，如果没有设备，则以证书为主.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "RSUIngress"
+        ]
+      },
+      "post": {
+        "summary": "注册RSU",
+        "operationId": "RSUIngress_NewRSU",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewRSUReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "设备创建信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1RSUUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "RSUIngress"
+        ]
+      }
+    },
+    "/v1/rsu/registry": {
+      "get": {
+        "summary": "获取注册相关的地址信息",
+        "operationId": "RSUIngress_GetRegistry",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetRegistryReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "device_sn",
+            "description": "设备序列号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "RSUIngress"
+        ]
+      }
+    },
+    "/v1/rsu/rsi/down": {
+      "post": {
+        "summary": "向RSU设备下发路侧信息",
+        "operationId": "RSUIngress_SendRSIMessage",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1SendRSIMessageReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1SendRSIMessageRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "RSUIngress"
+        ]
+      }
+    },
+    "/v1/rsu/{id}": {
+      "get": {
+        "summary": "获取指定RSU的信息",
+        "operationId": "RSUIngress_GetRSU",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetRSUReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "RSUIngress"
+        ]
+      },
+      "delete": {
+        "summary": "删除RSU",
+        "operationId": "RSUIngress_DeleteRSU",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteRSUReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "RSUIngress"
+        ]
+      },
+      "put": {
+        "summary": "修改RSU",
+        "operationId": "RSUIngress_UpdateRSU",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateRSUReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "设备修改信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1RSUUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "RSUIngress"
+        ]
+      }
+    },
+    "/v1/rsu/{id}/disable": {
+      "put": {
+        "summary": "禁用RSU",
+        "operationId": "RSUIngress_DisableRSU",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DisableRSUReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "RSUIngress"
+        ]
+      }
+    },
+    "/v1/rsu/{id}/enable": {
+      "put": {
+        "summary": "启用RSU",
+        "operationId": "RSUIngress_EnableRSU",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1EnableRSUReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "RSUIngress"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "ListRSUsRequestScope": {
+      "type": "object",
+      "properties": {
+        "distance": {
+          "type": "integer",
+          "format": "int32",
+          "title": "距离(单位：米)"
+        },
+        "center": {
+          "$ref": "#/definitions/commonPosition",
+          "title": "范围位置中心的经纬度"
+        }
+      },
+      "title": "位置筛选范围"
+    },
+    "RsiDataNodeReferenceId": {
+      "type": "object",
+      "properties": {
+        "region": {
+          "type": "integer",
+          "format": "int32",
+          "title": "地区ID"
+        },
+        "id": {
+          "type": "integer",
+          "format": "int32",
+          "title": "地区内部节点ID"
+        }
+      },
+      "title": "节点编号信息"
+    },
+    "RsiDataRTE": {
+      "type": "object",
+      "properties": {
+        "rte_id": {
+          "type": "integer",
+          "format": "int32",
+          "title": "RTE ID"
+        },
+        "event_type": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件类型"
+        },
+        "event_source": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件来源"
+        },
+        "event_position": {
+          "$ref": "#/definitions/v1Position3D",
+          "title": "事件发生位置"
+        },
+        "event_radius": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件影响半径，单位10厘米"
+        },
+        "event_description": {
+          "type": "string",
+          "title": "事件描述信息"
+        },
+        "time_details": {
+          "$ref": "#/definitions/RsiDataTimeDetails",
+          "title": "生效时间属性"
+        },
+        "event_priority": {
+          "type": "integer",
+          "format": "int32",
+          "title": "优先级"
+        },
+        "event_confidence": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件置信水平，单位0.005，最大值200"
+        },
+        "duration": {
+          "type": "integer",
+          "format": "int32",
+          "title": "持续时间，0广播一次"
+        },
+        "event_status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件状态, 0 cancel; 1 active; 默认激活，显式带0取消"
+        },
+        "reference_paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RsiDataReferencePath"
+          },
+          "title": "影响路径path"
+        },
+        "reference_links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RsiDataReferenceLink"
+          },
+          "title": "影响路径link"
+        }
+      },
+      "title": "道路交通事件"
+    },
+    "RsiDataRTS": {
+      "type": "object",
+      "properties": {
+        "rts_id": {
+          "type": "integer",
+          "format": "int32",
+          "title": "RTS ID"
+        },
+        "sign_type": {
+          "type": "integer",
+          "format": "int32",
+          "title": "道路交通标志类型"
+        },
+        "sign_position": {
+          "$ref": "#/definitions/v1Position3D",
+          "title": "道路交通标志位置"
+        },
+        "sign_description": {
+          "type": "string",
+          "title": "道路交通标志描述"
+        },
+        "time_details": {
+          "$ref": "#/definitions/RsiDataTimeDetails",
+          "title": "生效时间属性"
+        },
+        "sign_priority": {
+          "type": "integer",
+          "format": "int32",
+          "title": "优先级"
+        },
+        "reference_paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RsiDataReferencePath"
+          },
+          "title": "影响路径path"
+        },
+        "reference_links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RsiDataReferenceLink"
+          },
+          "title": "影响路径link"
+        }
+      },
+      "title": "道路交通标志"
+    },
+    "RsiDataReferenceLane": {
+      "type": "object",
+      "properties": {
+        "reserve0": {
+          "type": "boolean"
+        },
+        "lane1": {
+          "type": "boolean"
+        },
+        "lane2": {
+          "type": "boolean"
+        },
+        "lane3": {
+          "type": "boolean"
+        },
+        "lane4": {
+          "type": "boolean"
+        },
+        "lane5": {
+          "type": "boolean"
+        },
+        "lane6": {
+          "type": "boolean"
+        },
+        "lane7": {
+          "type": "boolean"
+        },
+        "lane8": {
+          "type": "boolean"
+        },
+        "lane9": {
+          "type": "boolean"
+        },
+        "lane10": {
+          "type": "boolean"
+        },
+        "lane11": {
+          "type": "boolean"
+        },
+        "lane12": {
+          "type": "boolean"
+        },
+        "lane13": {
+          "type": "boolean"
+        },
+        "lane14": {
+          "type": "boolean"
+        },
+        "lane15": {
+          "type": "boolean"
+        }
+      },
+      "title": "关联车道信息"
+    },
+    "RsiDataReferenceLink": {
+      "type": "object",
+      "properties": {
+        "up_stream_node_id": {
+          "$ref": "#/definitions/RsiDataNodeReferenceId",
+          "title": "上游节点ID"
+        },
+        "down_stream_node_id": {
+          "$ref": "#/definitions/RsiDataNodeReferenceId",
+          "title": "下游节点ID"
+        },
+        "reference_lane": {
+          "$ref": "#/definitions/RsiDataReferenceLane",
+          "title": "关联车道"
+        }
+      },
+      "title": "关联路径link"
+    },
+    "RsiDataReferencePath": {
+      "type": "object",
+      "properties": {
+        "active_path": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Position3D"
+          },
+          "title": "影响路径点集"
+        },
+        "path_radius": {
+          "type": "integer",
+          "format": "int32",
+          "title": "影响范围半径，单位分米"
+        }
+      },
+      "title": "关联路径path"
+    },
+    "RsiDataTimeDetails": {
+      "type": "object",
+      "properties": {
+        "start_time": {
+          "type": "integer",
+          "format": "int32",
+          "title": "开始时间，精确到分钟"
+        },
+        "end_time": {
+          "type": "integer",
+          "format": "int32",
+          "title": "结束时间，精确到分钟"
+        },
+        "end_time_confidence": {
+          "type": "integer",
+          "format": "int32",
+          "title": "结束时间置信度，百分比"
+        }
+      },
+      "title": "生效时间属性"
+    },
+    "commonCertificateStatus": {
+      "type": "string",
+      "enum": [
+        "CERT_STATUS_NONE",
+        "CERT_STATUS_VALID",
+        "CERT_STATUS_REVOKED"
+      ],
+      "default": "CERT_STATUS_NONE",
+      "description": "- CERT_STATUS_NONE: 不存在\n - CERT_STATUS_VALID: 有效的\n - CERT_STATUS_REVOKED: 已撤销",
+      "title": "证书状态"
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "commonPosition": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        }
+      },
+      "title": "位置信息"
+    },
+    "v1DeleteRSUReply": {
+      "type": "object",
+      "title": "删除RSU设备响应结构"
+    },
+    "v1DisableRSUReply": {
+      "type": "object",
+      "title": "禁用RSU设备响应结构"
+    },
+    "v1EnableRSUReply": {
+      "type": "object",
+      "title": "启用RSU设备响应结构"
+    },
+    "v1GetRSUReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1RSUExtra",
+          "title": "设备信息"
+        }
+      },
+      "title": "查询指定RSU设备响应结构"
+    },
+    "v1GetRegistryReply": {
+      "type": "object",
+      "properties": {
+        "mqtt_url": {
+          "type": "string",
+          "title": "MQTT 连接地址"
+        },
+        "cert_url": {
+          "type": "string",
+          "title": "设备证书开放下载地址"
+        }
+      },
+      "title": "获取注册相关地址返回结构"
+    },
+    "v1ListRSUsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1RSUExtra"
+          },
+          "title": "RSU设备详情的列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询RSU设备列表响应结构"
+    },
+    "v1NewRSUReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备编号"
+        }
+      },
+      "title": "新建RSU设备响应结构"
+    },
+    "v1Position3D": {
+      "type": "object",
+      "properties": {
+        "lon": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "lat": {
+          "type": "number",
+          "format": "double",
+          "title": "维度"
+        },
+        "ele": {
+          "type": "number",
+          "format": "double",
+          "title": "高度"
+        }
+      },
+      "title": "三维坐标"
+    },
+    "v1RSUExtra": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备编号"
+        },
+        "device_sn": {
+          "type": "string",
+          "title": "设备序列号"
+        },
+        "name": {
+          "type": "string",
+          "title": "设备名称"
+        },
+        "company": {
+          "type": "string",
+          "title": "设备所属公司的名称"
+        },
+        "manufacturer": {
+          "type": "string",
+          "title": "设备制造商"
+        },
+        "model": {
+          "type": "string",
+          "title": "设备型号"
+        },
+        "description": {
+          "type": "string",
+          "title": "设备描述信息"
+        },
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "设备位置经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "设备位置纬度"
+        },
+        "status": {
+          "$ref": "#/definitions/v1RSUExtraStatus",
+          "title": "设备状态"
+        },
+        "running_state": {
+          "$ref": "#/definitions/v1RSUExtraRunningState",
+          "title": "运行状态"
+        },
+        "source": {
+          "type": "string",
+          "title": "设备数据来源或接入插件"
+        },
+        "certificate_status": {
+          "$ref": "#/definitions/commonCertificateStatus",
+          "title": "证书状态"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "修改时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "修改人员"
+        }
+      }
+    },
+    "v1RSUExtraRunningState": {
+      "type": "string",
+      "enum": [
+        "RUNNING_STATE_OFFLINE",
+        "RUNNING_STATE_ONLINE",
+        "RUNNING_STATE_FAULT"
+      ],
+      "default": "RUNNING_STATE_OFFLINE",
+      "description": "- RUNNING_STATE_OFFLINE: 离线\n - RUNNING_STATE_ONLINE: 在线\n - RUNNING_STATE_FAULT: 故障",
+      "title": "RSU运行状态"
+    },
+    "v1RSUExtraStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_NONE",
+        "STATUS_DELETED",
+        "STATUS_ENABLED",
+        "STATUS_DISABLED"
+      ],
+      "default": "STATUS_NONE",
+      "description": "- STATUS_NONE: 占位不用\n - STATUS_DELETED: 已删除\n - STATUS_ENABLED: 已启用\n - STATUS_DISABLED: 已禁用",
+      "title": "RSU状态"
+    },
+    "v1RSUUpsert": {
+      "type": "object",
+      "properties": {
+        "device_sn": {
+          "type": "string",
+          "title": "设备序列号"
+        },
+        "name": {
+          "type": "string",
+          "title": "可选，设备名称"
+        },
+        "company": {
+          "type": "string",
+          "title": "可选，设备所属公司的名称"
+        },
+        "manufacturer": {
+          "type": "string",
+          "title": "可选，设备制造商"
+        },
+        "model": {
+          "type": "string",
+          "title": "可选，设备类型"
+        },
+        "description": {
+          "type": "string",
+          "title": "可选，设备描述信息"
+        },
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "可选，设备位置经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "可选，设备位置纬度"
+        },
+        "status": {
+          "$ref": "#/definitions/v1RSUExtraStatus",
+          "title": "可选，设备状态"
+        }
+      },
+      "title": "RSU设备新增/修改结构"
+    },
+    "v1RsiData": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "可选，RSU ID"
+        },
+        "timestamp": {
+          "type": "integer",
+          "format": "int32",
+          "title": "可选，时间戳"
+        },
+        "ref_pos": {
+          "$ref": "#/definitions/v1Position3D",
+          "title": "参考三维坐标"
+        },
+        "rtes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RsiDataRTE"
+          },
+          "title": "道路交通事件信息"
+        },
+        "rtss": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RsiDataRTS"
+          },
+          "title": "道路交通标志"
+        }
+      },
+      "title": "rsi 消息体"
+    },
+    "v1SendRSIMessageReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1SendRSIMessageReplyResponse"
+          },
+          "title": "响应集合"
+        }
+      },
+      "title": "RSU下发消息RSI请求结构"
+    },
+    "v1SendRSIMessageReplyResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备编号"
+        },
+        "result": {
+          "type": "boolean",
+          "title": "是否成功"
+        },
+        "error": {
+          "type": "string",
+          "title": "错误信息"
+        },
+        "data": {
+          "type": "string",
+          "format": "byte",
+          "title": "原始响应数据"
+        }
+      }
+    },
+    "v1SendRSIMessageRequestInfo": {
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "设备编号"
+        },
+        "rsi_source_id": {
+          "type": "string",
+          "title": "可选，事件来源设备唯一编号"
+        },
+        "rsi_datas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1RsiData"
+          },
+          "title": "rsi消息数据列表"
+        }
+      }
+    },
+    "v1UpdateRSUReply": {
+      "type": "object",
+      "title": "更新RSU设备信息响应结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

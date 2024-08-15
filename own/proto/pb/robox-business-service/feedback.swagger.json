@@ -1,0 +1,585 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "robox-business-service/feedback.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "FeedbackService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/robox-business-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/feedback/tags": {
+      "get": {
+        "summary": "获取反馈标签列表",
+        "operationId": "FeedbackService_ListFeedbackTags",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListFeedbackTagsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "description": "租户ID 默认为当前用户所属租户ID.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "FeedbackService"
+        ]
+      },
+      "post": {
+        "summary": "创建反馈标签",
+        "operationId": "FeedbackService_NewFeedbackTags",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewFeedbackTagsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "反馈标签",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/NewFeedbackTagsRequestTagInfo"
+            }
+          }
+        ],
+        "tags": [
+          "FeedbackService"
+        ]
+      }
+    },
+    "/v1/feedbacks": {
+      "get": {
+        "summary": "反馈列表",
+        "operationId": "FeedbackService_ListFeedbacks",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListFeedbacksReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "status",
+            "description": "可选，反馈状态enum = {defined_only: true}];.\n\n - STATUS_NONE: 占位，不用\n - STATUS_UNPROCESSED: 未处理\n - STATUS_PROCESSED: 已处理",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STATUS_NONE",
+                "STATUS_UNPROCESSED",
+                "STATUS_PROCESSED"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "mobile",
+            "description": "可选，手机号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "FeedbackService"
+        ]
+      },
+      "post": {
+        "summary": "新增反馈",
+        "operationId": "FeedbackService_NewFeedback",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewFeedbackReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "新增反馈信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1FeedbackUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "FeedbackService"
+        ]
+      }
+    },
+    "/v1/feedbacks/{id}": {
+      "get": {
+        "summary": "反馈详情",
+        "operationId": "FeedbackService_GetFeedback",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetFeedbackReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "反馈ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "FeedbackService"
+        ]
+      }
+    },
+    "/v1/feedbacks/{id}/comments": {
+      "post": {
+        "summary": "新增反馈回复",
+        "operationId": "FeedbackService_NewFeedbackComment",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewFeedbackCommentReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "反馈ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "反馈回复内容",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1NewFeedbackCommentRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "FeedbackService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "NewFeedbackTagsRequestTagInfo": {
+      "type": "object",
+      "properties": {
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "反馈标签信息"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID 默认为当前用户所属租户ID"
+        }
+      }
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "v1Feedback": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "反馈标签ID"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "反馈标签内容"
+        },
+        "msg": {
+          "type": "string",
+          "title": "反馈内容"
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "反馈图片信息"
+        },
+        "mobile": {
+          "type": "string",
+          "title": "用户手机号"
+        },
+        "comment": {
+          "type": "string",
+          "title": "反馈回复信息"
+        },
+        "comment_user": {
+          "type": "string",
+          "title": "回复人"
+        },
+        "status": {
+          "$ref": "#/definitions/v1FeedbackStatus",
+          "title": "反馈处理状态"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建此记录的人员id"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建此记录的时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "更新此订单的人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新此记录数据的时间"
+        }
+      },
+      "title": "反馈信息"
+    },
+    "v1FeedbackStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_NONE",
+        "STATUS_UNPROCESSED",
+        "STATUS_PROCESSED"
+      ],
+      "default": "STATUS_NONE",
+      "title": "- STATUS_NONE: 占位，不用\n - STATUS_UNPROCESSED: 未处理\n - STATUS_PROCESSED: 已处理"
+    },
+    "v1FeedbackTag": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "反馈标签ID"
+        },
+        "tag": {
+          "type": "string",
+          "title": "反馈标签内容"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建人员"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "更新人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新时间"
+        }
+      },
+      "title": "反馈标签信息"
+    },
+    "v1FeedbackUpsert": {
+      "type": "object",
+      "properties": {
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "反馈标签"
+        },
+        "msg": {
+          "type": "string",
+          "title": "反馈内容"
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "上传图片url"
+        }
+      },
+      "title": "反馈新增/修改结构"
+    },
+    "v1GetFeedbackReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Feedback",
+          "title": "反馈信息"
+        }
+      },
+      "title": "反馈详情返回结构"
+    },
+    "v1ListFeedbackTagsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1FeedbackTag"
+          },
+          "title": "反馈标签列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "获取反馈标签列表返回结构"
+    },
+    "v1ListFeedbacksReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Feedback"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "反馈列表返回结构"
+    },
+    "v1NewFeedbackCommentReply": {
+      "type": "object",
+      "title": "新增反馈回复返回结构"
+    },
+    "v1NewFeedbackCommentRequestInfo": {
+      "type": "object",
+      "properties": {
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    "v1NewFeedbackReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "反馈编号"
+        }
+      },
+      "title": "新增反馈返回结构"
+    },
+    "v1NewFeedbackTagsReply": {
+      "type": "object",
+      "title": "创建反馈标签返回结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+syntax = "proto3";
+
+package com.senseauto.iag.v2x.auth.user.group;
+
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "v2x-auth-center/role.proto";
+import "google/protobuf/timestamp.proto";
+import "v2x-auth-center/auth_common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-auth-center/v1";
+option java_package = "com.senseauto.iag.v2x.auth.center.client.grpc";
+option java_outer_classname = "UserGroupProto";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-auth";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service UserGroupService {
+    // 用户组列表查询
+    rpc ListUserGroups(ListUserGroupsRequest) returns (ListUserGroupsReply) {
+        option (google.api.http) = {
+            get: "/v1/user-groups"
+        };
+    }
+
+    // 用户组详情查询
+    rpc DetailUserGroup(DetailUserGroupRequest) returns (DetailUserGroupReply) {
+        option (google.api.http) = {
+            get: "/v1/user-groups/{id}"
+        };
+    }
+
+    // 用户组新增
+    rpc NewUserGroup(NewUserGroupRequest) returns (NewUserGroupReply) {
+        option (google.api.http) = {
+            post: "/v1/user-groups"
+            body: "*"
+        };
+    }
+
+    // 用户组修改
+    rpc UpdateUserGroup(UpdateUserGroupRequest) returns (UpdateUserGroupReply) {
+        option (google.api.http) = {
+            put: "/v1/user-groups/{id}"
+            body: "*"
+        };
+    }
+
+    // 用户组删除
+    rpc DeleteUserGroup(DeleteUserGroupRequest) returns (DeleteUserGroupReply) {
+        option (google.api.http) = {
+            delete: "/v1/user-groups/{id}"
+        };
+    }
+}
+
+// 列表查询请求结构
+message ListUserGroupsRequest {
+    // 每页记录数
+    int32 page_size = 1 [(validate.rules).int32 = {gte: 1}];
+    // 当前页码
+    int32 page_num = 2 [(validate.rules).int32 = {gte: 1}];
+    // 用户组名（模糊查询）
+    string user_group_name = 3 [(validate.rules).string = {ignore_empty: true, max_len: 128}];
+    // 管理系统ID
+    repeated string client_system_ids = 4 [(validate.rules).repeated = { ignore_empty: true, unique: true }];
+    // 更新起始时间
+    uint64 updated_time_start = 5 [(validate.rules).uint64 = {ignore_empty: true, gt: 0}];
+    // 更新终止时间
+    uint64 updated_time_end = 6 [(validate.rules).uint64 = {ignore_empty: true, gt: 0}];
+    // 用户名（模糊查询）
+    string user_name = 7 [(validate.rules).string = {ignore_empty: true, max_len: 128}];
+    // 列表查询可选功能项
+    auth.common.ListOptions opts = 8;
+    // 角色名（模糊查询）
+    string role_name = 9 [(validate.rules).string = {ignore_empty: true, max_len: 128}];
+}
+
+// 列表查询返回结构
+message ListUserGroupsReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 当前页页码
+        int32 page_num = 1;
+        // 每页记录数
+        int32 page_size = 2;
+        // 总页数
+        int32 pages = 3;
+        // 当前页数据量
+        int32 size = 4;
+        // 总记录数
+        int32 total = 5;
+        // 结果数据集合
+        repeated UserGroupVO result_list = 6;
+    }
+}
+
+// 详情查询请求结构
+message DetailUserGroupRequest {
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 32}];
+}
+
+// 详情查询返回结构
+message DetailUserGroupReply {
+    // 数据
+    UserGroupVO data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 新增请求结构
+message NewUserGroupRequest {
+    // 用户组名
+    string user_group_name = 1 [(validate.rules).string = {min_len: 1}];
+    // 角色列表
+    repeated string role_id_list = 2 [(validate.rules).repeated = { ignore_empty: true, unique: true }];
+    // 用户列表
+    repeated string user_id_list = 3 [(validate.rules).repeated = { ignore_empty: true, unique: true }];
+}
+
+// 新增返回结构
+message NewUserGroupReply {
+    // 空对象
+    auth.common.EmptyData data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 修改请求结构
+message UpdateUserGroupRequest {
+    // 主键
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 32}];
+    // 用户组名
+    string user_group_name = 2 [(validate.rules).string = {min_len: 1}];
+    // 角色列表
+    repeated string role_id_list = 3 [(validate.rules).repeated = { ignore_empty: true, unique: true }];
+    // 用户列表
+    repeated string user_id_list = 4 [(validate.rules).repeated = { ignore_empty: true, unique: true }];
+}
+
+// 修改返回结构
+message UpdateUserGroupReply {
+    // 数据
+    auth.common.EmptyData data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 删除请求结构
+message DeleteUserGroupRequest {
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 32}];
+}
+
+// 删除返回结构
+message DeleteUserGroupReply {
+    // 数据
+    auth.common.EmptyData data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 用户组展示信息结构体
+message UserGroupVO {
+    // 用户组主键
+    string id = 1;
+    // 用户组名
+    string user_group_name = 2;
+    // 修改时间
+    google.protobuf.Timestamp updated_time = 3;
+    // 所属客户系统名
+    repeated role.RoleVO role_list = 4;
+    // 所属客户系统ID
+    repeated UserVO user_list = 5;
+
+    // 用户信息结构体
+    message UserVO {
+        // 用户主键
+        string id = 1;
+        // 用户名
+        string user_name = 2;
+        // 姓名
+        string real_name = 3;
+        // 用户类型
+        int32 user_type = 4;
+    }
+}
+

@@ -1,0 +1,5463 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-data-manager",
+    "version": "1.0"
+  },
+  "tags": [
+    {
+      "name": "DataManagerService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/matrix/v2x-data-manager",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/aggregate": {
+      "post": {
+        "summary": "聚合统计接口, 可通过时空及属性过滤对结构化信息进行聚合统计.\n聚合支持以下五种类型聚合操作 AGGREGATE_TYPE_MIN, AGGREGATE_TYPE_MAX, AGGREGATE_TYPE_AVG, AGGREGATE_TYPE_SUM, AGGREGATE_TYPE_COUNT.\n数值类型属性能够支持全部五种聚合操作, 字符串类型属性和枚举类型属性只支持 AGGREGATE_TYPE_COUNT 聚合操作.\n具体属性对应的类型请查看国标属性对照表.",
+        "operationId": "DataManagerService_Aggregate",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceAggregateResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceAggregateRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/electric-fences/alarm-trail/{event_id}": {
+      "get": {
+        "summary": "获取电子围栏告警信息",
+        "operationId": "DataManagerService_GetElectricFenceAlarmTrail",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/appdata_manager_serviceGetElectricFenceAlarmTrailReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "event_id",
+            "description": "告警事件id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "next_id",
+            "description": "分批次获取轨迹数据，使用上一次获取的next_id进行填充.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "start_at",
+            "description": "开始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "end_at",
+            "description": "结束时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/electric-fences/alarms": {
+      "get": {
+        "summary": "获取电子围栏告警信息",
+        "operationId": "DataManagerService_GetElectricFencesAlarms",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceGetElectricFencesAlarmsReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "vehicle_nos",
+            "description": "可选，车辆编号.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/get_system_info": {
+      "get": {
+        "summary": "获取数据管理系统状态信息.",
+        "operationId": "DataManagerService_GetSystemInfo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceGetSystemInfoResponse"
+            }
+          }
+        },
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/mec/{mec_no}/status": {
+      "get": {
+        "summary": "获取指定设备的运行状态",
+        "operationId": "DataManagerService_GetMecStatus",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceGetMecStatusReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "mec_no",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/query": {
+      "post": {
+        "summary": "检索查询接口, 可通过时空及属性过滤对结构化信息进行检索查询.",
+        "operationId": "DataManagerService_Query",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/query/alerts": {
+      "get": {
+        "summary": "获取指定设备的故障告警列表",
+        "operationId": "DataManagerService_ListAlerts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceListAlertsReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "mec_no",
+            "description": "设备编号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "is_recovered",
+            "description": "故障是否已恢复.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "level",
+            "description": "告警级别.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "type",
+            "description": "告警类型.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "start_time",
+            "description": "故障发生时间范围查询的开始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "end_time",
+            "description": "故障发生时间范围查询的结束时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/query/alerts/count": {
+      "get": {
+        "summary": "获取指定设备的告警数量统计信息",
+        "operationId": "DataManagerService_CountAlerts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceCountAlertsReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "mec_no",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/query/config": {
+      "post": {
+        "summary": "查询存储策略配置",
+        "operationId": "DataManagerService_QueryStorageConfig",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryStorageConfigResp"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryStorageConfigReq"
+            }
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/query/latest_vehicle_can_data": {
+      "post": {
+        "summary": "获取最新的车辆CAN数据",
+        "operationId": "DataManagerService_QueryLatestVehicleCANData",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryVehicleCANDataResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryVehicleCANDataRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/query/rsu": {
+      "post": {
+        "operationId": "DataManagerService_QueryRSUMsg",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryRSUMsgResp"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryRSUMsgReq"
+            }
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/query/total_vehicle_mileage": {
+      "get": {
+        "summary": "获取全部在线车辆总里程数",
+        "operationId": "DataManagerService_GetTotalVehicleMileage",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceGetTotalVehicleMileageResponse"
+            }
+          }
+        },
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/query/traffic_event_data": {
+      "post": {
+        "summary": "检索交通目标接口, 可通过时空及属性过滤对结构化信息进行检索查询.",
+        "operationId": "DataManagerService_QueryTrafficEventData",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryTrafficEventDataResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryTrafficEventDataRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/query/traffic_object_data": {
+      "post": {
+        "summary": "检索交通目标接口, 可通过时空及属性过滤对结构化信息进行检索查询.",
+        "operationId": "DataManagerService_QueryTrafficObjectData",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryTrafficObjectDataResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryTrafficObjectDataRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/query/traffic_param_data": {
+      "post": {
+        "summary": "检索交通参数接口, 可通过时空及属性过滤对结构化信息进行检索查询.",
+        "operationId": "DataManagerService_QueryTrafficParamData",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryTrafficParamDataResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryTrafficParamDataRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/query/vehicle_can_data": {
+      "post": {
+        "summary": "检索车辆CAN数据接口, 可通过时空及属性过滤对结构化信息进行检索查询.",
+        "operationId": "DataManagerService_QueryVehicleCANData",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryVehicleCANDataResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryVehicleCANDataRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/query/vehicle_can_periods": {
+      "post": {
+        "summary": "查询车辆上报CAN数据的时间段接口",
+        "operationId": "DataManagerService_QueryVehCanPeriods",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryVehCanPeriodsResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryVehCanPeriodsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/query/vehicle_status_data": {
+      "post": {
+        "summary": "检索车辆状态数据",
+        "operationId": "DataManagerService_QueryVehicleStatusData",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryVehicleStatusDataResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryVehicleStatusDataRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/query/vehicle_travel_data": {
+      "post": {
+        "summary": "检索车辆GPS数据/行程数据接口, 可通过时空及属性过滤对结构化信息进行检索查询.",
+        "operationId": "DataManagerService_QueryVehicleTravelData",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryVehicleTravelDataResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryVehicleTravelDataRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/traffic_event/{eventId}/images/{beginTime}": {
+      "get": {
+        "operationId": "DataManagerService_QueryTrafficEventImages",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceQueryTrafficEventImagesResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "eventId",
+            "description": "事件编号.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "beginTime",
+            "description": "用来确定es索引.",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/update/config": {
+      "put": {
+        "summary": "更新存储策略配置",
+        "operationId": "DataManagerService_UpdateStorageConfig",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceUpdateStorageConfigResp"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceUpdateStorageConfigReq"
+            }
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/user/logout": {
+      "post": {
+        "summary": "退出登录",
+        "operationId": "DataManagerService_Logout",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceLogoutResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceLogoutRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    },
+    "/v1/user/user_info": {
+      "post": {
+        "summary": "用户信息",
+        "operationId": "DataManagerService_QueryUserInfo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceUserInfoResponse"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/data_manager_serviceUserInfoRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DataManagerService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "BasicInfoAuthorizationData": {
+      "type": "object",
+      "properties": {
+        "Version": {
+          "type": "string",
+          "title": "版本信息"
+        },
+        "Type": {
+          "type": "integer",
+          "format": "int32",
+          "title": "授权类型，枚举值待定义"
+        },
+        "Expiration": {
+          "type": "string",
+          "title": "到期日期"
+        },
+        "Item": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "授权项"
+        }
+      }
+    },
+    "BasicInfoDeviceInfo": {
+      "type": "object",
+      "properties": {
+        "DeviceId": {
+          "type": "string",
+          "title": "设备编号"
+        },
+        "DeviceName": {
+          "type": "string",
+          "title": "设备名称"
+        },
+        "Type": {
+          "type": "integer",
+          "format": "int32",
+          "title": "硬件类型"
+        },
+        "OEM": {
+          "type": "integer",
+          "format": "int32",
+          "title": "设备厂商"
+        },
+        "Protocol": {
+          "type": "integer",
+          "format": "int32",
+          "title": "传输协议"
+        },
+        "DataType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "数据格式"
+        },
+        "Status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "状态信息"
+        },
+        "IPV4": {
+          "type": "string",
+          "title": "ipv4地址"
+        },
+        "IPV6": {
+          "type": "string",
+          "title": "ipv6地址"
+        },
+        "Port": {
+          "type": "integer",
+          "format": "int32",
+          "title": "端口号"
+        },
+        "Model": {
+          "type": "string",
+          "title": "设备型号"
+        },
+        "Location": {
+          "$ref": "#/definitions/appmecv1BasicInfoLocation",
+          "title": "位置信息"
+        },
+        "Resolution": {
+          "$ref": "#/definitions/BasicInfoResolution",
+          "title": "位置信息"
+        },
+        "Extra": {
+          "type": "string",
+          "title": "其他信息"
+        }
+      },
+      "title": "MEC 外接设备信息"
+    },
+    "BasicInfoResolution": {
+      "type": "object",
+      "properties": {
+        "X": {
+          "type": "integer",
+          "format": "int32",
+          "title": "横轴dpi"
+        },
+        "Y": {
+          "type": "integer",
+          "format": "int32",
+          "title": "纵轴dpi"
+        }
+      },
+      "title": "分辨率信息"
+    },
+    "BasicInfoServiceInfo": {
+      "type": "object",
+      "properties": {
+        "Service": {
+          "type": "integer",
+          "format": "int32",
+          "title": "服务"
+        },
+        "Status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "服务状态"
+        },
+        "Name": {
+          "type": "string",
+          "title": "服务名称"
+        },
+        "Version": {
+          "type": "string",
+          "title": "服务版本号"
+        }
+      },
+      "title": "MEC 软件信息"
+    },
+    "BasicInfoStatics": {
+      "type": "object",
+      "properties": {
+        "Total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总数"
+        },
+        "Running": {
+          "type": "integer",
+          "format": "int32",
+          "title": "运行数量"
+        },
+        "Abnormal": {
+          "type": "integer",
+          "format": "int32",
+          "title": "异常数量"
+        }
+      }
+    },
+    "BsmDataAccelerationSet4Way": {
+      "type": "object",
+      "properties": {
+        "long_accel": {
+          "type": "string",
+          "format": "int64",
+          "title": "纵向加速度，定义同标准，分辨率为 0.01m/s2，数值 2001 为无效数值"
+        },
+        "lat_accel": {
+          "type": "string",
+          "format": "int64",
+          "title": "横向加速度"
+        },
+        "vert_accel": {
+          "type": "string",
+          "format": "int64",
+          "title": "垂直加速度"
+        },
+        "yaw_rate": {
+          "type": "string",
+          "format": "int64",
+          "title": "定义 Z 轴方向的加速度大小，Z 轴方向竖直向下，沿着 Z 轴方向为正。分辨率为 0.02G。G 为重力加速度值 9.80665 米每平方秒"
+        }
+      }
+    },
+    "BsmDataBrakeSystemStatus": {
+      "type": "object",
+      "properties": {
+        "brake_padel_status": {
+          "type": "string",
+          "format": "int64",
+          "title": "指示刹车踏板状态。0 代表不可用;1 代表 OFF;2 代表 ON"
+        },
+        "wheel_brakes_status": {
+          "$ref": "#/definitions/BsmDataWheelBrakesStatus",
+          "title": "四轮分别的刹车状态"
+        },
+        "traction_status": {
+          "type": "string",
+          "format": "int64",
+          "title": "牵引力控制系统实时状态。0 代表系统未装备或不可用;1 代表系统处于关闭状态;2 代表系统处于开启状态，但未触发;3 代表系统被触发，处于作用状态。"
+        },
+        "abs_status": {
+          "type": "string",
+          "format": "int64",
+          "title": "刹车防抱死系统(ABS)状态。0 代表系统未装备或不可用;1 代表系统处于关闭状态;2 代表系统处于开启状态，但未触发;3 代表系统被触发，处于作用状态。"
+        },
+        "scs_status": {
+          "type": "string",
+          "format": "int64",
+          "title": "车辆动态稳定控制系统状态。0 代表系统未装备或不可用;1 代表系统处于关闭状态;2 代表系统处于开启状态，但未触发;3 代表系统被触发，处于作用状态。"
+        },
+        "brake_boost_status": {
+          "type": "string",
+          "format": "int64",
+          "title": "车辆紧急刹车状态。0 代表系统未装备或不可用;1 代表系统处于关闭状态;2 代表系统处于开启状态。"
+        },
+        "aux_brakes_status": {
+          "type": "string",
+          "format": "int64",
+          "title": "刹车辅助系统状态。0 代表系统未装备或不可用;1 代表系统处于关闭状态;2 代表系统处于开启状态;3 预留。"
+        }
+      }
+    },
+    "BsmDataMotionConfidenceSet": {
+      "type": "object",
+      "properties": {
+        "speed_confidence": {
+          "type": "string",
+          "format": "int64",
+          "title": "数值描述了 95%置信水平的车速精度，和标准定义一致"
+        },
+        "heading_confidence": {
+          "type": "string",
+          "format": "int64"
+        },
+        "steer_confidence": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "BsmDataPositionalAccuracy": {
+      "type": "object",
+      "properties": {
+        "semi_major": {
+          "type": "string",
+          "format": "int64",
+          "title": "定义同标准"
+        },
+        "semi_minor": {
+          "type": "string",
+          "format": "int64",
+          "title": "横向加速度"
+        },
+        "orientation": {
+          "type": "string",
+          "format": "int64",
+          "title": "垂直加速度"
+        }
+      }
+    },
+    "BsmDataPositionalConfidence": {
+      "type": "object",
+      "properties": {
+        "position_confidence": {
+          "type": "string",
+          "format": "int64",
+          "title": "数值描述了 95%置信水平的车辆位置精度。0 表示不可用"
+        },
+        "ele_confidence": {
+          "type": "string",
+          "format": "int64",
+          "title": "数值描述了 95%置信水平的车辆高程精度。0 表示不可以"
+        }
+      }
+    },
+    "BsmDataVehicleClassification": {
+      "type": "object",
+      "properties": {
+        "basic_vehicle_class": {
+          "type": "string",
+          "format": "int64",
+          "title": "定义同标准"
+        },
+        "fuel_type": {
+          "type": "string",
+          "format": "int64",
+          "title": "动力类型"
+        }
+      }
+    },
+    "BsmDataVehicleSize": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "string",
+          "format": "int64",
+          "title": "车辆车身宽度。单位为 0.01 米。值为 0 时代表无效数值。"
+        },
+        "length": {
+          "type": "string",
+          "format": "int64",
+          "title": "车辆车身长度。单位为 0.01 米。值为 0 时代表无效数值。"
+        },
+        "height": {
+          "type": "string",
+          "format": "int64",
+          "title": "车辆车身高度。单位为 0.05 米。值为 0 时代表无效数值。"
+        }
+      }
+    },
+    "BsmDataWheelBrakesStatus": {
+      "type": "object",
+      "properties": {
+        "set_status": {
+          "type": "boolean",
+          "title": "车辆整体车轮制动可用状态，false 代表制动状态不可用"
+        },
+        "left_front": {
+          "type": "boolean",
+          "title": "左前轮刹车状态"
+        },
+        "left_rear": {
+          "type": "boolean",
+          "title": "左后轮刹车状态"
+        },
+        "right_front": {
+          "type": "boolean",
+          "title": "右前轮刹车状态"
+        },
+        "right_rear": {
+          "type": "boolean",
+          "title": "右后轮刹车状态"
+        }
+      }
+    },
+    "ElectricFenceAlarmAnomalyType": {
+      "type": "string",
+      "enum": [
+        "ANOMALY_TYPE_UNKNOWN",
+        "ANOMALY_TYPE_OUTSIDE_AREA"
+      ],
+      "default": "ANOMALY_TYPE_UNKNOWN",
+      "description": "- ANOMALY_TYPE_UNKNOWN: 未知\n - ANOMALY_TYPE_OUTSIDE_AREA: 超出区域",
+      "title": "运营异常类型"
+    },
+    "LocationCoordinateSystemType": {
+      "type": "string",
+      "enum": [
+        "COORDINATE_SYSTEM_UNKNOWN",
+        "COORDINATE_SYSTEM_LLA",
+        "COORDINATE_SYSTEM_ENU",
+        "COORDINATE_SYSTEM_LOCAL",
+        "COORDINATE_SYSTEM_OTHER"
+      ],
+      "default": "COORDINATE_SYSTEM_UNKNOWN",
+      "description": "- COORDINATE_SYSTEM_LLA: 经纬高\n - COORDINATE_SYSTEM_ENU: 东北天\n - COORDINATE_SYSTEM_LOCAL: Local\n - COORDINATE_SYSTEM_OTHER: OTHER",
+      "title": "坐标系类型"
+    },
+    "PhaseStateTimeChangeDetails": {
+      "type": "object",
+      "properties": {
+        "counting": {
+          "$ref": "#/definitions/PhaseStateTimeCountingDown"
+        },
+        "utc_timing": {
+          "$ref": "#/definitions/PhaseStateUTCTiming"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "int64",
+          "title": "开始时间"
+        },
+        "likely_end_time": {
+          "type": "string",
+          "format": "int64",
+          "title": "可能结束时间"
+        }
+      }
+    },
+    "PhaseStateTimeCountingDown": {
+      "type": "object",
+      "properties": {
+        "start_time": {
+          "$ref": "#/definitions/PhaseStateTimeMark"
+        },
+        "min_end_time": {
+          "$ref": "#/definitions/PhaseStateTimeMark"
+        },
+        "max_end_time": {
+          "$ref": "#/definitions/PhaseStateTimeMark"
+        },
+        "likely_end_time": {
+          "$ref": "#/definitions/PhaseStateTimeMark"
+        },
+        "time_confidence": {
+          "type": "string",
+          "format": "int64"
+        },
+        "next_start_time": {
+          "$ref": "#/definitions/PhaseStateTimeMark"
+        },
+        "next_duration": {
+          "$ref": "#/definitions/PhaseStateTimeMark"
+        }
+      }
+    },
+    "PhaseStateTimeMark": {
+      "type": "object",
+      "properties": {
+        "time_mark": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "PhaseStateUTCTiming": {
+      "type": "object",
+      "properties": {
+        "start_utc_time": {
+          "$ref": "#/definitions/PhaseStateTimeMark"
+        },
+        "min_end_utc_time": {
+          "$ref": "#/definitions/PhaseStateTimeMark"
+        },
+        "max_end_utc_time": {
+          "$ref": "#/definitions/PhaseStateTimeMark"
+        },
+        "likely_end_utc_time": {
+          "$ref": "#/definitions/PhaseStateTimeMark"
+        },
+        "time_confidence": {
+          "type": "string",
+          "format": "int64"
+        },
+        "next_start_utc_time": {
+          "$ref": "#/definitions/PhaseStateTimeMark"
+        },
+        "next_end_utc_time": {
+          "$ref": "#/definitions/PhaseStateTimeMark"
+        }
+      }
+    },
+    "QueryTrafficEventImagesResponseEventImages": {
+      "type": "object",
+      "properties": {
+        "smallImage": {
+          "$ref": "#/definitions/commonImage",
+          "description": "小图."
+        },
+        "bigImage": {
+          "$ref": "#/definitions/commonImage",
+          "description": "大图."
+        }
+      },
+      "title": "事件图片"
+    },
+    "QueryVehCanPeriodsResponseItem": {
+      "type": "object",
+      "properties": {
+        "device_ids": {
+          "type": "string"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "date-time",
+          "description": "开始时间."
+        },
+        "end_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "结束时间"
+        }
+      }
+    },
+    "RSMParticipant": {
+      "type": "object",
+      "properties": {
+        "ptc_id": {
+          "type": "string",
+          "format": "int64",
+          "title": "目标临时 ID"
+        },
+        "ptc_type": {
+          "$ref": "#/definitions/v1RSMPtcType",
+          "title": "交通参与者类型"
+        },
+        "source": {
+          "type": "string",
+          "format": "int64"
+        },
+        "sec_mark": {
+          "type": "string",
+          "format": "int64"
+        },
+        "pos": {
+          "$ref": "#/definitions/v1Position3D",
+          "title": "目标坐标"
+        },
+        "accuracy": {
+          "type": "string"
+        },
+        "speed": {
+          "type": "string",
+          "format": "int64",
+          "title": "目标速度"
+        },
+        "heading": {
+          "type": "string",
+          "format": "int64",
+          "title": "目标朝向"
+        },
+        "size": {
+          "$ref": "#/definitions/RSMParticipantSize",
+          "title": "参与者尺寸"
+        }
+      },
+      "title": "参与者"
+    },
+    "RSMParticipantSize": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "string",
+          "format": "int64",
+          "title": "宽度"
+        },
+        "length": {
+          "type": "string",
+          "format": "int64",
+          "title": "长度"
+        },
+        "height": {
+          "type": "string",
+          "format": "int64",
+          "title": "高度"
+        }
+      },
+      "title": "参与者尺寸"
+    },
+    "RsiDataNodeReferenceId": {
+      "type": "object",
+      "properties": {
+        "region": {
+          "type": "integer",
+          "format": "int32",
+          "title": "地区ID"
+        },
+        "id": {
+          "type": "integer",
+          "format": "int32",
+          "title": "地区内部节点ID"
+        }
+      },
+      "title": "节点编号信息"
+    },
+    "RsiDataRTE": {
+      "type": "object",
+      "properties": {
+        "rte_id": {
+          "type": "integer",
+          "format": "int32",
+          "title": "RTE ID"
+        },
+        "event_type": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件类型"
+        },
+        "event_source": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件来源"
+        },
+        "event_position": {
+          "$ref": "#/definitions/v1Position3D",
+          "title": "事件发生位置"
+        },
+        "event_radius": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件影响半径，单位10厘米"
+        },
+        "event_description": {
+          "type": "string",
+          "title": "事件描述信息"
+        },
+        "time_details": {
+          "$ref": "#/definitions/RsiDataTimeDetails",
+          "title": "生效时间属性"
+        },
+        "event_priority": {
+          "type": "integer",
+          "format": "int32",
+          "title": "优先级"
+        },
+        "event_confidence": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件置信水平，单位0.005，最大值200"
+        },
+        "duration": {
+          "type": "integer",
+          "format": "int32",
+          "title": "持续时间，0广播一次"
+        },
+        "event_status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件状态, 0 cancel; 1 active; 默认激活，显式带0取消"
+        },
+        "reference_paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RsiDataReferencePath"
+          },
+          "title": "影响路径path"
+        },
+        "reference_links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RsiDataReferenceLink"
+          },
+          "title": "影响路径link"
+        }
+      },
+      "title": "道路交通事件"
+    },
+    "RsiDataRTS": {
+      "type": "object",
+      "properties": {
+        "rts_id": {
+          "type": "integer",
+          "format": "int32",
+          "title": "RTS ID"
+        },
+        "sign_type": {
+          "type": "integer",
+          "format": "int32",
+          "title": "道路交通标志类型"
+        },
+        "sign_position": {
+          "$ref": "#/definitions/v1Position3D",
+          "title": "道路交通标志位置"
+        },
+        "sign_description": {
+          "type": "string",
+          "title": "道路交通标志描述"
+        },
+        "time_details": {
+          "$ref": "#/definitions/RsiDataTimeDetails",
+          "title": "生效时间属性"
+        },
+        "sign_priority": {
+          "type": "integer",
+          "format": "int32",
+          "title": "优先级"
+        },
+        "reference_paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RsiDataReferencePath"
+          },
+          "title": "影响路径path"
+        },
+        "reference_links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RsiDataReferenceLink"
+          },
+          "title": "影响路径link"
+        }
+      },
+      "title": "道路交通标志"
+    },
+    "RsiDataReferenceLane": {
+      "type": "object",
+      "properties": {
+        "reserve0": {
+          "type": "boolean"
+        },
+        "lane1": {
+          "type": "boolean"
+        },
+        "lane2": {
+          "type": "boolean"
+        },
+        "lane3": {
+          "type": "boolean"
+        },
+        "lane4": {
+          "type": "boolean"
+        },
+        "lane5": {
+          "type": "boolean"
+        },
+        "lane6": {
+          "type": "boolean"
+        },
+        "lane7": {
+          "type": "boolean"
+        },
+        "lane8": {
+          "type": "boolean"
+        },
+        "lane9": {
+          "type": "boolean"
+        },
+        "lane10": {
+          "type": "boolean"
+        },
+        "lane11": {
+          "type": "boolean"
+        },
+        "lane12": {
+          "type": "boolean"
+        },
+        "lane13": {
+          "type": "boolean"
+        },
+        "lane14": {
+          "type": "boolean"
+        },
+        "lane15": {
+          "type": "boolean"
+        }
+      },
+      "title": "关联车道信息"
+    },
+    "RsiDataReferenceLink": {
+      "type": "object",
+      "properties": {
+        "up_stream_node_id": {
+          "$ref": "#/definitions/RsiDataNodeReferenceId",
+          "title": "上游节点ID"
+        },
+        "down_stream_node_id": {
+          "$ref": "#/definitions/RsiDataNodeReferenceId",
+          "title": "下游节点ID"
+        },
+        "reference_lane": {
+          "$ref": "#/definitions/RsiDataReferenceLane",
+          "title": "关联车道"
+        }
+      },
+      "title": "关联路径link"
+    },
+    "RsiDataReferencePath": {
+      "type": "object",
+      "properties": {
+        "active_path": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Position3D"
+          },
+          "title": "影响路径点集"
+        },
+        "path_radius": {
+          "type": "integer",
+          "format": "int32",
+          "title": "影响范围半径，单位分米"
+        }
+      },
+      "title": "关联路径path"
+    },
+    "RsiDataTimeDetails": {
+      "type": "object",
+      "properties": {
+        "start_time": {
+          "type": "integer",
+          "format": "int32",
+          "title": "开始时间，精确到分钟"
+        },
+        "end_time": {
+          "type": "integer",
+          "format": "int32",
+          "title": "结束时间，精确到分钟"
+        },
+        "end_time_confidence": {
+          "type": "integer",
+          "format": "int32",
+          "title": "结束时间置信度，百分比"
+        }
+      },
+      "title": "生效时间属性"
+    },
+    "RunningStateCPUInfo": {
+      "type": "object",
+      "properties": {
+        "Temperature": {
+          "type": "number",
+          "format": "float",
+          "title": "CPU 温度"
+        },
+        "Ratio": {
+          "type": "number",
+          "format": "float",
+          "title": "CPU 利用率"
+        },
+        "RatioMetrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateMetric"
+          },
+          "title": "CPU 使用率Metric"
+        }
+      },
+      "title": "CPU信息"
+    },
+    "RunningStateGPUInfo": {
+      "type": "object",
+      "properties": {
+        "Capacity": {
+          "type": "number",
+          "format": "float",
+          "title": "总容量"
+        },
+        "Used": {
+          "type": "number",
+          "format": "float",
+          "title": "已使用容量"
+        },
+        "Temperature": {
+          "type": "number",
+          "format": "float",
+          "title": "温度"
+        },
+        "Ratio": {
+          "type": "number",
+          "format": "float",
+          "title": "GPU 利用率"
+        },
+        "MemMetrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateMetric"
+          },
+          "title": "显存利用率"
+        },
+        "RatioMetrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateMetric"
+          },
+          "title": "GPU利用率"
+        }
+      },
+      "title": "显存信息"
+    },
+    "RunningStateKeyServiceMetric": {
+      "type": "object",
+      "properties": {
+        "Service": {
+          "type": "string",
+          "title": "服务名称"
+        },
+        "CpuUsedRatio": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateMetric"
+          },
+          "title": "CPU使用率"
+        },
+        "MemUsedRatio": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateMetric"
+          },
+          "title": "内存使用率"
+        }
+      }
+    },
+    "RunningStateMEMInfo": {
+      "type": "object",
+      "properties": {
+        "Capacity": {
+          "type": "number",
+          "format": "float",
+          "title": "总容量"
+        },
+        "Used": {
+          "type": "number",
+          "format": "float",
+          "title": "已使用容量"
+        },
+        "Temperature": {
+          "type": "number",
+          "format": "float",
+          "title": "内存 温度"
+        },
+        "UsedMetrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateMetric"
+          },
+          "title": "内存 使用率Metric"
+        }
+      },
+      "title": "内存信息"
+    },
+    "RunningStateMetric": {
+      "type": "object",
+      "properties": {
+        "Timestamp": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间戳，单位秒"
+        },
+        "Value": {
+          "type": "number",
+          "format": "float",
+          "title": "指标值"
+        }
+      }
+    },
+    "SpatMessageIntersectionState": {
+      "type": "object",
+      "properties": {
+        "intersection_id": {
+          "type": "string",
+          "title": "路口 ID，根据 RegionId、NodeId 生成"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "phases": {
+          "$ref": "#/definitions/SpatMessagePhase"
+        }
+      }
+    },
+    "SpatMessagePhase": {
+      "type": "object",
+      "properties": {
+        "phase_id": {
+          "type": "string",
+          "format": "int64",
+          "title": "相位id 范围(0~255)"
+        },
+        "phase_states": {
+          "$ref": "#/definitions/SpatMessagePhaseState"
+        }
+      },
+      "title": "Phase 数据"
+    },
+    "SpatMessagePhaseState": {
+      "type": "object",
+      "properties": {
+        "light": {
+          "$ref": "#/definitions/SpatMessagePhaseStateLight"
+        },
+        "timeing": {
+          "$ref": "#/definitions/PhaseStateTimeChangeDetails"
+        }
+      }
+    },
+    "SpatMessagePhaseStateLight": {
+      "type": "string",
+      "enum": [
+        "LIGHT_NONE",
+        "LIGHT_GREEN",
+        "LIGHT_RED",
+        "LIGHT_YELLOW"
+      ],
+      "default": "LIGHT_NONE",
+      "title": "- LIGHT_NONE: 占位不用"
+    },
+    "StorageConfigTrafficEventImageConfig": {
+      "type": "string",
+      "enum": [
+        "EVENT_IMAGE_NOT_STORE",
+        "EVENT_IMAGE_ALL_STORE"
+      ],
+      "default": "EVENT_IMAGE_NOT_STORE",
+      "description": "- EVENT_IMAGE_NOT_STORE: 不存储（默认）\n - EVENT_IMAGE_ALL_STORE: 存储所有图片",
+      "title": "交通事件图片配置。只有当选择“自定义存储”的时候才有效"
+    },
+    "StorageConfigTrafficEventVideoConfig": {
+      "type": "string",
+      "enum": [
+        "EVENT_VIDEO_NOT_STORE",
+        "EVENT_VIDEO_ALL_STORE"
+      ],
+      "default": "EVENT_VIDEO_NOT_STORE",
+      "description": "- EVENT_VIDEO_NOT_STORE: 不存储（默认）\n - EVENT_VIDEO_ALL_STORE: 存储所有视频",
+      "title": "交通事件视频配置。只有当选择“自定义存储”的时候才有效"
+    },
+    "StorageConfigTrafficObjectImageConfig": {
+      "type": "string",
+      "enum": [
+        "OBJECT_IMAGE_NOT_STORE",
+        "OBJECT_IMAGE_ALL_STORE"
+      ],
+      "default": "OBJECT_IMAGE_NOT_STORE",
+      "description": "- OBJECT_IMAGE_NOT_STORE: 不存储（默认）\n - OBJECT_IMAGE_ALL_STORE: 存储所有图片",
+      "title": "交通参与者图片配置。只有当选择“自定义存储”的时候才有效"
+    },
+    "StorageConfigTrafficObjectVideoConfig": {
+      "type": "string",
+      "enum": [
+        "OBJECT_VIDEO_NOT_STORE",
+        "OBJECT_VIDEO_ALL_STORE"
+      ],
+      "default": "OBJECT_VIDEO_NOT_STORE",
+      "description": "- OBJECT_VIDEO_NOT_STORE: 不存储（默认）\n - OBJECT_VIDEO_ALL_STORE: 存储所有视频",
+      "title": "交通参与者视频配置。只有当选择“自定义存储”的时候才有效"
+    },
+    "TrafficEventDataAbnormalParking": {
+      "type": "object",
+      "title": "违法停车"
+    },
+    "TrafficEventDataChangeLanes": {
+      "type": "object",
+      "title": "连续便道"
+    },
+    "TrafficEventDataCongestion": {
+      "type": "object",
+      "properties": {
+        "congestionLevel": {
+          "type": "integer",
+          "format": "int32",
+          "title": "拥堵等级"
+        }
+      },
+      "title": "拥堵"
+    },
+    "TrafficEventDataCrossLine": {
+      "type": "object",
+      "title": "异常变道"
+    },
+    "TrafficEventDataHaze": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "integer",
+          "format": "int32",
+          "title": "团雾等级"
+        }
+      },
+      "title": "团雾"
+    },
+    "TrafficEventDataHighSpeed": {
+      "type": "object",
+      "properties": {
+        "range": {
+          "$ref": "#/definitions/TrafficEventDataRange",
+          "title": "限速范围"
+        },
+        "speed": {
+          "type": "number",
+          "format": "double",
+          "title": "行驶速度"
+        }
+      },
+      "title": "超速行驶"
+    },
+    "TrafficEventDataIllegalDirection": {
+      "type": "object",
+      "title": "倒车逆行"
+    },
+    "TrafficEventDataLitterDropping": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "title": "遗撒物类型"
+        }
+      },
+      "title": "遗撒物"
+    },
+    "TrafficEventDataLowSpeed": {
+      "type": "object",
+      "properties": {
+        "range": {
+          "$ref": "#/definitions/TrafficEventDataRange",
+          "title": "限速范围"
+        },
+        "speed": {
+          "type": "number",
+          "format": "double",
+          "title": "行驶速度"
+        }
+      },
+      "title": "低速行驶"
+    },
+    "TrafficEventDataOccupyEmergencyLine": {
+      "type": "object",
+      "title": "占用应急车道"
+    },
+    "TrafficEventDataPedCycIntrude": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        }
+      },
+      "title": "行人非机动车闯入"
+    },
+    "TrafficEventDataRange": {
+      "type": "object",
+      "properties": {
+        "lowSpeed": {
+          "type": "number",
+          "format": "double",
+          "title": "低速范围"
+        },
+        "highSpeed": {
+          "type": "number",
+          "format": "double",
+          "title": "高速范围"
+        }
+      },
+      "title": "限速范围"
+    },
+    "TrafficEventDataTargetIds": {
+      "type": "object",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "title": "UUID"
+        },
+        "objId": {
+          "type": "string",
+          "title": "[0..65535]每个目标物在本数据中的顺序号，从0开始，最 大值65535"
+        },
+        "plateNo": {
+          "type": "string",
+          "title": "车牌号码"
+        },
+        "plateColor": {
+          "type": "string",
+          "title": "车牌颜色"
+        },
+        "plateType": {
+          "type": "string",
+          "title": "车牌类型"
+        },
+        "objColor": {
+          "type": "string",
+          "title": "车辆颜色"
+        },
+        "objType": {
+          "type": "string",
+          "title": "车辆类型"
+        },
+        "objBrand": {
+          "type": "string",
+          "title": "车辆品牌"
+        }
+      }
+    },
+    "TrafficEventDataVehIntrude": {
+      "type": "object",
+      "properties": {
+        "attribute": {
+          "type": "string",
+          "title": "限行属性"
+        }
+      },
+      "title": "限行车辆闯入"
+    },
+    "TrafficObjectDataNonMotorVehicle": {
+      "type": "object",
+      "properties": {
+        "nonMotorVehType": {
+          "$ref": "#/definitions/data_manager_serviceNonMotorVehicleType",
+          "description": "非机动车类型数据."
+        }
+      },
+      "description": "非机动车对象专有属性."
+    },
+    "TrafficObjectDataOther": {
+      "type": "object",
+      "description": "其他参与者专有属性."
+    },
+    "TrafficObjectDataPedestrian": {
+      "type": "object",
+      "description": "行人对象专有属性."
+    },
+    "TrafficObjectDataVehicle": {
+      "type": "object",
+      "properties": {
+        "plateNumber": {
+          "type": "string",
+          "description": "车牌号."
+        },
+        "vehicleType": {
+          "$ref": "#/definitions/data_manager_serviceVehicleType",
+          "description": "车辆类型."
+        },
+        "vehicleBrand": {
+          "type": "string",
+          "description": "车辆品牌."
+        },
+        "length": {
+          "type": "number",
+          "format": "double",
+          "description": "长度（m）."
+        },
+        "width": {
+          "type": "number",
+          "format": "double",
+          "description": "宽度（m）."
+        },
+        "height": {
+          "type": "number",
+          "format": "double",
+          "description": "高度（m）."
+        },
+        "objColor": {
+          "$ref": "#/definitions/data_manager_serviceColor",
+          "description": "车身颜色."
+        },
+        "sensorNo": {
+          "type": "string",
+          "description": "传感器编号."
+        },
+        "sensorType": {
+          "$ref": "#/definitions/data_manager_serviceSensorType",
+          "description": "传感器类型."
+        },
+        "laneId": {
+          "type": "string",
+          "description": "车道编号."
+        },
+        "sensorCombType": {
+          "$ref": "#/definitions/data_manager_serviceSensorCombType",
+          "description": "传感器组合类型."
+        }
+      },
+      "description": "机动车对象专有属性."
+    },
+    "VehicleDataDrivingMode": {
+      "type": "string",
+      "enum": [
+        "MODE_UNKNOWN",
+        "MODE_MANUAL",
+        "MODE_AUTONOMOUS",
+        "MODE_MANUAL_WITH_CLOUD",
+        "MODE_AUTONOMOUS_WITH_CLOUD",
+        "MODE_TAKE_OVER",
+        "MODE_REMOTE",
+        "MODE_NONE",
+        "MODE_OTHER"
+      ],
+      "default": "MODE_UNKNOWN",
+      "description": "- MODE_UNKNOWN: unknown\n - MODE_MANUAL: 人工驾驶\n - MODE_AUTONOMOUS: 单车自动驾驶\n - MODE_MANUAL_WITH_CLOUD: 云端支持下的人工驾驶\n - MODE_AUTONOMOUS_WITH_CLOUD: 云端支持下的自动驾驶\n - MODE_TAKE_OVER: 脱离(非 AD 行程自动结束下的接管)\n - MODE_REMOTE: 远程驾驶(非现场人工驾驶)\n - MODE_NONE: 未处于任何驾驶模式\n - MODE_OTHER: 其他未定义状态",
+      "title": "驾驶模式类型"
+    },
+    "VehicleDataGearType": {
+      "type": "string",
+      "enum": [
+        "GEAR_UNKNOWN",
+        "GEAR_PARK",
+        "GEAR_REVERSE",
+        "GEAR_NEUTRAL",
+        "GEAR_DRIVE",
+        "GEAR_LOW",
+        "GEAR_SPORT",
+        "GEAR_1",
+        "GEAR_2",
+        "GEAR_3",
+        "GEAR_4",
+        "GEAR_5"
+      ],
+      "default": "GEAR_UNKNOWN",
+      "description": "- GEAR_UNKNOWN: UNKNOWN\n - GEAR_PARK: P档\n - GEAR_REVERSE: R档\n - GEAR_NEUTRAL: N档\n - GEAR_DRIVE: D档\n - GEAR_LOW: L档\n - GEAR_SPORT: S档\n - GEAR_1: 1档\n - GEAR_2: 2档\n - GEAR_3: 3档\n - GEAR_4: 4档\n - GEAR_5: 5档",
+      "title": "档位类别"
+    },
+    "VehicleDataPedal": {
+      "type": "object",
+      "properties": {
+        "percentage": {
+          "type": "number",
+          "format": "double",
+          "title": "踏板行程值"
+        }
+      },
+      "title": "踏板状态"
+    },
+    "VehicleDataSteering": {
+      "type": "object",
+      "properties": {
+        "steering_wheel_angle": {
+          "type": "number",
+          "format": "double",
+          "title": "方向盘转角"
+        }
+      },
+      "title": "方向盘信息"
+    },
+    "appcommonPtcType": {
+      "type": "string",
+      "enum": [
+        "PTCTYPE_UNKNOWN",
+        "PTCTYPE_AUTOMOBILE",
+        "PTCTYPE_CYCLIST",
+        "PTCTYPE_PEDESTRIAN"
+      ],
+      "default": "PTCTYPE_UNKNOWN",
+      "description": "- PTCTYPE_UNKNOWN: 占位，不用\n - PTCTYPE_AUTOMOBILE: 机动车\n - PTCTYPE_CYCLIST: 非机动车\n - PTCTYPE_PEDESTRIAN: 行人",
+      "title": "路侧单元检测到的交通参与者类型"
+    },
+    "appdata_manager_serviceAlertInfo": {
+      "type": "object",
+      "properties": {
+        "alert_id": {
+          "type": "string"
+        },
+        "mec_no": {
+          "type": "string"
+        },
+        "type": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "level": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "object_type": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "object_no": {
+          "type": "string"
+        },
+        "object_name": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "int64"
+        },
+        "end_time": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "appdata_manager_serviceDataType": {
+      "type": "string",
+      "enum": [
+        "DATA_TYPE_NONE",
+        "VEHICLE_CAN",
+        "VEHICLE_TRAVEL",
+        "TRAFFIC_OBJECT",
+        "TRAFFIC_EVENT",
+        "TRAFFIC_PARAM",
+        "RSU_RSM",
+        "RSU_RSI",
+        "RSU_SPAT",
+        "RSU_BSM",
+        "DATA_TYPE_OTHER"
+      ],
+      "default": "DATA_TYPE_NONE",
+      "description": "数据管理系统支持数据类型.\n\n - DATA_TYPE_NONE: 保留字段.\n - VEHICLE_CAN: 车辆CAN数据.\n - VEHICLE_TRAVEL: 车辆GPS数据/行程数据.\n - TRAFFIC_OBJECT: 交通参与者感知数据.\n - TRAFFIC_EVENT: 交通事件感知数据.\n - TRAFFIC_PARAM: 交通参数感知数据.\n - RSU_RSM: RSM RSM报文数据.\n - RSU_RSI: RSI RSI报文数据.\n - RSU_SPAT: SPAT报文数据.\n - RSU_BSM: BSM BSM报文数据.\n - DATA_TYPE_OTHER: 其他."
+    },
+    "appdata_manager_serviceElectricFenceAlarm": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "title": "事件编号"
+        },
+        "vehicle_id": {
+          "type": "string",
+          "title": "车辆编号"
+        },
+        "vehicle_name": {
+          "type": "string",
+          "title": "车辆名"
+        },
+        "type": {
+          "$ref": "#/definitions/ElectricFenceAlarmAnomalyType",
+          "title": "异常类型"
+        },
+        "location": {
+          "$ref": "#/definitions/senseautov1Location",
+          "title": "异常位置"
+        },
+        "area_id": {
+          "type": "string",
+          "title": "区域编号"
+        },
+        "area_points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/commonPoint"
+          },
+          "title": "区域点阵"
+        },
+        "fence_id": {
+          "type": "string",
+          "title": "围栏编号"
+        },
+        "fence_name": {
+          "type": "string",
+          "title": "围栏名称"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "int64",
+          "title": "开始时间"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "int64",
+          "title": "创建时间"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "int64",
+          "title": "更新时间"
+        }
+      },
+      "title": "电子围栏告警数据"
+    },
+    "appdata_manager_serviceElectricFenceAlarmTrail": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "告警编号"
+        },
+        "vehicle_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "车辆编号"
+        },
+        "area_id": {
+          "type": "string",
+          "title": "区域编号"
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/appdata_manager_serviceElectricFenceAlarmTrailPosition"
+          },
+          "title": "轨迹点"
+        },
+        "first_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "当前轨迹点数据集的第一条轨迹的发生时间"
+        },
+        "last_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "当前轨迹点数据集的最后一条轨迹的发生时间"
+        }
+      },
+      "title": "异常记录所属车辆轨迹"
+    },
+    "appdata_manager_serviceElectricFenceAlarmTrailPosition": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "format": "float",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "float",
+          "title": "纬度"
+        }
+      },
+      "title": "位置信息"
+    },
+    "appdata_manager_serviceGetElectricFenceAlarmTrailReply": {
+      "type": "object",
+      "properties": {
+        "trail": {
+          "$ref": "#/definitions/appdata_manager_serviceElectricFenceAlarmTrail",
+          "title": "异常告警列表"
+        },
+        "next_id": {
+          "type": "string",
+          "title": "分批次获取轨迹数据，使用上一次获取的next_id进行填充"
+        }
+      },
+      "title": "查询异常记录列表返回结构"
+    },
+    "appdata_manager_serviceLocation": {
+      "type": "object",
+      "properties": {
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        },
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        }
+      },
+      "title": "位置信息，对应 Elasticsearch 中 Geo-point 的表示字段 https:// www.elastic.co/guide/en/elasticsearch/reference/6.8/geo-point.html"
+    },
+    "appdata_manager_serviceStartupState": {
+      "type": "string",
+      "enum": [
+        "VehicleData_STATE_NONE",
+        "VehicleData_STATE_POWER_ON",
+        "VehicleData_STATE_RUNNING",
+        "VehicleData_STATE_POWER_OFF",
+        "VehicleData_STATE_UNKNOWN"
+      ],
+      "default": "VehicleData_STATE_NONE",
+      "description": "- VehicleData_STATE_NONE: 保留字段\n - VehicleData_STATE_POWER_ON: 上电\n - VehicleData_STATE_RUNNING: 启动\n - VehicleData_STATE_POWER_OFF: 熄火\n - VehicleData_STATE_UNKNOWN: unknown",
+      "title": "启动状态"
+    },
+    "appmecv1BasicInfo": {
+      "type": "object",
+      "properties": {
+        "MecNo": {
+          "type": "string",
+          "title": "MEC 编号"
+        },
+        "RegionId": {
+          "type": "string",
+          "title": "MEC 所在区域"
+        },
+        "Department": {
+          "type": "string",
+          "title": "MEC 所属组织"
+        },
+        "Status": {
+          "type": "string",
+          "title": "MEC 状态, 遗弃，参考SoftwareStatus, HardwareStatus"
+        },
+        "IPV4": {
+          "type": "string",
+          "title": "MEC ipv4地址"
+        },
+        "IPV6": {
+          "type": "string",
+          "title": "MEC ipv6地址"
+        },
+        "MAC": {
+          "type": "string",
+          "title": "MEC mac地址"
+        },
+        "Authorization": {
+          "$ref": "#/definitions/BasicInfoAuthorizationData",
+          "title": "授权信息"
+        },
+        "DeviceList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/BasicInfoDeviceInfo"
+          },
+          "title": "MEC 外接设备列表"
+        },
+        "ServiceList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/BasicInfoServiceInfo"
+          },
+          "title": "MEC 软件列表"
+        },
+        "Timestamp": {
+          "type": "string",
+          "format": "int64",
+          "title": "数据上报时间"
+        },
+        "Extra": {
+          "type": "string",
+          "title": "其他信息"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据上报时间"
+        },
+        "IntersectionNums": {
+          "type": "integer",
+          "format": "int32",
+          "title": "路口数"
+        },
+        "V2xNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "v2x数"
+        },
+        "HardwareStatus": {
+          "type": "integer",
+          "format": "int32",
+          "title": "mec硬件状态, 0:正常，1：异常"
+        },
+        "SoftwareStatus": {
+          "type": "integer",
+          "format": "int32",
+          "title": "mec依赖服务状态, 0:正常，1：异常"
+        },
+        "HardwareCode": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "硬件状态码\n--------------------------------------\n \"HardWare0x001\": \"主板异常\",\n \"HardWare0x002\": \"CPU故障\",\n \"HardWare0x003\": \"CPU温度过高\",\n \"HardWare0x004\": \"内存卡异常\",\n \"HardWare0x005\": \"内存空间不足\",\n \"HardWare0x006\": \"磁盘故障\",\n \"HardWare0x007\": \"磁盘空间不足\",\n \"HardWare0x008\": \"显卡故障\",\n \"HardWare0x009\": \"显卡温度过高\",\n \"HardWare0x00A\": \"显卡空间不足\",\n \"HardWare0x00B\": \"网卡故障\",\n \"HardWare0x00C\": \"网络链接异常\",\n \"HardWare0x00D\": \"电源异常\","
+        },
+        "CpuModel": {
+          "type": "string",
+          "title": "CPU信息"
+        },
+        "GpuModel": {
+          "type": "string",
+          "title": "GPU信息"
+        },
+        "SensorGroupStatics": {
+          "$ref": "#/definitions/BasicInfoStatics",
+          "title": "传感器组统计信息"
+        },
+        "SensorStatics": {
+          "$ref": "#/definitions/BasicInfoStatics",
+          "title": "传感器统计信息"
+        }
+      },
+      "title": "MEC设备基本信息结构"
+    },
+    "appmecv1BasicInfoLocation": {
+      "type": "object",
+      "properties": {
+        "lon": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "lat": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        }
+      },
+      "title": "位置"
+    },
+    "appmecv1RunningState": {
+      "type": "object",
+      "properties": {
+        "MecNo": {
+          "type": "string",
+          "title": "MEC 编号"
+        },
+        "Timestamp": {
+          "type": "string",
+          "format": "int64",
+          "title": "数据上报时间"
+        },
+        "Status": {
+          "type": "string",
+          "title": "MEC 硬件状态"
+        },
+        "CPU": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateCPUInfo"
+          },
+          "title": "CPU"
+        },
+        "MEM": {
+          "$ref": "#/definitions/RunningStateMEMInfo",
+          "title": "内存"
+        },
+        "Disks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1RunningStateDiskInfo"
+          },
+          "title": "磁盘"
+        },
+        "GPU": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateGPUInfo"
+          },
+          "title": "显存"
+        },
+        "KeyServices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateKeyServiceMetric"
+          },
+          "title": "关键服务信息"
+        },
+        "StartTime": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间坐标开始时间，秒时间戳"
+        },
+        "EndTime": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间坐标结束时间，秒时间戳"
+        },
+        "Temperature": {
+          "type": "integer",
+          "format": "int32",
+          "title": "[MEC 2.0] 空调箱内部的环境温度"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据上报时间"
+        }
+      },
+      "title": "MEC设备运行状态信息"
+    },
+    "commonImage": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "title": "图片url"
+        },
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "title": "图片字节数"
+        }
+      },
+      "title": "图片信息"
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "commonPoint": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "y": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        }
+      },
+      "title": "坐标点定义"
+    },
+    "data_manager_serviceAggregateRequest": {
+      "type": "object",
+      "properties": {
+        "dataType": {
+          "$ref": "#/definitions/appdata_manager_serviceDataType",
+          "title": "数据类型\n支持 VEHICLE_CAN，VEHICLE_TRAVEL，TRAFFIC_OBJECT，TRAFFIC_EVENT，TRAFFIC_PARAM，RSU_RSM，RSU_RSI，RSU_SPAT，RSU_BSM"
+        },
+        "measures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/data_manager_serviceMeasure"
+          },
+          "description": "可选, 统计指标."
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/data_manager_serviceFilter"
+          },
+          "description": "可选, 过滤条件."
+        },
+        "beginTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "可选, 过滤起始时间, UTC时间, 默认为当前时间前推一天, 必须在2018-06-01之后."
+        },
+        "endTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "可选, 过滤结束时间, UTC时间, 默认为当前时间, 必须在beginTime之后."
+        },
+        "deviceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          },
+          "title": "可选, 设备列表, 默认为空, 检索所有设备"
+        },
+        "timeInterval": {
+          "$ref": "#/definitions/data_manager_serviceTimeInterval",
+          "description": "可选, 时间周期."
+        },
+        "options": {
+          "$ref": "#/definitions/data_manager_serviceOptions",
+          "title": "可选, 检索高级选项, 一般用户如非必要请勿指定, 未设置时采用配置文件中的默认值"
+        }
+      },
+      "description": "AggregateRequest 表示聚合请求."
+    },
+    "data_manager_serviceAggregateResponse": {
+      "type": "object",
+      "properties": {
+        "dateframeByTimestamp": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/data_manager_serviceTimeValues"
+          },
+          "description": "返回带时间周期的统计指标."
+        }
+      },
+      "description": "AggregateResponse 表示聚合响应."
+    },
+    "data_manager_serviceAggregateType": {
+      "type": "string",
+      "enum": [
+        "AGGREGATE_TYPE_MAX",
+        "AGGREGATE_TYPE_MIN",
+        "AGGREGATE_TYPE_AVG",
+        "AGGREGATE_TYPE_SUM",
+        "AGGREGATE_TYPE_COUNT"
+      ],
+      "default": "AGGREGATE_TYPE_MAX",
+      "description": "AggregateType 表示聚合操作类型, 如统计最大值, 平均值等.\n\n - AGGREGATE_TYPE_MAX: 取最大.\n - AGGREGATE_TYPE_MIN: 取最小.\n - AGGREGATE_TYPE_AVG: 取平均.\n - AGGREGATE_TYPE_SUM: 取和.\n - AGGREGATE_TYPE_COUNT: 取个数."
+    },
+    "data_manager_serviceBSMData": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/v1BsmMessage"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "title": "写入时间"
+        },
+        "tenantID": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        }
+      },
+      "description": "BSM报文数据."
+    },
+    "data_manager_serviceChannelId": {
+      "type": "string",
+      "enum": [
+        "MEC",
+        "MATRIX_PLATFORM"
+      ],
+      "default": "MEC",
+      "description": "- MEC: MEC\n - MATRIX_PLATFORM: AI智算平台",
+      "title": "数据来源"
+    },
+    "data_manager_serviceColor": {
+      "type": "string",
+      "enum": [
+        "OTHER",
+        "GRAY",
+        "WHITE",
+        "RED",
+        "BLACK",
+        "BLUE",
+        "GREEN",
+        "BROWN",
+        "YELLOW",
+        "PURPLE",
+        "PINK"
+      ],
+      "default": "OTHER",
+      "title": "- OTHER: 其他\n - GRAY: 灰色\n - WHITE: 白色\n - RED: 红色\n - BLACK: 黑色\n - BLUE: 蓝色\n - GREEN: 绿色\n - BROWN: 棕色\n - YELLOW: 黄色\n - PURPLE: 紫色\n - PINK: 粉色"
+    },
+    "data_manager_serviceCountAlertsReply": {
+      "type": "object",
+      "properties": {
+        "total_unrecovered": {
+          "type": "integer",
+          "format": "int32",
+          "title": "正在告警的故障总数"
+        },
+        "critical_unrecovered": {
+          "type": "integer",
+          "format": "int32",
+          "title": "正在告警的严重告警数量"
+        },
+        "normal_unrecovered": {
+          "type": "integer",
+          "format": "int32",
+          "title": "正在告警的常规告警数量"
+        },
+        "total_recovered": {
+          "type": "integer",
+          "format": "int32",
+          "title": "历史告警的故障总数"
+        },
+        "critical_recovered": {
+          "type": "integer",
+          "format": "int32",
+          "title": "历史告警的严重告警数量"
+        },
+        "normal_recovered": {
+          "type": "integer",
+          "format": "int32",
+          "title": "历史告警的常规告警数量"
+        }
+      }
+    },
+    "data_manager_serviceDataCollectionUnit": {
+      "type": "string",
+      "enum": [
+        "DATA_COLLECTION_UNIT_NONE",
+        "DATA_COLLECTION_UNIT_NORMAL",
+        "DATA_COLLECTION_UNIT_ABNORMAL",
+        "DATA_COLLECTION_UNIT_UNKNOWN"
+      ],
+      "default": "DATA_COLLECTION_UNIT_NONE",
+      "description": "- DATA_COLLECTION_UNIT_NONE: 保留类型\n - DATA_COLLECTION_UNIT_NORMAL: 正常（绿色）\n - DATA_COLLECTION_UNIT_ABNORMAL: 异常（红色）\n - DATA_COLLECTION_UNIT_UNKNOWN: 未知（灰色）",
+      "title": "数据采集单元状态：正常（绿色）、异常（红色）、未知（灰色）"
+    },
+    "data_manager_serviceDataStorageUnit": {
+      "type": "string",
+      "enum": [
+        "DATA_STORAGE_NONE",
+        "DATA_STORAGE_NORMAL",
+        "DATA_STORAGE_ABNORMAL",
+        "DATA_STORAGE_UNKNOWN"
+      ],
+      "default": "DATA_STORAGE_NONE",
+      "description": "- DATA_STORAGE_NONE: 保留类型\n - DATA_STORAGE_NORMAL: 正常（绿色）\n - DATA_STORAGE_ABNORMAL: 异常（红色）\n - DATA_STORAGE_UNKNOWN: 未知（灰色）",
+      "title": "数据存储单元状态：正常（绿色）、异常（红色）、未知（灰色）"
+    },
+    "data_manager_serviceDetectionResponseUnit": {
+      "type": "string",
+      "enum": [
+        "DETECTION_RESPONSE_UNIT_NONE",
+        "DETECTION_RESPONSE_UNIT_NORMAL",
+        "DETECTION_RESPONSE_UNIT_ABNORMAL",
+        "DETECTION_RESPONSE_UNIT_UNKNOWN"
+      ],
+      "default": "DETECTION_RESPONSE_UNIT_NONE",
+      "description": "- DETECTION_RESPONSE_UNIT_NONE: 保留类型\n - DETECTION_RESPONSE_UNIT_NORMAL: 正常（绿色）\n - DETECTION_RESPONSE_UNIT_ABNORMAL: 异常（红色）\n - DETECTION_RESPONSE_UNIT_UNKNOWN: 未知（灰色）",
+      "title": "检测响应单元状态：正常（绿色）、异常（红色）、未知（灰色）"
+    },
+    "data_manager_serviceFilter": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/data_manager_serviceOperatorType",
+          "description": "过滤条件类型."
+        },
+        "field": {
+          "type": "string",
+          "description": "属性名称."
+        },
+        "stringValue": {
+          "type": "string",
+          "description": "字符值, 对字符串或枚举类型(如对于hairColor属性的\"WHITE\")有效."
+        },
+        "integerValue": {
+          "type": "string",
+          "format": "int64",
+          "description": "整数, 对于枚举类型,如果未设置stringValue则使用此值."
+        },
+        "floatValue": {
+          "type": "number",
+          "format": "float",
+          "description": "浮点数."
+        },
+        "boolValue": {
+          "type": "boolean",
+          "description": "布尔值."
+        },
+        "stringArray": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "一组字符值, 在type=OPERATOR_TYPE_IN且待过滤属性为字符串或枚举类型时使用."
+        },
+        "integerArray": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          },
+          "description": "一组整数, 在type=OPERATOR_TYPE_IN且待过滤属性为整型时使用,\n对于枚举类型,如果未设置stringArray则使用此值."
+        },
+        "floatArray": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "float"
+          },
+          "description": "一组浮点数, 在type=OPERATOR_TYPE_IN且待过滤属性为浮点型时使用."
+        },
+        "filterLogicType": {
+          "$ref": "#/definitions/data_manager_serviceFilterLogicType",
+          "title": "可选, 过滤条件之间的逻辑关系, 包括AND, OR"
+        }
+      },
+      "description": "Filter 表示过滤操作, 类似SQL的where gender_code=female and age\u003e20 等."
+    },
+    "data_manager_serviceFilterLogicType": {
+      "type": "string",
+      "enum": [
+        "FILTER_LOGIC_TYPE_AND",
+        "FILTER_LOGIC_TYPE_OR"
+      ],
+      "default": "FILTER_LOGIC_TYPE_AND",
+      "description": "- FILTER_LOGIC_TYPE_AND: 与, 所有过滤条件同时满足.\n - FILTER_LOGIC_TYPE_OR: 或, 过滤条件至少满足N个，N由配置文件参数MinimumOrMatch指定.",
+      "title": "FilterLogicType 表示过滤条件之间的逻辑关系, 包括AND, OR, 适用于除OPERATOR_TYPE_NE外的所有过滤条件类型"
+    },
+    "data_manager_serviceGetElectricFencesAlarmsReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/appdata_manager_serviceElectricFenceAlarm"
+          },
+          "title": "异常告警列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询电子围栏告警列表返回结构"
+    },
+    "data_manager_serviceGetMecStatusReply": {
+      "type": "object",
+      "properties": {
+        "basic_info": {
+          "$ref": "#/definitions/appmecv1BasicInfo"
+        },
+        "running_state": {
+          "$ref": "#/definitions/appmecv1RunningState"
+        }
+      }
+    },
+    "data_manager_serviceGetSystemInfoResponse": {
+      "type": "object",
+      "properties": {
+        "totalUsedMb": {
+          "type": "string",
+          "format": "int64",
+          "description": "已使用磁盘空间总数, 单位兆字节."
+        },
+        "totalMb": {
+          "type": "string",
+          "format": "int64",
+          "description": "磁盘空间容量总数, 单位兆字节."
+        },
+        "availableMb": {
+          "type": "string",
+          "format": "int64",
+          "description": "可用磁盘容量, 单位兆字节."
+        },
+        "totalShards": {
+          "type": "string",
+          "format": "uint64",
+          "title": "分片总数"
+        },
+        "failedShards": {
+          "type": "string",
+          "format": "uint64",
+          "title": "查询失败的分片总数"
+        },
+        "totalObjects": {
+          "type": "string",
+          "format": "uint64",
+          "title": "属性对象总数"
+        },
+        "typesInfo": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/data_manager_serviceTypeInfo"
+          },
+          "title": "类型相关信息列表"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "description": "GetSystemInfoResponse 表示获取系统信息响应."
+    },
+    "data_manager_serviceGetTotalVehicleMileageResponse": {
+      "type": "object",
+      "properties": {
+        "totalMileage": {
+          "type": "number",
+          "format": "double",
+          "title": "累计行驶里程"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "data_manager_serviceImageStorageConfigEnum": {
+      "type": "string",
+      "enum": [
+        "IMAGE_NOT_STORE",
+        "IMAGE_ALL_STORE",
+        "IMAGE_SELF_DEFINED"
+      ],
+      "default": "IMAGE_NOT_STORE",
+      "description": "- IMAGE_NOT_STORE: 不存储（默认）\n - IMAGE_ALL_STORE: 存储所有图片\n - IMAGE_SELF_DEFINED: 自定义存储",
+      "title": "图片存储策略配置"
+    },
+    "data_manager_serviceListAlertsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/appdata_manager_serviceAlertInfo"
+          },
+          "title": "MEC设备列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      }
+    },
+    "data_manager_serviceLogoutRequest": {
+      "type": "object",
+      "title": "退出登录请求"
+    },
+    "data_manager_serviceLogoutResponse": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "boolean",
+          "title": "是否成功退出登录"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "退出登录返回"
+    },
+    "data_manager_serviceMeasure": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/data_manager_serviceAggregateType",
+          "description": "聚合类型."
+        },
+        "field": {
+          "type": "string",
+          "description": "属性名称."
+        }
+      },
+      "description": "Measure 表示统计指标, 类似SQL的select count(*), avg(age), min(cost)等."
+    },
+    "data_manager_serviceNonMotorVehicleType": {
+      "type": "string",
+      "enum": [
+        "NON_MOTOR_TYPE_NONE",
+        "BICYCLE",
+        "MOTOR",
+        "TRICYCLE",
+        "EBIKE",
+        "PRAM",
+        "WHEELCHAIR",
+        "HOPPER",
+        "CANOPY",
+        "TRUNK",
+        "NON_MOTOR_TYPE_OTHER"
+      ],
+      "default": "NON_MOTOR_TYPE_NONE",
+      "description": "- NON_MOTOR_TYPE_NONE: 保留类型.\n - BICYCLE: 自行车\n - MOTOR: 摩托车\n - TRICYCLE: 三轮车\n - EBIKE: 电动车\n - PRAM: 婴儿车\n - WHEELCHAIR: 轮椅\n - HOPPER: 斗式三轮车, 三轮车细分类\n - CANOPY: 蓬式三轮车, 三轮车细分类\n - TRUNK: 厢式三轮车, 三轮车细分类\n - NON_MOTOR_TYPE_OTHER: 其他",
+      "title": "非机动车类型"
+    },
+    "data_manager_serviceOperatorType": {
+      "type": "string",
+      "enum": [
+        "OPERATOR_TYPE_EQ",
+        "OPERATOR_TYPE_NE",
+        "OPERATOR_TYPE_LT",
+        "OPERATOR_TYPE_LTE",
+        "OPERATOR_TYPE_GT",
+        "OPERATOR_TYPE_GTE",
+        "OPERATOR_TYPE_EXISTS",
+        "OPERATOR_TYPE_IN",
+        "OPERATOR_TYPE_TEXT_SEARCH"
+      ],
+      "default": "OPERATOR_TYPE_EQ",
+      "description": "OperatorType 表示过滤条件类型, 如某属性等于, 不等于等.\n\n - OPERATOR_TYPE_EQ: 等于（数值或字符串有效）.\n - OPERATOR_TYPE_NE: 不等于（数值或字符串有效）.\n - OPERATOR_TYPE_LT: 小于（仅对数值属性有效）.\n - OPERATOR_TYPE_LTE: 小于或等于（仅对数值属性有效）.\n - OPERATOR_TYPE_GT: 大于（仅对数值属性有效）.\n - OPERATOR_TYPE_GTE: 大于或等于（仅对数值属性有效）.\n - OPERATOR_TYPE_EXISTS: 存在(对数组类型属性有效), 给定值存在于此属性数组中.\n - OPERATOR_TYPE_IN: 包含于(一组数值或字符串有效）.\n - OPERATOR_TYPE_TEXT_SEARCH: 字符匹配（仅对字符串属性有效）."
+    },
+    "data_manager_serviceOptions": {
+      "type": "object",
+      "properties": {
+        "consistency": {
+          "$ref": "#/definitions/data_manager_serviceReadConsistency",
+          "description": "可选, 读取策略, 范围: [READ_ANY, READ_MASTER_ONLY, READ_MASTER_FIRST, READ_SLAVE_ONLY, READ_SLAVE_FIRST]."
+        }
+      }
+    },
+    "data_manager_serviceQueryBSMResp": {
+      "type": "object",
+      "properties": {
+        "rsuNo": {
+          "type": "string",
+          "title": "RSU编号"
+        },
+        "vehicleVin": {
+          "type": "string",
+          "title": "车辆VIN"
+        },
+        "fileName": {
+          "type": "string",
+          "title": "文件名称"
+        },
+        "time": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间"
+        },
+        "action": {
+          "type": "string",
+          "title": "操作"
+        }
+      }
+    },
+    "data_manager_serviceQueryRSIResp": {
+      "type": "object",
+      "properties": {
+        "rsuNo": {
+          "type": "string",
+          "title": "RSU编号"
+        },
+        "devSerial": {
+          "type": "string",
+          "title": "设备序列号"
+        },
+        "fileName": {
+          "type": "string",
+          "title": "文件名称"
+        },
+        "time": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间"
+        },
+        "action": {
+          "type": "string",
+          "title": "操作"
+        }
+      }
+    },
+    "data_manager_serviceQueryRSMResp": {
+      "type": "object",
+      "properties": {
+        "rsuNo": {
+          "type": "string",
+          "title": "RSU编号"
+        },
+        "devSerial": {
+          "type": "string",
+          "title": "设备序列号"
+        },
+        "fileName": {
+          "type": "string",
+          "title": "文件名称"
+        },
+        "time": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间"
+        },
+        "action": {
+          "type": "string",
+          "title": "操作"
+        }
+      }
+    },
+    "data_manager_serviceQueryRSUMsgReq": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "报文类型，分为RSM，SPAT，RSI，BSM"
+        },
+        "rsuNo": {
+          "type": "string",
+          "title": "RSU编号"
+        },
+        "beginTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "可选, 过滤起始时间, UTC时间, 默认为当前时间前推一天, 必须在2018-06-01之后."
+        },
+        "endTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "可选, 过滤结束时间, UTC时间, 默认为当前时间, 必须在beginTime之后."
+        }
+      },
+      "title": "RSU报文请求"
+    },
+    "data_manager_serviceQueryRSUMsgResp": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/data_manager_serviceQueryRSUMsgRespData"
+          },
+          "title": "交通事件"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "RSU报文返回"
+    },
+    "data_manager_serviceQueryRSUMsgRespData": {
+      "type": "object",
+      "properties": {
+        "rsm": {
+          "$ref": "#/definitions/data_manager_serviceQueryRSMResp",
+          "title": "RSM报文返回"
+        },
+        "rsi": {
+          "$ref": "#/definitions/data_manager_serviceQueryRSIResp",
+          "title": "RSI报文返回"
+        },
+        "spat": {
+          "$ref": "#/definitions/data_manager_serviceQuerySPATResp",
+          "title": "SPAT报文返回"
+        },
+        "bsm": {
+          "$ref": "#/definitions/data_manager_serviceQueryBSMResp",
+          "title": "BSM报文返回"
+        }
+      }
+    },
+    "data_manager_serviceQueryRequest": {
+      "type": "object",
+      "properties": {
+        "dataType": {
+          "$ref": "#/definitions/appdata_manager_serviceDataType",
+          "title": "数据类型\n支持 VEHICLE_CAN，VEHICLE_TRAVEL，TRAFFIC_OBJECT，TRAFFIC_EVENT，TRAFFIC_PARAM，RSU_RSM，RSU_RSI，RSU_SPAT，RSU_BSM"
+        },
+        "dataId": {
+          "type": "string",
+          "description": "可选, 检索数据标识, 默认为空: 不对此标识过滤."
+        },
+        "deduplication": {
+          "type": "boolean",
+          "description": "可选, 是否对相同对象去重, 默认为false."
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/data_manager_serviceFilter"
+          },
+          "description": "可选, 过滤条件. 默认为空, 过滤所有对象."
+        },
+        "beginTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "可选, 过滤起始时间, UTC时间, 默认为当前时间前推一天, 必须在2018-06-01之后."
+        },
+        "endTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "可选, 过滤结束时间, UTC时间, 默认为当前时间, 必须在beginTime之后."
+        },
+        "deviceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          },
+          "title": "可选, 设备列表, 默认为空, 检索所有设备"
+        },
+        "sortBy": {
+          "type": "string",
+          "description": "可选, 是否按sortBy表示的字段排序. 默认按照时间降序排序."
+        },
+        "asc": {
+          "type": "boolean",
+          "description": "可选, 是否按sortBy表示的字段升序排序. 默认为false."
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "description": "分页大小, 使用普通的翻页方式查询数据时的范围: [10, 100], 使用深度分页方式遍历数据时的范围: [10, 1000]."
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 起始页码, 使用普通的翻页方式查询数据时的范围: [0, 1000), 且需满足 pageSize * pageNum + pageSize \u003c= 10000.\n对应输出的第一个记录的偏移为 pageSize * pageNum.\n使用深度分页方式遍历数据时需要设为-1."
+        },
+        "trackTotalHits": {
+          "type": "boolean",
+          "title": "可选, 是否返回命中总数, true: 返回, 默认为false, 不返回"
+        },
+        "options": {
+          "$ref": "#/definitions/data_manager_serviceOptions",
+          "title": "可选, 检索高级选项, 一般用户如非必要请勿指定, 未设置时采用配置文件中的默认值"
+        },
+        "marker": {
+          "type": "string",
+          "format": "byte",
+          "title": "可选, 分页书签信息, pageNum 为 -1 时使用深度分页方式"
+        }
+      },
+      "description": "QueryRequest 表示查询请求."
+    },
+    "data_manager_serviceQueryResponse": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/data_manager_serviceQueryResult"
+          },
+          "description": "返回对应对象结果集."
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "title": "分页大小"
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "本次请求结果实际页码, 一般与请求参数一致"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "查询命中的对象总数, 请求参数trackTotalHits为真时生效, 否则返回-1"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        },
+        "marker": {
+          "type": "string",
+          "format": "byte",
+          "title": "分页书签信息, 下次调用时传入"
+        }
+      },
+      "description": "QueryResponse 表示查询响应."
+    },
+    "data_manager_serviceQueryResult": {
+      "type": "object",
+      "properties": {
+        "dataType": {
+          "$ref": "#/definitions/appdata_manager_serviceDataType",
+          "title": "数据类型\n支持 VEHICLE_CAN，VEHICLE_TRAVEL，TRAFFIC_OBJECT，TRAFFIC_EVENT，TRAFFIC_PARAM，RSU_RSM，RSU_RSI，RSU_SPAT，RSU_BSM"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "int64",
+          "description": "对象检测时间."
+        },
+        "vehicleCanData": {
+          "$ref": "#/definitions/data_manager_serviceVehicleCANData",
+          "description": "车辆CAN数据."
+        },
+        "vehicleTravelData": {
+          "$ref": "#/definitions/data_manager_serviceVehicleTravelData",
+          "description": "车辆GPS数据/行程数据."
+        },
+        "trafficObjectData": {
+          "$ref": "#/definitions/data_manager_serviceTrafficObjectData",
+          "description": "对象感知数据."
+        },
+        "trafficEventData": {
+          "$ref": "#/definitions/data_manager_serviceTrafficEventData",
+          "description": "对象感知数据."
+        },
+        "trafficParamData": {
+          "$ref": "#/definitions/data_manager_serviceTrafficParamData",
+          "description": "交通流统计数据."
+        },
+        "rsmData": {
+          "$ref": "#/definitions/data_manager_serviceRSMData",
+          "description": "RSM报文数据."
+        },
+        "rsiData": {
+          "$ref": "#/definitions/data_manager_serviceRSIData",
+          "description": "RSI报文数据."
+        },
+        "spatData": {
+          "$ref": "#/definitions/data_manager_serviceSPATData",
+          "description": "RSM报文数据."
+        },
+        "bsmData": {
+          "$ref": "#/definitions/data_manager_serviceBSMData",
+          "description": "BSM报文数据."
+        }
+      },
+      "description": "QueryResult 表示查询结果."
+    },
+    "data_manager_serviceQuerySPATResp": {
+      "type": "object",
+      "properties": {
+        "rsuNo": {
+          "type": "string",
+          "title": "RSU编号"
+        },
+        "crossNo": {
+          "type": "string",
+          "title": "路口编号"
+        },
+        "fileName": {
+          "type": "string",
+          "title": "文件名称"
+        },
+        "time": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间"
+        },
+        "action": {
+          "type": "string",
+          "title": "操作"
+        }
+      }
+    },
+    "data_manager_serviceQueryStorageConfigReq": {
+      "type": "object",
+      "title": "存储策略配置请求"
+    },
+    "data_manager_serviceQueryStorageConfigResp": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/data_manager_serviceStorageConfig",
+          "title": "存储策略配置"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "存储策略配置返回"
+    },
+    "data_manager_serviceQueryTrafficEventDataRequest": {
+      "type": "object",
+      "properties": {
+        "channelId": {
+          "type": "string",
+          "description": "数据来源."
+        },
+        "mecId": {
+          "type": "string",
+          "description": "MEC编号."
+        },
+        "eventType": {
+          "$ref": "#/definitions/data_manager_serviceTrafficEventType",
+          "description": "事件类型."
+        },
+        "eventId": {
+          "type": "string",
+          "description": "事件编号."
+        },
+        "beginTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "可选, 过滤起始时间, UTC时间, 默认为当前时间前推一天, 必须在2018-06-01之后."
+        },
+        "endTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "可选, 过滤结束时间, UTC时间, 默认为当前时间, 必须在beginTime之后."
+        },
+        "sortBy": {
+          "type": "string",
+          "description": "可选, 是否按sortBy表示的字段排序. 默认按照时间降序排序."
+        },
+        "asc": {
+          "type": "boolean",
+          "description": "可选, 是否按sortBy表示的字段升序排序. 默认为false."
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "description": "分页大小, 使用普通的翻页方式查询数据时的范围: [10, 100], 使用深度分页方式遍历数据时的范围: [10, 1000]."
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 起始页码, 使用普通的翻页方式查询数据时的范围: [0, 1000), 且需满足 pageSize * pageNum + pageSize \u003c= 10000.\n对应输出的第一个记录的偏移为 pageSize * pageNum.\n使用深度分页方式遍历数据时需要设为-1."
+        },
+        "marker": {
+          "type": "string",
+          "format": "byte",
+          "title": "可选, 分页书签信息, pageNum 为 -1 时使用深度分页方式"
+        }
+      }
+    },
+    "data_manager_serviceQueryTrafficEventDataResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/data_manager_serviceQueryTrafficEventDataResponseData",
+          "title": "交通事件"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        },
+        "marker": {
+          "type": "string",
+          "format": "byte",
+          "title": "分页书签信息, 下次调用时传入"
+        }
+      }
+    },
+    "data_manager_serviceQueryTrafficEventDataResponseData": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页记录数"
+        },
+        "pages": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总页数"
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "本次请求结果实际页码, 一般与请求参数一致"
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "title": "分页大小"
+        },
+        "trafficEventDataList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/data_manager_serviceTrafficEventData"
+          },
+          "title": "交通参数列表"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "查询命中的对象总数, 请求参数trackTotalHits为真时生效, 否则返回-1"
+        }
+      },
+      "title": "交通事件数据"
+    },
+    "data_manager_serviceQueryTrafficEventImagesResponse": {
+      "type": "object",
+      "properties": {
+        "trafficEventImages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/QueryTrafficEventImagesResponseEventImages"
+          },
+          "title": "图片列表"
+        },
+        "totalImages": {
+          "type": "integer",
+          "format": "int32",
+          "title": "图片个数"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "data_manager_serviceQueryTrafficObjectDataRequest": {
+      "type": "object",
+      "properties": {
+        "ptcType": {
+          "$ref": "#/definitions/appcommonPtcType",
+          "title": "必需, 参与者类型"
+        },
+        "mecId": {
+          "type": "string",
+          "description": "MEC编号."
+        },
+        "objId": {
+          "type": "string",
+          "description": "对象编号."
+        },
+        "plateNumber": {
+          "type": "string",
+          "description": "机动车对象专有属性.\n车牌号."
+        },
+        "vehicleType": {
+          "$ref": "#/definitions/data_manager_serviceVehicleType",
+          "description": "车辆类型."
+        },
+        "vehicleBrand": {
+          "type": "string",
+          "description": "车辆品牌."
+        },
+        "nonMotorVehType": {
+          "$ref": "#/definitions/data_manager_serviceNonMotorVehicleType",
+          "description": "非机动车类型数据."
+        },
+        "beginTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "可选, 过滤起始时间, UTC时间, 默认为当前时间前推一天, 必须在2018-06-01之后."
+        },
+        "endTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "可选, 过滤结束时间, UTC时间, 默认为当前时间, 必须在beginTime之后."
+        },
+        "sortBy": {
+          "type": "string",
+          "description": "可选, 是否按sortBy表示的字段排序. 默认按照时间降序排序."
+        },
+        "asc": {
+          "type": "boolean",
+          "description": "可选, 是否按sortBy表示的字段升序排序. 默认为false."
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "description": "分页大小, 使用普通的翻页方式查询数据时的范围: [10, 100], 使用深度分页方式遍历数据时的范围: [10, 1000]."
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 起始页码, 使用普通的翻页方式查询数据时的范围: [0, 1000), 且需满足 pageSize * pageNum + pageSize \u003c= 10000.\n对应输出的第一个记录的偏移为 pageSize * pageNum.\n使用深度分页方式遍历数据时需要设为-1."
+        },
+        "marker": {
+          "type": "string",
+          "format": "byte",
+          "title": "可选, 分页书签信息, pageNum 为 -1 时使用深度分页方式"
+        }
+      }
+    },
+    "data_manager_serviceQueryTrafficObjectDataResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/data_manager_serviceQueryTrafficObjectDataResponseData",
+          "title": "交通事件"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        },
+        "marker": {
+          "type": "string",
+          "format": "byte",
+          "title": "分页书签信息, 下次调用时传入"
+        }
+      }
+    },
+    "data_manager_serviceQueryTrafficObjectDataResponseData": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页记录数"
+        },
+        "pages": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总页数"
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "本次请求结果实际页码, 一般与请求参数一致"
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "title": "分页大小"
+        },
+        "trafficObjectDataList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/data_manager_serviceTrafficObjectData"
+          },
+          "title": "交通目标数据"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "查询命中的对象总数, 请求参数trackTotalHits为真时生效, 否则返回-1"
+        }
+      },
+      "title": "交通事件数据"
+    },
+    "data_manager_serviceQueryTrafficParamDataRequest": {
+      "type": "object",
+      "properties": {
+        "mecId": {
+          "type": "string",
+          "description": "MEC编号."
+        },
+        "crossName": {
+          "type": "string",
+          "description": "路口名称."
+        },
+        "crossId": {
+          "type": "string",
+          "description": "路口编号."
+        },
+        "laneId": {
+          "type": "string",
+          "description": "车道编号."
+        },
+        "trafficParameterType": {
+          "$ref": "#/definitions/data_manager_serviceTrafficParamType",
+          "description": "参数类型."
+        },
+        "beginTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "可选, 过滤起始时间, UTC时间, 默认为当前时间前推一天, 必须在2018-06-01之后."
+        },
+        "endTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "可选, 过滤结束时间, UTC时间, 默认为当前时间, 必须在beginTime之后."
+        },
+        "sortBy": {
+          "type": "string",
+          "description": "可选, 是否按sortBy表示的字段排序. 默认按照时间降序排序."
+        },
+        "asc": {
+          "type": "boolean",
+          "description": "可选, 是否按sortBy表示的字段升序排序. 默认为false."
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "description": "分页大小, 使用普通的翻页方式查询数据时的范围: [10, 100], 使用深度分页方式遍历数据时的范围: [10, 1000]."
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 起始页码, 使用普通的翻页方式查询数据时的范围: [0, 1000), 且需满足 pageSize * pageNum + pageSize \u003c= 10000.\n对应输出的第一个记录的偏移为 pageSize * pageNum.\n使用深度分页方式遍历数据时需要设为-1."
+        },
+        "marker": {
+          "type": "string",
+          "format": "byte",
+          "title": "可选, 分页书签信息, pageNum 为 -1 时使用深度分页方式"
+        }
+      }
+    },
+    "data_manager_serviceQueryTrafficParamDataResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/data_manager_serviceQueryTrafficParamDataResponseData",
+          "title": "交通参数"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        },
+        "marker": {
+          "type": "string",
+          "format": "byte",
+          "title": "分页书签信息, 下次调用时传入"
+        }
+      }
+    },
+    "data_manager_serviceQueryTrafficParamDataResponseData": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页记录数"
+        },
+        "pages": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总页数"
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "本次请求结果实际页码, 一般与请求参数一致"
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "title": "分页大小"
+        },
+        "trafficParamDataList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/data_manager_serviceTrafficParamData"
+          },
+          "title": "交通参数列表"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "查询命中的对象总数, 请求参数trackTotalHits为真时生效, 否则返回-1"
+        }
+      }
+    },
+    "data_manager_serviceQueryVehCanPeriodsRequest": {
+      "type": "object",
+      "properties": {
+        "device_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "设备id（至少填写一个id）."
+        },
+        "start_time": {
+          "type": "string",
+          "format": "int64",
+          "description": "可选, 过滤起始时间, UTC时间, 默认为当前时间前推一天, 必须在2018-06-01之后."
+        },
+        "end_time": {
+          "type": "string",
+          "format": "int64",
+          "description": "可选, 过滤结束时间, UTC时间, 默认为当前时间, 必须在beginTime之后."
+        }
+      }
+    },
+    "data_manager_serviceQueryVehCanPeriodsResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/QueryVehCanPeriodsResponseItem"
+          },
+          "title": "时间段数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "data_manager_serviceQueryVehicleCANDataRequest": {
+      "type": "object",
+      "properties": {
+        "vehicleId": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "TODO 根据地图检索\n可选, 车辆编号, 若为空则检索全量数据."
+        },
+        "vehicleNo": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "可选, 车辆唯一ID[对齐接入管理], 若为空则检索全量数据."
+        },
+        "plateNumber": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "可选, 车牌号, 若为空则检索全量数据."
+        },
+        "startupState": {
+          "$ref": "#/definitions/appdata_manager_serviceStartupState",
+          "description": "车辆启动状态."
+        },
+        "active": {
+          "type": "integer",
+          "format": "int32",
+          "description": "联网状态."
+        },
+        "beginTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "开始时间."
+        },
+        "endTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "结束时间."
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 起始页码, 使用普通的翻页方式查询数据时的范围: [0, 1000), 且需满足 pageSize * pageNum + pageSize \u003c= 10000.\n对应输出的第一个记录的偏移为 pageSize * pageNum.\n使用深度分页方式遍历数据时需要设为-1."
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "description": "分页大小, 使用普通的翻页方式查询数据时的范围: [10, 100], 使用深度分页方式遍历数据时的范围: [10, 1000]."
+        },
+        "marker": {
+          "type": "string",
+          "format": "byte",
+          "title": "可选, 分页书签信息, pageNum 为 -1 时使用深度分页方式"
+        },
+        "sortBy": {
+          "type": "string",
+          "description": "可选, 是否按sortBy表示的字段排序. 默认按照时间降序排序."
+        },
+        "asc": {
+          "type": "boolean",
+          "description": "可选, 是否按sortBy表示的字段升序排序. 默认为false."
+        }
+      }
+    },
+    "data_manager_serviceQueryVehicleCANDataResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/data_manager_serviceQueryVehicleCANDataResponseData",
+          "title": "车辆CAN数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        },
+        "marker": {
+          "type": "string",
+          "format": "byte",
+          "title": "分页书签信息, 下次调用时传入"
+        }
+      }
+    },
+    "data_manager_serviceQueryVehicleCANDataResponseData": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页记录数"
+        },
+        "pages": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总页数"
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "本次请求结果实际页码, 一般与请求参数一致"
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "title": "分页大小"
+        },
+        "vehicleCanDataList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/data_manager_serviceVehicleCANData"
+          },
+          "title": "车辆CAN数据"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "查询命中的对象总数, 请求参数trackTotalHits为真时生效, 否则返回-1"
+        }
+      },
+      "title": "车辆CAN数据"
+    },
+    "data_manager_serviceQueryVehicleStatusDataRequest": {
+      "type": "object",
+      "properties": {
+        "vehicleNo": {
+          "type": "string",
+          "title": "可选, 车辆唯一ID[对齐接入管理]"
+        },
+        "vehicleId": {
+          "type": "string",
+          "title": "可选, 车辆编号"
+        },
+        "plateNumber": {
+          "type": "string",
+          "description": "可选, 车牌号."
+        },
+        "startupState": {
+          "$ref": "#/definitions/appdata_manager_serviceStartupState",
+          "description": "车辆启动状态."
+        },
+        "active": {
+          "type": "integer",
+          "format": "int32",
+          "description": "联网状态."
+        },
+        "dataCollectionUnitStatus": {
+          "$ref": "#/definitions/data_manager_serviceDataCollectionUnit",
+          "title": "数据采集单元状态：正常（绿色）、异常（红色）、未知（灰色）"
+        },
+        "detectionResponseUnitStatus": {
+          "$ref": "#/definitions/data_manager_serviceDetectionResponseUnit",
+          "title": "检测响应单元状态：正常（绿色）、异常（红色）、未知（灰色）"
+        },
+        "dataStorageUnitStatus": {
+          "$ref": "#/definitions/data_manager_serviceDataStorageUnit",
+          "title": "数据存储单元状态：正常（绿色）、异常（红色）、未知（灰色）"
+        },
+        "statusAnalysisUnitStatus": {
+          "$ref": "#/definitions/data_manager_serviceStatusAnalysisUnit",
+          "title": "状态分析单元状态：正常（绿色）、异常（红色）、未知（灰色）"
+        },
+        "wirelessCommunicationUnitStatus": {
+          "$ref": "#/definitions/data_manager_serviceWirelessCommunicationUnit",
+          "title": "无线通信单元状态：全部、正常、未知"
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 起始页码, 使用普通的翻页方式查询数据时的范围: [0, 1000), 且需满足 pageSize * pageNum + pageSize \u003c= 10000.\n对应输出的第一个记录的偏移为 pageSize * pageNum.\n使用深度分页方式遍历数据时需要设为-1."
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "description": "分页大小, 使用普通的翻页方式查询数据时的范围: [10, 100], 使用深度分页方式遍历数据时的范围: [10, 1000]."
+        },
+        "marker": {
+          "type": "string",
+          "format": "byte",
+          "title": "可选, 分页书签信息, pageNum 为 -1 时使用深度分页方式"
+        },
+        "sortBy": {
+          "type": "string",
+          "description": "可选, 是否按sortBy表示的字段排序. 默认按照时间降序排序."
+        },
+        "asc": {
+          "type": "boolean",
+          "description": "可选, 是否按sortBy表示的字段升序排序. 默认为false."
+        }
+      }
+    },
+    "data_manager_serviceQueryVehicleStatusDataResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/data_manager_serviceQueryVehicleStatusDataResponseData",
+          "title": "车辆行驶数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        },
+        "marker": {
+          "type": "string",
+          "format": "byte",
+          "title": "分页书签信息, 下次调用时传入"
+        }
+      }
+    },
+    "data_manager_serviceQueryVehicleStatusDataResponseData": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页记录数"
+        },
+        "pages": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总页数"
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "本次请求结果实际页码, 一般与请求参数一致"
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "title": "分页大小"
+        },
+        "vehicleStatusDataList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/data_manager_serviceVehicleStatusData"
+          },
+          "title": "车辆行驶数据"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "查询命中的对象总数, 请求参数trackTotalHits为真时生效, 否则返回-1"
+        }
+      },
+      "title": "车辆行驶数据4"
+    },
+    "data_manager_serviceQueryVehicleTravelDataRequest": {
+      "type": "object",
+      "properties": {
+        "vehicleId": {
+          "type": "string",
+          "title": "可选, 车辆编号"
+        },
+        "vehicleNo": {
+          "type": "string",
+          "title": "可选, 车辆唯一ID[对齐接入管理]"
+        },
+        "plateNumber": {
+          "type": "string",
+          "description": "可选, 车牌号."
+        },
+        "beginTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "开始时间."
+        },
+        "endTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "结束时间."
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 起始页码, 使用普通的翻页方式查询数据时的范围: [0, 1000), 且需满足 pageSize * pageNum + pageSize \u003c= 10000.\n对应输出的第一个记录的偏移为 pageSize * pageNum.\n使用深度分页方式遍历数据时需要设为-1."
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "description": "分页大小, 使用普通的翻页方式查询数据时的范围: [10, 100], 使用深度分页方式遍历数据时的范围: [10, 1000]."
+        },
+        "marker": {
+          "type": "string",
+          "format": "byte",
+          "title": "可选, 分页书签信息, pageNum 为 -1 时使用深度分页方式"
+        },
+        "sortBy": {
+          "type": "string",
+          "description": "可选, 是否按sortBy表示的字段排序. 默认按照时间降序排序."
+        },
+        "asc": {
+          "type": "boolean",
+          "description": "可选, 是否按sortBy表示的字段升序排序. 默认为false."
+        }
+      }
+    },
+    "data_manager_serviceQueryVehicleTravelDataResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/data_manager_serviceQueryVehicleTravelDataResponseData",
+          "title": "车辆行驶数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        },
+        "marker": {
+          "type": "string",
+          "format": "byte",
+          "title": "分页书签信息, 下次调用时传入"
+        }
+      }
+    },
+    "data_manager_serviceQueryVehicleTravelDataResponseData": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页记录数"
+        },
+        "pages": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总页数"
+        },
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "本次请求结果实际页码, 一般与请求参数一致"
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "title": "分页大小"
+        },
+        "vehicleTravelDataList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/data_manager_serviceVehicleTravelData"
+          },
+          "title": "车辆行驶数据"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "查询命中的对象总数, 请求参数trackTotalHits为真时生效, 否则返回-1"
+        }
+      },
+      "title": "车辆行驶数据"
+    },
+    "data_manager_serviceRSIData": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/v1RsiMessage",
+          "title": "rsi ingress上报消息"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "title": "写入时间"
+        },
+        "tenantID": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        }
+      },
+      "description": "RSI报文数据."
+    },
+    "data_manager_serviceRSMData": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/v1RsmMessage",
+          "title": "rsm ingress上报消息"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "title": "写入时间"
+        },
+        "tenantID": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        }
+      },
+      "description": "RSM报文数据."
+    },
+    "data_manager_serviceReadConsistency": {
+      "type": "string",
+      "enum": [
+        "READ_ANY",
+        "READ_MASTER_ONLY",
+        "READ_MASTER_FIRST",
+        "READ_SLAVE_ONLY",
+        "READ_SLAVE_FIRST"
+      ],
+      "default": "READ_ANY",
+      "description": "读取策略.\n\n - READ_ANY: 读取任意节点.\n - READ_MASTER_ONLY: 只读取master.\n - READ_MASTER_FIRST: 优先读取master.\n - READ_SLAVE_ONLY: 只读取slave.\n - READ_SLAVE_FIRST: 优先读取slave."
+    },
+    "data_manager_serviceSPATData": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/v1SpatMessage",
+          "title": "spat ingress上报消息"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "title": "写入时间"
+        },
+        "tenantID": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        }
+      },
+      "description": "SPAT报文数据."
+    },
+    "data_manager_serviceSensorCombType": {
+      "type": "string",
+      "enum": [
+        "V",
+        "VL",
+        "VR",
+        "VRL"
+      ],
+      "default": "V",
+      "title": "- V: 摄像头\n - VL: 摄像头+激光雷达\n - VR: 摄像头+毫米波雷达\n - VRL: 摄像头+毫米波雷达+激光雷达"
+    },
+    "data_manager_serviceSensorType": {
+      "type": "string",
+      "enum": [
+        "CAMERA",
+        "VEHICLE_NAVIGATION",
+        "LIDAR",
+        "ULTRASONIC_RADAR",
+        "INERTIAL_MEASUREMENT_UNIT"
+      ],
+      "default": "CAMERA",
+      "title": "- CAMERA: 摄像头\n - VEHICLE_NAVIGATION: 车载导航\n - LIDAR: 激光雷达\n - ULTRASONIC_RADAR: 超声波雷达\n - INERTIAL_MEASUREMENT_UNIT: 惯性测量单元"
+    },
+    "data_manager_serviceStatusAnalysisUnit": {
+      "type": "string",
+      "enum": [
+        "STATUS_ANALYSIS_NONE",
+        "STATUS_ANALYSIS_NORMAL",
+        "STATUS_ANALYSIS_ABNORMAL",
+        "STATUS_ANALYSIS_UNKNOWN"
+      ],
+      "default": "STATUS_ANALYSIS_NONE",
+      "description": "- STATUS_ANALYSIS_NONE: 保留类型\n - STATUS_ANALYSIS_NORMAL: 正常（绿色）\n - STATUS_ANALYSIS_ABNORMAL: 异常（红色）\n - STATUS_ANALYSIS_UNKNOWN: 未知（灰色）",
+      "title": "状态分析单元状态：正常（绿色）、异常（红色）、未知（灰色）"
+    },
+    "data_manager_serviceStorageConfig": {
+      "type": "object",
+      "properties": {
+        "imageStorageConfig": {
+          "$ref": "#/definitions/data_manager_serviceImageStorageConfigEnum"
+        },
+        "eventImageConfig": {
+          "$ref": "#/definitions/StorageConfigTrafficEventImageConfig"
+        },
+        "objectImageConfig": {
+          "$ref": "#/definitions/StorageConfigTrafficObjectImageConfig"
+        },
+        "videoStorageConfig": {
+          "$ref": "#/definitions/data_manager_serviceVideoStorageConfigEnum"
+        },
+        "eventVideoConfig": {
+          "$ref": "#/definitions/StorageConfigTrafficEventVideoConfig"
+        },
+        "objectVideoConfig": {
+          "$ref": "#/definitions/StorageConfigTrafficObjectVideoConfig"
+        }
+      },
+      "title": "存储策略配置"
+    },
+    "data_manager_serviceTimeInterval": {
+      "type": "string",
+      "enum": [
+        "TIME_INTERVAL_NONE",
+        "TIME_INTERVAL_MINUTELY",
+        "TIME_INTERVAL_HOURLY",
+        "TIME_INTERVAL_DAILY",
+        "TIME_INTERVAL_WEEKLY",
+        "TIME_INTERVAL_MONTHLY",
+        "TIME_INTERVAL_YEARLY"
+      ],
+      "default": "TIME_INTERVAL_NONE",
+      "description": "TimeInterval 表示统计周期类型, 如按月统计, 按天统计等.\n\n - TIME_INTERVAL_NONE: 不按照时间分组.\n - TIME_INTERVAL_MINUTELY: 分钟.\n - TIME_INTERVAL_HOURLY: 小时.\n - TIME_INTERVAL_DAILY: 按天.\n - TIME_INTERVAL_WEEKLY: 按周.\n - TIME_INTERVAL_MONTHLY: 按月.\n - TIME_INTERVAL_YEARLY: 按年."
+    },
+    "data_manager_serviceTimeValues": {
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "type": "string",
+          "format": "int64",
+          "description": "对应时间周期起点, 当timeInterval = TIME_INTERVAL_NONE时无意义."
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "description": "聚合统计值, 顺序与请求中Measures匹配."
+        },
+        "count": {
+          "type": "string",
+          "format": "int64",
+          "description": "聚合数量, 当count = 0时表示没有检索到任何数据, 此时values无意义."
+        }
+      },
+      "description": "TimeValues 表示一个时间周期对应的一组统计值."
+    },
+    "data_manager_serviceTrafficEventData": {
+      "type": "object",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "title": "业务唯一编号"
+        },
+        "channelId": {
+          "$ref": "#/definitions/data_manager_serviceChannelId",
+          "description": "数据来源."
+        },
+        "mecId": {
+          "type": "string",
+          "description": "MEC编号."
+        },
+        "eventId": {
+          "type": "string",
+          "description": "事件编号."
+        },
+        "eventType": {
+          "$ref": "#/definitions/data_manager_serviceTrafficEventType",
+          "description": "事件类型."
+        },
+        "smallImage": {
+          "$ref": "#/definitions/commonImage",
+          "description": "小图."
+        },
+        "bigImage": {
+          "$ref": "#/definitions/commonImage",
+          "description": "大图."
+        },
+        "video": {
+          "type": "string",
+          "description": "视频."
+        },
+        "location": {
+          "$ref": "#/definitions/appdata_manager_serviceLocation",
+          "title": "经纬度"
+        },
+        "elevation": {
+          "type": "number",
+          "format": "double",
+          "description": "高程(m)."
+        },
+        "beginTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "开始时间 (milliseconds-since-the-epoch)."
+        },
+        "duration": {
+          "type": "number",
+          "format": "double",
+          "description": "持续时间(s)."
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "description": "事件状态 0、事件触发 1、事件持续 2、事件消除."
+        },
+        "priority": {
+          "type": "integer",
+          "format": "int32",
+          "title": "范围[0..7],从低到高表示优先级从低到 高，默认为0。"
+        },
+        "handlingStatus": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件处理状态 0:事件未处理 1:事件已处理"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "int64",
+          "description": "用于排序和查看的时间戳."
+        },
+        "targetIdsLen": {
+          "type": "integer",
+          "format": "int32",
+          "title": "事件关联的目标对象(感知目标中的目标对象)的 uuid 个数此项值为0时，不传输事件关联目标对象uuid列表。"
+        },
+        "targetIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrafficEventDataTargetIds"
+          },
+          "title": "事件关联的目标对象 uuid 列表，规则见表 15 中 uuid 的定义当targetIdsLen值为0时，不传输此数据项。"
+        },
+        "extraInfo": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "额外信息."
+        },
+        "congestion": {
+          "$ref": "#/definitions/TrafficEventDataCongestion",
+          "title": "拥堵信息"
+        },
+        "abnormalParking": {
+          "$ref": "#/definitions/TrafficEventDataAbnormalParking",
+          "title": "异常停车"
+        },
+        "illegalDirection": {
+          "$ref": "#/definitions/TrafficEventDataIllegalDirection",
+          "title": "倒车逆行"
+        },
+        "pedCycIntrude": {
+          "$ref": "#/definitions/TrafficEventDataPedCycIntrude",
+          "title": "行人非机动车闯入"
+        },
+        "vehIntrude": {
+          "$ref": "#/definitions/TrafficEventDataVehIntrude",
+          "title": "限行车辆闯入"
+        },
+        "lowSpeed": {
+          "$ref": "#/definitions/TrafficEventDataLowSpeed",
+          "title": "低速行驶"
+        },
+        "highSpeed": {
+          "$ref": "#/definitions/TrafficEventDataHighSpeed",
+          "title": "超速行驶"
+        },
+        "litterDropping": {
+          "$ref": "#/definitions/TrafficEventDataLitterDropping",
+          "title": "路面遗撒物"
+        },
+        "occupyEmergencyLine": {
+          "$ref": "#/definitions/TrafficEventDataOccupyEmergencyLine",
+          "title": "占用应急车道"
+        },
+        "changeLanes": {
+          "$ref": "#/definitions/TrafficEventDataChangeLanes",
+          "title": "连续变道"
+        },
+        "crossLine": {
+          "$ref": "#/definitions/TrafficEventDataCrossLine",
+          "title": "异常变道"
+        },
+        "haze": {
+          "$ref": "#/definitions/TrafficEventDataHaze",
+          "title": "团雾"
+        },
+        "tenantID": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        }
+      },
+      "description": "交通事件感知数据."
+    },
+    "data_manager_serviceTrafficEventType": {
+      "type": "string",
+      "enum": [
+        "TRAFFIC_EVENT_TYPE_NONE",
+        "ILLEGAL_DIRECTION",
+        "CONGESTION",
+        "LITTER_DROPPING",
+        "PARKING",
+        "WORK_ZONE",
+        "LOW_SPEED",
+        "CROSS_LINE",
+        "HIGH_SPEED",
+        "OCCUPY_EMERGENCY_LANE",
+        "QUEUE_OVERRUN",
+        "PED_CROSS",
+        "OVERFLOW",
+        "CHANGE_LANES",
+        "BLIND_SPOT",
+        "ACCIDENT",
+        "PED_CYC_INTRUDE",
+        "VEH_INTRUDE",
+        "FIRE",
+        "HAZE"
+      ],
+      "default": "TRAFFIC_EVENT_TYPE_NONE",
+      "description": "- TRAFFIC_EVENT_TYPE_NONE: 保留类型\n - ILLEGAL_DIRECTION: 交通逆行.\n - CONGESTION: 交通拥堵.\n - LITTER_DROPPING: 道路遗撒.\n - PARKING: 停车.\n - WORK_ZONE: 道路施工.\n - LOW_SPEED: 车辆慢行.\n - CROSS_LINE: 异常变道.\n - HIGH_SPEED: 超速.\n - OCCUPY_EMERGENCY_LANE: 占用应急车道.\n - QUEUE_OVERRUN: 闯入事件17:排队超限.\n - PED_CROSS: 行人横穿(弱势交通参与者).\n - OVERFLOW: 溢出事件.\n - CHANGE_LANES: 连续变多道.\n - BLIND_SPOT: 盲区事件.\n - ACCIDENT: 交通事故.\n - PED_CYC_INTRUDE: 行人非机动车闯入.\n - VEH_INTRUDE: 限行车辆闯入.\n - FIRE: 烟火.\n - HAZE: 团雾.",
+      "title": "交通事件类型"
+    },
+    "data_manager_serviceTrafficObjectData": {
+      "type": "object",
+      "properties": {
+        "ptcType": {
+          "$ref": "#/definitions/appcommonPtcType",
+          "title": "参与者类型"
+        },
+        "uuid": {
+          "type": "string",
+          "title": "业务唯一编号"
+        },
+        "mecId": {
+          "type": "string",
+          "description": "MEC编号."
+        },
+        "objId": {
+          "type": "string",
+          "description": "对象编号."
+        },
+        "smallImage": {
+          "$ref": "#/definitions/commonImage",
+          "description": "小图."
+        },
+        "bigImage": {
+          "$ref": "#/definitions/commonImage",
+          "description": "大图."
+        },
+        "location": {
+          "$ref": "#/definitions/appdata_manager_serviceLocation",
+          "title": "经纬度"
+        },
+        "elevation": {
+          "type": "number",
+          "format": "double",
+          "description": "高程(m)."
+        },
+        "speed": {
+          "type": "number",
+          "format": "double",
+          "description": "速度，单位 km/h."
+        },
+        "heading": {
+          "type": "number",
+          "format": "double",
+          "description": "航向角，范围为 0-360 度，正 北为 0 度，顺时针旋转."
+        },
+        "capturedTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "检测时间 (milliseconds-since-the-epoch)."
+        },
+        "laneId": {
+          "type": "string",
+          "description": "车道编号."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "int64"
+        },
+        "vehicle": {
+          "$ref": "#/definitions/TrafficObjectDataVehicle",
+          "description": "机动车."
+        },
+        "pedestrian": {
+          "$ref": "#/definitions/TrafficObjectDataPedestrian",
+          "description": "行人."
+        },
+        "nonMotorVehicle": {
+          "$ref": "#/definitions/TrafficObjectDataNonMotorVehicle",
+          "description": "非机动车."
+        },
+        "other": {
+          "$ref": "#/definitions/TrafficObjectDataOther",
+          "description": "其他."
+        },
+        "tenantID": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        }
+      },
+      "description": "交通参与者感知数据."
+    },
+    "data_manager_serviceTrafficParamData": {
+      "type": "object",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "title": "业务唯一编号"
+        },
+        "mecId": {
+          "type": "string",
+          "description": "MEC编号."
+        },
+        "crossName": {
+          "type": "string",
+          "title": "路口名称"
+        },
+        "crossId": {
+          "type": "string",
+          "description": "路口编号."
+        },
+        "laneId": {
+          "type": "string",
+          "description": "车道编号."
+        },
+        "trafficParameterType": {
+          "$ref": "#/definitions/data_manager_serviceTrafficParamType",
+          "description": "参数类型."
+        },
+        "value": {
+          "type": "number",
+          "format": "double",
+          "description": "参数值."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "int64",
+          "description": "统计时间 (milliseconds-since-the-epoch)."
+        },
+        "duration": {
+          "type": "number",
+          "format": "double",
+          "description": "统计周期(s)."
+        },
+        "symphonyId": {
+          "type": "string",
+          "title": "ingress 层编号"
+        },
+        "tenantID": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        }
+      },
+      "description": "交通参数感知数据."
+    },
+    "data_manager_serviceTrafficParamType": {
+      "type": "string",
+      "enum": [
+        "TRAFFIC_PARAM_TYPE_NONE",
+        "VEHICLE_VOLUME",
+        "SMALL_VEHICLE_VOLUME",
+        "MEDIUM_VEHICLE_VOLUME",
+        "BIG_VEHICLE_VOLUME",
+        "AVERAGE_SPEED",
+        "SPEED_85",
+        "AVERAGE_SPACE_HEADWAY"
+      ],
+      "default": "TRAFFIC_PARAM_TYPE_NONE",
+      "description": "交通参数类型.\n\n - TRAFFIC_PARAM_TYPE_NONE: 保留类型\n - VEHICLE_VOLUME: 机动车流量\n - SMALL_VEHICLE_VOLUME: 小型车流量\n - MEDIUM_VEHICLE_VOLUME: 中型车流量\n - BIG_VEHICLE_VOLUME: 大型车流量\n - AVERAGE_SPEED: 平均速度(km/h)\n - SPEED_85: 85位速度(km/h)\n - AVERAGE_SPACE_HEADWAY: 平均车头间距(m)"
+    },
+    "data_manager_serviceTypeInfo": {
+      "type": "object",
+      "properties": {
+        "dataType": {
+          "$ref": "#/definitions/appdata_manager_serviceDataType",
+          "description": "对象类型."
+        },
+        "totalShards": {
+          "type": "string",
+          "format": "uint64",
+          "description": "该类型总分片数."
+        },
+        "failedShards": {
+          "type": "string",
+          "format": "uint64",
+          "description": "该类型查询失败分片数."
+        },
+        "objects": {
+          "type": "string",
+          "format": "uint64",
+          "description": "该类型对象数."
+        },
+        "firstDateToDelete": {
+          "type": "string",
+          "format": "int64",
+          "description": "最早可删除日期(时间), 即最早数据对象的capturedTime当天最后一秒时间(例如2019-07-09T23:59:59Z)."
+        }
+      },
+      "title": "某一类对象相关信息"
+    },
+    "data_manager_serviceUpdateStorageConfigReq": {
+      "type": "object",
+      "properties": {
+        "imageStorageConfig": {
+          "type": "string",
+          "title": "图片存储策略请求"
+        },
+        "eventImageConfig": {
+          "type": "string",
+          "title": "交通事件图片配置。只有当选择“自定义存储”的时候才有效"
+        },
+        "objectImageConfig": {
+          "type": "string",
+          "title": "交通参与者图片配置。只有当选择“自定义存储”的时候才有效"
+        },
+        "videoStorageConfig": {
+          "type": "string",
+          "title": "视频存储策略请求"
+        },
+        "eventVideoConfig": {
+          "type": "string",
+          "title": "交通事件视频配置。只有当选择“自定义存储”的时候才有效"
+        },
+        "objectVideoConfig": {
+          "type": "string",
+          "title": "交通参与者视频配置。只有当选择“自定义存储”的时候才有效"
+        }
+      },
+      "title": "更新存储策略配置请求"
+    },
+    "data_manager_serviceUpdateStorageConfigResp": {
+      "type": "object",
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "更新存储策略配置返回"
+    },
+    "data_manager_serviceUserInfoRequest": {
+      "type": "object",
+      "title": "用户信息请求"
+    },
+    "data_manager_serviceUserInfoResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/data_manager_serviceUserInfoResponseData",
+          "title": "车辆CAN数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功获取用户信息"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "退出登录返回"
+    },
+    "data_manager_serviceUserInfoResponseData": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "title": "电子邮箱地址"
+        },
+        "id": {
+          "type": "string",
+          "title": "物理主键"
+        },
+        "lastLoginTimeValue": {
+          "type": "string",
+          "format": "int64",
+          "title": "最后登录时间"
+        },
+        "phone": {
+          "type": "string",
+          "title": "手机号"
+        },
+        "realName": {
+          "type": "string",
+          "title": "姓名/真实姓名"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "状态：1：删除，2：正常，3：停用"
+        },
+        "userName": {
+          "type": "string",
+          "title": "账户名/用户名"
+        },
+        "userType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "用户类型：1-超级管理员，2-普通管理员，3-普通用户"
+        }
+      },
+      "title": "车辆CAN数据"
+    },
+    "data_manager_serviceVehicleCANData": {
+      "type": "object",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "title": "业务唯一编号"
+        },
+        "vehicleId": {
+          "type": "string",
+          "title": "车辆编号"
+        },
+        "vehicleNo": {
+          "type": "string",
+          "title": "车辆唯一ID[对齐接入管理]"
+        },
+        "capturedTime": {
+          "type": "string",
+          "format": "int64",
+          "title": "事件时间 (milliseconds-since-the-epoch)"
+        },
+        "totalMileage": {
+          "type": "number",
+          "format": "double",
+          "title": "累计行驶里程"
+        },
+        "velocityCAN": {
+          "type": "number",
+          "format": "double",
+          "description": "车速(km/h)."
+        },
+        "startupState": {
+          "$ref": "#/definitions/appdata_manager_serviceStartupState",
+          "description": "车辆启动状态(上电，启动，熄火，未知)."
+        },
+        "active": {
+          "type": "integer",
+          "format": "int32",
+          "description": "联网状态（在线（绿色）、离线（灰色））."
+        },
+        "accelPos": {
+          "$ref": "#/definitions/VehicleDataPedal",
+          "description": "加速踏板信息."
+        },
+        "brakePos": {
+          "$ref": "#/definitions/VehicleDataPedal",
+          "title": "制动踏板信息"
+        },
+        "steeringAngle": {
+          "$ref": "#/definitions/VehicleDataSteering",
+          "title": "方向盘转角"
+        },
+        "lights": {
+          "$ref": "#/definitions/v1VehicleDataLight",
+          "title": "车灯状态"
+        },
+        "tapPos": {
+          "$ref": "#/definitions/VehicleDataGearType",
+          "title": "档位状态"
+        },
+        "location": {
+          "$ref": "#/definitions/appdata_manager_serviceLocation",
+          "title": "经纬度"
+        },
+        "plateNumber": {
+          "type": "string",
+          "description": "车牌号."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "int64",
+          "title": "更新时间"
+        },
+        "driveMode": {
+          "$ref": "#/definitions/VehicleDataDrivingMode",
+          "title": "驾驶模式"
+        },
+        "heading": {
+          "type": "number",
+          "format": "float",
+          "title": "航向角"
+        },
+        "symphonyId": {
+          "type": "string",
+          "title": "ingress 层编号"
+        },
+        "tenantID": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        }
+      },
+      "description": "车辆CAN数据."
+    },
+    "data_manager_serviceVehicleStatusData": {
+      "type": "object",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "title": "业务唯一编号"
+        },
+        "vehicleId": {
+          "type": "string",
+          "title": "车辆编号"
+        },
+        "vehicleNo": {
+          "type": "string",
+          "title": "车辆唯一ID[对齐接入管理]"
+        },
+        "plateNumber": {
+          "type": "string",
+          "description": "车牌号."
+        },
+        "active": {
+          "type": "integer",
+          "format": "int32",
+          "description": "联网状态（在线（绿色）、离线（灰色））."
+        },
+        "startupState": {
+          "$ref": "#/definitions/appdata_manager_serviceStartupState",
+          "description": "车辆启动状态(上电，启动，熄火，未知)."
+        },
+        "dataCollectionUnitStatus": {
+          "$ref": "#/definitions/data_manager_serviceDataCollectionUnit",
+          "title": "数据采集单元状态：正常（绿色）、异常（红色）、未知（灰色）"
+        },
+        "detectionResponseUnitStatus": {
+          "$ref": "#/definitions/data_manager_serviceDetectionResponseUnit",
+          "title": "检测响应单元状态：正常（绿色）、异常（红色）、未知（灰色）"
+        },
+        "dataStorageUnitStatus": {
+          "$ref": "#/definitions/data_manager_serviceDataStorageUnit",
+          "title": "数据存储单元状态：正常（绿色）、异常（红色）、未知（灰色）"
+        },
+        "statusAnalysisUnitStatus": {
+          "$ref": "#/definitions/data_manager_serviceStatusAnalysisUnit",
+          "title": "状态分析单元状态：正常（绿色）、异常（红色）、未知（灰色）"
+        },
+        "wirelessCommunicationUnitStatus": {
+          "$ref": "#/definitions/data_manager_serviceWirelessCommunicationUnit",
+          "title": "无线通信单元状态：全部、正常、未知"
+        },
+        "highestCPUTemp": {
+          "type": "number",
+          "format": "float",
+          "title": "CPU最高温度(℃)"
+        },
+        "avgCPUTemp": {
+          "type": "number",
+          "format": "float",
+          "title": "CPU平均温度(℃)"
+        },
+        "cPURatio": {
+          "type": "number",
+          "format": "float",
+          "title": "CPU占用率"
+        },
+        "memRatio": {
+          "type": "number",
+          "format": "float",
+          "title": "内存占用率"
+        },
+        "updateTime": {
+          "type": "string",
+          "format": "int64",
+          "title": "更新时间"
+        },
+        "tenantID": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        }
+      },
+      "title": "车辆状态数据"
+    },
+    "data_manager_serviceVehicleTravelData": {
+      "type": "object",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "title": "业务唯一编号"
+        },
+        "vehicleId": {
+          "type": "string",
+          "title": "车辆编号"
+        },
+        "vehicleNo": {
+          "type": "string",
+          "title": "车辆唯一ID[对齐接入管理]"
+        },
+        "plateNumber": {
+          "type": "string",
+          "description": "车牌号."
+        },
+        "totalMileage": {
+          "type": "number",
+          "format": "double",
+          "title": "累计行驶里程"
+        },
+        "endurance": {
+          "type": "number",
+          "format": "float",
+          "description": "续航里程."
+        },
+        "travelId": {
+          "type": "string",
+          "description": "行程编号."
+        },
+        "beginTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "行程开始时间 (milliseconds-since-the-epoch)."
+        },
+        "endTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "行程结束时间 (milliseconds-since-the-epoch)."
+        },
+        "travelDistance": {
+          "type": "number",
+          "format": "double",
+          "description": "行驶距离."
+        },
+        "travelTime": {
+          "type": "number",
+          "format": "double",
+          "description": "行驶时长."
+        },
+        "averageSpeed": {
+          "type": "number",
+          "format": "double",
+          "description": "平均速度."
+        },
+        "uploadTime": {
+          "type": "string",
+          "format": "int64",
+          "description": "上传时间 (milliseconds-since-the-epoch)."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "用于排序和查看的时间戳."
+        },
+        "tenantID": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID"
+        }
+      },
+      "description": "GPS数据/行程数据."
+    },
+    "data_manager_serviceVehicleType": {
+      "type": "string",
+      "enum": [
+        "VEHICLE_TYPE_NONE",
+        "AMBULANCE",
+        "FIRE_FIGHT",
+        "PUBLIC_SECURITY",
+        "CAR",
+        "VAN",
+        "BIG_TRUCK",
+        "BIG_COACH",
+        "BIG_BUS",
+        "SMALL_TRUCK",
+        "SUV",
+        "DUMP",
+        "MIXER",
+        "TAXI",
+        "CARRIER",
+        "OIL_TANK",
+        "VEHICLE_TYPE_OTHER"
+      ],
+      "default": "VEHICLE_TYPE_NONE",
+      "description": "- VEHICLE_TYPE_NONE: 保留类型.\n - AMBULANCE: 救护车\n - FIRE_FIGHT: 消防车\n - PUBLIC_SECURITY: 公检法车(警车...)\n - CAR: 三厢轿车\n - VAN: 面包车/MPV\n - BIG_TRUCK: 卡车\n - BIG_COACH: 大客车\n - BIG_BUS: 公交车\n - SMALL_TRUCK: 皮卡\n - SUV: 两厢轿车/SUV\n - DUMP: 渣土车\n - MIXER: 搅拌车\n - TAXI: 出租车\n - CARRIER: 运输车\n - OIL_TANK: 油罐车\n - VEHICLE_TYPE_OTHER: 其他",
+      "title": "机动车类型"
+    },
+    "data_manager_serviceVideoStorageConfigEnum": {
+      "type": "string",
+      "enum": [
+        "VIDEO_NOT_STORE",
+        "VIDEO_ALL_STORE",
+        "VIDEO_SELF_DEFINED"
+      ],
+      "default": "VIDEO_NOT_STORE",
+      "description": "- VIDEO_NOT_STORE: 不存储（默认）\n - VIDEO_ALL_STORE: 存储所有视频\n - VIDEO_SELF_DEFINED: 自定义存储",
+      "title": "视频存储策略配置"
+    },
+    "data_manager_serviceWirelessCommunicationUnit": {
+      "type": "string",
+      "enum": [
+        "WIRELESS_COMMUNICATION_UNIT_NONE",
+        "WIRELESS_COMMUNICATION_UNIT_NORMAL",
+        "WIRELESS_COMMUNICATION_UNIT_UNKNOWN"
+      ],
+      "default": "WIRELESS_COMMUNICATION_UNIT_NONE",
+      "description": "- WIRELESS_COMMUNICATION_UNIT_NONE: 保留类型\n - WIRELESS_COMMUNICATION_UNIT_NORMAL: 正常（绿色）\n - WIRELESS_COMMUNICATION_UNIT_UNKNOWN: 未知（灰色）",
+      "title": "无线通信单元状态：全部、正常、未知"
+    },
+    "senseautov1Location": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/LocationCoordinateSystemType",
+          "title": "坐标系类型"
+        },
+        "coordinate_system": {
+          "type": "string",
+          "title": "其他坐标系或地图名称"
+        },
+        "x": {
+          "type": "number",
+          "format": "double",
+          "title": "坐标系x值（LLA-经度）"
+        },
+        "y": {
+          "type": "number",
+          "format": "double",
+          "title": "坐标系y值 (LLA-维度)"
+        },
+        "z": {
+          "type": "number",
+          "format": "double",
+          "title": "坐标系z值 (LLA-高度)"
+        }
+      },
+      "title": "位置数据定义"
+    },
+    "v1BsmData": {
+      "type": "object",
+      "properties": {
+        "vehicle_id": {
+          "type": "string",
+          "title": "车辆 Id"
+        },
+        "plate_no": {
+          "type": "string",
+          "title": "车牌"
+        },
+        "time_stamp": {
+          "type": "string",
+          "format": "int64",
+          "title": "UTC 时间，毫秒级"
+        },
+        "time_confidence": {
+          "type": "string",
+          "format": "int64",
+          "title": "数值描述了 95%置信水平的时间精度，定义同标准，为 0 时 表示不可用"
+        },
+        "pos": {
+          "$ref": "#/definitions/v1Position3D"
+        },
+        "pos_accuracy": {
+          "$ref": "#/definitions/BsmDataPositionalAccuracy",
+          "title": "基于椭圆模型定义 一个定位系统自身的精度"
+        },
+        "pos_confidence": {
+          "$ref": "#/definitions/BsmDataPositionalConfidence",
+          "title": "定义当前实时位置(经纬度和高程)的精度大小，包括水平 位置精度和高程精度，由系统自身进行实时计算和更新"
+        },
+        "transmission": {
+          "type": "string",
+          "format": "int64",
+          "title": "车辆档位状态"
+        },
+        "speed": {
+          "type": "string",
+          "format": "int64",
+          "title": "车辆或其他交通参与者的速度大小。单位为 0.02 米每秒。值为 8191 时代表无效数值"
+        },
+        "heading": {
+          "type": "string",
+          "format": "int64",
+          "title": "为运动方向与正北方向的顺时针夹角。单位为0.0125°"
+        },
+        "angle": {
+          "type": "string",
+          "format": "int64",
+          "title": "定义车辆转向轮角度。向右为正，向左为负。 单位为 1.5°。值为 127 时代表无效值。"
+        },
+        "motion_confidence": {
+          "$ref": "#/definitions/BsmDataMotionConfidenceSet",
+          "title": "描述车辆运行状态的精度。包括车速精度、航向精度和方向盘转角的精度。"
+        },
+        "accel_set": {
+          "$ref": "#/definitions/BsmDataAccelerationSet4Way",
+          "title": "定义车辆四轴加速度"
+        },
+        "brakes": {
+          "$ref": "#/definitions/BsmDataBrakeSystemStatus",
+          "title": "定义车辆的刹车系统状态。包括 7 种不同类型的状态。"
+        },
+        "size": {
+          "$ref": "#/definitions/BsmDataVehicleSize",
+          "title": "定义车辆尺寸大小。由车辆长宽高三个维度来定义尺寸，其中高度数值为可选项。"
+        },
+        "vehicle_class": {
+          "$ref": "#/definitions/BsmDataVehicleClassification",
+          "title": "定义车辆类型。包含车辆基本类型以及燃料动力类型。"
+        }
+      },
+      "title": "BsmData"
+    },
+    "v1BsmMessage": {
+      "type": "object",
+      "properties": {
+        "bsm_datas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1BsmData"
+          }
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据上报时间"
+        }
+      },
+      "title": "BSM信息"
+    },
+    "v1Position3D": {
+      "type": "object",
+      "properties": {
+        "lon": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "lat": {
+          "type": "number",
+          "format": "double",
+          "title": "维度"
+        },
+        "ele": {
+          "type": "number",
+          "format": "double",
+          "title": "高度"
+        }
+      },
+      "title": "三维坐标"
+    },
+    "v1RSM": {
+      "type": "object",
+      "properties": {
+        "participants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RSMParticipant"
+          },
+          "title": "参与者"
+        },
+        "ref_pos": {
+          "$ref": "#/definitions/v1Position3D",
+          "title": "参与者列表基准坐标"
+        }
+      },
+      "title": "RSM 数据"
+    },
+    "v1RSMPtcType": {
+      "type": "string",
+      "enum": [
+        "PTC_UNKNOWN",
+        "PTC_MOTOR_VEHICLE",
+        "PTC_NON_MOTOR_VEHICLE",
+        "PTC_PEDESTRIAN",
+        "PTC_RSU"
+      ],
+      "default": "PTC_UNKNOWN",
+      "description": "- PTC_UNKNOWN: 未知\n - PTC_MOTOR_VEHICLE: 机动车\n - PTC_NON_MOTOR_VEHICLE: 非机动车\n - PTC_PEDESTRIAN: 行人\n - PTC_RSU: rsu",
+      "title": "交通参与者类型"
+    },
+    "v1RsiData": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "可选，RSU ID"
+        },
+        "timestamp": {
+          "type": "integer",
+          "format": "int32",
+          "title": "可选，时间戳"
+        },
+        "ref_pos": {
+          "$ref": "#/definitions/v1Position3D",
+          "title": "参考三维坐标"
+        },
+        "rtes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RsiDataRTE"
+          },
+          "title": "道路交通事件信息"
+        },
+        "rtss": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RsiDataRTS"
+          },
+          "title": "道路交通标志"
+        }
+      },
+      "title": "rsi 消息体"
+    },
+    "v1RsiMessage": {
+      "type": "object",
+      "properties": {
+        "seq_num": {
+          "type": "string",
+          "title": "请求序号"
+        },
+        "rsi_source_id": {
+          "type": "string",
+          "title": "RSI 来源设备ID"
+        },
+        "rsi_datas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1RsiData"
+          },
+          "title": "RSI Data"
+        },
+        "ack": {
+          "type": "boolean",
+          "title": "确认"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据上报时间"
+        }
+      },
+      "title": "RSI信息"
+    },
+    "v1RsmMessage": {
+      "type": "object",
+      "properties": {
+        "rsm": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1RSM"
+          },
+          "title": "RSM 数据"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据上报时间"
+        }
+      },
+      "title": "RSM信息"
+    },
+    "v1RunningStateDiskInfo": {
+      "type": "object",
+      "properties": {
+        "Capacity": {
+          "type": "number",
+          "format": "float",
+          "title": "总容量"
+        },
+        "Used": {
+          "type": "number",
+          "format": "float",
+          "title": "已使用容量"
+        },
+        "Temperature": {
+          "type": "number",
+          "format": "float",
+          "title": "温度"
+        },
+        "UsedMetrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateMetric"
+          },
+          "title": "磁盘使用率"
+        }
+      },
+      "title": "磁盘信息"
+    },
+    "v1SpatMessage": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "intersections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SpatMessageIntersectionState"
+          }
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据上报时间"
+        }
+      },
+      "title": "SPAT信息"
+    },
+    "v1VehicleDataLight": {
+      "type": "object",
+      "properties": {
+        "brake_light": {
+          "type": "boolean",
+          "title": "刹车灯"
+        },
+        "turn_left_signal_light": {
+          "type": "boolean",
+          "title": "左转向灯"
+        },
+        "turn_right_signal_light": {
+          "type": "boolean",
+          "title": "右转向灯"
+        },
+        "low_beam": {
+          "type": "boolean",
+          "title": "近光灯"
+        },
+        "high_beam": {
+          "type": "boolean",
+          "title": "远光灯"
+        },
+        "front_fog_light": {
+          "type": "boolean",
+          "title": "前雾灯"
+        },
+        "rear_fog_light": {
+          "type": "boolean",
+          "title": "后雾灯"
+        },
+        "clearance_light": {
+          "type": "boolean",
+          "title": "示廓灯"
+        },
+        "danger_signal_light": {
+          "type": "boolean",
+          "title": "危险信号灯"
+        }
+      },
+      "title": "车灯状态信息"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

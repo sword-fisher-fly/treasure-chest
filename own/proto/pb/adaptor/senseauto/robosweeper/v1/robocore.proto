@@ -1,0 +1,127 @@
+syntax = "proto3";
+package sensetime.senseauto.robocore;
+import "adaptor/senseauto/robosweeper/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/adaptor/senseauto/robosweeper/v1";
+
+// ////////////////////////////////////////////////////////////
+//
+// RoboCoreInfo结构
+//
+// ////////////////////////////////////////////////////////////
+
+message RoboCoreInfo {
+    uint64 time_ns = 1;
+    // 状态信息
+    RoboStatusInfo robo_status_info = 2;
+    // 故障信息
+    FaultManagerInfo fault_manager_info = 3;
+}
+
+message RoboStatusInfo {
+    // 工作模式
+    RoboMode robocore_mode = 1;
+    // 状态机状态
+    RoboStateType robo_state = 2;
+    // 运行状态
+    OperationStatus operation_status = 3;
+}
+
+message FaultManagerInfo {
+    FaultLevel global_fault_level = 1;
+    repeated FaultEvent fault_events = 2;
+}
+
+enum FaultHandleStatus {
+    UNKNOWN = 0;
+    // 已解决
+    DONE = 1;
+    // 处理中
+    PROCESSING = 2;
+    // 处理失败
+    FAILED = 3;
+}
+
+message FaultEvent {
+    string fault_code = 1;
+    FaultLevel event_level = 2;
+    string fault_msg = 3;
+    FaultHandleStatus handle_status = 4;
+    string handle_msg = 5;
+}
+
+enum RoboStateType {
+    STATE_UNKNOWN = 0;
+    // 启动状态
+    STATE_BOOT = 1;
+    // 空闲状态
+    STATE_IDLE = 2;
+    // 故障状态
+    STATE_FAULT = 3;
+    // 遥控状态
+    STATE_REMOTE_CTRL = 4;
+    // 运行状态
+    STATE_RUNNING = 5;
+    // 暂停状态
+    STATE_PAUSED = 6;
+    // 关机状态
+    STATE_SHUTDOWN = 7;
+    // 预关机状态
+    STATE_PRE_SHUTDOWN = 8;
+    // 低功耗状态
+    STATE_LOW_POWER = 9;
+    // 超低功耗状态
+    STATE_SUPER_LOW_POWER = 10;
+    // 添加补给状态(充电，加水)
+    STATE_ADD_SUPPLY = 11;
+}
+
+enum OperationStatus {
+    // 未知
+    OPERATION_UNKNOWN = 0;
+    // 启动状态
+    OPERATION_BOOT = 1;
+    // 空闲状态
+    OPERATION_IDLE = 2;
+    // 故障状态
+    OPERATION_FAULT = 3;
+    // 遥控状态
+    OPERATION_REMOTE_CTRL = 4;
+    // 运行中
+    OPERATION_RUNNING = 5;
+    // 暂停状态
+    OPERATION_PAUSED = 6;
+    // 关机状态
+    OPERATION_SHUTDOWN = 7;
+    // 充电中
+    OPERATION_CHARGING = 8;
+    // 清扫中
+    OPERATION_SWEEPING = 9;
+    // 自动驾驶中
+    OPERATION_AUTOPILOT = 10;
+    // 初始化
+    OPERATION_INITIALIZING = 11;
+    // 自检中
+    OPERATION_INSPECTING = 12;
+    // 预关机中
+    OPERATION_PRE_SHUTDOWN = 13;
+    // 低功耗中
+    OPERATION_LOW_POWER = 14;
+    // 超低功耗中
+    OPERATION_SUPER_LOW_POWER = 15;
+    // 添加补给中(充电or加水)
+    OPERATION_ADD_SUPPLY = 16;
+}
+
+//故障等级
+enum FaultLevel {
+    FAULT_UNKNOWN = 0;
+    // 1级告警：最高告警，影响车辆运行和清扫作业
+    FAULT_ERROR = 1;
+    // 2级告警：影响清扫效果但不影响工作功能
+    FAULT_WARNING = 2;
+    // 3级告警：提示作用，对车辆清扫作业基本无影响
+    FAULT_ATTENTION = 3;
+    // 正常
+    FAULT_NORMAL = 4;
+}

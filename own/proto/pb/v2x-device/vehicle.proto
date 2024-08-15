@@ -1,0 +1,455 @@
+syntax = "proto3";
+
+package com.sensetime.iag.v2x.device.vehicle;
+
+import "google/api/annotations.proto";
+import "google/api/httpbody.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "v2x-device/base.proto";
+import "validate/validate.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-device/v1";
+option java_package = "com.sensetime.iag.v2x.device.vehicle";
+option java_outer_classname = "VehicleProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-device";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+// 车辆列表请求参数
+message ListVehicleRequest {
+    // 车辆编号：大小写字母+数字+符号，不超过50个字符
+    repeated string vehicle_id = 1 [(validate.rules).repeated = {unique: true, items: {string: {ignore_empty: true, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}}}];
+    // 道路车辆识别代号，包含车辆的生产厂家、生产年份、车型、车身型式及代码、发动机代码及组装地点等信息。17位
+    repeated string vin = 2 [(validate.rules).repeated = {unique: true, items: {string: {ignore_empty: true, pattern: "^[A-Z0-9]{17}$", len: 17}}}];
+    // 车牌号
+    string plate_number = 3;
+    // 车型
+    repeated VehicleType vehicle_type = 4;
+    // 自动驾驶等级
+    repeated AdLevel ad_level = 5;
+    // 厂商
+    repeated VehicleSupplier supplier = 6;
+    // 联网状态：
+    // OFFLINE: 离线
+    // ONLINE: 在线
+    // UNKNOWN: 未知
+    base.Active active = 7;
+    // 使用状态：1: 启用, 0: 停用
+    google.protobuf.Int32Value status = 8 [(validate.rules).int32 = {gte: 0, lte: 1}];
+    // 车辆序号列表
+    repeated string vehicle_nos = 9 [(validate.rules).repeated = {unique: true, items: {string: {ignore_empty: true, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}}}];
+    // ingress编号
+    repeated string ingress_ids = 10 [(validate.rules).repeated.unique = true];
+    // 第几页
+    int32 page_num = 11 [(validate.rules).int32 = {gte: 1}];
+    // 每页记录数
+    int32 page_size = 12 [(validate.rules).int32 = {gte: 1, lte: 500}];
+    // 排序规则
+    VehicleListRequestOrder order = 13;
+    // 可选，租户id
+    repeated uint64 tenant_ids = 14 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+    // 是否需要返回 统计信息
+    bool need_statistic = 15;
+}
+
+enum VehicleListRequestOrder {
+    // 未指定
+    VEHICLE_LIST_REQUEST_ORDER_UNSPECIFIED = 0;
+    // 对车辆状态排序，再对更新时间排序
+    VEHICLE_LIST_REQUEST_ORDER_BY_ACTIVE_AND_UPDATETIME_DESC = 1;
+}
+
+// 车辆类型
+enum VehicleType {
+    // 未知类型
+    VEHICLE_TYPE_UNSPECIFIED = 0;
+    // 公交车
+    VEHICLE_TYPE_BUS = 1;
+    // 出租车
+    VEHICLE_TYPE_TAXI = 2;
+    // 测试车
+    VEHICLE_TYPE_TEST = 3;
+    // 其他
+    VEHICLE_TYPE_OTHER = 4;
+}
+
+// 车辆供应商
+enum VehicleSupplier {
+    // 未知
+    VEHICLE_SUPPLIER_UNSPECIFIED = 0;
+    // 商汤
+    VEHICLE_SUPPLIER_SENSETIME = 1;
+}
+
+// 自动驾驶等级
+enum AdLevel {
+    // 未知
+    AD_LEVEL_UNSPECIFIED = 0;
+    // L1
+    AD_LEVEL_L1 = 1;
+    // L2
+    AD_LEVEL_L2 = 2;
+    // L3
+    AD_LEVEL_L3 = 3;
+    // L4
+    AD_LEVEL_L4 = 4;
+    // L5
+    AD_LEVEL_L5 = 5;
+}
+
+// 创建车辆请求参数
+message NewVehicleRequest {
+    // 车辆编号：必填，大小写字母+数字+符号，不超过50个字符
+    string vehicle_id = 1 [(validate.rules).string = {max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // VIN码：必填，车辆识别代号(车辆身份证)，包含车辆的生产厂家/生产年份/车型及代码/发动机代码及组装地点等信息，
+    // eg：LUAU2AUB3GE383467。校验规则：17位数字+大写字母
+    string vin = 2 [(validate.rules).string = {len: 17, pattern: "^[A-Z0-9]{17}$"}];
+    // 车牌号
+    string plate_number = 3 [(validate.rules).string = {min_len: 1, max_len: 20}];
+    // 车辆类型：必填，公交车、出租车、测试车、其他
+    VehicleType vehicle_type = 4;
+    // 自动驾驶等级：必填，L1/L2/L3/L4/L5
+    AdLevel ad_level = 5;
+    // 厂商
+    VehicleSupplier supplier = 6;
+    // 接入方式：必填，直连接入、平台接入
+    ConnectMode connect_mode = 7;
+    // connectMode值为PLATFORM该值不为空，表示平台业务唯一编号
+    string platform_no = 8;
+    // 接口协议类型
+    // STANDARD: 标准协议
+    // PRIVATE: 私有协议
+    VehicleProtocol protocol = 9;
+    // 接口协议版本
+    string protocol_version = 10 [(validate.rules).string = {min_len: 0, max_len: 200}];
+    // 备注
+    string remark = 11 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+// 接入方式
+enum ConnectMode {
+    // 未知
+    CONNECT_MODE_UNSPECIFIED = 0;
+    // 直连接入
+    CONNECT_MODE_VEHICLE = 1;
+    // 平台接入
+    CONNECT_MODE_PLATFORM = 2;
+}
+
+// 接口协议类型
+enum VehicleProtocol {
+    VEHICLE_PROTOCOL_UNSPECIFIED = 0;
+    // 标准协议
+    VEHICLE_PROTOCOL_STANDARD = 1;
+    // 私有协议
+    VEHICLE_PROTOCOL_PRIVATE = 2;
+}
+
+// 批量操作请求参数
+message OperationVehicleRequest {
+    // 是否全选所有页
+    bool select_all = 1;
+    // 当selectAll=false时，当前值不为空，其中的值为车辆业务编号列表
+    repeated string nos = 2;
+    // 当selectAll=true时，当前值可能不为空，其中的值为取消勾选的车辆业务编号列表
+    repeated string excluded_nos = 3;
+    // 检索项
+    VehicleSearchCondition condition = 4;
+}
+
+// 检索项
+message VehicleSearchCondition {
+    // 车辆编号：必填，大小写字母+数字+符号，不超过50个字符
+    string vehicle_id = 1 [(validate.rules).string = {ignore_empty: true, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 业务层标识id
+    string vehicle_no = 2 [(validate.rules).string.ignore_empty = true];
+    // 车牌号
+    string plate_number = 3 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 20}];
+    // 车辆类型：必填，公交车、出租车、测试车、其他
+    VehicleType vehicle_type = 4;
+    // 自动驾驶等级：必填，L1/L2/L3/L4/L5
+    AdLevel ad_level = 5;
+    // 厂商
+    VehicleSupplier supplier = 6;
+    // 联网状态：
+    // OFFLINE: 离线
+    // ONLINE: 在线
+    // UNKNOWN: 未知
+    base.Active active = 7;
+    // 使用状态：1: 启用, 0: 停用
+    google.protobuf.Int32Value status = 8 [(validate.rules).int32 = {gte: 0, lte: 1}];
+}
+
+// 车辆更新请求参数
+message UpdateVehicleRequest {
+    // 业务层标识id
+    string vehicle_no = 1 [(validate.rules).string.ignore_empty = false];
+    // 车辆编号：必填，大小写字母+数字+符号，不超过50个字符
+    string vehicle_id = 2 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+    // 车牌号
+    string plate_number = 3 [(validate.rules).string = {min_len: 1, max_len: 20}];
+    // 车辆类型：必填，公交车、出租车、测试车、其他
+    VehicleType vehicle_type = 4;
+    // 自动驾驶等级：必填，L1/L2/L3/L4/L5
+    AdLevel ad_level = 5;
+    // 厂商
+    VehicleSupplier supplier = 6;
+    // 接入方式：必填，直连接入、平台接入
+    ConnectMode connect_mode = 7;
+    // connectMode值为PLATFORM该值不为空，表示平台业务唯一编号
+    string platform_no = 8;
+    // 接口协议类型 STANDARD: 标准协议 PRIVATE: 私有协议
+    VehicleProtocol protocol = 9;
+    // 接口协议版本
+    string protocol_version = 10 [(validate.rules).string = {min_len: 0, max_len: 200}];
+    // 备注
+    string remark = 11 [(validate.rules).string = {min_len: 0, max_len: 200}];
+}
+
+message UpdateVehicleReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {}
+}
+
+message ListVehicleReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+    // 统计信息
+    repeated base.Statistics statistics = 5;
+
+    message Data {
+        // 车辆信息列表
+        repeated VehicleDetail vehicle_list = 1;
+        // 在线总数
+        int32 online_total = 2;
+        // 离线总数
+        int32 offline_total = 3;
+        // 第几页
+        int32 page_num = 4;
+        // 每页记录数
+        int32 page_size = 5;
+        // 当前页记录数
+        int32 size = 6;
+        // 记录总数
+        int32 total = 7;
+        // 总页数
+        int32 pages = 8;
+    }
+}
+
+message VehicleDetail {
+    // 业务层标识id
+    string vehicle_no = 1;
+    // 编号
+    string vehicle_id = 2;
+    // 道路车辆识别代号，包含车辆的生产厂家、生产年份、车型、车身型式及代码、发动机代码及组装地点等信息。17位
+    string vin = 3;
+    // 车牌号
+    string plate_number = 4;
+    // 车型
+    VehicleType vehicle_type = 5;
+    // 自动驾驶等级
+    AdLevel ad_level = 6;
+    // 厂商
+    VehicleSupplier supplier = 7;
+    // 接入方式
+    ConnectMode connect_mode = 8;
+    // connectMode值为PLATFORM该值不为空，表示平台名称
+    string platform_name = 9;
+    // connectMode值为PLATFORM该值不为空，表示平台业务唯一编号
+    string platform_no = 10;
+    // 联网状态：
+    // OFFLINE: 离线
+    // ONLINE: 在线
+    // UNKNOWN: 未知
+    base.Active active = 11;
+    // 接口协议类型 STANDARD: 标准协议 PRIVATE: 私有协议
+    VehicleProtocol protocol = 12;
+    // 接口协议版本
+    string protocol_version = 13;
+    // 备注
+    string remark = 14;
+    // 使用状态：1: 启用, 0: 停用
+    google.protobuf.Int32Value status = 15;
+    // symphonyId
+    string symphony_id = 16;
+    // 创建人
+    string creator = 17;
+    // 创建时间
+    google.protobuf.Timestamp create_time = 18;
+    // 更新人
+    string updater = 19;
+    // 更新时间
+    google.protobuf.Timestamp update_time = 20;
+    // 状态更新时间
+    google.protobuf.Timestamp active_time = 21;
+    // 租户编号
+    uint64 tenant_id = 22;
+    // 故障状态
+    int64 fault_state = 23;
+}
+
+message NewVehicleReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 业务层标识id
+        string vehicle_no = 1;
+    }
+}
+
+message GetVehicleRequest {
+    // 业务层标识id
+    string vehicle_no = 1 [(validate.rules).string.ignore_empty = false];
+}
+
+message GetVehicleReply {
+    // 数据
+    VehicleDetail data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+message OperationVehicleReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 成功数量
+        int32 success_count = 1;
+        // 失败数量
+        int32 fail_count = 2;
+    }
+}
+
+message VehicleExportReply {
+
+}
+
+// 自动驾驶车辆管理相关接口
+service VehicleService {
+
+    // 车辆列表检索
+    rpc ListVehicle(ListVehicleRequest) returns (ListVehicleReply) {
+        option (google.api.http) = {
+            get: "/v1/vehicles"
+        };
+    };
+
+    // 新增车辆
+    rpc NewVehicle(NewVehicleRequest) returns (NewVehicleReply) {
+        option (google.api.http) = {
+            post: "/v1/vehicle",
+            body: "*"
+        };
+    };
+
+    // 更新车辆信息
+    rpc UpdateVehicle(UpdateVehicleRequest) returns (UpdateVehicleReply) {
+        option (google.api.http) = {
+            put: "/v1/vehicle/{vehicle_no}"
+            body: "*"
+        };
+    };
+
+    // 获取车辆信息
+    rpc GetVehicle(GetVehicleRequest) returns (GetVehicleReply) {
+        option (google.api.http) = {
+            get: "/v1/vehicle/{vehicle_no}"
+        };
+    };
+
+    // 启用车辆
+    rpc EnableVehicle(OperationVehicleRequest) returns (OperationVehicleReply) {
+        option (google.api.http) = {
+            put: "/v1/vehicle/enable"
+            body: "*"
+        };
+    };
+
+    // 停用车辆
+    rpc DisableVehicle(OperationVehicleRequest) returns (OperationVehicleReply) {
+        option (google.api.http) = {
+            put: "/v1/vehicle/disable"
+            body: "*"
+        };
+    };
+
+    // 删除车辆
+    rpc DeleteVehicle(OperationVehicleRequest) returns (OperationVehicleReply) {
+        option (google.api.http) = {
+            delete: "/v1/vehicle"
+            body: "*"
+        };
+    };
+
+    // 车辆导入
+    rpc ImportCameras(google.api.HttpBody) returns (base.ImportResultReplyVo) {
+        option (google.api.http) = {
+            post: "/v1/vehicle/import"
+            body: "*"
+        };
+    }
+
+    // 车辆导出
+    rpc ExportCameras (OperationVehicleRequest) returns (VehicleExportReply) {
+        option (google.api.http) = {
+            post: "/v1/vehicle/export"
+            body: "*"
+        };
+    }
+
+}
+

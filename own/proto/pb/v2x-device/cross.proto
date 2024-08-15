@@ -1,0 +1,341 @@
+syntax = "proto3";
+
+package com.sensetime.iag.v2x.device.cross;
+
+import "v2x-device/base.proto";
+import "validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "google/api/annotations.proto";
+import "google/api/httpbody.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-device/v1";
+option java_package = "com.sensetime.iag.v2x.device.cross";
+option java_outer_classname = "CrossProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "127.0.0.1:8080";
+  base_path: "/matrix/v2x-device";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+// 路口信息服务
+service CrossService {
+  // 获取路口列表信息
+  rpc ListCrosses(ListCrossRequest) returns (ListCrossReply) {
+    option (google.api.http) = {
+      get: "/v1/crosses"
+    };
+  }
+
+  // 添加路口信息
+  rpc NewCross(NewCrossRequest) returns (CrossAddReply) {
+    option (google.api.http) = {
+      post: "/v1/cross"
+      body: "*"
+    };
+  }
+
+  // 删除路口信息
+  rpc DeleteCross (DeleteCrossRequest) returns (DeleteCrossReply) {
+    option (google.api.http) = {
+      delete: "/v1/cross/{cross_no}"
+    };
+  }
+
+  // 更新路口信息
+  rpc UpdateCross (UpdateCrossRequest) returns (UpdateCrossReply) {
+    option (google.api.http) = {
+      put: "/v1/cross/{cross_no}"
+      body: "*"
+    };
+  }
+
+  // 查看路口信息详情
+  rpc DetailCross (GetCrossRequest) returns (GetCrossReply) {
+    option (google.api.http) = {
+      get: "/v1/cross/{cross_no}"
+    };
+  }
+
+  // 路口下拉列表，根据路段编号进行查询
+  rpc NamesCross (CrossNamesRequest) returns (CrossNamesReply) {
+    option (google.api.http) = {
+      get: "/v1/cross/names"
+    };
+  }
+
+  rpc ImportCrosses(google.api.HttpBody) returns (base.ImportResultReplyVo) {
+    option (google.api.http) = {
+      post: "/v1/cross/import"
+      body: "*"
+    };
+  }
+}
+
+
+message DeleteCrossRequest{
+  // 唯一编号
+  string cross_no = 1 [(validate.rules).string = {min_len: 1}];
+}
+
+message GetCrossRequest {
+  // 唯一编号
+  string cross_no = 1;
+}
+
+
+message CrossNamesRequest{
+  // 路段唯一编号
+  string road_no = 1;
+}
+
+message DeleteCrossReply {
+  // 数据
+  Data data = 1;
+  // 是否成功访问
+  bool success = 2;
+  // 错误码
+  string error_code = 3;
+  // 错误详情
+  string error_msg = 4;
+
+  message Data {}
+}
+
+message UpdateCrossReply {
+  // 数据
+  Data data = 1;
+  // 是否成功访问
+  bool success = 2;
+  // 错误码
+  string error_code = 3;
+  // 错误详情
+  string error_msg = 4;
+
+  message Data {}
+}
+
+
+message CrossDetail {
+  // 唯一编号
+  string cross_no = 1;
+  // 路口编号,不超过50个字符
+  string cross_id = 2;
+  // 路口名称,不超过50个字符
+  string cross_name = 3;
+  // 路口类型:
+  // TEN_CROSS:  十字路口
+  // T_CROSS:  T字路口
+  // Y_CROSS:   Y字路口
+  // ONE_CROSS:  一字路口
+  // ANNULUS_CROSS:  环形路口
+  // OTHER:  其他
+  CrossType cross_type = 4;
+  // 所属区域 来自区域管理-区域
+  string area_no = 5;
+  // 区域名称
+  string area_name = 6;
+  // 所属路段
+  string road_no = 7;
+  // 所属路段
+  string road_name = 8;
+  // 经度
+  double longitude = 9;
+  // 纬度
+  double latitude = 10;
+  // 创建人
+  string creator = 11;
+  // 更新人
+  string updater = 12;
+  // 创建时间
+  google.protobuf.Timestamp create_time = 13;
+  // 更新时间
+  google.protobuf.Timestamp update_time = 14;
+  // 租户编号
+  uint64 tenant_id = 17;
+}
+
+
+enum CrossType {
+  CROSS_TYPE_UNSPECIFIED = 0;
+  // 未知
+  CROSS_TYPE_UNKNOWN = 1;
+  // 十字路口
+  CROSS_TYPE_TEN_CROSS = 2;
+  // T字路口
+  CROSS_TYPE_T_CROSS = 3;
+  // Y字路口
+  CROSS_TYPE_Y_CROSS = 4;
+  // L字路口
+  CROSS_TYPE_L_CROSS = 5;
+  // 一字路口
+  CROSS_TYPE_ONE_CROSS = 6;
+  // 环形路口
+  CROSS_TYPE_ANNULUS_CROSS = 7;
+  // 其他
+  CROSS_TYPE_OTHER = 8;
+}
+
+message ListCrossRequest {
+  // 路口编号,不超过50个字符
+  repeated string cross_id = 1 [(validate.rules).repeated = {items: {string: {min_len: 0, max_len: 50}}}];
+  // 路口名称,不超过50个字符
+  string cross_name = 2 [(validate.rules).string = {min_len: 0, max_len: 50}];
+  // 路口类型:
+  // TEN_CROSS:  十字路口
+  // T_CROSS:  T字路口
+  // Y_CROSS:   Y字路口
+  // L_CROSS:   L字路口
+  // ONE_CROSS:  一字路口
+  // ANNULUS_CROSS:  环形路口
+  // OTHER:  其他
+  repeated CrossType cross_type = 3;
+  // 所属区域
+  repeated string area_no = 4;
+  // 所属路段
+  repeated string road_no = 5;
+  // 第几页
+  int32 page_num = 6 [(validate.rules).int32 = {gte: 1}];
+  // 每页记录数
+  int32 page_size = 7 [(validate.rules).int32 = {gte: 1, lte: 500}];
+  // 可选，租户id
+  repeated uint64 tenant_ids = 8 [(validate.rules).repeated = {ignore_empty: true, items {uint64 {gt: 0}}}];
+}
+
+message NewCrossRequest {
+  // 路口编号,不超过50个字符
+  string cross_id = 1 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+  // 路口名称,不超过50个字符
+  string cross_name = 2 [(validate.rules).string = {min_len: 1, max_len: 50}];
+  // 路口类型:
+  // TEN_CROSS:  十字路口
+  // T_CROSS:  T字路口
+  // Y_CROSS:   Y字路口
+  // ONE_CROSS:  一字路口
+  // ANNULUS_CROSS:  环形路口
+  // OTHER:  其他
+  CrossType cross_type = 3;
+  // 所属路段
+  string road_no = 4 [(validate.rules).string = {min_len: 1}];
+  // 经度
+  double longitude = 5 [(validate.rules).double = {gte: -180, lte: 180}];
+  // 纬度
+  double latitude = 6 [(validate.rules).double = {gte: -90, lte: 90}];
+}
+
+message UpdateCrossRequest {
+  // 唯一编号
+  string cross_no = 1;
+  // 路口编号,不超过50个字符
+  string cross_id = 2 [(validate.rules).string = {min_len: 1, max_len: 50, pattern: "^[a-z0-9A-Z~@#&_\\-^*￥$%/.·+:;=!?)(\\[\\]]+$"}];
+  // 路口名称,不超过50个字符
+  string cross_name = 3 [(validate.rules).string = {min_len: 1, max_len: 50}];
+  // 路口类型:
+  // TEN_CROSS: 十字路口
+  // T_CROSS: T字路口
+  // Y_CROSS: Y字路口
+  // ONE_CROSS: 一字路口
+  // ANNULUS_CROSS: 环形路口
+  // OTHER: 其他
+  CrossType cross_type = 4;
+  // 所属路段
+  string road_no = 5 [(validate.rules).string = {min_len: 1}];
+  // 经度
+  double longitude = 6 [(validate.rules).double = {gte: -180, lte: 180}];
+  // 纬度
+  double latitude = 7 [(validate.rules).double = {gte: -90, lte: 90}];
+}
+
+message CrossAddReply {
+  // 数据
+  Data data = 1;
+  // 是否成功访问
+  bool success = 2;
+  // 错误码
+  string error_code = 3;
+  // 错误详情
+  string error_msg = 4;
+
+  message Data {
+    // 业务唯一编号
+    string cross_no = 1;
+  }
+}
+
+message GetCrossReply {
+  // 数据
+  CrossDetail data = 1;
+  // 是否成功访问
+  bool success = 2;
+  // 错误码
+  string error_code = 3;
+  // 错误详情
+  string error_msg = 4;
+}
+
+message ListCrossReply {
+  // 数据
+  Data data = 1;
+  // 是否成功访问
+  bool success = 2;
+  // 错误码
+  string error_code = 3;
+  // 错误详情
+  string error_msg = 4;
+
+  message Data {
+    // 路口列表
+    repeated CrossDetail cross_list = 1;
+    // 第几页
+    int32 page_num = 2;
+    // 每页记录数
+    int32 page_size = 3;
+    // 当前页记录数
+    int32 size = 4;
+    // 记录总数
+    int32 total = 5;
+    // 总页数
+    int32 pages = 6;
+  }
+}
+
+message CrossName {
+  // 业务唯一编号
+  string cross_no = 1;
+  // 路口名称
+  string cross_name = 2;
+}
+
+message CrossNamesReply {
+  // 数据
+  Data data = 1;
+  // 是否成功访问
+  bool success = 2;
+  // 错误码
+  string error_code = 3;
+  // 错误详情
+  string error_msg = 4;
+
+  message Data {
+    // 路口下拉列表
+    repeated CrossName cross_names = 1;
+  }
+}
+

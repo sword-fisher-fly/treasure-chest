@@ -1,0 +1,7 @@
+osg:
+  endpoint: localhost:8088
+  signatures:
+    - access_key: osg
+      secret_key: osg123
+  buckets:
+    resource: mec_traffic_image

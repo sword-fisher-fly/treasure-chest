@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package sensetime.beacon.app.sim;
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/sim/v1";
+
+// 格式尚未验证
+message TrafficLightSchedule {
+
+    message RoadPair {
+
+        // 来路轮廓内经纬度字符串，以英文逗号连接
+        string from = 1;
+
+        // 去路轮廓内经纬度字符串，以英文逗号连接
+        string to =2;
+
+    }
+
+    message Schedule {
+
+        // 首字母取值约束如下
+        // r: RED
+        // g: GREEN
+        // y: YELLOW
+        // R: FLASH_RED
+        // G: FLASH_GREEN
+        // Y: FLASH_YELLOW
+        // n: NONE
+        // u: UNKNOWN
+        // o: OTHER
+        // b: BLACK
+        string state_list = 1;
+
+    }
+
+    message SectionTime {
+
+        // 取值为对应灯色结束时间戳，单位为毫秒
+        uint64 end_time = 1;
+
+    }
+
+    // HDMap 交叉口 ID 的数字部分
+    string junction_id = 1;
+
+    // 来路和去路轮廓内的坐标
+    repeated RoadPair road_pair_list = 2;
+
+    // 灯色列表
+    repeated Schedule schedule = 4;
+
+    // 灯色结束时间，与灯色列表一一对应
+    repeated SectionTime section_time = 3;
+
+    // 取固定值 "by_time"
+    string schedule_mode = 5;
+
+}

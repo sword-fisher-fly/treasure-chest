@@ -1,0 +1,106 @@
+syntax = "proto3";
+package sensetime.beacon.app.robox.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/robox-business-service/v1";
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/robox-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service MobileURLService {
+  // 编辑移动端链接的信息
+  rpc UpdateMobileURLs(UpdateMobileURLsRequest) returns (UpdateMobileURLsReply) {
+    option (google.api.http) = {
+      put: "/v1/mobile-url"
+      body: "info"
+    };
+  }
+
+  // 查询移动端链接的信息
+  rpc GetMobileURLs(GetMobileURLsRequest) returns (GetMobileURLsReply) {
+    option (google.api.http) = {
+      get: "/v1/mobile-url"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 编辑移动端链接的信息,请求体结构
+message UpdateMobileURLsRequest {
+  message Info {
+    // 安全员的移动端链接
+    string operator_url = 1 [(validate.rules).string = {max_len: 200}];
+    // 乘客的移动端链接
+    string user_url = 2 [(validate.rules).string = {max_len: 200}];
+  }
+
+  // 请求体
+  Info info = 1 [(validate.rules).message.required = true];
+
+}
+
+// 编辑移动端链接的信息, 返回体结构
+message UpdateMobileURLsReply {}
+
+// 查询移动端链接的信息, 请求体结构
+message GetMobileURLsRequest {}
+
+// 查询移动端链接的信息, 返回体结构
+message GetMobileURLsReply {
+  MobileURL item = 1;
+}
+
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+
+
+// 移动端链接信息
+message MobileURL {
+  // 数据库记录id
+  uint64 id = 1;
+  // 租户id
+  uint64 tenant_id = 2;
+  // 安全员的移动端链接
+  string operator_url = 3;
+  // 乘客的移动端链接
+  string user_url = 4;
+  // 创建者
+  uint64 created_by = 20;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 21;
+  // 更新者
+  uint64 updated_by = 22;
+  // 更新时间
+  google.protobuf.Timestamp updated_at = 23;
+}

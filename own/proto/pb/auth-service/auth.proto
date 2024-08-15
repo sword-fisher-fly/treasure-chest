@@ -1,0 +1,146 @@
+syntax = "proto3";
+package sensetime.beacon.app.auth.v1;
+
+import "google/api/annotations.proto";
+import "google/api/httpbody.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/auth-service/v1";
+option java_package = "com.sensetime.iag.v2x.connect.auth";
+option java_outer_classname = "AuthServiceProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/auth-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service AuthService {
+  // 请求层权限认证
+  // 根据API网关传过来的各种信息来进行权限认证，比如Headers中的X-Forwarded-*以及Authorization
+  // 最终为后续接口提供X-Auth-User-Info来帮助其进行进一步的逻辑处理
+  rpc Auth(AuthRequest) returns (AuthReply) {
+    option (google.api.http) = {
+      get: "/v1/auth"
+    };
+  }
+
+  // 资源层权限认证
+  rpc Enforce(EnforceRequest) returns (EnforceReply) {
+    option (google.api.http) = {
+      post: "/v1/enforce"
+      body: "info"
+    };
+  }
+
+  // 生成租户的密钥对app_key和app_secret
+  rpc GenerateAppKeyPair(GenerateAppKeyPairRequest) returns (GenerateAppKeyPairReply) {
+    option (google.api.http) = {
+      post: "/v1/auth/app-key-pair"
+    };
+  }
+
+  // 验证签名
+  rpc VerifySignature(VerifySignatureRequest) returns (VerifySignatureReply) {
+    option (google.api.http) = {
+      post: "/v1/auth/signature/verify"
+      body: "info"
+    };
+  }
+
+  // 通知重新生成权限文件
+  rpc NotifyRegenFunction(NotifyRegenFunctionRequest) returns (NotifyRegenFunctionReply) {
+    option (google.api.http) = {
+      put: "/v1/auth/notify-regen"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 请求层权限认证请求结构
+message AuthRequest {}
+
+// 请求层权限认证返回结构
+message AuthReply{}
+
+// 资源层权限认证请求结构
+message EnforceRequest{
+  message Info {
+    google.api.HttpBody body = 1 [(validate.rules).message.required = true];
+    repeated string unknowns = 2;
+  }
+
+  Info info = 1 [(validate.rules).message.required = true];
+}
+
+// 资源层权限认证返回结构
+message EnforceReply{
+  enum Type {
+    // 拒绝
+    DENIED = 0;
+    // 同意
+    ALLOWED = 1;
+    // 条件允许
+    PARTIAL = 2;
+  }
+
+  Type type = 1;
+  google.api.HttpBody body = 2;
+}
+
+// 生成租户的密钥对app_key和app_secret请求结构
+message GenerateAppKeyPairRequest{}
+
+// 生成租户的密钥对app_key和app_secret返回结构
+message GenerateAppKeyPairReply{
+  string app_key = 1;
+  string app_secret = 2;
+}
+
+// 验证签名请求结构
+message VerifySignatureRequest{
+  message Info {
+    // AppKey
+    string app_key = 1 [(validate.rules).string = {min_len: 1, max_len: 100}];
+    // 签名字符串
+    string signature_str = 2 [(validate.rules).string = {min_len: 1, max_len: 500}];
+    // 签名
+    string signature = 3 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  }
+
+  Info info = 1 [(validate.rules).message.required = true];
+}
+
+// 验证签名返回结构
+message VerifySignatureReply{
+  // 签名是否通过
+  bool is_valid = 1;
+}
+
+// 通知重新生成权限文件请求结构
+message NotifyRegenFunctionRequest {}
+
+// 通知重新生成权限文件返回结构
+message NotifyRegenFunctionReply {}

@@ -1,0 +1,240 @@
+syntax = "proto3";
+
+import "google/protobuf/timestamp.proto";
+import "symphony-protocols/common.proto";
+
+option go_package="gitlab.senseauto.com/beacon/app/proto/api/symphony-protocols/core";
+package sensetime.symphony.protocols.core;
+
+// API for message based RPC(Remote Procedure Call).
+
+// RPC 请求类型.
+// [EN] RPC request kind.
+enum RPCKind {
+  // 双向请求.
+  // [EN] Bidieractional RPC request.
+  RPC_BIDIRECTION = 0;
+  // 单向请求, 不需要返回.
+  // [EN] One-way RPC request.
+  RPC_ONEWAY = 1;
+}
+
+// RPC 请求头.
+// [EN] header of rpc request.
+message RPCRequestHeader {
+  // 请求 id. 格式: UUID v4.
+  // [EN] request id of RPC request. Format: UUID v4.
+  string request_id = 1;
+  // RPC 提供方.
+  // [EN] RPC method provider.
+  string provider = 2;
+  // RPC 调用方, 预留字段, 暂时放空.
+  // [EN] RPC method caller. Reserved. Leave empty for now.
+  string caller = 3;
+  // RPC 调用名称.
+  // [EN] RPC method name.
+  string name = 4;
+  // RPC 调用类型.
+  // [EN] kind of RPC request.
+  RPCKind kind = 5;
+  // RPC 超时时长. 0代表使用默认超时时间.
+  // [EN] RPC request deadline. 0 means using default deadline.
+  int64 deadline = 6;
+}
+
+// RPC 请求返回头.
+// [EN] header of rpc response.
+message RPCResponseHeader {
+  // 请求 id. 格式: UUID v4.
+  // [EN] request id of RPC request. Format: UUID v4.
+  string request_id = 1;
+  // 请求返回码.
+  // [EN] Status code of RPC request.
+  common.StatusCode code = 2;
+}
+
+// API for RSM(Replicated State Machine).
+
+// 状态元信息.
+// [EN] Meta data for RSM.
+message RSMMeta {
+  // RSM唯一标识符, 范围:UUIDv4格式.
+  // [EN] RSM state identifier, in UUIDv4 format.
+  string rsm_id = 1;
+  // RSM 描述.
+  // [EN] RSM description.
+  string description = 2;
+  // RSM创建时间.
+  // [EN] RSM creation time.
+  google.protobuf.Timestamp created_at = 3;
+  // 拓展信息，大小不应该超过10KB.
+  // [EN] Meta data, size no larger than 10KB.
+  bytes extra_info = 4;
+}
+
+
+// 操作日志结构体.
+// [EN] Operation log for RSM.
+message RSMOpLogHeader {
+  // 操作序列号.
+  // [EN] Sequence ID.
+  int64 seq_id = 1;
+}
+
+message RSMOpLog {
+  RSMOpLogHeader header = 1;
+  bytes data = 2;
+}
+
+// RSM批量操作日志结构体, 传输时置于message frame content中.
+// Batched operation logs for RSM, placed in message frame content as marshalled binary when transferred.
+message RSMOpLogs {
+  repeated RSMOpLog logs = 1;
+}
+
+// RSM meta信息列表, 传输时置于message frame content中.
+// RSM meta list, placed in message frame content as marshalled binary when transferred.
+message RSMsList {
+  repeated RSMMeta rsms = 1;
+}
+
+// 按照范围获取操作日志的请求, 比如 [seq_id_range_start, seq_id_range_stop), 区间左开右闭.
+// [EN] Request to get OpLogs by seq_id range, for example, [seq_id_range_start, seq_id_range_stop), the interval is left-closed and right-open.
+message OpLogGetByRangeRequest {
+  // RSM唯一标识符, 范围:UUIDv4格式.
+  // [EN] RSM state identifier, in UUIDv4 format.
+  string rsm_id = 1;
+  // 操作日志序列号起始号.
+  // [EN] OpLog sequence id start.
+  int64 seq_id_range_start = 2;
+  // 操作日志序列号终止号, 0代表需要返回到最新的seq_id.
+  // [EN] OpLog sequence id stop, 0 means the latest sequence id.
+  int64 seq_id_range_stop = 3;
+}
+
+// 按照范围获取操作日志的响应.
+// [EN] Response to get OpLogs by seq_id range.
+message OpLogGetByRangeResponse {
+  // 操作日志数据，从请求的操作日志序列号起始号开始，按seq_id由低到高排序.
+  // 注1: 返回的操作日志数量可能小于请求数, 因为返回数据需要小于1MB, 可以多次请求获取完整的操作日志.
+  // 注2: 实际传输时消息中的操作日志数据以RSMOpLogs消息体序列化后置于message frame content中, header中消息体并不包含logs数据.
+  // [EN] OpLog data, with seq_id starting from requested start, and sorted in ascending order.
+  // Note 1: returned OpLog may be less than request due to data size limit(< 1MB), the client can submit multiple request to obtain complete OpLogs.
+  // Note 2: the actual logs is marshalled as a RSMOpLogs message and placed in the message frame content when the message is transferred.
+  repeated RSMOpLog logs = 1;
+  // 请求返回码.
+  // [EN] Status code.
+  common.StatusCode code = 2;
+  // 请求范围内日志总数.
+  // [EN] Total number of OpLogs within the requested range.
+  int64 total = 3;
+}
+
+// 获取最新快照数据请求.
+// [EN] Request to get the latest snapshot data.
+message SnapshotGetRequest {
+  // RSM唯一标识符, 范围:UUIDv4格式.
+  // [EN] RSM state identifier, in UUIDv4 format.
+  string rsm_id = 1;
+}
+
+// 获取最新快照数据响应.
+// [EN] Response to get the latest snapshot data.
+message SnapshotGetResponse {
+  // 最近一次的快照数据.
+  // 注: 实际传输时消息中的快照数据置于message frame content中, header中消息体并不包含last_snapshot数据.
+  // [EN] The last snapshot data.
+  // Note: the snapshot data is placed in message frame content as binary when the message is transferred.
+  bytes last_snapshot = 1;
+  // 最近一次快照对应的序列号.
+  // [EN] Sequence ID for last snapshot.
+  int64 last_snapshot_seq_id = 2;
+  // 快照创建时间.
+  // [EN] Snapshot creation time.
+  google.protobuf.Timestamp created_at = 3;
+  // 请求返回码.
+  // [EN] Status code.
+  common.StatusCode code = 4;
+}
+
+// API for declarative state.
+
+// 设备连接注册消息.
+message DeviceRegister {
+  // 设备ID.
+  string device_id = 1;
+  common.DeviceType device_type = 2;
+  // 设备序列号.
+  string device_sn = 3;
+  // 公司名称.
+  string company_name = 4;
+  // 产品名称.
+  string product_name = 5;
+  // sdk或者agent的版本号.
+  string version = 6;
+  // 注册时间.
+  google.protobuf.Timestamp time = 7;
+  // 附加信息，信息字节数范围[0,4096).
+  bytes extra_info = 8;
+}
+
+// API for declarative state.
+
+// 设备向云上报的state更新.
+// [EN] State update reported by devices.
+message DeclarativeState {
+  // 应用设置的state名, 范围: ^[a-zA-Z0-9_]+$.
+  // [EN] Application-defined unique name, it should match ^[a-zA-Z0-9_]+$.
+  string name = 1;
+  // 云端接收到设备更新的时间.
+  // [EN] The time at which this state was received by the cloud.
+  google.protobuf.Timestamp updated_at = 2;
+  // 设备上报的状态码.
+  // [EN] Device reported status code.
+  common.StatusCode status_code = 3;
+}
+
+// 云向设备推送的configuration更新.
+// [EN] Configuration update pushed from cloud to device.
+message DeclarativeConfig {
+  // 应用设置的config名, 范围: ^[a-zA-Z0-9_]+$.
+  // [EN] Application-defined unique name, it should match ^[a-zA-Z0-9_]+$.
+  string name = 1;
+  // config的更新时间.
+  // [EN] The time at which this configuration version was updated.
+  google.protobuf.Timestamp updated_at = 2;
+  // 接收到来自设备的config更新回执的时间, 未收到回执则为空.
+  // [EN] The time at which this configuration version was acknowledged by the device. Empty if the device has not acknowledged this configuration version.
+  google.protobuf.Timestamp device_acknowledged_at = 3;
+  // config的版本号, 创建时初始化为1.
+  // [EN] The version number of this configuration, maintained by the server. Newly created DeviceConfig would always have a version value of 1.
+  int64 version = 4;
+}
+
+enum DeviceConfigStatus {
+  CONFIG_UNINITIALIZED = 0;
+  CONFIG_APPLYING = 1;
+  CONFIG_APPLIED = 2;
+  CONFIG_INVALID = 4;
+}
+
+// 设备向云发送的configuration回执.
+// Acknowledgement of a configuration update sent from device to cloud.
+message DeviceConfigACK {
+  // 应用设置的config名, 范围: ^[a-zA-Z0-9_]+$.
+  // [EN] Application-defined unique name, it should match ^[a-zA-Z0-9_]+$.
+  string name = 1;
+  // 该回执对应的configuration版本.
+  // [EN] The acknowledged configuration's version number.
+  int64 version = 2;
+  // 设备回报的config状态.
+  // [EN] The configuration status reported by the device.
+  DeviceConfigStatus status = 3;
+}
+
+// API for User Message.
+
+message UserMessageHeader {
+  string vendor_name = 1;
+  int32 vendor_type = 2;
+}

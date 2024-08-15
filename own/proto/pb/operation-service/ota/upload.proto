@@ -1,0 +1,74 @@
+syntax = "proto3";
+package sensetime.beacon.app.operation.v1;
+
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "operation-service/ota/ota_manager.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/operation-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/operation-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service UploadService {
+  // 分片上传
+  rpc MultipartUpload(MultipartUploadRequest) returns (MultipartUploadReply) {
+    option (google.api.http) = {
+      post: "/v1/ops/multipart-upload/packages/{id}/parts/{part_number}",
+      body: "info"
+    };
+  }
+}
+
+// 分片上传请求结构
+message MultipartUploadRequest {
+  // info
+  message Info {
+    // 分片内容
+    bytes content = 1;
+  }
+
+  // 应用包编号
+  uint64 id = 1;
+  // 分片编号
+  int64 part_number = 2;
+  // 上传文件信息
+  Info info = 3 [(validate.rules).message.required = true];
+}
+
+// 分片上传响应结构
+message MultipartUploadReply {
+  // PartInfo
+  message PartInfo {
+    // 分片编号
+    int64 part_number = 1;
+    // 分片大小
+    int64 size = 2;
+    // 分片内容 ETag
+    string etag = 3;
+  }
+
+  // 分片信息
+  PartInfo part_info = 1;
+  // Metadata
+  Package.Metadata metadata = 2;
+}

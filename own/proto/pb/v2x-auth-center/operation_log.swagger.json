@@ -1,0 +1,208 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-auth-center/operation_log.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "OperationLogService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/matrix/v2x-auth",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/operation-logs": {
+      "get": {
+        "summary": "操作日志列表查询",
+        "operationId": "OperationLogService_ListOperationLogs",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/logListOperationLogsReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "pageSize",
+            "description": "每页记录数.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pageNum",
+            "description": "当前页码.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "operationUser",
+            "description": "操作用户.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "operationType",
+            "description": "操作类型.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "operationObject",
+            "description": "操作对象.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "objectName",
+            "description": "被操作的对象名.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "operationTimeStart",
+            "description": "操作起始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "operationTimeEnd",
+            "description": "操作终止时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "OperationLogService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "ListOperationLogsReplyData": {
+      "type": "object",
+      "properties": {
+        "pageNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页页码"
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "title": "每页记录数"
+        },
+        "pages": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总页数"
+        },
+        "size": {
+          "type": "integer",
+          "format": "int32",
+          "title": "当前页数据量"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总记录数"
+        },
+        "resultList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/logOperationLogVO"
+          },
+          "title": "结果数据集合"
+        }
+      }
+    },
+    "logListOperationLogsReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/ListOperationLogsReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "列表查询返回结构"
+    },
+    "logOperationLogVO": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "客户系统主键"
+        },
+        "operationUser": {
+          "type": "string",
+          "title": "操作人，对应user表user_name"
+        },
+        "operationType": {
+          "type": "string",
+          "title": "操作类型"
+        },
+        "operationObject": {
+          "type": "string",
+          "title": "操作对象"
+        },
+        "objectName": {
+          "type": "string",
+          "title": "被操作的对象名：user表user_name，role表role_name等"
+        },
+        "operationTime": {
+          "type": "string",
+          "format": "date-time",
+          "title": "操作时间戳"
+        }
+      },
+      "title": "操作日志展示信息结构体"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

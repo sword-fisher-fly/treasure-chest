@@ -1,0 +1,106 @@
+syntax = "proto3";
+
+package com.senseauto.iag.v2x.auth.operation.log;
+
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-auth-center/v1";
+option java_package = "com.senseauto.iag.v2x.auth.center.client.grpc";
+option java_outer_classname = "OperationLogProto";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-auth";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service OperationLogService {
+    // 操作日志列表查询
+    rpc ListOperationLogs(ListOperationLogsRequest) returns (ListOperationLogsReply) {
+        option (google.api.http) = {
+            get: "/v1/operation-logs"
+        };
+    }
+}
+
+// 列表查询请求结构
+message ListOperationLogsRequest {
+    // 每页记录数
+    int32 page_size = 1 [(validate.rules).int32 = {gte: 1}];
+    // 当前页码
+    int32 page_num = 2 [(validate.rules).int32 = {gte: 1}];
+    // 操作用户
+    string operation_user = 3 [(validate.rules).string = {ignore_empty: true, max_len: 64}];
+    // 操作类型
+    string operation_type = 4 [(validate.rules).string = { ignore_empty: true, max_len: 32 }];
+    // 操作对象
+    string operation_object = 5 [(validate.rules).string = { ignore_empty: true, max_len: 32 }];
+    // 被操作的对象名
+    string object_name = 6 [(validate.rules).string = { ignore_empty: true, max_len: 128 }];
+    // 操作起始时间
+    uint64 operation_time_start = 7 [(validate.rules).uint64 = {ignore_empty: true, gt: 0}];
+    // 操作终止时间
+    uint64 operation_time_end = 8 [(validate.rules).uint64 = {ignore_empty: true, gt: 0}];
+}
+
+// 列表查询返回结构
+message ListOperationLogsReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 当前页页码
+        int32 page_num = 1;
+        // 每页记录数
+        int32 page_size = 2;
+        // 总页数
+        int32 pages = 3;
+        // 当前页数据量
+        int32 size = 4;
+        // 总记录数
+        int32 total = 5;
+        // 结果数据集合
+        repeated OperationLogVO result_list = 6;
+    }
+}
+
+// 操作日志展示信息结构体
+message OperationLogVO {
+    // 客户系统主键
+    string id = 1;
+    // 操作人，对应user表user_name
+    string operation_user = 2;
+    // 操作类型
+    string operation_type = 3;
+    // 操作对象
+    string operation_object = 4;
+    // 被操作的对象名：user表user_name，role表role_name等
+    string object_name = 5;
+    // 操作时间戳
+    google.protobuf.Timestamp operation_time = 6;
+}

@@ -1,0 +1,2 @@
+bad_gateway = "网关错误"
+database_error = "数据库错误"

@@ -1,0 +1,1019 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "operation-service/mec/mec_run_monitoring.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "MecRunMonitoringService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/operation-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/ops/mecs": {
+      "get": {
+        "summary": "获取MEC设备列表",
+        "operationId": "MecRunMonitoringService_ListMecs",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListMecsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "device_no",
+            "description": "设备编号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "device_name",
+            "description": "设备名称.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "fault_level",
+            "description": "故障级别.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "fault_detail",
+            "description": "故障内容.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "active",
+            "description": "联网状态 0:不可识别 1:未知 2:离线 3:在线.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "manufacturer_id",
+            "description": "厂商ID.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "order_by",
+            "description": "排序方式.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "MecRunMonitoringService"
+        ]
+      }
+    },
+    "/v1/ops/mecs/{device_no}/alerts": {
+      "get": {
+        "summary": "获取指定设备的故障告警列表",
+        "operationId": "MecRunMonitoringService_ListAlerts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/operationv1ListAlertsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "device_no",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "is_recovered",
+            "description": "故障是否已恢复.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "level",
+            "description": "告警级别.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "type",
+            "description": "告警类型.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "start_time",
+            "description": "故障发生时间范围查询的开始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "end_time",
+            "description": "故障发生时间范围查询的结束时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "MecRunMonitoringService"
+        ]
+      }
+    },
+    "/v1/ops/mecs/{device_no}/alerts/count": {
+      "get": {
+        "summary": "获取指定设备的告警数量统计信息",
+        "operationId": "MecRunMonitoringService_CountAlerts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/operationv1CountAlertsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "device_no",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "MecRunMonitoringService"
+        ]
+      }
+    },
+    "/v1/ops/mecs/{device_no}/status": {
+      "get": {
+        "summary": "获取指定设备的运行状态",
+        "operationId": "MecRunMonitoringService_GetMecStatus",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/operationv1GetMecStatusReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "device_no",
+            "description": "设备编号",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "MecRunMonitoringService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "BasicInfoAuthorizationData": {
+      "type": "object",
+      "properties": {
+        "Version": {
+          "type": "string",
+          "title": "版本信息"
+        },
+        "Type": {
+          "type": "integer",
+          "format": "int32",
+          "title": "授权类型，枚举值待定义"
+        },
+        "Expiration": {
+          "type": "string",
+          "title": "到期日期"
+        },
+        "Item": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "授权项"
+        }
+      }
+    },
+    "BasicInfoDeviceInfo": {
+      "type": "object",
+      "properties": {
+        "DeviceId": {
+          "type": "string",
+          "title": "设备编号"
+        },
+        "DeviceName": {
+          "type": "string",
+          "title": "设备名称"
+        },
+        "Type": {
+          "type": "integer",
+          "format": "int32",
+          "title": "硬件类型"
+        },
+        "OEM": {
+          "type": "integer",
+          "format": "int32",
+          "title": "设备厂商"
+        },
+        "Protocol": {
+          "type": "integer",
+          "format": "int32",
+          "title": "传输协议"
+        },
+        "DataType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "数据格式"
+        },
+        "Status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "状态信息"
+        },
+        "IPV4": {
+          "type": "string",
+          "title": "ipv4地址"
+        },
+        "IPV6": {
+          "type": "string",
+          "title": "ipv6地址"
+        },
+        "Port": {
+          "type": "integer",
+          "format": "int32",
+          "title": "端口号"
+        },
+        "Model": {
+          "type": "string",
+          "title": "设备型号"
+        },
+        "Location": {
+          "$ref": "#/definitions/appmecv1BasicInfoLocation",
+          "title": "位置信息"
+        },
+        "Resolution": {
+          "$ref": "#/definitions/BasicInfoResolution",
+          "title": "位置信息"
+        },
+        "Extra": {
+          "type": "string",
+          "title": "其他信息"
+        }
+      },
+      "title": "MEC 外接设备信息"
+    },
+    "BasicInfoResolution": {
+      "type": "object",
+      "properties": {
+        "X": {
+          "type": "integer",
+          "format": "int32",
+          "title": "横轴dpi"
+        },
+        "Y": {
+          "type": "integer",
+          "format": "int32",
+          "title": "纵轴dpi"
+        }
+      },
+      "title": "分辨率信息"
+    },
+    "BasicInfoServiceInfo": {
+      "type": "object",
+      "properties": {
+        "Service": {
+          "type": "integer",
+          "format": "int32",
+          "title": "服务"
+        },
+        "Status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "服务状态"
+        },
+        "Name": {
+          "type": "string",
+          "title": "服务名称"
+        },
+        "Version": {
+          "type": "string",
+          "title": "服务版本号"
+        }
+      },
+      "title": "MEC 软件信息"
+    },
+    "BasicInfoStatics": {
+      "type": "object",
+      "properties": {
+        "Total": {
+          "type": "integer",
+          "format": "int32",
+          "title": "总数"
+        },
+        "Running": {
+          "type": "integer",
+          "format": "int32",
+          "title": "运行数量"
+        },
+        "Abnormal": {
+          "type": "integer",
+          "format": "int32",
+          "title": "异常数量"
+        }
+      }
+    },
+    "RunningStateCPUInfo": {
+      "type": "object",
+      "properties": {
+        "Temperature": {
+          "type": "number",
+          "format": "float",
+          "title": "CPU 温度"
+        },
+        "Ratio": {
+          "type": "number",
+          "format": "float",
+          "title": "CPU 利用率"
+        },
+        "RatioMetrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateMetric"
+          },
+          "title": "CPU 使用率Metric"
+        }
+      },
+      "title": "CPU信息"
+    },
+    "RunningStateGPUInfo": {
+      "type": "object",
+      "properties": {
+        "Capacity": {
+          "type": "number",
+          "format": "float",
+          "title": "总容量"
+        },
+        "Used": {
+          "type": "number",
+          "format": "float",
+          "title": "已使用容量"
+        },
+        "Temperature": {
+          "type": "number",
+          "format": "float",
+          "title": "温度"
+        },
+        "Ratio": {
+          "type": "number",
+          "format": "float",
+          "title": "GPU 利用率"
+        },
+        "MemMetrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateMetric"
+          },
+          "title": "显存利用率"
+        },
+        "RatioMetrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateMetric"
+          },
+          "title": "GPU利用率"
+        }
+      },
+      "title": "显存信息"
+    },
+    "RunningStateKeyServiceMetric": {
+      "type": "object",
+      "properties": {
+        "Service": {
+          "type": "string",
+          "title": "服务名称"
+        },
+        "CpuUsedRatio": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateMetric"
+          },
+          "title": "CPU使用率"
+        },
+        "MemUsedRatio": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateMetric"
+          },
+          "title": "内存使用率"
+        }
+      }
+    },
+    "RunningStateMEMInfo": {
+      "type": "object",
+      "properties": {
+        "Capacity": {
+          "type": "number",
+          "format": "float",
+          "title": "总容量"
+        },
+        "Used": {
+          "type": "number",
+          "format": "float",
+          "title": "已使用容量"
+        },
+        "Temperature": {
+          "type": "number",
+          "format": "float",
+          "title": "内存 温度"
+        },
+        "UsedMetrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateMetric"
+          },
+          "title": "内存 使用率Metric"
+        }
+      },
+      "title": "内存信息"
+    },
+    "RunningStateMetric": {
+      "type": "object",
+      "properties": {
+        "Timestamp": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间戳，单位秒"
+        },
+        "Value": {
+          "type": "number",
+          "format": "float",
+          "title": "指标值"
+        }
+      }
+    },
+    "appdata_manager_serviceAlertInfo": {
+      "type": "object",
+      "properties": {
+        "alert_id": {
+          "type": "string"
+        },
+        "mec_no": {
+          "type": "string"
+        },
+        "type": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "level": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "object_type": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "object_no": {
+          "type": "string"
+        },
+        "object_name": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "int64"
+        },
+        "end_time": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "appmecv1BasicInfo": {
+      "type": "object",
+      "properties": {
+        "MecNo": {
+          "type": "string",
+          "title": "MEC 编号"
+        },
+        "RegionId": {
+          "type": "string",
+          "title": "MEC 所在区域"
+        },
+        "Department": {
+          "type": "string",
+          "title": "MEC 所属组织"
+        },
+        "Status": {
+          "type": "string",
+          "title": "MEC 状态, 遗弃，参考SoftwareStatus, HardwareStatus"
+        },
+        "IPV4": {
+          "type": "string",
+          "title": "MEC ipv4地址"
+        },
+        "IPV6": {
+          "type": "string",
+          "title": "MEC ipv6地址"
+        },
+        "MAC": {
+          "type": "string",
+          "title": "MEC mac地址"
+        },
+        "Authorization": {
+          "$ref": "#/definitions/BasicInfoAuthorizationData",
+          "title": "授权信息"
+        },
+        "DeviceList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/BasicInfoDeviceInfo"
+          },
+          "title": "MEC 外接设备列表"
+        },
+        "ServiceList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/BasicInfoServiceInfo"
+          },
+          "title": "MEC 软件列表"
+        },
+        "Timestamp": {
+          "type": "string",
+          "format": "int64",
+          "title": "数据上报时间"
+        },
+        "Extra": {
+          "type": "string",
+          "title": "其他信息"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据上报时间"
+        },
+        "IntersectionNums": {
+          "type": "integer",
+          "format": "int32",
+          "title": "路口数"
+        },
+        "V2xNum": {
+          "type": "integer",
+          "format": "int32",
+          "title": "v2x数"
+        },
+        "HardwareStatus": {
+          "type": "integer",
+          "format": "int32",
+          "title": "mec硬件状态, 0:正常，1：异常"
+        },
+        "SoftwareStatus": {
+          "type": "integer",
+          "format": "int32",
+          "title": "mec依赖服务状态, 0:正常，1：异常"
+        },
+        "HardwareCode": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "硬件状态码\n--------------------------------------\n \"HardWare0x001\": \"主板异常\",\n \"HardWare0x002\": \"CPU故障\",\n \"HardWare0x003\": \"CPU温度过高\",\n \"HardWare0x004\": \"内存卡异常\",\n \"HardWare0x005\": \"内存空间不足\",\n \"HardWare0x006\": \"磁盘故障\",\n \"HardWare0x007\": \"磁盘空间不足\",\n \"HardWare0x008\": \"显卡故障\",\n \"HardWare0x009\": \"显卡温度过高\",\n \"HardWare0x00A\": \"显卡空间不足\",\n \"HardWare0x00B\": \"网卡故障\",\n \"HardWare0x00C\": \"网络链接异常\",\n \"HardWare0x00D\": \"电源异常\","
+        },
+        "CpuModel": {
+          "type": "string",
+          "title": "CPU信息"
+        },
+        "GpuModel": {
+          "type": "string",
+          "title": "GPU信息"
+        },
+        "SensorGroupStatics": {
+          "$ref": "#/definitions/BasicInfoStatics",
+          "title": "传感器组统计信息"
+        },
+        "SensorStatics": {
+          "$ref": "#/definitions/BasicInfoStatics",
+          "title": "传感器统计信息"
+        }
+      },
+      "title": "MEC设备基本信息结构"
+    },
+    "appmecv1BasicInfoLocation": {
+      "type": "object",
+      "properties": {
+        "lon": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "lat": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        }
+      },
+      "title": "位置"
+    },
+    "appmecv1RunningState": {
+      "type": "object",
+      "properties": {
+        "MecNo": {
+          "type": "string",
+          "title": "MEC 编号"
+        },
+        "Timestamp": {
+          "type": "string",
+          "format": "int64",
+          "title": "数据上报时间"
+        },
+        "Status": {
+          "type": "string",
+          "title": "MEC 硬件状态"
+        },
+        "CPU": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateCPUInfo"
+          },
+          "title": "CPU"
+        },
+        "MEM": {
+          "$ref": "#/definitions/RunningStateMEMInfo",
+          "title": "内存"
+        },
+        "Disks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1RunningStateDiskInfo"
+          },
+          "title": "磁盘"
+        },
+        "GPU": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateGPUInfo"
+          },
+          "title": "显存"
+        },
+        "KeyServices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateKeyServiceMetric"
+          },
+          "title": "关键服务信息"
+        },
+        "StartTime": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间坐标开始时间，秒时间戳"
+        },
+        "EndTime": {
+          "type": "string",
+          "format": "int64",
+          "title": "时间坐标结束时间，秒时间戳"
+        },
+        "Temperature": {
+          "type": "integer",
+          "format": "int32",
+          "title": "[MEC 2.0] 空调箱内部的环境温度"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "数据上报时间"
+        }
+      },
+      "title": "MEC设备运行状态信息"
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "operationv1CountAlertsReply": {
+      "type": "object",
+      "properties": {
+        "total_unrecovered": {
+          "type": "integer",
+          "format": "int32",
+          "title": "正在告警的故障总数"
+        },
+        "critical_unrecovered": {
+          "type": "integer",
+          "format": "int32",
+          "title": "正在告警的严重告警数量"
+        },
+        "normal_unrecovered": {
+          "type": "integer",
+          "format": "int32",
+          "title": "正在告警的常规告警数量"
+        },
+        "total_recovered": {
+          "type": "integer",
+          "format": "int32",
+          "title": "历史告警的故障总数"
+        },
+        "critical_recovered": {
+          "type": "integer",
+          "format": "int32",
+          "title": "历史告警的严重告警数量"
+        },
+        "normal_recovered": {
+          "type": "integer",
+          "format": "int32",
+          "title": "历史告警的常规告警数量"
+        }
+      }
+    },
+    "operationv1GetMecStatusReply": {
+      "type": "object",
+      "properties": {
+        "basic_info": {
+          "$ref": "#/definitions/appmecv1BasicInfo",
+          "title": "MEC基础数据"
+        },
+        "running_state": {
+          "$ref": "#/definitions/appmecv1RunningState",
+          "title": "MEC的CPU、Mem、Disk、GPU等动态数据"
+        }
+      }
+    },
+    "operationv1ListAlertsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/appdata_manager_serviceAlertInfo"
+          },
+          "title": "MEC设备列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "v1DeviceMEC": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "设备序号"
+        },
+        "device_no": {
+          "type": "string",
+          "title": "设备编号"
+        },
+        "device_name": {
+          "type": "string",
+          "title": "设备名称"
+        },
+        "device_sn": {
+          "type": "string",
+          "title": "设备序列号"
+        },
+        "ingress_id": {
+          "type": "string",
+          "title": "接入层编号"
+        },
+        "manufacturer_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "厂商编号"
+        },
+        "fault_level": {
+          "type": "integer",
+          "format": "int32",
+          "title": "故障级别"
+        },
+        "fault_detail": {
+          "type": "string",
+          "title": "故障内容"
+        },
+        "active": {
+          "type": "integer",
+          "format": "int32",
+          "title": "联网状态 0:不可识别 1:未知 2:离线 3:在线"
+        }
+      },
+      "title": "MEC 设备信息"
+    },
+    "v1ListMecsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1DeviceMEC"
+          },
+          "title": "MEC 设备列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询MEC设备列表返回结构"
+    },
+    "v1RunningStateDiskInfo": {
+      "type": "object",
+      "properties": {
+        "Capacity": {
+          "type": "number",
+          "format": "float",
+          "title": "总容量"
+        },
+        "Used": {
+          "type": "number",
+          "format": "float",
+          "title": "已使用容量"
+        },
+        "Temperature": {
+          "type": "number",
+          "format": "float",
+          "title": "温度"
+        },
+        "UsedMetrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunningStateMetric"
+          },
+          "title": "磁盘使用率"
+        }
+      },
+      "title": "磁盘信息"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

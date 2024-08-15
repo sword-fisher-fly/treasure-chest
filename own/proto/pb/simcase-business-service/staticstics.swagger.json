@@ -1,0 +1,209 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "simcase-business-service/staticstics.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "StatisticsService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/api/simcase-business-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/statistics/case_devices": {
+      "get": {
+        "summary": "场景来源",
+        "operationId": "StatisticsService_CaseDevices",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1HistogramReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/case_groups": {
+      "get": {
+        "summary": "场景库",
+        "operationId": "StatisticsService_CaseGroups",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1HistogramReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/case_tags": {
+      "get": {
+        "summary": "场景标签",
+        "operationId": "StatisticsService_CaseTags",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1HistogramReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    },
+    "/v1/statistics/counts": {
+      "get": {
+        "operationId": "StatisticsService_Counts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CountsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "StatisticsService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "HistogramReplyItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1CountsReply": {
+      "type": "object",
+      "properties": {
+        "case": {
+          "type": "string",
+          "format": "int64",
+          "title": "场景总数"
+        },
+        "case_group": {
+          "type": "string",
+          "format": "int64",
+          "title": "场景库总数"
+        },
+        "tag": {
+          "type": "string",
+          "format": "int64",
+          "title": "场景标签总数"
+        },
+        "task": {
+          "type": "string",
+          "format": "int64",
+          "title": "场景挖掘任务数"
+        }
+      }
+    },
+    "v1HistogramReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/HistogramReplyItem"
+          }
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+syntax = "proto3";
+package sensetime.beacon.app.robox.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+import "robox-business-service/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/robox-business-service/v1";
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/robox-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service DecisionService {
+  // 生成新的决策
+  rpc NewDecision (NewDecisionRequest) returns (NewDecisionReply) {
+    option (google.api.http) = {
+      post: "/v1/decisions"
+      body: "info"
+    };
+  }
+
+  // 发起重选站点的决策
+  rpc ReselectNextSite (ReselectNextSiteRequest) returns (ReselectNextSiteReply) {
+    option (google.api.http) = {
+      post: "/v1/decisions/reselect-next-site"
+      body: "info"
+    };
+  }
+
+  // 获取单个决策的详情
+  rpc GetDecision (GetDecisionRequest) returns (GetDecisionReply) {
+    option (google.api.http) = {
+      get: "/v1/decisions/{id}"
+    };
+  }
+
+  // 查询决策详情的列表
+  rpc ListDecisions(ListDecisionsRequest) returns (ListDecisionsReply) {
+    option (google.api.http) = {
+      get: "/v1/decisions"
+    };
+  }
+
+}
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 新增决策请求结构
+message NewDecisionRequest {
+  // 决策新增结构
+  DecisionUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 新增决策返回结构
+message NewDecisionReply {
+  // 决策id
+  uint64 id = 1;
+  // 决策内容
+  map<string, string> decision = 2;
+}
+
+// 重选站点的请求结构
+message ReselectNextSiteRequest {
+  DecisionUpsert info = 1 [(validate.rules).message.required = true];
+}
+
+// 重选站点的返回结构
+message ReselectNextSiteReply {
+  // 决策id
+  uint64 id = 1;
+  // 决策内容
+  map<string, string> decision = 2;
+}
+
+// 获取单个决策请求结构
+message GetDecisionRequest {
+  // 决策id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 获取单个决策返回结构
+message GetDecisionReply {
+  Decision decision = 1;
+}
+
+// 获取决策详情的列表,请求体结构
+message ListDecisionsRequest {
+  // 可选，车辆id
+  repeated uint64 vehicle_ids = 1 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取决策详情的列表,返回体结构
+message ListDecisionsReply {
+  // 决策详情的列表
+  repeated Decision items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 决策新增/修改结构
+message DecisionUpsert {
+  // 车辆id
+  uint64 vehicle_id = 1 [(validate.rules).uint64.gt = 0];
+  // 下一站的站点id
+  uint64 next_site_id = 2 [(validate.rules).uint64.gte = 0];
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关主结构
+//
+// ////////////////////////////////////////////////////////////
+// 决策信息
+message Decision {
+  enum Tag {
+    // 默认
+    TAG_DEFAULT = 0;
+    // TAXI正在前往起点
+    TAG_TAXI_TO_START_POSITION = 1;
+    // Taxi订单进行中
+    TAG_TAXI_ORDERING = 2;
+    // Taxi在从订单起点到终点途中
+    TAG_TAXI_TO_END_POSITION = 3;
+    // BUS正在前往路线起点
+    TAG_BUS_TO_START_POSITION = 4;
+    // BUS路线进行中
+    TAG_BUS_SCHEDULING = 5;
+    // BUS正在前往路线终点
+    TAG_BUS_TO_END_POSITION = 6;
+    // 去还车点
+    TAG_TO_RETURN_POSITION = 7;
+    // 去停车点
+    TAG_TO_PARK_POSITION = 8;
+    // 正在前往还车点/已经到达还车点
+    TAG_RETURNING = 9;
+  }
+
+  // 决策的额外信息结构定义
+  message ExtraInfo {
+    message SiteInfo {
+      // 站点的唯一性id
+      uint64 id = 1;
+      // 路线的唯一性id
+      uint64 route_id = 2;
+      // 站点名称
+      string name = 3;
+      // 站点顺序值
+      uint64 order = 4;
+      // 站点类型
+      Site.Type type = 5;
+      //站点位置信息
+      common.Position pos = 6;
+    }
+
+    // 订单id
+    uint64 order_id = 1;
+    // 乘客id
+    uint64 passenger_id = 2;
+    // 排班id
+    uint64 schedule_id = 3;
+    // 上一站
+    SiteInfo start_site = 4;
+    // 下一站
+    SiteInfo end_site = 5;
+  }
+
+  // 决策id
+  uint64 id = 1;
+  // 车辆id
+  uint64 vehicle_id = 2;
+  // 决策的起点、途经点、终点的位置信息列表
+  repeated common.Position positions = 3;
+  // 决策内容
+  map<string, string> decision = 4;
+  // 决策标签
+  Tag tag = 5;
+  // 额外信息
+  ExtraInfo extra_info = 6;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 20;
+  // 创建人员
+  uint64 created_by = 21;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 22;
+  // 修改人员
+  uint64 updated_by = 23;
+}
+
+// 决策
+message DecisionMessage {
+  // 消息类型（可通过该字段确定车辆行为，例如：车辆从起点出发）
+  uint64 type = 1;
+  // 排班id
+  uint64 schedule_id = 2;
+  // 车辆id
+  uint64 vehicle_id = 3;
+  // 消息发送的时间
+  google.protobuf.Timestamp created_at = 4;
+}

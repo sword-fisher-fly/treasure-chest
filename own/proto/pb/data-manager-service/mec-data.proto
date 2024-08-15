@@ -1,0 +1,181 @@
+syntax = "proto3";
+
+package sensetime.beacon.app.data_manager_service;
+
+import "data-manager-service/data-schema.proto";
+import "common/common.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/data-manager-service;data_manager_service";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "127.0.0.1:8080";
+  base_path: "/matrix/v2x-data-manager";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+  info: {
+    title: "v2x-data-manager"
+    version: "1.0"
+  }
+};
+
+// mec原始数据操作相关接口
+service MecDataService {
+
+  // 检查某段时间内 mec 的数据量
+  rpc CheckMecDataSize (CheckMecDataSizeRequest) returns (CheckMecDataSizeReply) {
+    option (google.api.http) = {
+      get: "/v1/check-datas/by-size"
+    };
+  };
+
+  // 根据条件获取 mec 数据
+  rpc GetMecData (GetMecDataRequest) returns (GetMecDataReply) {
+    option (google.api.http) = {
+      get: "/v1/datas"
+    };
+  };
+
+  // 根据条件获取 mec 数据
+  rpc GetMecDataByStream (GetMecDataRequest) returns (stream GetMecDataStreamReply) {
+    option (google.api.http) = {
+      get: "/v1/datas/by-stream"
+    };
+  };
+
+  rpc CheckMecDataDuration (CheckMecDataDurationRequest) returns (CheckMecDataDurationReply) {
+    option (google.api.http) = {
+      get: "/v1/check-datas/by-duration"
+    };
+  };
+
+  // 根据条件查询mec数据（不包含spat数据）
+  rpc OnlyGetMecDataByStream (OnlyGetMecDataByStreamRequest) returns (stream OnlyGetMecDataByStreamReply) {
+    option (google.api.http) = {
+      get: "/v1/datas/mec/by-stream"
+    };
+  };
+
+  // 根据条件查询spat数据（不包mec数据）
+  rpc OnlyGetSpatDataByStream (OnlyGetSpatDataByStreamRequest) returns (stream OnlyGetSpatDataByStreamReply) {
+    option (google.api.http) = {
+      get: "/v1/datas/spat/by-stream"
+    };
+  };
+
+}
+
+// 检查某段时间内 mec 的数据量请求参数
+message CheckMecDataSizeRequest {
+  // 设备业务唯一编号
+  string mec_id = 1 [(validate.rules).string.ignore_empty = false];
+  // 查询的数据起始时间
+  google.protobuf.Timestamp from_time = 2 [(validate.rules).timestamp.required = true];
+  // 查询的数据结束时间
+  google.protobuf.Timestamp to_time = 3 [(validate.rules).timestamp.required = true];
+}
+
+// 检查某段时间内 mec 的数据量响应参数
+message CheckMecDataSizeReply {
+  // rsm 文档数量
+  int64 rsm_count = 1;
+  // 文档总数
+  int64 doc_count = 2;
+}
+
+// 根据条件获取 mec 数据请求体
+message GetMecDataRequest {
+  // 设备业务唯一编号
+  string mec_id = 1 [(validate.rules).string.ignore_empty = false];
+  // 查询的数据起始时间
+  google.protobuf.Timestamp from_time = 2 [(validate.rules).timestamp.required = true];
+  // 查询的数据结束时间
+  google.protobuf.Timestamp to_time = 3 [(validate.rules).timestamp.required = true];
+  // 分页信息
+  common.PageWithState page = 5 [(validate.rules).message.required = true];
+}
+
+// 根据条件获取 mec 数据响应参数
+message GetMecDataReply {
+  // 设备业务唯一编号
+  string mec_id = 1;
+  // 数据列表
+  repeated MecData data = 2;
+  // 分页信息
+  common.PageWithState page = 3;
+}
+
+// 根据条件获取 mec 数据响应参数
+message GetMecDataStreamReply {
+  // mec发送的原始数据格式
+  bytes data = 1;
+  // 查询的数据起始时间
+  google.protobuf.Timestamp from_time = 2;
+  // 查询的数据结束时间
+  google.protobuf.Timestamp to_time = 3;
+}
+
+message CheckMecDataDurationRequest {
+  // 设备业务唯一编号
+  string mec_id = 1 [(validate.rules).string.ignore_empty = false];
+  // 查询的数据起始时间
+  google.protobuf.Timestamp from_time = 2 [(validate.rules).timestamp.required = true];
+  // 请求的数据大小，单位MB
+  int32 size = 3 [(validate.rules).int32.gt = 0];
+}
+
+message CheckMecDataDurationReply {
+  // 查询的数据起始时间
+  google.protobuf.Timestamp from_time = 1;
+  // 查询的数据结束时间
+  google.protobuf.Timestamp to_time = 2;
+  // 该时间段实际的数据大小，单位MB
+  int32 size = 3;
+  // 数据是否满足请求所要求的大小
+  bool is_sufficient = 4;
+}
+
+message OnlyGetMecDataByStreamRequest {
+  // 设备业务唯一编号
+  string mec_no = 1 [(validate.rules).string.ignore_empty = false];
+  // 查询的数据起始时间
+  google.protobuf.Timestamp from_time = 2 [(validate.rules).timestamp.required = true];
+  // 查询的数据结束时间
+  google.protobuf.Timestamp to_time = 3 [(validate.rules).timestamp.required = true];
+}
+
+message OnlyGetMecDataByStreamReply {
+  // mec发送的原始数据格式
+  bytes data = 1;
+}
+
+message OnlyGetSpatDataByStreamRequest {
+  // 路口业务唯一编号
+  string cross_no = 1 [(validate.rules).string.ignore_empty = false];
+  // 查询的数据起始时间
+  google.protobuf.Timestamp from_time = 2 [(validate.rules).timestamp.required = true];
+  // 查询的数据结束时间
+  google.protobuf.Timestamp to_time = 3 [(validate.rules).timestamp.required = true];
+}
+
+message OnlyGetSpatDataByStreamReply {
+  // spat发送的原始数据格式
+  bytes data = 1;
+}

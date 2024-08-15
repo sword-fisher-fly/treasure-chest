@@ -1,0 +1,70 @@
+syntax = "proto3";
+package sensetime.senseauto.robocore;
+
+import "google/api/annotations.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/adaptor/senseauto/robosweeper/v1";
+
+service VehicleDataManager {
+  // 查询静态数据项
+  rpc GetMetaData (GetMetaDataRequest) returns (GetMetaDataReply) {
+    option (google.api.http) = {
+      get: "/v1/metadata"
+    };
+  }
+
+  // 查询整车状态数据项
+  rpc GetVehicleDynamicData (GetVehicleDynamicDataRequest) returns (GetVehicleDynamicDataReply) {
+    option (google.api.http) = {
+      get: "/v1/dynamic/vehicle"
+    };
+  }
+
+  // 查询硬件状态数据项
+  rpc GetHardwareDynamicData (GetHardwareDynamicDataRequest) returns (GetHardwareDynamicDataReply) {
+    option (google.api.http) = {
+      get: "/v1/dynamic/hardware"
+    };
+  }
+
+  // 查询软件系统数据项
+  rpc GetSoftwareDynamicData (GetSoftwareDynamicDataRequest) returns (GetSoftwareDynamicDataReply) {
+    option (google.api.http) = {
+      get: "/v1/dynamic/software"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+message GetMetaDataRequest {}
+
+message GetMetaDataReply {
+  // metadata
+  string metadata = 1;
+}
+
+message GetVehicleDynamicDataRequest {}
+
+message GetVehicleDynamicDataReply {
+  // vehicle 整车数据
+  string vehicle_data = 1;
+}
+
+message GetHardwareDynamicDataRequest {}
+
+message GetHardwareDynamicDataReply {
+  // 硬件数据
+  string hardware_data = 1;
+}
+
+message GetSoftwareDynamicDataRequest {}
+
+message GetSoftwareDynamicDataReply {
+  // 软件数据
+  string software_data = 1;
+}

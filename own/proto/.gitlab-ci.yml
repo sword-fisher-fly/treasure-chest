@@ -1,0 +1,15 @@
+stages:
+  - deploy
+
+deploy:
+  image: registry.sensetime.com/beacon/ci/maven:3.9.1-eclipse-temurin-17-focal-amd64
+  stage: deploy
+  before_script:
+    - timestamp=$(date +%s%3N)
+  script:
+    - cd java
+    - mvn clean deploy -DskipTests -Drevision=1.0.0-$timestamp-$CI_COMMIT_SHORT_SHA-SNAPSHOT --settings .m2/settings.xml
+  when: on_success
+  only:
+    changes:
+      - java/**/src/**/*

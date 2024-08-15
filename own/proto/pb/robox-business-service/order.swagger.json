@@ -1,0 +1,2520 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "robox-business-service/order.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "OrderService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/robox-business-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/order-queue": {
+      "get": {
+        "summary": "获取当前排队信息",
+        "operationId": "OrderService_GetQueue",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetQueueReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "订单编号.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders": {
+      "get": {
+        "summary": "获取订单列表",
+        "operationId": "OrderService_ListOrders",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListOrdersReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "status",
+            "description": "订单状态enum = {defined_only: true}];.\n\n - STATUS_NONE: 占位，不用\n - STATUS_START: 已下单\n - STATUS_ASSIGN_WAIT_START: 已派单，还未出发去乘客上车点\n - STATUS_ASSIGN_TO_START: 去上车起点途中\n - STATUS_ARRIVE_START: 已到达起点\n - STATUS_CANCEL: 已取消\n - STATUS_ABOARD_WAIT_END: 乘客已确认上车,还未出发去订单终点\n - STATUS_ABOARD_TO_END: 去订单终点途中\n - STATUS_COMPLETE: 已完成\n - STATUS_COMMENT: 已评价\n - STATUS_CLOSE: 已关闭",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STATUS_NONE",
+                "STATUS_START",
+                "STATUS_ASSIGN_WAIT_START",
+                "STATUS_ASSIGN_TO_START",
+                "STATUS_ARRIVE_START",
+                "STATUS_CANCEL",
+                "STATUS_ABOARD_WAIT_END",
+                "STATUS_ABOARD_TO_END",
+                "STATUS_COMPLETE",
+                "STATUS_COMMENT",
+                "STATUS_CLOSE"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "type",
+            "description": "订单类型.\n\n - TYPE_NONE: 占位，不用\n - TYPE_BUS: 驳车类型\n - TYPE_TAXI: 打车类型",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "TYPE_NONE",
+                "TYPE_BUS",
+                "TYPE_TAXI"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "vehicle_id",
+            "description": "可选，车辆id.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "vehicle_name",
+            "description": "可选，车辆编号.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "mobile",
+            "description": "可选，用户联系方式.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "start_time",
+            "description": "可选，开始时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "end_time",
+            "description": "可选，结束时间.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "update_time",
+            "description": "可选，更新时间，查询更新时间在此时间之后的订单.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "passenger_ids",
+            "description": "可选，乘客id列表.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "start_site_ids",
+            "description": "可选，起始站点id列表.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "order_by",
+            "description": "可选，查询结果排列索引.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      },
+      "post": {
+        "summary": "创建订单",
+        "operationId": "OrderService_NewOrder",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewOrderReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "创建/更新订单所需信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1OrderUpsert"
+            }
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders/assignable-vehicles": {
+      "get": {
+        "summary": "查询可分配的车辆和安全员信息",
+        "operationId": "OrderService_GetAssignableInfo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetAssignableInfoReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "order_id",
+            "description": "订单id.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders/auto-assign": {
+      "put": {
+        "summary": "自动派单",
+        "operationId": "OrderService_AutoAssign",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1AutoAssignReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders/cancel": {
+      "put": {
+        "summary": "批量取消订单",
+        "operationId": "OrderService_CancelBatchOrder",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CancelBatchOrderReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CancelBatchOrderRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders/check-cancel": {
+      "put": {
+        "summary": "定时检测接单超时",
+        "operationId": "OrderService_CheckCancel",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CheckCancelReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders/check-complete": {
+      "put": {
+        "summary": "定时检查订单完成",
+        "operationId": "OrderService_CheckComplete",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CheckCompleteReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders/comments": {
+      "get": {
+        "summary": "查询评价列表",
+        "operationId": "OrderService_ListOrderComments",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListOrderCommentsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "score",
+            "description": "可选，评价分数.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "order_ids",
+            "description": "可选，订单编号.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uint64"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders/comments/tags": {
+      "get": {
+        "summary": "查询评价标签列表",
+        "operationId": "OrderService_ListOrderCommentTags",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListOrderCommentTagsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "description": "租户ID 默认为当前用户所属租户ID.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      },
+      "post": {
+        "operationId": "OrderService_NewOrderCommentTag",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewOrderCommentTagsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "评价信息：分数+评价内容",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1NewOrderCommentTagsRequestTagInfos"
+            }
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders/{id}": {
+      "get": {
+        "summary": "获取单个订单信息",
+        "operationId": "OrderService_GetOrder",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetOrderReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "订单编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "status",
+            "description": "可选，订单事件对应状态.\n\n - STATUS_NONE: 占位，不用\n - STATUS_START: 已下单\n - STATUS_ASSIGN_WAIT_START: 已派单，还未出发去乘客上车点\n - STATUS_ASSIGN_TO_START: 去上车起点途中\n - STATUS_ARRIVE_START: 已到达起点\n - STATUS_CANCEL: 已取消\n - STATUS_ABOARD_WAIT_END: 乘客已确认上车,还未出发去订单终点\n - STATUS_ABOARD_TO_END: 去订单终点途中\n - STATUS_COMPLETE: 已完成\n - STATUS_COMMENT: 已评价\n - STATUS_CLOSE: 已关闭",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STATUS_NONE",
+                "STATUS_START",
+                "STATUS_ASSIGN_WAIT_START",
+                "STATUS_ASSIGN_TO_START",
+                "STATUS_ARRIVE_START",
+                "STATUS_CANCEL",
+                "STATUS_ABOARD_WAIT_END",
+                "STATUS_ABOARD_TO_END",
+                "STATUS_COMPLETE",
+                "STATUS_COMMENT",
+                "STATUS_CLOSE"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "need_events",
+            "description": "可选，是否需要订单事件详细信息，默认为false.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders/{id}/arrive-start": {
+      "put": {
+        "summary": "到达订单上车点",
+        "operationId": "OrderService_ArriveStartOrder",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ArriveStartOrderReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "订单id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders/{id}/assign": {
+      "put": {
+        "summary": "指派订单，将订单分配给指定id的车辆",
+        "operationId": "OrderService_AssignOrder",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1AssignOrderReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "订单id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "指派订单车辆信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1AssignOrderRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders/{id}/cancel": {
+      "put": {
+        "summary": "取消订单，用户在未上车之前均可取消订单",
+        "operationId": "OrderService_CancelOrder",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CancelOrderReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "取消订单id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "取消订单备注",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CancelOrderRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders/{id}/comments": {
+      "get": {
+        "summary": "查询指定订单的评价信息",
+        "operationId": "OrderService_GetOrderComments",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetOrderCommentsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "订单id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      },
+      "post": {
+        "summary": "创建评价",
+        "operationId": "OrderService_NewOrderComment",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1NewOrderCommentReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "订单id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "评价信息：分数+评价内容",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1OrderCommentInfo"
+            }
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders/{id}/complete": {
+      "put": {
+        "summary": "完成订单，在乘客下车时调用此接口确认乘客下车，完成订单",
+        "operationId": "OrderService_CompleteOrder",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CompleteOrderReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "订单id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders/{id}/confirm": {
+      "put": {
+        "summary": "确认订单,在乘客上车时调用此接口以确认乘客上车",
+        "operationId": "OrderService_ConfirmOrder",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ConfirmOrderReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "订单id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "description": "预约BUS乘车的信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ConfirmOrderRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders/{id}/events": {
+      "get": {
+        "summary": "查询指定订单的事件流",
+        "operationId": "OrderService_GetOrderEvents",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetOrderEventsReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "订单id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "page.offset",
+            "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.limit",
+            "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.total",
+            "description": "可选, 总数, 请求无须填此参数, 响应时填写.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/orders/{id}/expected-time": {
+      "get": {
+        "summary": "获取订单预计到达起点和终点的时间",
+        "operationId": "OrderService_GetOrderExpectArriveTime",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetOrderExpectedTimeReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "订单编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/qrcode/message": {
+      "post": {
+        "summary": "生成订单二维码信息",
+        "operationId": "OrderService_GetQRCodeMessage",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetQRCodeMessageReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "type",
+            "description": "二维码类型.\n\n - TYPE_NONE: 占位，不用\n - TYPE_RESERVE: 预约码\n - TYPE_SHUTTLE: 接驳码",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "TYPE_NONE",
+              "TYPE_RESERVE",
+              "TYPE_SHUTTLE"
+            ],
+            "default": "TYPE_NONE"
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    },
+    "/v1/qrcode/verify": {
+      "post": {
+        "summary": "校验订单二维码信息",
+        "operationId": "OrderService_VerifyQRCodeMessage",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1VerifyQRCodeMessageReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "任务内容",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/VerifyQRCodeMessageRequestQRCodeMessage"
+            }
+          },
+          {
+            "name": "nonce",
+            "description": "随机数.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "timestamp",
+            "description": "时间戳.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "sign",
+            "description": "签名.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "OrderService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "InfoBookBusInfo": {
+      "type": "object",
+      "properties": {
+        "start_pos": {
+          "$ref": "#/definitions/commonPosition",
+          "title": "乘客上车点的位置信息"
+        },
+        "plate": {
+          "type": "string",
+          "title": "车牌号"
+        }
+      },
+      "title": "预约BUS乘车的信息"
+    },
+    "NewOrderReplyComingBus": {
+      "type": "object",
+      "properties": {
+        "is_coming": {
+          "type": "boolean",
+          "title": "是否有小巴正在驶来"
+        },
+        "is_full": {
+          "type": "boolean",
+          "title": "小巴是否满员"
+        }
+      }
+    },
+    "OrderPerson": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "人员id"
+        },
+        "name": {
+          "type": "string",
+          "title": "人员姓名"
+        },
+        "mobile": {
+          "type": "string",
+          "title": "人员联系方式"
+        }
+      }
+    },
+    "OrderSites": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "$ref": "#/definitions/OrderSitesSite",
+          "title": "起点"
+        },
+        "end": {
+          "$ref": "#/definitions/OrderSitesSite",
+          "title": "终点"
+        }
+      }
+    },
+    "OrderSitesSite": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "站点id"
+        },
+        "name": {
+          "type": "string",
+          "title": "站点名称"
+        },
+        "pos": {
+          "$ref": "#/definitions/commonPosition",
+          "title": "站点位置"
+        }
+      }
+    },
+    "RouteAttribute": {
+      "type": "string",
+      "enum": [
+        "ATTRIBUTE_UNKNOWN",
+        "ATTRIBUTE_LOOP",
+        "ATTRIBUTE_NOTLOOP"
+      ],
+      "default": "ATTRIBUTE_UNKNOWN",
+      "description": "- ATTRIBUTE_UNKNOWN: 不使用该值\n - ATTRIBUTE_LOOP: 环线\n - ATTRIBUTE_NOTLOOP: 非环线",
+      "title": "路线的属性"
+    },
+    "ScheduleCombineType": {
+      "type": "string",
+      "enum": [
+        "COMBINE_TYPE_UNKNOWN",
+        "COMBINE_TYPE_SUBSCHEDULE",
+        "COMBINE_TYPE_SCHEDULE"
+      ],
+      "default": "COMBINE_TYPE_UNKNOWN",
+      "description": "- COMBINE_TYPE_UNKNOWN: 不使用该值\n - COMBINE_TYPE_SUBSCHEDULE: 小排班\n - COMBINE_TYPE_SCHEDULE: 大排班",
+      "title": "排班的组合类型"
+    },
+    "ScheduleOperator": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "安全员姓名"
+        },
+        "mobile": {
+          "type": "string",
+          "title": "安全员手机号"
+        }
+      }
+    },
+    "ScheduleScheduleType": {
+      "type": "string",
+      "enum": [
+        "TYPE_UNKNOWN",
+        "TYPE_NORMAL",
+        "TYPE_DAILY_CYCLE",
+        "TYPE_WEEKLY_CYCLE"
+      ],
+      "default": "TYPE_UNKNOWN",
+      "description": "- TYPE_UNKNOWN: 不使用该值\n - TYPE_NORMAL: 常规\n - TYPE_DAILY_CYCLE: 日循环\n - TYPE_WEEKLY_CYCLE: 周循环",
+      "title": "排班的循环类型"
+    },
+    "ScheduleTimePeriods": {
+      "type": "object",
+      "properties": {
+        "start_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "开始时间"
+        },
+        "end_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "结束时间"
+        },
+        "route_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "路线id"
+        },
+        "direction": {
+          "$ref": "#/definitions/v1Direction",
+          "title": "路线上下行方向"
+        }
+      }
+    },
+    "ScheduleWorkingDay": {
+      "type": "string",
+      "enum": [
+        "WORKING_DAY_UNKNOWN",
+        "WORKING_DAY_MON",
+        "WORKING_DAY_TUE",
+        "WORKING_DAY_WED",
+        "WORKING_DAY_THU",
+        "WORKING_DAY_FRI",
+        "WORKING_DAY_SAT",
+        "WORKING_DAY_SUN"
+      ],
+      "default": "WORKING_DAY_UNKNOWN",
+      "description": "- WORKING_DAY_UNKNOWN: 占位，不使用该值\n - WORKING_DAY_MON: 周一\n - WORKING_DAY_TUE: 周二\n - WORKING_DAY_WED: 周三\n - WORKING_DAY_THU: 周四\n - WORKING_DAY_FRI: 周五\n - WORKING_DAY_SAT: 周六\n - WORKING_DAY_SUN: 周日",
+      "title": "工作日的星期数"
+    },
+    "VerifyQRCodeMessageRequestQRCodeMessage": {
+      "type": "object",
+      "properties": {
+        "msg": {
+          "type": "string",
+          "title": "二维码信息"
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "车辆ID"
+        }
+      }
+    },
+    "commonPage": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 开始位置, 取值\u003e=0\n返回本次请求返回的第一条记录实际位置(一般与输入一致)."
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "长度, 取值范围[1,100]\n在某些接口中limit范围可能会重新定义, 请以其接口的补充说明为准."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "可选, 总数, 请求无须填此参数, 响应时填写."
+        }
+      }
+    },
+    "commonPosition": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "format": "double",
+          "title": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "format": "double",
+          "title": "纬度"
+        }
+      },
+      "title": "位置信息"
+    },
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "roboxv1Site": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "站点的唯一性id"
+        },
+        "route_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "路线的唯一性id"
+        },
+        "type": {
+          "$ref": "#/definitions/v1SiteType",
+          "title": "站点类型"
+        },
+        "name": {
+          "type": "string",
+          "title": "站点名称"
+        },
+        "order": {
+          "type": "string",
+          "format": "uint64",
+          "title": "站点顺序"
+        },
+        "long": {
+          "type": "number",
+          "format": "double",
+          "title": "站点经度"
+        },
+        "lat": {
+          "type": "number",
+          "format": "double",
+          "title": "站点纬度"
+        },
+        "geohash": {
+          "type": "string",
+          "title": "站点的经纬度编码"
+        },
+        "status": {
+          "$ref": "#/definitions/v1SiteStatus",
+          "title": "站点的状态"
+        },
+        "distance": {
+          "type": "number",
+          "format": "double",
+          "title": "站点与当前点的距离"
+        },
+        "radius": {
+          "type": "number",
+          "format": "double",
+          "title": "站点半径"
+        },
+        "order_count": {
+          "type": "string",
+          "format": "uint64",
+          "title": "根据请求参数返回站点预约人数"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "该数据记录的创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "该数据记录的创建者信息"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "该数据记录的更新时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "该数据记录的更新者信息"
+        }
+      }
+    },
+    "v1ArriveStartOrderReply": {
+      "type": "object",
+      "title": "到达订单起点响应结构"
+    },
+    "v1AssignOrderReply": {
+      "type": "object",
+      "title": "指派订单返回结构"
+    },
+    "v1AssignOrderRequestInfo": {
+      "type": "object",
+      "properties": {
+        "vehicle_id": {
+          "type": "string",
+          "format": "uint64"
+        }
+      }
+    },
+    "v1AutoAssignReply": {
+      "type": "object",
+      "title": "自动派单返回结构"
+    },
+    "v1CancelBatchOrderReply": {
+      "type": "object",
+      "title": "批量取消订单返回结构"
+    },
+    "v1CancelBatchOrderRequestInfo": {
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uint64"
+          },
+          "title": "需要取消的订单id列表"
+        },
+        "message": {
+          "type": "string",
+          "title": "取消订单的备注"
+        }
+      }
+    },
+    "v1CancelOrderReply": {
+      "type": "object",
+      "title": "取消订单返回结构"
+    },
+    "v1CancelOrderRequestInfo": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      },
+      "title": "取消订单备注"
+    },
+    "v1CheckCancelReply": {
+      "type": "object",
+      "title": "定时监测派单超时返回结构"
+    },
+    "v1CheckCompleteReply": {
+      "type": "object",
+      "title": "定时检查订单完成返回结构"
+    },
+    "v1CompleteOrderReply": {
+      "type": "object",
+      "title": "完成订单返回结构"
+    },
+    "v1ConfirmOrderReply": {
+      "type": "object",
+      "title": "确认上车返回结构"
+    },
+    "v1ConfirmOrderRequestInfo": {
+      "type": "object",
+      "properties": {
+        "book_bus": {
+          "$ref": "#/definitions/InfoBookBusInfo"
+        }
+      }
+    },
+    "v1Direction": {
+      "type": "string",
+      "enum": [
+        "DIRECTION_UNKNOWN",
+        "DIRECTION_UP",
+        "DIRECTION_DOWN"
+      ],
+      "default": "DIRECTION_UNKNOWN",
+      "description": "- DIRECTION_UNKNOWN: 不使用该值\n - DIRECTION_UP: 上行\n - DIRECTION_DOWN: 下行",
+      "title": "路线的方向"
+    },
+    "v1DirectionRoute": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "路线的唯一性id"
+        },
+        "send_status": {
+          "$ref": "#/definitions/v1DirectionRouteSendStatus",
+          "title": "下发状态"
+        },
+        "direction": {
+          "$ref": "#/definitions/v1Direction",
+          "title": "路线的方向"
+        },
+        "sites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/roboxv1Site"
+          },
+          "title": "路线内的站点信息"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "该数据记录的创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "该数据记录的创建者信息"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "该数据记录的更新时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "该数据记录的更新者信息"
+        }
+      }
+    },
+    "v1DirectionRouteSendStatus": {
+      "type": "string",
+      "enum": [
+        "SEND_STATUS_UNKNOWN",
+        "SEND_STATUS_FAIL",
+        "SEND_STATUS_SUCCESS"
+      ],
+      "default": "SEND_STATUS_UNKNOWN",
+      "description": "- SEND_STATUS_UNKNOWN: 不使用该值\n - SEND_STATUS_FAIL: 发送失败/未发送\n - SEND_STATUS_SUCCESS: 发送成功",
+      "title": "下发的状态"
+    },
+    "v1GetAssignableInfoReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Schedule"
+          },
+          "title": "可分配的排班信息记录"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询可分配的车辆和安全员信息， 返回结构"
+    },
+    "v1GetOrderCommentsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1OrderComment"
+          },
+          "title": "评价内容"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "获取单个订单的评价返回结构"
+    },
+    "v1GetOrderEventsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1OrderEvent"
+          },
+          "title": "订单事件流信息"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询指定订单的事件流返回结构"
+    },
+    "v1GetOrderExpectedTimeReply": {
+      "type": "object",
+      "properties": {
+        "exp_start_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "车辆预计接驾时间"
+        },
+        "exp_end_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "车辆预计到达终点时间"
+        },
+        "aboard_timeout": {
+          "type": "string",
+          "format": "int64",
+          "title": "乘客上车预留时间"
+        }
+      }
+    },
+    "v1GetOrderReply": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/definitions/v1Order",
+          "title": "订单信息"
+        }
+      },
+      "title": "获取单个订单返回结构"
+    },
+    "v1GetQRCodeMessageReply": {
+      "type": "object",
+      "properties": {
+        "msg": {
+          "type": "string",
+          "title": "二维码信息"
+        }
+      },
+      "title": "获取二维码返回结构"
+    },
+    "v1GetQRCodeMessageRequestType": {
+      "type": "string",
+      "enum": [
+        "TYPE_NONE",
+        "TYPE_RESERVE",
+        "TYPE_SHUTTLE"
+      ],
+      "default": "TYPE_NONE",
+      "title": "- TYPE_NONE: 占位，不用\n - TYPE_RESERVE: 预约码\n - TYPE_SHUTTLE: 接驳码"
+    },
+    "v1GetQueueReply": {
+      "type": "object",
+      "properties": {
+        "wait_num": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "all_wait_num": {
+          "type": "string",
+          "format": "uint64"
+        }
+      },
+      "title": "获取排队信息请求结构"
+    },
+    "v1ListOrderCommentTagsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1OrderCommentTag"
+          },
+          "title": "评价信息列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询评价标签返回结构"
+    },
+    "v1ListOrderCommentsReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1OrderComment"
+          },
+          "title": "评价信息列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "查询评价列表返回结构"
+    },
+    "v1ListOrdersReply": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Order"
+          },
+          "title": "订单信息列表"
+        },
+        "page": {
+          "$ref": "#/definitions/commonPage",
+          "title": "分页信息"
+        }
+      },
+      "title": "获取订单列表返回结构"
+    },
+    "v1NewOrderCommentReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "评价id"
+        }
+      },
+      "title": "创建评价返回结构"
+    },
+    "v1NewOrderCommentTagsReply": {
+      "type": "object",
+      "title": "创建评价标签请求结构"
+    },
+    "v1NewOrderCommentTagsRequestTagInfos": {
+      "type": "object",
+      "properties": {
+        "tag_infos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1NewOrderCommentTagsRequestTagInfosTagInfo"
+          }
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户ID 默认为当前用户所属租户ID"
+        }
+      }
+    },
+    "v1NewOrderCommentTagsRequestTagInfosTagInfo": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "type": "integer",
+          "format": "int32",
+          "title": "评价分数"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "评价标签"
+        },
+        "reminder": {
+          "type": "string",
+          "title": "分值对应提示语"
+        }
+      }
+    },
+    "v1NewOrderReply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "订单编号"
+        },
+        "coming_bus": {
+          "$ref": "#/definitions/NewOrderReplyComingBus",
+          "title": "预约小巴状态"
+        }
+      },
+      "title": "新增订单返回结构"
+    },
+    "v1Order": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "订单编号"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户编号"
+        },
+        "type": {
+          "$ref": "#/definitions/v1OrderType",
+          "title": "订单类型"
+        },
+        "people_num": {
+          "type": "integer",
+          "format": "int32",
+          "title": "订单人数"
+        },
+        "sites": {
+          "$ref": "#/definitions/OrderSites",
+          "title": "站点信息"
+        },
+        "vehicle": {
+          "$ref": "#/definitions/v1OrderVehicle",
+          "title": "车辆信息"
+        },
+        "Driver_info": {
+          "$ref": "#/definitions/OrderPerson",
+          "title": "安全员信息"
+        },
+        "Passenger_info": {
+          "$ref": "#/definitions/OrderPerson",
+          "title": "乘客信息"
+        },
+        "status": {
+          "$ref": "#/definitions/v1OrderStatus",
+          "title": "订单状态"
+        },
+        "depart_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "预约订单出发时间"
+        },
+        "expect_mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "预计行驶距离"
+        },
+        "actual_mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "实际行驶距离"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1OrderEvent"
+          },
+          "title": "订单详细记录"
+        },
+        "track_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "路线编号"
+        },
+        "route_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "taxi路线的编号"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建此订单的人员id"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建此订单的时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "更新此订单的人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新此订单数据的时间"
+        }
+      },
+      "title": "订单信息"
+    },
+    "v1OrderComment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "评价id"
+        },
+        "order_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "订单编号"
+        },
+        "score": {
+          "type": "integer",
+          "format": "int32",
+          "title": "评价分数"
+        },
+        "mobile": {
+          "type": "string",
+          "title": "乘客手机号"
+        },
+        "type": {
+          "$ref": "#/definitions/v1OrderType",
+          "title": "订单类型"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "评价标签信息"
+        },
+        "comment_message": {
+          "type": "string",
+          "title": "评价详细信息"
+        },
+        "status": {
+          "$ref": "#/definitions/v1OrderCommentStatus",
+          "title": "评价状态"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建评价的人员"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建评价的时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "更新此评价的人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新此评价的时间"
+        }
+      },
+      "title": "评价信息"
+    },
+    "v1OrderCommentInfo": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "type": "integer",
+          "format": "int32",
+          "title": "评价分数"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "评价标签"
+        },
+        "comment": {
+          "type": "string",
+          "title": "可选，评价内容"
+        }
+      }
+    },
+    "v1OrderCommentStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_NONE",
+        "STATUS_INVALID",
+        "STATUS_VALID"
+      ],
+      "default": "STATUS_NONE",
+      "title": "- STATUS_NONE: 占位不用\n - STATUS_INVALID: 无效\n - STATUS_VALID: 有效"
+    },
+    "v1OrderCommentTag": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "评价标签id"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "标签所属租户ID"
+        },
+        "score": {
+          "type": "integer",
+          "format": "int32",
+          "title": "评价标签对应分数"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "评价标签内容"
+        },
+        "reminder": {
+          "type": "string",
+          "title": "评价标签提示语"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建评价标签的人员"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建评价标签的时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "更新此评价标签的人员"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新此评价标签的时间"
+        }
+      },
+      "title": "评价标签信息"
+    },
+    "v1OrderEvent": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "事件id"
+        },
+        "message": {
+          "type": "string",
+          "title": "事件详细信息"
+        },
+        "status": {
+          "$ref": "#/definitions/v1OrderStatus",
+          "title": "事件类型（同订单状态）"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "创建事件的人员"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "创建事件的时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "更新此事件信息的人员（同创建人员）"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "更新此事件信息的时间（同创建时间）"
+        }
+      },
+      "title": "订单事件流信息"
+    },
+    "v1OrderStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_NONE",
+        "STATUS_START",
+        "STATUS_ASSIGN_WAIT_START",
+        "STATUS_ASSIGN_TO_START",
+        "STATUS_ARRIVE_START",
+        "STATUS_CANCEL",
+        "STATUS_ABOARD_WAIT_END",
+        "STATUS_ABOARD_TO_END",
+        "STATUS_COMPLETE",
+        "STATUS_COMMENT",
+        "STATUS_CLOSE"
+      ],
+      "default": "STATUS_NONE",
+      "title": "- STATUS_NONE: 占位，不用\n - STATUS_START: 已下单\n - STATUS_ASSIGN_WAIT_START: 已派单，还未出发去乘客上车点\n - STATUS_ASSIGN_TO_START: 去上车起点途中\n - STATUS_ARRIVE_START: 已到达起点\n - STATUS_CANCEL: 已取消\n - STATUS_ABOARD_WAIT_END: 乘客已确认上车,还未出发去订单终点\n - STATUS_ABOARD_TO_END: 去订单终点途中\n - STATUS_COMPLETE: 已完成\n - STATUS_COMMENT: 已评价\n - STATUS_CLOSE: 已关闭"
+    },
+    "v1OrderType": {
+      "type": "string",
+      "enum": [
+        "TYPE_NONE",
+        "TYPE_BUS",
+        "TYPE_TAXI"
+      ],
+      "default": "TYPE_NONE",
+      "title": "- TYPE_NONE: 占位，不用\n - TYPE_BUS: 驳车类型\n - TYPE_TAXI: 打车类型"
+    },
+    "v1OrderUpsert": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/v1OrderType",
+          "title": "订单类型"
+        },
+        "people_num": {
+          "type": "integer",
+          "format": "int32",
+          "title": "乘车人数"
+        },
+        "start_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "可选 起点站点id， 打车必填，驳车可选"
+        },
+        "end_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "可选 终点站点id， 打车必填，驳车可选"
+        },
+        "start": {
+          "$ref": "#/definitions/commonPosition",
+          "title": "可选 起点位置信息"
+        },
+        "end": {
+          "$ref": "#/definitions/commonPosition",
+          "title": "可选 终点位置信息"
+        },
+        "vehicle_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "可选 车辆id 创建驳车必填，创建打车订单不填"
+        },
+        "depart_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "预约出发时间"
+        },
+        "current": {
+          "$ref": "#/definitions/commonPosition",
+          "title": "可选，乘客当前位置信息，打车必填"
+        }
+      },
+      "title": "订单新增/修改结构"
+    },
+    "v1OrderVehicle": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "车辆id"
+        },
+        "name": {
+          "type": "string",
+          "title": "车辆名称"
+        },
+        "model": {
+          "type": "string",
+          "title": "车辆型号"
+        },
+        "license": {
+          "type": "string",
+          "title": "车牌信息"
+        }
+      }
+    },
+    "v1RouteStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_EDITING",
+        "STATUS_DELETED",
+        "STATUS_VALID"
+      ],
+      "default": "STATUS_EDITING",
+      "description": "- STATUS_EDITING: 编辑中\n - STATUS_DELETED: 已删除\n - STATUS_VALID: 有效",
+      "title": "路线的状态"
+    },
+    "v1RouteType": {
+      "type": "string",
+      "enum": [
+        "TYPE_UNKNOWN",
+        "TYPE_TAXI",
+        "TYPE_BUS",
+        "TYPE_SPECIAL"
+      ],
+      "default": "TYPE_UNKNOWN",
+      "description": "- TYPE_UNKNOWN: 不使用该值\n - TYPE_TAXI: 打车\n - TYPE_BUS: 驳车\n - TYPE_SPECIAL: 特殊路线",
+      "title": "路线的类型"
+    },
+    "v1RouteV2": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "路线的唯一性id"
+        },
+        "name": {
+          "type": "string",
+          "title": "路线名称"
+        },
+        "type": {
+          "$ref": "#/definitions/v1RouteType",
+          "title": "路线类型"
+        },
+        "status": {
+          "$ref": "#/definitions/v1RouteStatus",
+          "title": "路线的状态"
+        },
+        "attribute": {
+          "$ref": "#/definitions/RouteAttribute",
+          "title": "路线的属性"
+        },
+        "upload_passenger_count": {
+          "type": "boolean",
+          "title": "是否需要虚拟领航员配置人数"
+        },
+        "sub_routes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1DirectionRoute"
+          },
+          "title": "上下行路线信息"
+        },
+        "direction": {
+          "$ref": "#/definitions/v1Direction",
+          "title": "路线的方向"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "该数据记录的创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "该数据记录的创建者信息"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "该数据记录的更新时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "该数据记录的更新者信息"
+        }
+      }
+    },
+    "v1Schedule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "排班计划的唯一性id"
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "租户编号"
+        },
+        "combine_type": {
+          "$ref": "#/definitions/ScheduleCombineType",
+          "title": "排班的组合类型"
+        },
+        "schedule_type": {
+          "$ref": "#/definitions/ScheduleScheduleType",
+          "title": "排班的组合类型"
+        },
+        "time_periods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ScheduleTimePeriods"
+          },
+          "title": "一天之内的时间段"
+        },
+        "date_periods": {
+          "$ref": "#/definitions/ScheduleTimePeriods",
+          "title": "日期范围"
+        },
+        "working_days": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ScheduleWorkingDay"
+          },
+          "title": "周循环的排班，星期数的列表"
+        },
+        "status": {
+          "$ref": "#/definitions/v1ScheduleStatus",
+          "title": "排班计划的状态"
+        },
+        "vehicle_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "车辆id"
+        },
+        "vehicle": {
+          "$ref": "#/definitions/v1ScheduleVehicle",
+          "title": "车辆详情"
+        },
+        "route_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "路线id"
+        },
+        "route": {
+          "$ref": "#/definitions/v1RouteV2",
+          "title": "路线详情"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "开始时间"
+        },
+        "end_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "结束时间"
+        },
+        "passengers_number": {
+          "type": "integer",
+          "format": "int32",
+          "title": "乘车人数"
+        },
+        "max_passengers_number": {
+          "type": "integer",
+          "format": "int32",
+          "title": "最大乘车人数限制"
+        },
+        "send_success": {
+          "$ref": "#/definitions/v1ScheduleSendStatus",
+          "title": "下发状态"
+        },
+        "actual_start_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "实际开始时间"
+        },
+        "actual_end_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "实际结束时间"
+        },
+        "actual_start_mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "实际开始车辆运营里程"
+        },
+        "actual_end_mileage": {
+          "type": "number",
+          "format": "double",
+          "title": "实际结束车辆运营里程"
+        },
+        "operator_id": {
+          "type": "string",
+          "format": "uint64",
+          "title": "安全员id"
+        },
+        "operator": {
+          "$ref": "#/definitions/ScheduleOperator",
+          "title": "安全员信息"
+        },
+        "order_count": {
+          "type": "string",
+          "format": "uint64",
+          "title": "根据请求参数返回此排班关联的订单数"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "该数据记录的创建时间"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "该数据记录的创建者信息"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "该数据记录的更新时间"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uint64",
+          "title": "该数据记录的更新者信息"
+        }
+      }
+    },
+    "v1ScheduleSendStatus": {
+      "type": "string",
+      "enum": [
+        "SEND_STATUS_UNKNOWN",
+        "SEND_STATUS_FAIL",
+        "SEND_STATUS_SUCCESS"
+      ],
+      "default": "SEND_STATUS_UNKNOWN",
+      "description": "- SEND_STATUS_UNKNOWN: 不使用该值\n - SEND_STATUS_FAIL: 发送失败/未发送\n - SEND_STATUS_SUCCESS: 发送成功",
+      "title": "排班下发的状态"
+    },
+    "v1ScheduleStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_DELETED",
+        "STATUS_NOT_STARTED",
+        "STATUS_STARTED",
+        "STATUS_ENDED"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_UNKNOWN: 不使用该值\n - STATUS_DELETED: 已删除\n - STATUS_NOT_STARTED: 未开始\n - STATUS_STARTED: 已启用车辆\n - STATUS_ENDED: 已结束",
+      "title": "排班计划的状态"
+    },
+    "v1ScheduleVehicle": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "title": "车型"
+        },
+        "license_plate": {
+          "type": "string",
+          "title": "车牌号"
+        },
+        "name": {
+          "type": "string",
+          "title": "车辆编号"
+        },
+        "position": {
+          "$ref": "#/definitions/commonPosition",
+          "title": "车辆位置"
+        },
+        "endurance_mileage": {
+          "type": "string",
+          "format": "uint64",
+          "title": "续航里程"
+        }
+      },
+      "title": "车辆信息"
+    },
+    "v1SiteStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNKNOWN",
+        "STATUS_DELETED",
+        "STATUS_VALID"
+      ],
+      "default": "STATUS_UNKNOWN",
+      "description": "- STATUS_UNKNOWN: 不使用该值\n - STATUS_DELETED: 已删除\n - STATUS_VALID: 有效",
+      "title": "站点的状态"
+    },
+    "v1SiteType": {
+      "type": "string",
+      "enum": [
+        "TYPE_UNKNOWN",
+        "TYPE_VIRTUAL",
+        "TYPE_REAL",
+        "TYPE_TO_RETURN",
+        "TYPE_TO_PARK",
+        "TYPE_SHOW"
+      ],
+      "default": "TYPE_UNKNOWN",
+      "description": "- TYPE_UNKNOWN: 不使用该值\n - TYPE_VIRTUAL: 虚站点\n - TYPE_REAL: 实站点\n - TYPE_TO_RETURN: 还车点\n - TYPE_TO_PARK: 临时停车点\n - TYPE_SHOW: 前端画线点",
+      "title": "站点的类型"
+    },
+    "v1VerifyQRCodeMessageReply": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "string",
+          "format": "int64",
+          "title": "校验二维码结果   1：扫码成功  2：扫码失败  3: 重复扫码"
+        }
+      },
+      "title": "校验订单二维码信息返回结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

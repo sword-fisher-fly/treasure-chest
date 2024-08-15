@@ -1,0 +1,159 @@
+syntax = "proto3";
+
+package sensetime.beacon.app.event.push.rule.v1;
+
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/event-push-service/v1";
+option java_package = "com.sensetime.iag.v2x.event.push";
+option java_outer_classname = "EventPushRuleProtos";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/event-push-service";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service EventPushRulesService {
+
+    rpc SearchRules (EventPushRulesRequest) returns (EventPushRulesReply) {
+        option (google.api.http) = {
+            post: "/v1/rules"
+            body: "*"
+        };
+    }
+
+    rpc RuleDetail (PushedRuleDetailRequest) returns (PushedRuleDetailReply) {
+        option (google.api.http) = {
+            get: "/v1/rule/{rule_id}"
+        };
+    }
+
+    rpc EditRule (PushedRulesEditRequest) returns (PushedRulesEditReply) {
+        option (google.api.http) = {
+            put: "/v1/rule/{rule_id}"
+            body: "*"
+        };
+    }
+}
+
+message EventPushRulesRequest {
+    // 事件类型
+    string event_type = 1;
+    // 发布频率，只有1HZ和10HZ，只需要传数字即可，不需要传单位
+    int32 frequency = 2;
+    // 发布范围，用户没有使用发布范围进行搜索则输入0
+    string scope = 3;
+    // 事件开始时间
+    uint64 begin_time = 4;
+    // 事件结束时间
+    uint64 end_time = 5;
+    // 当前页
+    uint32 current = 9;
+    // 每页显示条数，默认 10
+    uint32 size = 10;
+}
+
+message EventPushRulesReply {
+    message Record {
+        // 事件发布规则ID
+        int32 id = 1;
+        // 交通事件类型
+        string traffic_event_type = 2;
+        // 事件名称
+        string description = 3;
+        // 发布频率
+        int32 frequency = 4;
+        // 发布范围
+        string scope = 5;
+        // 修改时间
+        uint64 update_time = 6;
+    }
+
+    message Data {
+        // 事件搜索结果
+        repeated Record records = 1;
+        // 当前页
+        uint32 current = 2;
+        // 每页显示条数，默认 10
+        uint32 size = 3;
+        // 总记录数
+        uint32 total = 4;
+    }
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+message PushedRuleDetailRequest {
+    // 事件发布规则ID
+    int32 rule_id = 1;
+}
+
+message PushedRuleDetailReply {
+    message Data {
+        // 事件发布规则ID
+        int32 rule_id = 1;
+        // 事件名称
+        string description = 2;
+        // 事件类型
+        string traffic_event_type = 3;
+        // 发布频率
+        int32 frequency = 4;
+        // 发布范围
+        string scope = 5;
+        // 修改时间
+        uint64 update_time = 6;
+    }
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+message PushedRulesEditRequest {
+    // 事件发布规则ID
+    int32 rule_id = 1;
+    // 发布频率，只有1HZ和10HZ，只需要传数字即可，不需要传单位
+    int32 frequency = 2;
+    // 发布范围，用户没有使用发布范围进行搜索则输入-1
+    string scope = 3;
+}
+
+message PushedRulesEditReply {
+    message Data {}
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}

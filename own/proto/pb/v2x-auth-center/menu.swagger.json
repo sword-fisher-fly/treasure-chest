@@ -1,0 +1,200 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-auth-center/menu.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "MenuService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/matrix/v2x-auth",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/menus/init": {
+      "post": {
+        "summary": "初始化菜单信息",
+        "operationId": "MenuService_InitMenu",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/functionInitMenuReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/functionInitMenuRequest"
+            }
+          }
+        ],
+        "tags": [
+          "MenuService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "InitMenuReplyData": {
+      "type": "object"
+    },
+    "commonPlatform": {
+      "type": "string",
+      "enum": [
+        "PLATFORM_NONE",
+        "PLATFORM_ADMIN",
+        "PLATFORM_OPERATOR",
+        "PLATFORM_USER",
+        "PLATFORM_SWEEPER",
+        "PLATFORM_GENERAL_MONITOR",
+        "PLATFORM_VEHICLE_MONITOR",
+        "PLATFORM_DEVICE_OPERATIONS",
+        "PLATFORM_BUSINESS_OPERATIONS",
+        "PLATFORM_V2X_MONITOR",
+        "PLATFORM_EVENT_PUSH",
+        "PLATFORM_V2X_DEVICE",
+        "PLATFORM_V2X_DATA_MANAGER",
+        "PLATFORM_SIMCASE_BUSINESS",
+        "PLATFORM_V2X_AUTH",
+        "PLATFORM_SIMULATION_EVALUATION",
+        "PLATFORM_TENANT"
+      ],
+      "default": "PLATFORM_NONE",
+      "title": "- PLATFORM_NONE: 占位，不用\n - PLATFORM_ADMIN: 管理平台\n - PLATFORM_OPERATOR: 安全员App\n - PLATFORM_USER: 用户App\n - PLATFORM_SWEEPER: 清扫车APP\n - PLATFORM_GENERAL_MONITOR: 综合监管子系统\n - PLATFORM_VEHICLE_MONITOR: 重点车辆监管子系统\n - PLATFORM_DEVICE_OPERATIONS: 运维监管子系统\n - PLATFORM_BUSINESS_OPERATIONS: 2D 大屏/ 商汤绝影自动驾驶运营平台\n - PLATFORM_V2X_MONITOR: 3D 大屏/ 商汤绝影车路协同云控平台\n - PLATFORM_EVENT_PUSH: 信息发布子系统\n - PLATFORM_V2X_DEVICE: 接入管理子系统\n - PLATFORM_V2X_DATA_MANAGER: 数据管理子系统\n - PLATFORM_SIMCASE_BUSINESS: 场景管理子系统\n - PLATFORM_V2X_AUTH: 鉴权系统\n - PLATFORM_SIMULATION_EVALUATION: 仿真评测管理系统\n - PLATFORM_TENANT: 超级租户"
+    },
+    "functionInitMenu": {
+      "type": "object",
+      "properties": {
+        "isGlobalAll": {
+          "type": "boolean",
+          "title": "是否本platform只有一个菜单，若为true，则只需提供platform即可，后端会自动生成menu信息，并将同platform下的所有function绑定到menu下；\n若为false,则需要提供其他详细信息，后端会根据提供的menu信息，做更新动作"
+        },
+        "platform": {
+          "$ref": "#/definitions/commonPlatform",
+          "title": "菜单对应平台"
+        },
+        "id": {
+          "type": "string",
+          "title": "菜单ID，非必填，填写则根据此属性merge库中数据，第1优先级"
+        },
+        "name": {
+          "type": "string",
+          "title": "菜单名称"
+        },
+        "key": {
+          "type": "string",
+          "title": "菜单Key，未填写id时，根据platform + key 对库中数据进行merge处理，第2优先级"
+        },
+        "functions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "菜单关联的系统功能ID"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/functionMenu"
+          },
+          "title": "子菜单"
+        }
+      }
+    },
+    "functionInitMenuReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/InitMenuReplyData",
+          "title": "响应数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      }
+    },
+    "functionInitMenuRequest": {
+      "type": "object",
+      "properties": {
+        "menus": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/functionInitMenu"
+          }
+        }
+      }
+    },
+    "functionMenu": {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "integer",
+          "format": "int32",
+          "title": "菜单对应平台"
+        },
+        "id": {
+          "type": "string",
+          "title": "菜单ID，非必填，填写则根据此属性merge库中数据，第1优先级"
+        },
+        "name": {
+          "type": "string",
+          "title": "菜单名称"
+        },
+        "key": {
+          "type": "string",
+          "title": "菜单Key，未填写id时，根据platform + key 对库中数据进行merge处理，第2优先级"
+        },
+        "functions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "菜单关联的系统功能ID"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/functionMenu"
+          },
+          "title": "子菜单"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+syntax = "proto3";
+package sensetime.beacon.app.common.server.pb;
+
+import "google/api/annotations.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/common-go/server/pb";
+
+service Test {
+    rpc Echo (EchoRequest) returns (EchoReply) {
+        option (google.api.http) = {
+            post: "/v1/test/echo"
+            body: "*"
+        };
+    }
+    rpc EchoError (EchoRequest) returns (EchoReply) {
+        option (google.api.http) = {
+            post: "/v1/test/echo-error"
+            body: "*"
+        };
+    }
+}
+
+service Test2 {
+    rpc Bye (EchoRequest) returns (EchoReply) {
+        option (google.api.http) = {
+            post: "/v1/test/bye"
+            body: "*"
+        };
+    }
+    rpc ByeError (EchoRequest) returns (EchoReply) {
+        option (google.api.http) = {
+            post: "/v1/test/bye-error"
+            body: "*"
+        };
+    }
+}
+
+message EchoRequest {
+    string req_message = 1;
+}
+
+message EchoReply {
+    string resp_message = 1;
+}

@@ -1,0 +1,949 @@
+syntax = "proto3";
+package sensetime.beacon.app.simeval.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+import "v2x-device/cross.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/simulation-evaluation-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/simulation-evaluation-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service SimuEvalService {
+  // 查看车企模型与服务器地址列表
+  rpc ListVehicleModelCloudDomains(ListVehicleModelCloudDomainsRequest) returns (ListVehicleModelCloudDomainsReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks/vehicle-model/domains"
+    };
+  }
+
+  // 查看车企模型详情
+  rpc GetVehicleModelCloudDomain(GetVehicleModelCloudDomainRequest) returns (GetVehicleModelCloudDomainReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks/vehicle-model/{id}"
+    };
+  }
+
+  // 测试车企模型注册服务器连通性
+  rpc IsVehicleModelCloudAvaliable(IsVehicleModelCloudAvaliableRequest) returns (IsVehicleModelCloudAvaliableReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks/vehicle-model/status"
+    };
+  }
+
+  // 查看case被仿真评测使用情况
+  rpc GetSummaryCaseUsage(GetSummaryCaseUsageRequest) returns (GetSummaryCaseUsageReply) {
+    option (google.api.http) = {
+      post: "/v1/simulation-tasks/case-usage"
+      body: "*"
+    };
+  }
+
+  // 测试场景库ID是否被仿真评测任务使用
+  rpc CheckCaseGroupIDsInUse(CheckCaseGroupIDsInUseRequest) returns (CheckCaseGroupIDsInUseReply) {
+    option (google.api.http) = {
+      post: "/v1/simulation-tasks/case-group-ids/status"
+      body: "*"
+    };
+  }
+
+  // 查看车企模型是否有任务关联
+  rpc CheckVehicleModelSimulationTask(CheckVehicleModelSimulationTaskRequest) returns (CheckVehicleModelSimulationTaskReply) {
+    option (google.api.http) = {
+      post: "/v1/simulation-tasks/vehicle-model/exist-tasks"
+      body: "*"
+    };
+  }
+
+  // 查看任务统计数
+  rpc AggregateSimulationTaskStatistic(AggregateSimulationTaskStatisticRequest) returns (AggregateSimulationTaskStatisticReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks/aggregate-statistic"
+    };
+  }
+
+  // 查看测试分析结果, 各数据源的位置信息及仿真case状态统计
+  rpc AnalysizeSimulationTask(AnalysizeSimulationTaskRequest) returns (AnalysizeSimulationTaskReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks/{id}/analysis"
+    };
+  }
+
+  // 创建仿真任务
+  rpc NewSimulationTask (NewSimulationTaskRequest) returns (NewSimulationTaskReply) {
+    option (google.api.http) = {
+      post: "/v1/simulation-tasks"
+      body: "*"
+    };
+  }
+
+  // 查看任务列表
+  rpc ListSimulationTasks(ListSimulationTasksRequest) returns (ListSimulationTasksReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks"
+    };
+  }
+
+  // 查看任务详情
+  rpc GetSimulationTask(GetSimulationTaskRequest) returns (GetSimulationTaskReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks/{id}"
+    };
+  }
+
+  // 删除仿真任务
+  rpc DeleteSimulationTask(DeleteSimulationTaskRequest) returns (DeleteSimulationTaskReply) {
+    option (google.api.http) = {
+      delete: "/v1/simulation-tasks/{id}"
+    };
+  }
+
+  // 查看任务关联Case执行结果列表
+  rpc ListSimulationCaseResults(ListSimulationCaseResultsRequest) returns (ListSimulationCaseResultsReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks/{id}/cases"
+    };
+  }
+
+  // 编辑任务详情
+  rpc UpdateSimulationTask(UpdateSimulationTaskRequest) returns (UpdateSimulationTaskReply) {
+    option (google.api.http) = {
+      put: "/v1/simulation-tasks/{id}"
+      body: "*"
+    };
+  }
+
+  // 恢复任务（执行任务期间, 以case为粒度控制任务重新启动）
+  rpc ResumeSimulationTask(ResumeSimulationTaskRequest) returns (ResumeSimulationTaskReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks/{id}/resume"
+    };
+  }
+
+  // 暂停任务（执行任务期间, 以case为粒度控制任务暂停, 即继续执行当前case, 从下一个case开始暂停）
+  rpc StopSimulationTask(StopSimulationTaskRequest) returns (StopSimulationTaskReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks/{id}/stop"
+    };
+  }
+
+  // 查询仿真场景库评估里程和时间(已废弃)
+  rpc OverviewScenarioPrediction(OverviewScenarioPredictionRequest) returns (OverviewScenarioPredictionReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks/evaluation/{case_group_id}"
+    };
+  }
+
+  // 查询HMI文件预签名信息
+  rpc GetPresignedHMIURL(GetPresignedHMIURLRequest) returns (GetPresignedHMIURLReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks/simcase/replay"
+    };
+  }
+
+  // 查看Log文件预签名信息
+  rpc GetPresignedLogURL(GetPresignedLogURLRequest) returns (GetPresignedLogURLReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks/log"
+    };
+  }
+
+  // 仿真任务状态上报
+  rpc UpdateSimEngineStatus (UpdateSimEngineStatusRequest) returns (UpdateSimEngineStatusResponse) {
+    option (google.api.http) = {
+      put: "/v1/simulation-tasks/{task_id}/engine-status"
+      body: "*"
+    };
+  }
+
+  // 仿真case结果上报
+  rpc UpdateCaseResult (UpdateCaseResultRequest) returns (UpdateCaseResultResponse) {
+    option (google.api.http) = {
+      put: "/v1/simulation-tasks/{task_id}/cases/{case_id}/case-result"
+      body: "*"
+    };
+  }
+
+  // 获取仿真任务下仿真case的场景来源
+  rpc ListScenarioDataSources (ListScenarioDataSourcesRequest) returns (ListScenarioDataSourcesReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks/{id}/scenario-source"
+    };
+  }
+
+  // 生成case的Job状态更新
+  rpc UpdateCaseGenJobStatus(UpdateCaseGenJobStatusRequest) returns (UpdateCaseGenJobStatusReply) {
+    option (google.api.http) = {
+      put: "/v1/simulation-tasks/case-gen/{job_id}/status"
+      body: "*"
+    };
+  }
+
+  // 创建评测配置
+  rpc NewEvaluationConfig(NewEvaluationConfigRequest) returns (NewEvaluationConfigReply) {
+    option (google.api.http) = {
+      post: "/v1/simulation-tasks/eval-config"
+      body: "*"
+    };
+  }
+
+  // 更新评测配置
+  rpc UpdateEvaluationConfig(UpdateEvaluationConfigRequest) returns (UpdateEvaluationConfigReply) {
+    option (google.api.http) = {
+      put: "/v1/simulation-tasks/eval-config/{id}"
+      body: "*"
+    };
+  }
+
+  // 查看评测配置详情
+  rpc GetEvaluationConfig(GetEvaluationConfigRequest) returns (GetEvaluationConfigReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks/eval-config/{id}"
+    };
+  }
+
+  // 查看评测配置列表
+  rpc ListEvaluationConfigs(ListEvaluationConfigsRequest) returns (ListEvaluationConfigsReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks/eval-config"
+    };
+  }
+
+  // 查看case结果评价
+  rpc GetCaseResultEvaluation(GetCaseResultEvaluationRequest) returns (GetCaseResultEvaluationReply) {
+    option (google.api.http) = {
+      get: "/v1/simulation-tasks/{task_id}/cases/{case_id}/evaluation"
+    };
+  }
+
+  // 审批仿真任务
+  rpc NewSimulationTaskApproval(NewSimulationTaskApprovalRequest) returns (NewSimulationTaskApprovalReply) {
+    option (google.api.http) = {
+      post: "/v1/simulation-tasks/{task_id}/approval"
+      body: "*"
+    };
+  }
+}
+
+enum ApprovedStatus {
+  // 未审批
+  UNAPPROVED = 0;
+  // 审批通过
+  PASS = 1;
+  // 审批不通过
+  NOT_PASS = 2;
+}
+
+message NewSimulationTaskApprovalRequest {
+  // 仿真任务ID
+  uint64 task_id = 1 [(validate.rules).uint64.gt = 0];
+  // 审批状态
+  ApprovedStatus status = 2 [(validate.rules).enum = {defined_only: true}];
+  // 审批意见
+  string comment = 3 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 200}];
+}
+
+message NewSimulationTaskApprovalReply  {
+  // 审批单ID
+  uint64 id = 1;
+}
+
+message EvaluationConfig {
+  message Option {
+    // 配置项英文名称
+    string id = 1;
+    // 配置项中文名称
+    string name = 2;
+    // 配置项是否选中
+    bool checked = 3;
+  }
+
+  message Section {
+    // 外层配置块英文名称: 效率|安全|舒适度|节能
+    string id = 1;
+    // 外层配置块中文名称
+    string name = 2;
+    // 配置块内的配置项
+    repeated Option items = 3;
+  }
+
+  // 配置块
+  repeated Section sections = 1;
+}
+
+message NewEvaluationConfigRequest {
+  // 评测配置项
+  EvaluationConfig config = 1 [(validate.rules).message.required = true];
+}
+
+message NewEvaluationConfigReply {
+  // 评测配置ID标识
+  uint64 id = 1;
+}
+
+message UpdateEvaluationConfigRequest {
+  // 评测配置ID
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 评测配置项
+  EvaluationConfig config = 2 [(validate.rules).message.required = true];
+}
+
+message UpdateEvaluationConfigReply {
+
+}
+
+message GetEvaluationConfigRequest {
+  // 评测配置ID
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+message GetEvaluationConfigReply {
+  // 评测配置项
+  EvaluationConfig config = 1;
+}
+
+message ListEvaluationConfigsRequest {
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+message ListEvaluationConfigsReply {
+  // 评测配置项数组
+  repeated EvaluationConfig items = 1;
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+message GetCaseResultEvaluationRequest {
+  // 仿真任务ID
+  uint64 task_id = 1 [(validate.rules).uint64.gt = 0];
+  // 场景case id
+  uint64 case_id = 2 [(validate.rules).uint64.gt = 0];
+}
+
+message GetCaseResultEvaluationReply {
+  // 评价结果
+  string eval_result = 1;
+}
+
+message GetSummaryCaseUsageRequest {
+  // 场景case id数组
+  repeated uint64 case_ids = 1 [(validate.rules).repeated = {unique: true, ignore_empty: false}];
+}
+
+message GetSummaryCaseUsageReply {
+  // 场景case id是否被使用结果
+  map<uint64, uint64> case_result = 1;
+}
+
+message CheckCaseGroupIDsInUseRequest {
+  // 场景库ID数组
+  repeated uint64 case_group_ids = 1 [(validate.rules).repeated = {unique: true, ignore_empty: false}]; 
+}
+
+message CheckCaseGroupIDsInUseReply {
+  // 场景库ID是否被使用结果
+  map<uint64, bool> case_group_result = 1;
+}
+
+message CheckVehicleModelSimulationTaskRequest {
+  // 车企模型ID列表信息
+  repeated uint64 model_ids = 1 [(validate.rules).repeated = {unique: true, ignore_empty: false}];
+}
+
+message CheckVehicleModelSimulationTaskReply {
+  // 车企模型是否有关联任务映射表
+  map<uint64, bool> model_task_exist_map = 1;
+}
+
+message ListVehicleModelCloudDomainsRequest {
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+message ListVehicleModelCloudDomainsReply {
+  message VehicleModelCloudDomain {
+    // 车企模型ID
+    uint64 id = 1;
+    // 车企名称
+    string company = 2;
+    // 租户ID
+    uint64 tenant_id = 3;
+    // 车企注册服务器
+    string register_host = 4;
+  }
+
+  repeated VehicleModelCloudDomain items = 1;
+  
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+message GetVehicleModelCloudDomainRequest {
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+message GetVehicleModelCloudDomainReply {
+  // 车企模型ID
+  uint64 id = 1;
+  // 车企名称
+  string company = 2;
+  // 租户ID
+  uint64 tenant_id = 3;
+  // 车企注册服务器
+  string register_host = 4;
+}
+
+message IsVehicleModelCloudAvaliableRequest {
+  // 车企模型注册域名
+  string domain = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+}
+
+message IsVehicleModelCloudAvaliableReply {
+  // 连通状态标志
+  bool is_connected = 1;
+}
+
+message AggregateSimulationTaskStatisticRequest {}
+
+message AggregateSimulationTaskStatisticReply {
+  // 总仿真任务数
+  uint64 total_task = 1;
+  // 总车企模型数
+  uint32 total_model = 2;
+  // 总车企数
+  uint32 total_company = 3;
+  // 各状态任务分布数
+  map<string, int32> task_histogram = 4;
+}
+
+
+message AnalysizeSimulationTaskRequest {
+  // 仿真任务ID
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+message AnalysizeSimulationTaskReply {
+  // 场景测试: 汇总各路口的统计数据信息 道路测试: 仅返回case所在路口位置信息
+  message DataSourceInfo {
+    // Mec设备ID信息
+    uint64 device_id = 1;
+    // 路口ID信息, 严格来说, case由路口决定
+    uint64 cross_id = 2; 
+    // 路口名称
+    string cross_name = 3;
+    // 路口类型
+    com.sensetime.iag.v2x.device.cross.CrossType cross_type = 4;
+    // 位置
+    common.Position position= 5;
+    // 仿真成功case总数
+    optional uint64 total_success_case = 6;
+    // 仿真失败case总数
+    optional uint64 total_fail_case = 7;
+    // 未开始仿真case总数
+    optional uint64 total_unready_case = 8;
+    // 仿真case总数
+    optional uint64 total_case = 9;
+    // 在运行中仿真case总数
+    optional uint64 total_running_case = 10;
+    // 失败case的类型及数目统计
+    map<string, int32> case_fail_sum = 11;
+    // 仅供道路测试使用
+    repeated string tags = 12;
+    // 仅供道路测试使用
+    optional string failed_reason = 13;
+    // 仅供道路测试使用
+    optional bool is_transitive = 14;
+  }
+
+  // 路口测试case仿真结果信息列表
+  repeated DataSourceInfo items = 1;
+  // 仿真评测任务类型
+  SimulationTask.TaskType task_type = 2;
+  // 分页信息
+  common.Page page = 20;
+}
+
+message NewSimulationTaskRequest {
+  // 任务名称
+  string name = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 任务类型
+  SimulationTask.TaskType task_type = 2 [(validate.rules).enum = {defined_only: true}];
+  // 车企模型
+  uint64 model_id = 3 [(validate.rules).uint64.gt = 0];
+  // 任务风格
+  SimulationTask.TaskStyle style = 4 [(validate.rules).enum = {defined_only: true}];
+  // 任务开始时间
+  google.protobuf.Timestamp start_time = 5 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  // 任务关联的场景库
+  repeated uint64 case_group_ids = 6 [(validate.rules).repeated = {unique: true, ignore_empty: true}];
+  // 任务的环境参数表
+  map<string, string> env_arguments = 7;
+  // 车企模型注册地址
+  string register_host = 8 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 200}];
+  // 任务描述
+  string desc = 9 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 200}];
+  // 仅供道路测试使用, 区域名称, 道路测试的区域名称
+  optional string area_name = 10 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+  // 仅供道路测试使用, 道路测试的区域范围, (参考v2x-device的areaZone字段格式)
+  optional string area = 11 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 500}];
+  // 仅供道路测试使用, case的起始时间
+  optional google.protobuf.Timestamp case_start_time = 12 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  // 仅供道路测试使用, case的终止时间
+  optional google.protobuf.Timestamp case_end_time = 13 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  // 仅供道路测试使用, 测试里程
+  optional double mileage = 14 [(validate.rules).double = {gte:1}];
+}
+
+message NewSimulationTaskReply {
+  // 任务ID
+  uint64 id = 1;
+}
+
+message ListSimulationTasksRequest {
+  enum TaskStatus {
+    // 全部
+    ALL = 0;
+    // 初始化
+    INIT = 1;
+    // 生成case, 仅供道路测试使用
+    CASE_GENERATING = 2;
+    // 等待评测, 仅供道路测试使用
+    EVAL_WAITING = 3;
+    // 运行中
+    RUNNING = 4;
+    // 已完成
+    FINISHED = 5;
+    // 已终止
+    TERMINATED = 6;
+  }
+  // 任务名称
+  string name = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 任务类型
+  SimulationTask.TaskType task_type = 2 [(validate.rules).enum = {defined_only: true}];
+  // 任务状态
+  repeated ListSimulationTasksRequest.TaskStatus task_status = 3 [(validate.rules).repeated = {unique: true, ignore_empty: true}];
+  // 车企模型ID列表
+  repeated uint64 model_ids = 4 [(validate.rules).repeated = {unique: true, ignore_empty: true}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+message ListSimulationTasksReply {
+  // 任务列表项
+  repeated SimulationTask items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+message GetSimulationTaskRequest {
+  // 仿真任务ID
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+message GetSimulationTaskReply {
+  // 仿真任务详情
+  SimulationTask task = 1;
+}
+
+message DeleteSimulationTaskRequest {
+  // 仿真任务ID
+  uint64 id = 1 [(validate.rules).uint64.gt = 0]; 
+}
+
+message DeleteSimulationTaskReply {}
+
+message UpdateSimulationTaskRequest {
+  // 仿真任务ID
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 任务名称
+  string name = 2 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 任务类型
+  SimulationTask.TaskType task_type = 3 [(validate.rules).enum = {defined_only: true}];
+  // 车企模型
+  uint64 model_id = 4 [(validate.rules).uint64.gt = 0];
+  // 任务风格
+  SimulationTask.TaskStyle style = 5 [(validate.rules).enum = {defined_only: true}];
+  // 任务开始时间
+  google.protobuf.Timestamp start_time = 6 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  // 任务关联的场景库
+  repeated uint64 case_group_ids = 7 [(validate.rules).repeated = {unique: true, ignore_empty: false}];
+  // 任务的环境参数表
+  map<string, string> env_arguments = 8;
+  // 车企模型服务器地址
+  string register_host = 9 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 200}];
+  // 任务描述
+  string desc = 10 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 200}];
+  // 仅供道路测试使用, 区域名称, 道路测试的区域名称
+  optional string area_name = 11 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 100}];
+  // 仅供道路测试使用, 道路测试的区域范围, (参考v2x-device的areaZone字段格式)
+  optional string area = 12 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 500}];
+  // 仅供道路测试使用, case的起始时间
+  optional google.protobuf.Timestamp case_start_time = 13 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  // 仅供道路测试使用, case的终止时间
+  optional google.protobuf.Timestamp case_end_time = 14 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  // 仅供道路测试使用, 测试里程
+  optional double mileage = 15 [(validate.rules).double = {gte:1}];
+}
+
+message UpdateSimulationTaskReply {}
+
+message ListSimulationCaseResultsRequest {
+  // 仿真任务ID
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 仿真case来源
+  string scenario_data_source = 2 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 仿真case的结果状态
+  repeated SimulationCaseDetail.CaseResult sim_case_results = 3 [(validate.rules).repeated = {unique: true, ignore_empty: false}]; 
+  // 仿真case的状态
+  repeated SimulationCaseDetail.JobStatus sim_job_statuses = 4 [(validate.rules).repeated = {unique: true, ignore_empty: false}];
+  // 分页信息
+  common.Page page = 20;
+}
+
+message ListSimulationCaseResultsReply {
+  // 仿真case结果列表
+  repeated SimulationCaseDetail items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+message ResumeSimulationTaskRequest {
+  // 仿真任务ID
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+message ResumeSimulationTaskReply {}
+
+message StopSimulationTaskRequest {
+  // 仿真任务ID
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+message StopSimulationTaskReply {}
+
+
+message GetPresignedHMIURLRequest {
+  // 仿真case的HMI存储对象路径前缀
+  string hmi_path = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 200}];
+}
+
+message GetPresignedHMIURLReply {
+  // HMI下载文件信息
+  DownloadFileInfo item = 1;
+}
+
+message GetPresignedLogURLRequest {
+  // 仿真case的log存储对象路径前缀
+  string log_path = 1 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 200}];
+  // 仿真任务类型, 场景测试: case log 道路测试: 任务log, 默认为场景测试
+  SimulationTask.TaskType task_type = 2;
+}
+
+message GetPresignedLogURLReply {
+  // log日志下载文件信息
+  DownloadFileInfo item = 1;
+}
+
+message OverviewScenarioPredictionRequest {
+  // 仿真场景库ID
+  uint64 case_group_id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+message OverviewScenarioPredictionReply {
+  // 预估场景库仿真总时间
+  double predicted_total_time = 1;
+  // 预估场景库仿真总里程
+  double predicted_total_mileage = 2;
+}
+
+message SimulationTask {
+  enum TaskType {
+    // 未知测试类型
+    TASK_TYPE_UNKNOWN = 0;
+    // 道路测试
+    TASK_TYPE_ROAD_TEST = 1;
+    // 场景测试
+    TASK_TYPE_SCENARIO_TEST = 2;
+  }
+
+  enum TaskStyle {
+    // 关闭
+    CLOSE = 0;
+    // 平衡
+    BALANCE = 1;
+    // 保守
+    CONSERTIVE = 2;
+    // 激进
+    RADICAL = 3;
+    // 开启
+    ENABLE = 4;
+  }
+
+  message CaseGroup {
+    // 仿真库ID
+    uint64 case_group_id = 1;
+    // 仿真库名称
+    string case_group_name = 2;
+  }
+
+  message Summary {
+    // 仿真case总数
+    uint64 total_case_num = 1;
+    // 完成/剩余时间
+    uint64 remain_time = 2;
+    // 完成/剩余里程
+    uint64 remain_mileage = 3;
+    // 任务case场景仿真通过率
+    double pass_ratio = 4;
+    // 仿真通过case数
+    uint64 pass_case_num = 5;
+    // 仿真失败case数
+    uint64 fail_case_num = 6;
+    // 待开始仿真case数
+    uint64 ready_case_num = 7;
+    // 正在运行仿真case数
+    uint64 running_case_num = 8;
+    // 仿真完成度
+    double complete_degree = 9;
+  }
+
+  // 任务ID
+  uint64 id = 1;
+  // 任务名称
+  string name = 2;
+  // 任务类型
+  SimulationTask.TaskType task_type = 3;
+  // 车企模型
+  uint64 model_id = 4;
+  // 车企名称
+  string model_name = 5;
+  // 任务风格
+  SimulationTask.TaskStyle style = 6;
+  // 任务开始时间
+  google.protobuf.Timestamp start_time = 7;
+  // 任务关联的场景库
+  repeated CaseGroup case_groups = 8;
+  // 任务关联场景库总数
+  uint64 total_case_group = 9;
+  // 任务的环境变量表
+  map<string, string> env_arguments = 10;
+  // 车企模型服务注册回调地址
+  string register_host = 11;
+  // 任务结果
+  SimulationTask.Summary summary = 12;
+  // 任务描述
+  string desc = 13;
+  // 任务结果状态
+  ListSimulationTasksRequest.TaskStatus sim_task_status = 14;
+  // 区域名称, 仅供道路测试使用
+  optional string area_name = 15;
+  // 区域信息(兼顾灵活性), 具体格式由前端解析, 如 {"path":[[1,2],[3,4]], "color": "#111111", "desc": "area test"}
+  optional string area = 16;
+  // 仿真日志, 仅供道路测试使用
+  optional string log_path = 17;
+  // 审批状态
+  ApprovedStatus approved = 18;
+  // 审批意见
+  string  approval_comment = 19;
+  // 公司名称
+  string company = 20;
+  // 仅供道路测试使用, case的起始时间
+  optional google.protobuf.Timestamp case_start_time = 21 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  // 仅供道路测试使用, case的终止时间
+  optional google.protobuf.Timestamp case_end_time = 22 [(validate.rules).timestamp.gte.seconds = 1691737898];
+  // 仅供道路测试使用, 测试里程
+  optional double mileage = 23 [(validate.rules).double = {gte:1}];
+}
+
+message SimulationCaseDetail {
+  enum CaseResult {
+    // 未知
+    UNKNOWN = 0;
+    // 已通过
+    PASS = 1;
+    // 未通过
+    NOT_PASS = 2;
+  }
+
+  enum JobStatus {
+    // 未开始
+    UNSTARTED = 0;
+    // 运行中
+    RUNNING = 1;
+    // 成功
+    SUCCESS = 2;
+    // 失败
+    FAIL = 3;
+    // 终止
+    TERMINATED = 4;
+  }
+
+  // case ID
+  uint64 id = 1;
+  // case所属场景库
+  optional SimulationTask.CaseGroup case_group = 2;
+  // 场景名称
+  optional string scenario_name = 3;
+  // 场景类型
+  string scenario_type = 4;
+  // 场景标签, 场景测试: 如前车停止等; 道路测试: 如T型路口
+  string scenario_tag = 5;
+  // 仿真case结果状态
+  SimulationCaseDetail.CaseResult sim_case_result = 6;
+  // 仿真case状态
+  SimulationCaseDetail.JobStatus sim_job_status = 7;
+  // 场景数据来源, 场景测试: 如路口名称; 道路测试: 如路口名称或仿真智能体
+  string scenario_data_source = 8;
+  // 仿真case完成时间
+  uint64 cost_time = 9;
+  // 仿真case里程
+  double mileage = 10;
+  // HMI文件路径
+  string hmi_path = 11;
+  // log文件路径
+  optional string log_path = 12;
+  // 是否为过度case标记
+  optional bool is_transitive = 13;
+  // case数据来源的位置
+  optional common.Position position = 14;
+  // case评价/失败原因
+  string evaluation = 15;
+}
+
+message DownloadFileInfo {
+  // 下载文件名称
+  string name = 1;
+  // 下载文件对象前缀
+  string path = 2;
+  // 预签名下载文件路径
+  string pre_signed_url = 3;
+  // 下载文件修改时间
+  google.protobuf.Timestamp modified_time = 4;
+  // 下载文件类型
+  string file_type = 5;
+}
+
+message UpdateSimEngineStatusRequest {
+  enum SimEngineStatus {
+    UNKNOWN = 0;
+    READY = 1;
+    STARTED = 2;
+    SUCCESS = 3;
+    FAILED = 4;
+    TERMINATED = 5;
+  }
+  // task ID
+  uint64 task_id = 1;
+  // case ID
+  uint64 case_id = 2;
+  // 任务类型
+  SimulationTask.TaskType task_type = 3;
+  // 任务状态
+  SimEngineStatus status = 4;
+}
+
+message UpdateSimEngineStatusResponse {
+}
+
+message UpdateCaseResultRequest {
+  // 仿真case的结果状态
+  enum CaseResultStatus {
+    SUCCESS = 0;
+    FAILED = 1;
+    TERMINATED = 2;
+  }
+
+  // 仿真case的失败信息
+  message FailReason {
+    // 仿真case失败错误码
+    int32  code = 1;
+    // 仿真case失败的描述信息
+    string message = 2;
+  }
+
+  message CaseReport {
+    // 仿真case失败的类型
+    string fail_type = 1;
+    double avg_velocity = 2;
+    // 仿真case的运行里程
+    double total_distance = 3;
+    // 仿真case的运行时间
+    double total_time = 4;
+  }
+
+  // task ID
+  uint64 task_id = 1;
+  // case ID
+  uint64 case_id = 2;
+  // 仿真case结果
+  CaseResultStatus status = 3;
+  // 失败原因
+  FailReason failed_reason = 4;
+  // 仿真报告
+  string simulation_report = 5;
+  // 解析仿真报告:关键字段
+  CaseReport case_report = 6;
+}
+
+message UpdateCaseResultResponse {
+}
+
+message ListScenarioDataSourcesRequest {
+  // 仿真任务ID
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+message ListScenarioDataSourcesReply {
+  // 仿真case场景来源(路口名称)
+  repeated string cross_names = 1;
+}
+
+message UpdateCaseGenJobStatusRequest {
+  enum CaseGenJobStatus {
+    // 未开始
+    NOT_STARTED = 0;
+    // 运行中
+    RUNNING = 1;
+    // 成功
+    SUCCESS = 2;
+    // 失败
+    FAILED = 3;
+    // 终止
+    TERMINATED = 4;
+  }
+  // 生成case的JobID
+  uint64 job_id = 1 [(validate.rules).uint64.gt = 0];
+  // 生成case的Job执行状态
+  CaseGenJobStatus status = 2 [(validate.rules).enum = {defined_only: true}];
+  // 生成case的Job失败原因
+  string fail_reason = 3 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 200}];
+  // 生成case的Job日志
+  string log_path = 4 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 200}];
+}
+
+message UpdateCaseGenJobStatusReply {}

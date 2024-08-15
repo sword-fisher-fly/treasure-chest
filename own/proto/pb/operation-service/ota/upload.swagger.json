@@ -1,0 +1,241 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "operation-service/ota/upload.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "UploadService"
+    }
+  ],
+  "host": "10.54.0.107:31088",
+  "basePath": "/operation-service",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/ops/multipart-upload/packages/{id}/parts/{part_number}": {
+      "post": {
+        "summary": "分片上传",
+        "operationId": "UploadService_MultipartUpload",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1MultipartUploadReply"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "应用包编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "part_number",
+            "description": "分片编号",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "description": "上传文件信息",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1MultipartUploadRequestInfo"
+            }
+          }
+        ],
+        "tags": [
+          "UploadService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "googlerpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "v1MultipartUploadReply": {
+      "type": "object",
+      "properties": {
+        "part_info": {
+          "$ref": "#/definitions/v1MultipartUploadReplyPartInfo",
+          "title": "分片信息"
+        },
+        "metadata": {
+          "$ref": "#/definitions/v1PackageMetadata",
+          "title": "Metadata"
+        }
+      },
+      "title": "分片上传响应结构"
+    },
+    "v1MultipartUploadReplyPartInfo": {
+      "type": "object",
+      "properties": {
+        "part_number": {
+          "type": "string",
+          "format": "int64",
+          "title": "分片编号"
+        },
+        "size": {
+          "type": "string",
+          "format": "int64",
+          "title": "分片大小"
+        },
+        "etag": {
+          "type": "string",
+          "title": "分片内容 ETag"
+        }
+      },
+      "title": "PartInfo"
+    },
+    "v1MultipartUploadRequestInfo": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string",
+          "format": "byte",
+          "title": "分片内容"
+        }
+      },
+      "title": "info"
+    },
+    "v1PackageMetadata": {
+      "type": "object",
+      "properties": {
+        "upload_id": {
+          "type": "string",
+          "title": "上传编号"
+        },
+        "filename": {
+          "type": "string",
+          "title": "文件名"
+        },
+        "object_name": {
+          "type": "string",
+          "title": "对象名称"
+        },
+        "size": {
+          "type": "string",
+          "format": "uint64",
+          "title": "文件大小"
+        },
+        "md5": {
+          "type": "string",
+          "title": "文件MD5"
+        },
+        "part_size": {
+          "type": "string",
+          "format": "uint64",
+          "title": "分块大小"
+        },
+        "part_count": {
+          "type": "string",
+          "format": "uint64",
+          "title": "分块总数"
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1PackageMetadataPartInfo"
+          },
+          "title": "分块信息"
+        },
+        "is_completed": {
+          "type": "boolean",
+          "title": "是否已经执行 complete 操作"
+        }
+      },
+      "title": "文件元数据"
+    },
+    "v1PackageMetadataPartInfo": {
+      "type": "object",
+      "properties": {
+        "part_number": {
+          "type": "string",
+          "format": "int64",
+          "title": "分片编号"
+        },
+        "content_md5": {
+          "type": "string",
+          "title": "分片内容 MD5"
+        },
+        "content_length": {
+          "type": "string",
+          "format": "uint64",
+          "title": "分片内容长度"
+        },
+        "content_md5_base64": {
+          "type": "string",
+          "title": "分片内容 MD5 BASE64 值"
+        },
+        "content_sha256_hex": {
+          "type": "string",
+          "title": "分片内容 SHA256 HEX"
+        },
+        "is_uploaded": {
+          "type": "boolean",
+          "title": "是否上传完成"
+        }
+      },
+      "title": "分块信息"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

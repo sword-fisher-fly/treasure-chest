@@ -1,0 +1,198 @@
+syntax = "proto3";
+package sensetime.beacon.app.user.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/user-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/user-service";
+  schemes: HTTP;
+};
+
+service LoginService {
+  // 密码登录-预处理
+  rpc PrepareBasicLogin(PrepareBasicLoginRequest) returns (PrepareBasicLoginReply) {
+    option (google.api.http) = {
+      post: "/v1/login/basic/prepare"
+      body: "info"
+    };
+  }
+
+  // 密码登录-登录
+  // 如果登录成功，会在返回的响应报文的HEADER中加上`Authorization`，以后所有的调用都要带上这个信息
+  rpc VerifyBasicLogin(VerifyBasicLoginRequest) returns (VerifyBasicLoginReply) {
+    option (google.api.http) = {
+      post: "/v1/login/basic"
+      body: "info"
+    };
+  }
+
+  // 短信登录-预处理
+  // 如果返回的`capthca_pic`中有值，就表示需要进行图形验证码验证；如果为空，就表示不需要图形验证码验证。
+  rpc PrepareMobileLogin(PrepareMobileLoginRequest) returns (PrepareMobileLoginReply) {
+    option (google.api.http) = {
+      post: "/v1/login/mobile/prepare"
+      body: "info"
+    };
+  }
+
+  // 短信登录-图形验证码
+  rpc VerifyMobileLoginByCaptcha(VerifyMobileLoginByCaptchaRequest) returns (VerifyMobileLoginByCaptchaReply) {
+    option (google.api.http) = {
+      post: "/v1/login/mobile/captcha"
+      body: "info"
+    };
+  }
+
+  // 短信登录-短信验证
+  // 如果登录成功，会在返回的响应报文的HEADER中加上`Authorization`，以后所有的调用都要带上这个信息
+  rpc VerifyMobileLoginBySMS(VerifyMobileLoginBySMSRequest) returns (VerifyMobileLoginBySMSReply) {
+    option (google.api.http) = {
+      post: "/v1/login/mobile/sms"
+      body: "info"
+    };
+  }
+
+  // 退出登录
+  rpc Logout(LogoutRequest) returns (LogoutReply) {
+    option (google.api.http) = {
+      post: "/v1/logout"
+      body: "*"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 密码登录-预处理 请求结构
+message PrepareBasicLoginRequest {
+  message Info {}
+
+  // 指定登录平台
+  common.Platform platform = 1 [(validate.rules).enum = {defined_only: true, not_in:[0]}];
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 密码登录-预处理 返回结构
+message PrepareBasicLoginReply {
+  // 登录对话ID
+  uint64 session_id = 1;
+  // 图形验证码base64字符串
+  string captcha_pic = 2;
+}
+
+// 密码登录-登录 请求结构
+message VerifyBasicLoginRequest {
+  // 密码登录信息
+  message Info {
+    // 登录对话ID
+    uint64 session_id = 1 [(validate.rules).uint64.gt = 0];
+    // 图形验证码
+    string captcha_code = 2 [(validate.rules).string.len = 6];
+    // 用户名
+    string username = 3 [(validate.rules).string = {min_len: 1, max_len: 200}];
+    // 密码
+    string password = 4 [(validate.rules).string = {min_len: 1, max_len: 200}];
+    // 可选，租户编号，app端必填
+    google.protobuf.UInt64Value tenant_id = 5 [(validate.rules).uint64.gte = 0];
+  }
+
+  // 指定登录平台
+  common.Platform platform = 1 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 密码登录-登录 返回结构
+message VerifyBasicLoginReply {
+  // 登录编号
+  uint64 login_id = 1;
+}
+
+// 短信登录-预处理 请求结构
+message PrepareMobileLoginRequest {
+  message Info {
+    // 手机号
+    string mobile = 1 [(validate.rules).string = {min_len: 1, max_len: 200}];
+    // 可选，国家编号，默认是CN
+    string country_code = 2 [(validate.rules).string = {ignore_empty: true, len: 2}];
+    // 可选，租户编号，app端必填
+    uint64 tenant_id = 3 [(validate.rules).uint64.gte = 0];
+  }
+
+  // 指定登录平台
+  common.Platform platform = 1 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 短信登录-预处理 返回结构
+message PrepareMobileLoginReply {
+  // 登录对话ID
+  uint64 session_id = 1;
+  // 图形验证码base64字符串
+  string captcha_pic = 2;
+}
+
+// 短信登录-图形验证码 请求结构
+message VerifyMobileLoginByCaptchaRequest {
+  message Info {
+    // 登录对话ID
+    uint64 session_id = 1 [(validate.rules).uint64.gt = 0];
+    // 手机号
+    string mobile = 2 [(validate.rules).string = {min_len: 1, max_len: 200}];
+    // 可选，国家编号，默认是CN
+    string country_code = 3 [(validate.rules).string = {ignore_empty: true, len: 2}];
+    // 图形验证码
+    string captcha_code = 4 [(validate.rules).string.len = 6];
+    // 可选，租户编号，app端必填
+    uint64 tenant_id = 5 [(validate.rules).uint64.gte = 0];
+  }
+
+  // 指定登录平台
+  common.Platform platform = 1 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 短信登录-图形验证码 返回结构
+message VerifyMobileLoginByCaptchaReply {
+  uint64 session_id = 1;
+}
+
+// 短信登录-短信验证 请求结构
+message VerifyMobileLoginBySMSRequest {
+  message Info {
+    // 登录对话ID
+    uint64 session_id = 1 [(validate.rules).uint64.gt = 0];
+    // 手机号
+    string mobile = 2 [(validate.rules).string = {min_len: 1, max_len: 200}];
+    // 可选，国家编号，默认是CN
+    string country_code = 3 [(validate.rules).string = {ignore_empty: true, len: 2}];
+    // 短信验证码
+    string sms_code = 4 [(validate.rules).string.len = 6];
+    // 可选，租户编号，app端必填
+    google.protobuf.UInt64Value tenant_id = 5 [(validate.rules).uint64.gte = 0];
+  }
+
+  // 指定登录平台
+  common.Platform platform = 1 [(validate.rules).enum = {defined_only: true, not_in: [0]}];
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 短信登录-短信验证 返回结构
+message VerifyMobileLoginBySMSReply {
+  // 登录编号
+  uint64 login_id = 1;
+}
+
+message LogoutRequest {}
+
+message LogoutReply {}

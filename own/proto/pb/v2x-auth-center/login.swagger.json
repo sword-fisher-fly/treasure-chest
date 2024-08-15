@@ -1,0 +1,426 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "v2x-auth-center/login.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "LoginService"
+    }
+  ],
+  "host": "127.0.0.1:8080",
+  "basePath": "/matrix/v2x-auth",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/captcha": {
+      "get": {
+        "summary": "验证码",
+        "operationId": "LoginService_Captcha",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/loginCaptchaReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "clientId",
+            "description": "客户端ID.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "LoginService"
+        ]
+      }
+    },
+    "/v1/login": {
+      "put": {
+        "summary": "登录（用户名 + 密码 + 验证码）",
+        "operationId": "LoginService_LoginByPwd",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/loginLoginByPwdReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/loginLoginByPwdRequest"
+            }
+          }
+        ],
+        "tags": [
+          "LoginService"
+        ]
+      }
+    },
+    "/v1/login-by-aksk": {
+      "put": {
+        "summary": "登录（ak + sk）",
+        "operationId": "LoginService_LoginByAKSK",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/loginLoginByAKSKReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/loginLoginByAKSKRequest"
+            }
+          }
+        ],
+        "tags": [
+          "LoginService"
+        ]
+      }
+    },
+    "/v1/logout": {
+      "delete": {
+        "summary": "登出\n 根据http header中authorization存放的token，获取当前登录账号信息，登出账号",
+        "operationId": "LoginService_Logout",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/loginLogoutReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/loginLogoutRequest"
+            }
+          }
+        ],
+        "tags": [
+          "LoginService"
+        ]
+      }
+    },
+    "/v1/refresh-token": {
+      "put": {
+        "summary": "token刷新",
+        "operationId": "LoginService_RefreshToken",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/loginRefreshTokenReply"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/loginRefreshTokenRequest"
+            }
+          }
+        ],
+        "tags": [
+          "LoginService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "DataTenantSimplifyVO": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "租户名"
+        },
+        "id": {
+          "type": "string",
+          "title": "租户ID"
+        }
+      }
+    },
+    "loginCaptchaReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/loginCaptchaReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "验证码返回结构"
+    },
+    "loginCaptchaReplyData": {
+      "type": "object",
+      "properties": {
+        "captchaId": {
+          "type": "string",
+          "title": "验证码ID"
+        },
+        "captcha": {
+          "type": "string",
+          "title": "验证码Base64图片"
+        }
+      }
+    },
+    "loginLoginByAKSKReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/loginLoginByAKSKReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "AK/SK获取token返回结构"
+    },
+    "loginLoginByAKSKReplyData": {
+      "type": "object",
+      "properties": {
+        "accessToken": {
+          "type": "string",
+          "title": "jwt格式Token"
+        },
+        "refreshToken": {
+          "type": "string",
+          "title": "刷新Token"
+        }
+      }
+    },
+    "loginLoginByAKSKRequest": {
+      "type": "object",
+      "properties": {
+        "accessKey": {
+          "type": "string",
+          "title": "ak"
+        },
+        "secretKey": {
+          "type": "string",
+          "title": "sk"
+        }
+      },
+      "title": "AK/SK获取token请求结构"
+    },
+    "loginLoginByPwdReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/loginLoginByPwdReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "登录返回结构"
+    },
+    "loginLoginByPwdReplyData": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "title": "jwt格式Token，格式：Bearer token字符串"
+        },
+        "userName": {
+          "type": "string",
+          "title": "用户名"
+        },
+        "id": {
+          "type": "string",
+          "title": "用户ID"
+        },
+        "userType": {
+          "type": "integer",
+          "format": "int32",
+          "title": "用户类型"
+        },
+        "isAlreadyUpdatePwd": {
+          "type": "boolean",
+          "title": "是否已经改过密码"
+        },
+        "refreshToken": {
+          "type": "string",
+          "title": "刷新Token"
+        },
+        "tenantInfo": {
+          "$ref": "#/definitions/DataTenantSimplifyVO",
+          "title": "租户信息"
+        }
+      }
+    },
+    "loginLoginByPwdRequest": {
+      "type": "object",
+      "properties": {
+        "clientId": {
+          "type": "string",
+          "title": "客户端ID"
+        },
+        "userName": {
+          "type": "string",
+          "title": "用户名"
+        },
+        "password": {
+          "type": "string",
+          "title": "密码（经过Base64转码）"
+        },
+        "captchaId": {
+          "type": "string",
+          "title": "验证码ID"
+        },
+        "captchaValue": {
+          "type": "string",
+          "title": "验证码"
+        }
+      },
+      "title": "登录请求结构"
+    },
+    "loginLogoutReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/loginLogoutReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "登出响应"
+    },
+    "loginLogoutReplyData": {
+      "type": "object"
+    },
+    "loginLogoutRequest": {
+      "type": "object",
+      "title": "登出请求"
+    },
+    "loginRefreshTokenReply": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/loginRefreshTokenReplyData",
+          "title": "数据"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "是否成功访问"
+        },
+        "errorCode": {
+          "type": "string",
+          "title": "错误码"
+        },
+        "errorMsg": {
+          "type": "string",
+          "title": "错误详情"
+        }
+      },
+      "title": "刷新Token返回结构"
+    },
+    "loginRefreshTokenReplyData": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "title": "token"
+        }
+      }
+    },
+    "loginRefreshTokenRequest": {
+      "type": "object",
+      "properties": {
+        "clientId": {
+          "type": "string",
+          "title": "客户端ID"
+        },
+        "refreshToken": {
+          "type": "string",
+          "title": "刷新Token"
+        }
+      },
+      "title": "刷新Token请求结构"
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

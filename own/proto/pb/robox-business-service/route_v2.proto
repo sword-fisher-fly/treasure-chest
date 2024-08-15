@@ -1,0 +1,131 @@
+syntax = "proto3";
+package sensetime.beacon.app.robox.v2;
+
+import "google/api/annotations.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+import "robox-business-service/common.proto";
+import "robox-business-service/site.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/robox-business-service/v2";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/robox-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service RouteService {
+  // 设置路线站点
+  rpc UpdateRouteSite(UpdateRouteSiteRequest) returns (UpdateRouteSiteReply) {
+    option (google.api.http) = {
+      put: "/v2/routes/{id}/sites"
+      body: "info"
+    };
+  }
+
+  // 查询单个路线详情
+  rpc GetRoute(GetRouteRequest) returns (GetRouteReply) {
+    option (google.api.http) = {
+      get: "/v2/routes/{id}"
+    };
+  }
+
+  // 查询路线详情列表
+  rpc ListRoutes(ListRoutesRequest) returns (ListRoutesReply) {
+    option (google.api.http) = {
+      get: "/v2/routes"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+
+// 设置路线站点,请求体结构
+message UpdateRouteSiteRequest {
+  // 修改信息
+  message Info {
+    message upsert {
+      robox.v1.Direction direction = 1;
+      repeated robox.v1.SiteUpsert sites = 2 [(validate.rules).repeated = {ignore_empty: true, max_items: 2000}];
+    }
+
+    repeated upsert site_upserts = 1 [(validate.rules).repeated = {min_items: 1, max_items: 2}];
+  }
+
+  // 路线id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  Info info = 2 [(validate.rules).message.required = true];
+}
+
+// 设置路线站点,返回体结构
+message UpdateRouteSiteReply {}
+
+// 获取单个路线的详情,请求体结构
+message GetRouteRequest {
+  // 路线详情中对站点信息的设置
+  message SiteConfig {
+    // enable表示是否需要返回路线的站点列表信息
+    bool enable = 1;
+    // order_count 表示站点信息中是否需要返回每个站点的今日预约订单数，仅在enable=true的情况下生效
+    bool order_count = 2;
+  }
+  // 路线id
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 可选，站点的配置项
+  SiteConfig site_config = 2;
+}
+
+// 获取单个路线的详情,返回体结构
+message GetRouteReply {
+  // 单个路线的详情
+  robox.v1.RouteV2 item = 1;
+}
+
+// 获取路线详情的列表,请求体结构
+message ListRoutesRequest {
+  // 可选，路线id
+  repeated uint64 ids = 1 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {uint64 {gt: 0}}}];
+  // 可选，路线类型
+  repeated robox.v1.Route.Attribute attributes = 2 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true, not_in: [0]}}}];
+  // 可选，路线类型
+  repeated robox.v1.Route.Type types = 3 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true, not_in: [0]}}}];
+  // 可选，路线状态
+  repeated robox.v1.Route.Status status = 4 [(validate.rules).repeated = {ignore_empty: true, unique: true, items {enum {defined_only: true}}}];
+  // 可选，路线名称
+  google.protobuf.StringValue name = 5 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  // 可选，是否需要路线下的站点信息，默认为false
+  bool need_sites = 19;
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 获取路线详情的列表,返回体结构
+message ListRoutesReply {
+  // 路线详情的列表
+  repeated robox.v1.RouteV2 items = 1;
+  // 分页信息
+  common.Page page = 20;
+}

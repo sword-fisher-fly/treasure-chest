@@ -1,0 +1,283 @@
+syntax = "proto3";
+package sensetime.beacon.app.sweeper.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "validate/validate.proto";
+import "common/common.proto";
+
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/sweeper-business-service/v1";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  host: "10.54.0.107:31088";
+  base_path: "/sweeper-business-service";
+  schemes: HTTP;
+  security_definitions: {
+    security: {
+      key: "Bearer";
+      value: {
+        type: TYPE_API_KEY;
+        in: IN_HEADER;
+        name: "Authorization";
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "Bearer"
+    }
+  }
+};
+
+service FaultService {
+  // 故障列表
+  rpc ListFaults(ListFaultsRequest) returns (ListFaultsReply) {
+    option (google.api.http) = {
+      get: "/v1/faults"
+    };
+  }
+
+  // 故障详情
+  rpc GetFault(GetFaultRequest) returns (GetFaultReply) {
+    option (google.api.http) = {
+      get: "/v1/faults/{id}"
+    };
+  }
+
+  // 新增故障备注信息
+  rpc NewFaultComment(NewFaultCommentRequest) returns (NewFaultCommentReply) {
+    option (google.api.http) = {
+      post: "/v1/faults/{id}/comments"
+      body: "info"
+    };
+  }
+
+  // 故障信息通知关系写入/更新
+  rpc NewSMSBindInfo(NewSMSBindInfoRequest) returns (NewSMSBindInfoReply) {
+    option (google.api.http) = {
+      post: "/v1/faults/sms-notification"
+      body: "info"
+    };
+  }
+
+  // 故障信息通知关系查询
+  rpc ListSMSBindInfo(ListSMSBindInfoRequest) returns (ListSMSBindInfoReply) {
+    option (google.api.http) = {
+      get: "/v1/faults/sms-notification"
+    };
+  }
+
+  // 故障信息通知关系删除
+  rpc DeleteSMSBindInfo(DeleteSMSBindInfoRequest) returns (DeleteSMSBindInfoReply) {
+    option (google.api.http) = {
+      delete: "/v1/faults/sms-notification"
+    };
+  }
+}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关请求以及返回结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 故障列表请求结构
+message ListFaultsRequest {
+  // 必填 故障类型,
+  repeated FaultInfo.Type type = 1 [(validate.rules).repeated = {unique: true, ignore_empty: true, items: {enum: {defined_only : true not_in : 0}}}];
+  // 可选，开始时间,默认为七天前
+  google.protobuf.Timestamp start_time = 2 [(validate.rules).timestamp.gte.seconds = 0];
+  // 可选，结束时间，默认为当前时间
+  google.protobuf.Timestamp end_time = 3 [(validate.rules).timestamp.gte.seconds = 0];
+  // 可选，设备名称，支持模糊查询
+  google.protobuf.StringValue device_name = 4 [(validate.rules).string = {ignore_empty: true, min_len: 1, max_len: 50}];
+  // 可选，故障状态: 进行中，已结束，默认都有
+  repeated FaultInfo.Status status = 5 [(validate.rules).repeated = {ignore_empty: true, items {enum: {defined_only : true not_in : 0}}}];
+  // 选填，故障级别，默认查所有级别
+  repeated uint32 level = 6 [(validate.rules).repeated = {ignore_empty: true, items {uint32 {gt: 0}}}];
+  // 分页信息
+  common.Page page = 20 [(validate.rules).message.required = true];
+}
+
+// 故障列表返回结构
+message ListFaultsReply {
+  // 故障列表
+  repeated FaultInfo items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 故障详情请求结构
+message GetFaultRequest {
+  // 故障ID
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 故障详情返回结构
+message GetFaultReply {
+  // 单个故障详情
+  FaultInfo item = 1;
+  // 备注列表
+  repeated CommentInfo comments = 2;
+}
+
+// 新增故障备注信息请求结构
+message NewFaultCommentRequest {
+  message CommentInfo {
+    string comment =1 [(validate.rules).string = {min_len: 1, max_len: 200}];
+  }
+  // 故障ID
+  uint64 id = 1 [(validate.rules).uint64.gt = 0];
+  // 备注内容
+  CommentInfo info = 2 [(validate.rules).message.required = true];
+}
+
+// 新增故障备注信息返回结构
+message NewFaultCommentReply {}
+
+// 故障信息通知关系写入/更新 请求结构
+message NewSMSBindInfoRequest {
+  SMSBindUpsertInfo info = 1 [(validate.rules).message.required = true];
+}
+
+// 故障信息通知关系写入/更新 返回结构
+message NewSMSBindInfoReply {}
+
+// 故障信息通知关系列表请求结构
+message ListSMSBindInfoRequest {
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 故障信息通知关系查询返回结构
+message ListSMSBindInfoReply {
+  // 故障列表
+  repeated SMSBindInfo items = 1;
+  // 分页信息
+  common.Page page = 20;
+}
+
+// 故障信息通知关系删除请求结构
+message DeleteSMSBindInfoRequest {
+  // 清扫员ID
+  uint64 sweeper_id = 1 [(validate.rules).uint64.gt = 0];
+}
+
+// 故障信息通知关系删除返回结构
+message DeleteSMSBindInfoReply {}
+
+// ////////////////////////////////////////////////////////////
+//
+// 相关CRUD结构
+//
+// ////////////////////////////////////////////////////////////
+
+// 故障信息
+message FaultInfo {
+  enum Type {
+    // 占位，不用
+    FAULT_UNKNOWN = 0;
+    // 水量告警
+    FAULT_WATER = 1;
+    // 电量告警
+    FAULT_ELECTRIC = 2;
+    // 软硬件故障
+    FAULT_SOFTWARE_HARDWARE = 3;
+    // 垃圾容量告警
+    FAULT_GARBAGE = 4;
+  }
+  enum Status {
+    // 占位，不用
+    STATUS_UNKNOWN = 0;
+    // 进行中
+    STATUS_PROCESSING = 10;
+    // 已结束
+    STATUS_FINISH = 20;
+  }
+  enum SendMessageStatus {
+    // 占位，不用
+    SMS_STATUS_UNKNOWN = 0;
+    // 短信未发送
+    SMS_STATUS_UNSENT = 1;
+    // 短信已发送
+    SMS_STATUS_SEND = 2;
+  }
+  // 故障ID
+  uint64 id = 1;
+  // 车辆ID
+  uint64 device_id = 2;
+  // 车辆名称
+  string device_name = 3;
+  // 故障类型
+  Type type = 4;
+  // 故障码
+  string code = 5;
+  // 故障级别
+  uint32 level = 6;
+  // 故障描述
+  string description = 7;
+  // 开始时间
+  google.protobuf.Timestamp start_time = 8;
+  // 结束时间
+  google.protobuf.Timestamp end_time = 9;
+  // 故障状态
+  Status status = 10;
+  // 短信发送状态
+  SendMessageStatus send_status = 11;
+  // 租户ID
+  uint64 tenant_id = 20;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 21;
+  // 创建人员
+  uint64 created_by = 22;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 23;
+  // 修改人员
+  uint64 updated_by = 24;
+}
+
+// 备注信息
+message CommentInfo {
+  // 备注ID
+  uint64 id = 1;
+  // 故障ID
+  uint64 fault_id = 2;
+  // 操作人姓名
+  string operator_name = 3;
+  // 备注内容
+  string message = 4;
+  // 创建时间
+  google.protobuf.Timestamp created_at = 21;
+  // 创建人员
+  uint64 created_by = 22;
+  // 修改时间
+  google.protobuf.Timestamp updated_at = 23;
+  // 修改人员
+  uint64 updated_by = 24;
+}
+
+// 故障信息通知关系写入结构
+message SMSBindUpsertInfo {
+  message BindInfo {
+    // 车辆ID组
+    repeated uint64 device = 1 [(validate.rules).repeated = {min_items: 1, max_items: 500, items {uint64 {gte: 0}}}];
+    // 清扫员ID组
+    repeated uint64 sweeper = 2 [(validate.rules).repeated = {min_items: 1, max_items: 500, items {uint64 {gte: 0}}}];
+  }
+
+
+  repeated BindInfo bind_info = 1 [(validate.rules).repeated = {ignore_empty: true, min_items: 0, items {message {required: true}}}];
+}
+
+// 短信管理关联关系信息
+message SMSBindInfo {
+  // 关联记录ID
+  uint64 record_id = 1;
+  // 车辆ID组
+  repeated uint64 device = 2;
+  // 清扫员ID组
+  repeated uint64 sweeper = 3;
+}

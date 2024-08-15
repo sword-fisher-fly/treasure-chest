@@ -1,0 +1,497 @@
+syntax = "proto3";
+
+package com.senseauto.iag.v2x.auth.user;
+
+import "validate/validate.proto";
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "v2x-auth-center/auth_common.proto";
+
+option go_package = "gitlab.senseauto.com/beacon/app/proto/api/v2x-auth-center/v1";
+option java_package = "com.senseauto.iag.v2x.auth.center.client.grpc";
+option java_outer_classname = "UserProto";
+option java_generate_equals_and_hash = true;
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    host: "127.0.0.1:8080";
+    base_path: "/matrix/v2x-auth";
+    schemes: HTTP;
+    security_definitions: {
+        security: {
+            key: "Bearer";
+            value: {
+                type: TYPE_API_KEY;
+                in: IN_HEADER;
+                name: "Authorization";
+            }
+        }
+    }
+    security: {
+        security_requirement: {
+            key: "Bearer"
+        }
+    }
+};
+
+service UserService {
+    // 用户列表查询
+    rpc ListUsers(ListUsersRequest) returns (ListUsersReply) {
+        option (google.api.http) = {
+            get: "/v1/users"
+        };
+    }
+
+    // 用户详情查询
+    rpc DetailUser(DetailUserRequest) returns (DetailUserReply) {
+        option (google.api.http) = {
+            get: "/v1/users/{id}"
+        };
+    }
+
+    // 用户新增
+    rpc NewUser(NewUserRequest) returns (NewUserReply) {
+        option (google.api.http) = {
+            post: "/v1/users"
+            body: "*"
+        };
+    }
+
+    // 用户修改
+    rpc UpdateUser(UpdateUserRequest) returns (UpdateUserReply) {
+        option (google.api.http) = {
+            put: "/v1/users/{id}"
+            body: "*"
+        };
+    }
+
+    // 用户重置密码
+    rpc ResetPasswordUser(ResetPasswordUserRequest) returns (ResetPasswordUserReply) {
+        option (google.api.http) = {
+            put: "/v1/users/{id}/reset-password"
+            body: "*"
+        };
+    }
+
+    // 用户修改密码
+    rpc UpdatePasswordUser(UpdatePasswordUserRequest) returns (UpdatePasswordUserReply) {
+        option (google.api.http) = {
+            put: "/v1/users/{id}/update-password"
+            body: "*"
+        };
+    }
+
+    // 用户停用
+    rpc DisableUser(DisableUserRequest) returns (DisableUserReply) {
+        option (google.api.http) = {
+            put: "/v1/users/{id}/disable"
+        };
+    }
+
+    // 用户启用
+    rpc EnableUser(EnableUserRequest) returns (EnableUserReply) {
+        option (google.api.http) = {
+            put: "/v1/users/{id}/enable"
+        };
+    }
+
+    // 获取单个用户非脱敏信息（从user-service移植，用于回显用户信息）
+    rpc GetSensitiveUser(GetSensitiveUserRequest) returns (GetSensitiveUserReply) {
+        option (google.api.http) = {
+            post: "/v1/users/{id}"
+            body: "info"
+        };
+    }
+    // 重置密码-预处理 （从user-service移植，发送短信重置密码）
+    rpc PrepareResetPassword(PrepareResetPasswordRequest) returns (PrepareResetPasswordReply) {
+        option (google.api.http) = {
+            post: "/v1/users/{id}/password/reset/prepare"
+        };
+    }
+    // 获取登录用户角色的操作权限
+    rpc UserAccessCtlList(auth.common.EmptyData) returns (UserAccessCtlListReply) {
+        option (google.api.http) = {
+            get: "/v1/users/acl-list"
+        };
+    }
+}
+
+// 列表查询请求结构
+message ListUsersRequest {
+    // 每页记录数
+    int32 page_size = 1 [(validate.rules).int32 = {gte: 1}];
+    // 当前页码
+    int32 page_num = 2 [(validate.rules).int32 = {gte: 1}];
+    // 用户名（模糊查询）
+    string user_name = 3;
+    // 姓名（模糊查询）
+    string real_name = 4;
+    // 用户类型
+    repeated int32 user_types = 5;
+    // 用户状态
+    repeated int32 statuses = 6;
+    // 用户组ID
+    repeated string user_group_ids = 7;
+    // 登录起始时间
+    uint64 login_time_start = 8;
+    // 登录终止时间
+    uint64 login_time_end = 9;
+    // 列表查询可选功能项
+    auth.common.ListOptions opts = 10;
+}
+
+// 列表查询返回结构
+message ListUsersReply {
+    // 数据
+    Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    message Data {
+        // 当前页页码
+        int32 page_num = 1;
+        // 每页记录数
+        int32 page_size = 2;
+        // 总页数
+        int32 pages = 3;
+        // 当前页数据量
+        int32 size = 4;
+        // 总记录数
+        int32 total = 5;
+        // 结果数据集合
+        repeated UserVO result_list = 6;
+    }
+}
+
+// 详情查询请求结构
+message DetailUserRequest {
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 32}];
+}
+
+// 详情查询返回结构
+message DetailUserReply {
+    // 数据
+    UserVO data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 新增请求结构
+message NewUserRequest {
+    // 用户名
+    string user_name = 1 [(validate.rules).string = {min_len: 4, max_len: 20}];
+    // 姓名
+    string real_name = 2 [(validate.rules).string = {min_len: 2, max_len: 20}];
+    // 用户类型
+    int32 user_type = 3 [(validate.rules).int32 = {gte: 2, lte: 3}];
+    // 密码（经过base64编码）
+    string password = 4;
+    // 电话
+    string phone = 5 [(validate.rules).string = {min_len: 11, max_len: 20}];
+    // 邮箱
+    string email = 6;
+    // 身份证号
+    string credential_number = 7 [(validate.rules).string = {pattern: "^\\d{17}[\\dXx]$"}];
+    // 用户组ID列表
+    repeated string user_group_id = 8;
+    // 租户ID
+    string tenant_id = 9 [(validate.rules).string = {ignore_empty: true, max_len: 32}];
+    // 角色ID
+    string role_id = 10 [(validate.rules).string = {min_len: 1, max_len: 32}];
+}
+
+// 新增返回结构
+message NewUserReply {
+    // 新增的数据主键
+    auth.common.EmptyData data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 修改请求结构
+message UpdateUserRequest {
+    // 主键
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 32}];
+    // 姓名
+    string real_name = 2 [(validate.rules).string = {min_len: 2, max_len: 20}];
+    // 用户类型
+    int32 user_type = 3 [(validate.rules).int32 = {gte: 2, lte: 3}];
+    // 电话
+    string phone = 4 [(validate.rules).string = {min_len: 11, max_len: 20}];
+    // 邮箱
+    string email = 5;
+    // 身份证号
+    string credential_number = 6 [(validate.rules).string = {pattern: "^\\d{17}[\\dXx]$"}];
+    // 用户组ID列表
+    repeated string user_group_id = 7;
+    // 角色ID
+    string role_id = 8 [(validate.rules).string = {min_len: 1, max_len: 32}];
+}
+
+// 修改返回结构
+message UpdateUserReply {
+    // 数据
+    auth.common.EmptyData data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 重置密码请求结构
+message ResetPasswordUserRequest {
+    // 主键
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 32}];
+    // 新密码
+    string new_pwd = 2;
+}
+
+// 重置密码返回结构
+message ResetPasswordUserReply {
+    // 数据
+    auth.common.EmptyData data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 修改密码请求结构
+message UpdatePasswordUserRequest {
+    // 主键
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 32}];
+    // 旧密码（经过base64编码）
+    string old_pwd = 2;
+    // 新密码（经过base64编码）
+    string new_pwd = 3;
+}
+
+// 修改密码返回结构
+message UpdatePasswordUserReply {
+    // 数据
+    auth.common.EmptyData data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 停用请求结构
+message DisableUserRequest {
+    // 主键
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 32}];
+}
+
+// 停用返回结构
+message DisableUserReply {
+    // 数据
+    auth.common.EmptyData data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 启用请求结构
+message EnableUserRequest {
+    // 主键
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 32}];
+}
+
+// 启用返回结构
+message EnableUserReply {
+    // 数据
+    auth.common.EmptyData data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 用户展示信息结构体
+message UserVO {
+    // 用户主键
+    string id = 1;
+    // 用户名
+    string user_name = 2;
+    // 姓名
+    string real_name = 3;
+    // 用户类型
+    int32 user_type = 4;
+    // 状态
+    int32 status = 5;
+    // 电话
+    string phone = 6;
+    // 邮箱
+    string email = 7;
+    // 最后登录时间
+    google.protobuf.Timestamp last_login_time = 8;
+    // 租户信息
+    TenantInfo tenant_info = 9;
+    // 身份证号
+    string credential_number = 10;
+    // 用户组列表
+    repeated UserGroupVO user_group_list = 11;
+    // 创建时间
+    google.protobuf.Timestamp created_time = 12;
+    // 修改时间
+    google.protobuf.Timestamp updated_time = 13;
+    // 创建人
+    string created_by = 14;
+    // 修改人
+    string updated_by = 15;
+    // 角色名(仅用于支持云控使用)
+    string role_name = 16;
+    // 角色id (仅用于支持云控使用)
+    string role_id = 17;
+
+    // 租户信息结构体
+    message TenantInfo {
+        // 主键
+        string id = 1;
+        // 企业名称
+        string name = 2;
+    }
+
+    // 用户组结构体
+    message UserGroupVO {
+        // 主键
+        string id = 1;
+        // 用户组名
+        string user_group_name = 2;
+        // 角色列表
+        repeated RoleVO role_list = 3;
+    }
+
+    message RoleVO {
+        // 主键
+        string id = 1;
+        // 角色名
+        string role_name = 3;
+        // 所属客户系统名
+        string client_system_name = 4;
+        // 所属客户系统ID
+        string client_system_id = 5;
+    }
+}
+
+// 重置密码-预处理 请求结构
+message PrepareResetPasswordRequest {
+    // 主键
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 32}];
+}
+// 重置密码-预处理 返回结构
+message PrepareResetPasswordReply {
+    auth.common.EmptyData data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+}
+
+// 获取单个用户非脱敏信息请求结构
+message GetSensitiveUserRequest {
+    // 主键
+    string id = 1 [(validate.rules).string = {min_len: 1, max_len: 32}];
+    // 密码登录信息
+    Info info = 2 [(validate.rules).message.required = true];
+
+    // 密码登录信息
+    message Info {
+        // 密码
+        string password = 1 [(validate.rules).string = {min_len: 1, max_len: 200}];
+    }
+}
+
+// 获取单个用户非脱敏信息返回结构
+message GetSensitiveUserReply {
+    // 数据
+    UserDetails data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    // 用户展示信息结构体
+    message UserDetails {
+        // 用户主键
+        string id = 1;
+        // 用户名
+        string user_name = 2;
+        // 姓名
+        string real_name = 3;
+        // 电话
+        string phone = 6;
+        // 邮箱
+        string email = 7;
+        // 租户信息
+        TenantInfo tenant_info = 9;
+        // 身份证号
+        string credential_number = 10;
+        // 角色名
+        string role_name = 11;
+        // 角色ID
+        string role_id = 12;
+        // 用户类型
+        int32 user_type = 13;
+        // 租户信息结构体
+        message TenantInfo {
+            // 主键
+            string id = 1;
+            // 企业名称
+            string name = 2;
+        }
+    }
+
+}
+
+message UserAccessCtlListReply{
+    // 数据
+   repeated Data data = 1;
+    // 是否成功访问
+    bool success = 2;
+    // 错误码
+    string error_code = 3;
+    // 错误详情
+    string error_msg = 4;
+
+    // 展示信息结构体
+    message Data {
+        // priority: 优先级 1最大
+        int32 priority = 1;
+        // service: 服务名字。对功能权限，统一"function"
+        string service = 2;
+        // resource: 功能的名字，可能有多个
+        repeated string resource = 3;
+        // effect: 是否允许 allow/deny
+        string effect = 4;
+        // permission: 对功能权限，统一"operate", 未来对数据权限，可能有"read" / "write" / "delete"
+        repeated string permission = 5;
+    }
+}
