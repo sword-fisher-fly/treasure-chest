@@ -16,11 +16,6 @@ CREATE TABLE IF NOT EXISTS simulation_task (
     total_case_count integer NOT NULL DEFAULT '0',
     predict_mileage double NOT NULL,
     predict_time_cost double NOT NULL,
-    area_name varchar(100),
-    area varchar(500),
-    case_start_time bigint,
-    case_end_time bigint,
-    log_path varchar(200),
     count integer NOT NULL,
     desc varchar(200) NOT NULL,
     is_analysized integer NOT NULL DEFAULT '0',
@@ -57,11 +52,6 @@ COMMENT ON COLUMN simulation_task.case_group_ids IS '场景库IDs列表';
 COMMENT ON COLUMN simulation_task.total_case_count IS '场景总数量(即时值)';
 COMMENT ON COLUMN simulation_task.predict_mileage IS '任务仿真评估总里程';
 COMMENT ON COLUMN simulation_task.predict_time_cost IS '任务仿真评估总耗时';
-COMMENT ON COLUMN simulation_task.area_name IS '道路测试的仿真区域名称';
-COMMENT ON COLUMN simulation_task.area IS '道路测试的仿真区域';
-COMMENT ON COLUMN simulation_task.case_start_time IS '道路测试的case开始时间';
-COMMENT ON COLUMN simulation_task.case_end_time IS '道路测试的case结束时间';
-COMMENT ON COLUMN simulation_task.log_path IS '道路测试的case日志路径';
 COMMENT ON COLUMN simulation_task.count IS '任务执行次数标记';
 COMMENT ON COLUMN simulation_task.desc IS '任务描述';
 COMMENT ON COLUMN simulation_task.is_analysized IS '是否被评估分析, 0: 未分析 1: 已分析';
@@ -79,8 +69,6 @@ CREATE TABLE IF NOT EXISTS simulation_case_result (
     id bigint NOT NULL,
     model_id bigint NOT NULL,
     task_id bigint NOT NULL,
-    case_seq_no int NOT NULL,
-    is_transitive_case int NOT NULL,
     case_id bigint NOT NULL,
     case_name varchar(200) NOT NULL,
     case_tags varchar(1000),
@@ -126,8 +114,6 @@ CREATE INDEX IF NOT EXISTS simulation_case_result_updated_at_index ON simulation
 --
 COMMENT ON COLUMN simulation_case_result.id IS 'case仿真结果ID';
 COMMENT ON COLUMN simulation_case_result.model_id IS '车企模型ID';
-COMMENT ON COLUMN simulation_case_result.case_seq_no IS '道路测试case的顺序编号';
-COMMENT ON COLUMN simulation_case_result.is_transitive_case IS '道路测试case是否为过度case';
 COMMENT ON COLUMN simulation_case_result.case_id IS '仿真caseID信息';
 COMMENT ON COLUMN simulation_case_result.case_name IS '仿真case名称';
 COMMENT ON COLUMN simulation_case_result.case_tags IS '仿真case标签';
@@ -156,9 +142,9 @@ COMMENT ON COLUMN simulation_case_result.updated_by IS '修改人员';
 COMMENT ON TABLE simulation_case_result IS '仿真case结果表';
 
 --
--- Table structure for table simulation_job 
+-- Table structure for table IF 
 --
-CREATE TABLE IF NOT EXISTS simulation_job (
+CREATE TABLE IF NOT EXISTS IF NOT EXISTS simulation_job (
     id bigint NOT NULL,
     task_id bigint NOT NULL,
     case_id bigint NOT NULL,
@@ -175,30 +161,30 @@ CREATE TABLE IF NOT EXISTS simulation_job (
     PRIMARY KEY (id)
 );
 --
--- Table simulation_job indexs 
+-- Table IF indexs 
 --
-CREATE INDEX IF NOT EXISTS simulation_job_task_id_index ON simulation_job (task_id);
-CREATE INDEX IF NOT EXISTS simulation_job_case_id_index ON simulation_job (case_id);
-CREATE INDEX IF NOT EXISTS simulation_job_status_index ON simulation_job (status);
-CREATE INDEX IF NOT EXISTS simulation_job_created_at_index ON simulation_job (created_at);
-CREATE INDEX IF NOT EXISTS simulation_job_updated_at_index ON simulation_job (updated_at);
+CREATE INDEX IF NOT EXISTS IF_task_id_index ON IF (task_id);
+CREATE INDEX IF NOT EXISTS IF_case_id_index ON IF (case_id);
+CREATE INDEX IF NOT EXISTS IF_status_index ON IF (status);
+CREATE INDEX IF NOT EXISTS IF_created_at_index ON IF (created_at);
+CREATE INDEX IF NOT EXISTS IF_updated_at_index ON IF (updated_at);
 --
 -- Table IF comments 
 --
-COMMENT ON COLUMN simulation_job.id IS 'Job ID标识';
-COMMENT ON COLUMN simulation_job.task_id IS '仿真任务ID';
-COMMENT ON COLUMN simulation_job.case_id IS '仿真case ID';
-COMMENT ON COLUMN simulation_job.job_name IS '仿真Job名称';
-COMMENT ON COLUMN simulation_job.service_name IS '仿真Job的Service名称';
-COMMENT ON COLUMN simulation_job.middleware_name IS '仿真Job的Traefik的Middleware名称';
-COMMENT ON COLUMN simulation_job.ingressroute_name IS '仿真Job的Traefik的Ingressroute名称';
-COMMENT ON COLUMN simulation_job.status IS '仿真Job的状态: -1: 删除 1: 运行中 2: 成功 3: 失败';
-COMMENT ON COLUMN simulation_job.desc IS '仿真Job的状态描述';
-COMMENT ON COLUMN simulation_job.created_at IS '创建时间';
-COMMENT ON COLUMN simulation_job.created_by IS '创建人员';
-COMMENT ON COLUMN simulation_job.updated_at IS '修改时间';
-COMMENT ON COLUMN simulation_job.updated_by IS '修改人员';
-COMMENT ON TABLE simulation_job IS '仿真Job状态表';
+COMMENT ON COLUMN IF.id IS 'Job ID标识';
+COMMENT ON COLUMN IF.task_id IS '仿真任务ID';
+COMMENT ON COLUMN IF.case_id IS '仿真case ID';
+COMMENT ON COLUMN IF.job_name IS '仿真Job名称';
+COMMENT ON COLUMN IF.service_name IS '仿真Job的Service名称';
+COMMENT ON COLUMN IF.middleware_name IS '仿真Job的Traefik的Middleware名称';
+COMMENT ON COLUMN IF.ingressroute_name IS '仿真Job的Traefik的Ingressroute名称';
+COMMENT ON COLUMN IF.status IS '仿真Job的状态: -1: 删除 1: 运行中 2: 成功 3: 失败';
+COMMENT ON COLUMN IF.desc IS '仿真Job的状态描述';
+COMMENT ON COLUMN IF.created_at IS '创建时间';
+COMMENT ON COLUMN IF.created_by IS '创建人员';
+COMMENT ON COLUMN IF.updated_at IS '修改时间';
+COMMENT ON COLUMN IF.updated_by IS '修改人员';
+COMMENT ON TABLE IF IS '仿真Job状态表';
 --
 -- Table structure for table vehicle_model_domain 
 --

@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"time"
 
-	"gitlab.senseauto.com/beacon/app/common-go/client"
 	cmconfig "gitlab.senseauto.com/beacon/app/common-go/config"
 	"gitlab.senseauto.com/beacon/app/common-go/lib/redlock"
 	cmlog "gitlab.senseauto.com/beacon/app/common-go/log"
@@ -18,12 +17,13 @@ import (
 )
 
 type SimulationTaskConfig struct {
-	ExecutionMode      int      `mapstructure:"execution_mode"`
 	JobNodeSelector    []string `mapstructure:"job_node_selector"`
+	ExecutionMode      int      `mapstructure:"execution_mode"`
 	WorkerpoolSize     int      `mapstructure:"worker_pool_size"`
 	MaxTaskInParallel  int      `mapstructure:"max_task_in_parallel"`
 	JobExpiration      int      `mapstructure:"job_expiration"`
-	EngineWrapperImage string   `mapstructure:"engine_wrapper_image"`
+	EngineWSImage      string   `mapstructure:"engine_ws_image"`
+	EngineImage        string   `mapstructure:"engine_image"`
 	ExternalEngineHost string   `mapstructure:"engine_host"`
 	ExternalModelHost  string   `mapstructure:"model_host"`
 }
@@ -31,12 +31,9 @@ type SimulationTaskConfig struct {
 type _simulationTaskManagerService struct {
 	sim_eval_api.UnimplementedSimuEvalServiceServer
 	*_baseService
-	recycler *_resourceRecycler
-	config   SimulationTaskConfig
+	config SimulationTaskConfig
 
-	syncTaskCh   chan *dao.SimulationTask
-	deleteTaskCh chan *dao.SimulationTask
-
+	taskCh     chan *dao.SimulationTask
 	jobManager *_simulationEngineJobManager
 }
 
@@ -49,76 +46,31 @@ func NewSimulationTaskManager(ctx context.Context) sim_eval_api.SimuEvalServiceS
 		logger.Panic(err)
 	}
 
+	logger.Infof("simulation manager config: %+v", simTaskConfig)
+
 	srv := &_simulationTaskManagerService{
 		_baseService: newBase(ctx),
-		recycler:     newResourceRecycler(ctx),
 		config:       simTaskConfig,
 		jobManager:   newSimulationEngineJobManager(ctx, simTaskConfig),
-		syncTaskCh:   make(chan *dao.SimulationTask, constant.DefaultTaskChannelSize),
-		deleteTaskCh: make(chan *dao.SimulationTask, constant.DefaultTaskChannelSize),
+		taskCh:       make(chan *dao.SimulationTask, constant.DefaultTaskChannelSize),
 	}
 
 	srv.run(ctx)
-
-	logger.Infof("simulation manager config: %+v", simTaskConfig)
 
 	return srv
 }
 
 func (s *_simulationTaskManagerService) run(ctx context.Context) {
-	logger := cmlog.Extract(ctx)
-
-	defer func() {
-		if err := recover(); err != nil {
-			logger.Errorf("[SimulationTaskManagerService] recover err: %v", err)
-		}
-	}()
-
 	s.jobManager.run(ctx)
-	s.recycler.run(ctx)
 
-	// Sync the time cost of the scenario simulation task from the `sim_case_business` service, via sending the request with the `case_group_ids` parameter
-	go s.syncScenarioCaseAndTaskPrediction(ctx)
+	// Sync the time cost of the simulation task from the `sim_case_business` service, via sending the request with the `case_group_ids` parameter
+	go s.syncCaseAndTaskPrediction(ctx)
 
-	// Delete the object storage resource used by the simulation task.
-	go s.releaseOssResource(ctx)
-
-	// TODO:Run as a guarder to clean the job resources which have not been released automatically when the simulation process has finished.
+	// Run as a guarder to clean the job resources which have not been released automatically when the simulation processes are terminated.
 	go s.loopCleanExpiredJobResource(ctx)
 
-	// Make sure that the road simulation task is evaluated in time cost and mileage.
-	go s.loopMonitorUnPredictedScenarioTask(ctx)
-}
-
-func (s *_simulationTaskManagerService) releaseOssResource(ctx context.Context) {
-	logger := cmlog.Extract(ctx)
-
-	logger.Info("[releaseOssResource-worker] start ...")
-
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case t, ok := <-s.deleteTaskCh:
-			if !ok {
-				return
-			}
-
-			if t.LogPath != "" {
-				_ = deleteOssResource(ctx, t.LogPath)
-			}
-
-			caseResults, err := s.findCaseResultsByTaskID(ctx, t.ID)
-			if err != nil {
-				logger.Warnf("[releaseOssResource] failed to find the case results of the task(%d), err: %v", t.ID, err)
-				continue
-			}
-
-			if err := s.releaseCaseResultResources(ctx, caseResults); err != nil {
-				logger.Warnf("[releaseOssResource] failed to release resources used by the case results, err: %v", err)
-			}
-		}
-	}
+	// Make sure that the simulation task is evaluated in time cost and mileage.
+	go s.loopMonitorUnPredictedTask(ctx)
 }
 
 func (s *_simulationTaskManagerService) loopCleanExpiredJobResource(ctx context.Context) {
@@ -140,7 +92,7 @@ func (s *_simulationTaskManagerService) loopCleanExpiredJobResource(ctx context.
 	}
 }
 
-func (s *_simulationTaskManagerService) loopMonitorUnPredictedScenarioTask(ctx context.Context) {
+func (s *_simulationTaskManagerService) loopMonitorUnPredictedTask(ctx context.Context) {
 	logger := cmlog.Extract(ctx)
 
 	t := time.NewTicker(1 * time.Minute)
@@ -153,39 +105,37 @@ func (s *_simulationTaskManagerService) loopMonitorUnPredictedScenarioTask(ctx c
 		case <-t.C:
 		}
 
-		if err := s.findAndUpdateUnpredictedScenarioTasks(ctx); err != nil {
-			logger.Errorf("[loopMonitorUnPredictedScenarioTask] failed to find the unpredicted tasks and update them with time cost and mileage, err: %v", err)
+		if err := s.findAndUpdateUnpredictedTasks(ctx); err != nil {
+			logger.Errorf("failed to find the unpredicted tasks and update them with time cost and mileage, err: %v", err)
 		}
 	}
 }
 
-func (s *_simulationTaskManagerService) syncScenarioCaseAndTaskPrediction(ctx context.Context) {
+func (s *_simulationTaskManagerService) syncCaseAndTaskPrediction(ctx context.Context) {
 	logger := cmlog.Extract(ctx)
-
-	logger.Info("[syncScenarioCaseAndTaskPrediction-worker] start ...")
 
 	for {
 		select {
 		case <-ctx.Done():
 			return
-		case t, ok := <-s.syncTaskCh:
+		case t, ok := <-s.taskCh:
 			if !ok {
 				return
 			}
 
-			err := s.syncScenarioCaseAndCalculateTaskTimeCost(ctx, t)
+			task, err := s.syncCaseAndCalculateTaskTimeCost(ctx, t)
 			if err != nil {
 				logger.Errorf("[syncTaskPrediction] failed to the time cost of evaluate simulation task, err: %v", err)
 				continue
+			}
+
+			if err := s.taskModel.UpdateSimulationTasks(ctx, []*dao.SimulationTask{task}); err != nil {
+				logger.Errorf("[syncTaskPrediction] failed to update simulation task, err: %v", err)
 			}
 		}
 	}
 }
 
-// TODO: how to distinguish the scenario simulation job and the road simulation job?
-// the difference between of them is as the following:
-// 1) the road simulation task is launched as one job with the parameter `CASE_LIST` of all the cases generated from the `roadcase_gen_service`;
-// 2) the scenario simulation task is launched as multiple jobs which are passed with both the parameter `TASK_ID` and `CASE_ID` separately.
 func (s *_simulationTaskManagerService) cleanExpiredJobResource(ctx context.Context, timeout time.Duration) error {
 	logger := cmlog.Extract(ctx)
 
@@ -215,42 +165,25 @@ func (s *_simulationTaskManagerService) cleanExpiredJobResource(ctx context.Cont
 
 	if len(jobs) == 0 {
 		cancelJobProcess(nil)
+		logger.Info("[cleanExpiredJobResource] no expired job")
 
 		return nil
 	}
 
 	logger.Infof("[cleanExpiredJobResource] total %d job's resource will be cleaned", len(jobs))
 
-	scenarioJobs := make([]*dao.SimulationJob, 0, len(jobs))
-	roadJobs := make([]*dao.SimulationJob, 0, len(jobs))
-
-	scenarioJobIDs := make([]uint64, 0, len(jobs))
-	roadJobIDs := make([]uint64, 0, len(jobs))
+	jobIDs := make([]uint64, 0, len(jobs))
 
 	for _, j := range jobs {
-		if j.ID != j.TaskID {
-			scenarioJobs = append(scenarioJobs, j)
-			scenarioJobIDs = append(scenarioJobIDs, j.ID)
-		} else {
-			roadJobs = append(roadJobs, j)
-			roadJobIDs = append(roadJobIDs, j.ID)
+		jobIDs = append(jobIDs, j.ID)
+
+		if err := s.deleteJobResource(ctx, j); err != nil {
+			logger.Errorf("[cleanExpiredJobResource] failed to delete job: %s resource, err: %v", j.JobName, err)
 		}
 	}
 
-	if len(scenarioJobs) > 0 {
-		if err := s.cleanScenarioJobResource(ctx, scenarioJobs, scenarioJobIDs); err != nil {
-			cancelJobProcess(err)
-
-			return err
-		}
-	}
-
-	if len(roadJobs) > 0 {
-		if err := s.cleanRoadJobResource(ctx, roadJobs, roadJobIDs); err != nil {
-			cancelJobProcess(err)
-
-			return err
-		}
+	if err := s.cleanExpiredSimulationJobsAndCaseResults(ctx, jobs, jobIDs); err != nil {
+		logger.Errorf("[cleanExpiredJobResource] failed to clean expired jobs and case results, err: %v", err)
 	}
 
 	cancelJobProcess(nil)
@@ -258,53 +191,25 @@ func (s *_simulationTaskManagerService) cleanExpiredJobResource(ctx context.Cont
 	return nil
 }
 
-func (s *_simulationTaskManagerService) cleanScenarioJobResource(ctx context.Context, jobs []*dao.SimulationJob, jobIDs []uint64) error {
-	logger := cmlog.Extract(ctx)
-
-	if err := s.deleteJobResources(ctx, jobs); err != nil {
-		logger.Errorf("[cleanScenarioJobResource] failed to delete job resource, err: %v", err)
-	}
-
-	if err := s.cleanExpiredScenarioSimulationJobsAndCaseResults(ctx, jobs, jobIDs); err != nil {
-		logger.Errorf("[cleanScenarioJobResource] failed to mark jobs and case results as deleted, err: %v", err)
-	}
-
-	return nil
-}
-
-func (s *_simulationTaskManagerService) cleanRoadJobResource(ctx context.Context, jobs []*dao.SimulationJob, taskIDs []uint64) error {
-	logger := cmlog.Extract(ctx)
-
-	if err := s.deleteJobResources(ctx, jobs); err != nil {
-		logger.Errorf("[cleanRoadJobResource] failed to delete job resource, err: %v", err)
-	}
-
-	if err := s.cleanExpiredRoadSimulationJobsAndCaseResults(ctx, jobs, taskIDs); err != nil {
-		logger.Errorf("[cleanRoadJobResource] failed to mark jobs and case results as deleted, err: %v", err)
-	}
-
-	return nil
-}
-
-func (s *_simulationTaskManagerService) findAndUpdateUnpredictedScenarioTasks(ctx context.Context) error {
+func (s *_simulationTaskManagerService) findAndUpdateUnpredictedTasks(ctx context.Context) error {
 	logger := cmlog.Extract(ctx)
 
 	mutex := redlock.NewMutex(constant.SimulationTaskPredictionLockerID)
 	if err := mutex.Lock(); err != nil {
-		logger.Warnf("[findAndUpdateUnpredictedScenarioTasks] exec error: %v", err)
+		logger.Warnf("redlock(%s) exec error: %v", constant.SimulationTaskPredictionLockerID, err)
 
 		return err
 	}
 
 	cancelUnpredictedTaskProcess := func(err error) {
 		if err != nil {
-			logger.Infof("[findAndUpdateUnpredictedScenarioTasks] cancel unpredicted task process, err: %v", err)
+			logger.Infof("cancel unpredicted task process, err: %v", err)
 		}
 
 		mutex.Unlock() //nolint:errcheck
 	}
 
-	tasks, err := s.findUnPredictedScenarioTask(ctx)
+	tasks, err := s.findUnPredictedTask(ctx)
 	if err != nil {
 		cancelUnpredictedTaskProcess(err)
 
@@ -317,61 +222,50 @@ func (s *_simulationTaskManagerService) findAndUpdateUnpredictedScenarioTasks(ct
 		return nil
 	}
 
-	// TODO: the below code should be refactored to be implemented in a db transaction.
+	evalTasks := make([]*dao.SimulationTask, 0, len(tasks))
+
 	for i := range tasks {
-		if err := s.syncScenarioCaseAndCalculateTaskTimeCost(ctx, tasks[i]); err != nil {
+		ret, err := s.syncCaseAndCalculateTaskTimeCost(ctx, tasks[i])
+		if err != nil {
 			cancelUnpredictedTaskProcess(err)
 
 			return err
 		}
+
+		evalTasks = append(evalTasks, ret)
+	}
+
+	if err := s.taskModel.UpdateSimulationTasks(ctx, evalTasks); err != nil {
+		cancelUnpredictedTaskProcess(err)
+
+		return err
 	}
 
 	return nil
 }
 
-func (s *_simulationTaskManagerService) syncScenarioCaseAndCalculateTaskTimeCost(ctx context.Context, t *dao.SimulationTask) error {
+func (s *_simulationTaskManagerService) syncCaseAndCalculateTaskTimeCost(ctx context.Context, t *dao.SimulationTask) (*dao.SimulationTask, error) {
 	caseGroupIDs := []uint64{}
 	if err := json.Unmarshal(t.CaseGroupIDs, &caseGroupIDs); err != nil {
-		return err
+		return nil, err
 	}
 
-	var (
-		sumTimeCost float64
-		sumMileage  float64
-	)
+	var sumTimeCost float64
 
 	for _, cID := range caseGroupIDs {
 		res, err := helper.GetCaseGroup(ctx, &simcase_business_api.GetCaseGroupRequest{
 			Id: cID,
 		})
 		if err != nil {
-			return err
+			return nil, err
 		}
 
 		sumTimeCost += res.GetItem().GetDuration()
-		sumMileage += res.GetItem().GetMileage()
 	}
 
 	var totalCaseCount int32
 
-	// 1) get the total number of cases in the case_group_ids set
-	reply, err := helper.GetCasesByCaseGroupIDs(ctx, &simcase_business_api.ListCasesRequest{
-		Opts: &simcase_business_api.ListCasesRequest_QueryOptions{
-			CaseGroupIds: caseGroupIDs,
-			GroupFilter:  simcase_business_api.ListCasesRequest_TYPE_SELECTED,
-		},
-		Page: &common.Page{
-			Offset: 0,
-			Limit:  constant.MaxPageLimit,
-		},
-	})
-	if err != nil {
-		return err
-	}
-
-	ret := make([]*dao.CaseResult, 0, reply.GetPage().GetTotal())
-
-	// 2) retrieve all the cases in the simulation task associated with `case_group_ids`
+	// 1) retrieve all the cases in the simulation task associated with `case_group_ids`
 	var curOffset, times int32
 Loop:
 	for {
@@ -386,16 +280,22 @@ Loop:
 			},
 		})
 		if err != nil {
-			return err
+			return nil, err
 		}
 
+		ret := make([]*dao.CaseResult, 0, len(reply.GetItems()))
 		for _, c := range reply.GetItems() {
 			caseResult, err := s.mappingCaseResultFromSimcaseBusiness(t.ID, t.TenantID, t.ModelID, c)
 			if err != nil {
-				return err
+				return nil, err
 			}
 
 			ret = append(ret, caseResult)
+		}
+
+		// 2) record the relationship of the case information and the simulation task into the table `simulation_case_result`
+		if err := s.caseResultModel.InsertCaseResults(ctx, ret); err != nil {
+			return nil, err
 		}
 
 		times++
@@ -409,23 +309,8 @@ Loop:
 
 	t.TotalCaseCount = totalCaseCount
 	t.PredictTimeCost = sumTimeCost
-	t.PredictMileage = sumMileage
 	t.UpdatedAt = time.Now().UnixMilli()
 	t.IsAnalysized = 1
 
-	if _, err = client.SQLDB.Transaction(ctx, func(ctx context.Context) (interface{}, error) {
-		if err := s.caseResultModel.InsertCaseResults(ctx, ret); err != nil {
-			return nil, err
-		}
-
-		if err := s.taskModel.UpdateSimulationTasks(ctx, []*dao.SimulationTask{t}); err != nil {
-			return nil, err
-		}
-
-		return nil, nil
-	}); err != nil {
-		return err
-	}
-
-	return nil
+	return t, nil
 }

@@ -25,7 +25,6 @@ type CaseResultModel interface {
 	SummaryCaseResultsByDeviceID(context.Context, FindCaseResultFilter) (map[uint64]*SummaryCaseResult, error)
 	SummaryFailCaseByDeviceID(context.Context, FindCaseResultFilter) (map[uint64]map[string]int32, error)
 	SummaryTaskRemainTime(context.Context, FindCaseResultFilter) (map[uint64]float64, error)
-	SummaryCaseResultCount(context.Context, []uint64) (map[uint64]uint64, error)
 }
 
 type SummaryCaseResult struct {
@@ -52,7 +51,6 @@ type FindCaseResultFilter struct {
 	ID        *auth_filter.UInt64Field
 	CaseID    *auth_filter.UInt64Field
 	DeviceID  *auth_filter.UInt64Field
-	CrossID   *auth_filter.UInt64Field
 	TaskID    *auth_filter.UInt64Field
 	HmiPath   *auth_filter.StringField
 	LogPath   *auth_filter.StringField
@@ -322,33 +320,6 @@ func (m *_caseResultModel) SummaryTaskRemainTime(ctx context.Context, filter Fin
 	}
 
 	return ret, nil
-}
-
-func (m *_caseResultModel) SummaryCaseResultCount(ctx context.Context, caseIDs []uint64) (map[uint64]uint64, error) {
-	tx := cmclient.SQLDB.Extract(ctx, m.db).Model(&dao.CaseResult{})
-
-	type CaseCount struct {
-		CaseID uint64
-		Count  uint64
-	}
-
-	var caseCounts []*CaseCount
-
-	result := tx.Select(`case_id, COUNT(1) as count`).Where("case_id IN (?)", caseIDs).Find(&caseCounts)
-	if result.Error != nil {
-		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
-			return nil, nil
-		}
-
-		return nil, result.Error
-	}
-
-	caseCountMap := make(map[uint64]uint64)
-	for _, c := range caseCounts {
-		caseCountMap[c.CaseID] = c.Count
-	}
-
-	return caseCountMap, nil
 }
 
 //////////////////////////////////////////////

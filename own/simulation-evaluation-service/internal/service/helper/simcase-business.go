@@ -36,9 +36,9 @@ func listCaseGroups(ctx context.Context, req *simcase_business_api.ListCaseGroup
 }
 
 // Deprecated: it takes too long time to process the result.
-// func ListTimeCostAndMileageByCaseGroupIDs(ctx context.Context, req *simcase_business_api.ListCaseGroupsRequest) (*simcase_business_api.ListCaseGroupsReply, error) {
-// 	return listCaseGroups(ctx, req)
-// }
+func ListTimeCostAndMileageByCaseGroupIDs(ctx context.Context, req *simcase_business_api.ListCaseGroupsRequest) (*simcase_business_api.ListCaseGroupsReply, error) {
+	return listCaseGroups(ctx, req)
+}
 
 func ListCaseGroupNameByCaseGroupIDs(ctx context.Context, req *simcase_business_api.ListCaseGroupsRequest) (*simcase_business_api.ListCaseGroupsReply, error) {
 	return listCaseGroups(ctx, req)
@@ -115,7 +115,7 @@ func GetVehicleModel(ctx context.Context, req *simcase_business_api.GetVehicleRe
 		return nil, err
 	}
 
-	logger.Infof("[GetVehicleModel]: get vechile model detail, res => %s", res)
+	logger.Infof("GetVehicleModel]: get vechile model detail, res => %s", res)
 
 	return res, nil
 }

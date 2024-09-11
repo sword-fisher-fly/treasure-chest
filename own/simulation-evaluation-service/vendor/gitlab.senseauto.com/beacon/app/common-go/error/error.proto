@@ -1,0 +1,9 @@
+syntax = "proto3";
+package sensetime.beacon.app.common.error;
+
+option go_package = "gitlab.senseauto.com/beacon/app/common-go/error";
+
+message WrapError {
+    int32 code = 1;
+    int32 status = 2;
+}

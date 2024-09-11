@@ -3,10 +3,9 @@ module gitlab.senseauto.com/beacon/app/simulation-evaluation-service
 go 1.21
 
 require (
-	github.com/minio/minio-go/v7 v7.0.66
 	github.com/spf13/cobra v1.6.1
 	gitlab.senseauto.com/beacon/app/common-go v1.1.1-0.20231023071030-c24eee664c29
-	gitlab.senseauto.com/beacon/app/proto v1.1.1-0.20240715015443-66ebf6a5a4e1
+	gitlab.senseauto.com/beacon/app/proto v1.1.1-0.20240523060257-2f4ee0a6a7f0
 	google.golang.org/protobuf v1.33.0
 	gorm.io/datatypes v1.0.1
 	gorm.io/gorm v1.25.6
@@ -95,6 +94,7 @@ require (
 	github.com/magiconair/properties v1.8.7 // indirect
 	github.com/mailru/easyjson v0.7.7 // indirect
 	github.com/minio/md5-simd v1.1.2 // indirect
+	github.com/minio/minio-go/v7 v7.0.66 // indirect
 	github.com/minio/sha256-simd v1.0.1 // indirect
 	github.com/mitchellh/mapstructure v1.5.0 // indirect
 	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
@@ -162,7 +162,7 @@ require (
 
 replace (
 	gitlab.senseauto.com/beacon/app/common-go => gitlab.senseauto.com/beacon/app/common-go.git v1.1.1-0.20231023071030-c24eee664c29
-	// gitlab.senseauto.com/beacon/app/proto => gitlab.senseauto.com/beacon/app/proto.git v1.1.1-0.20240715015443-66ebf6a5a4e1
-	// gitlab.senseauto.com/beacon/app/common-go => ../common-go
-	gitlab.senseauto.com/beacon/app/proto => ../proto
+	gitlab.senseauto.com/beacon/app/proto => gitlab.senseauto.com/beacon/app/proto.git v1.1.1-0.20240523060257-2f4ee0a6a7f0
+// gitlab.senseauto.com/beacon/app/common-go => ../common-go
+// gitlab.senseauto.com/beacon/app/proto => ../proto
 )

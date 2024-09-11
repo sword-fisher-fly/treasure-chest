@@ -17,25 +17,14 @@ type SimulationTask struct {
 	TotalCaseCount  int32
 	PredictMileage  float64
 	PredictTimeCost float64
-	AreaName        string
-	Area            string
-	CaseStartTime   int64
-	CaseEndTime     int64
-	LogPath         string
 	Count           int32
 	Desc            string
 	IsAnalysized    int32
-	ApprovalStatus  int32
 	TenantID        uint64
 	CreatedAt       int64 `gorm:"autoCreateTime:milli"`
 	CreatedBy       uint64
 	UpdatedAt       int64 `gorm:"autoUpdateTime:milli"`
 	UpdatedBy       uint64
-}
-
-type SimulationTaskExtra struct {
-	SimulationTask
-	CaseGenJobID uint64
 }
 
 type SimulationTaskSummary struct {

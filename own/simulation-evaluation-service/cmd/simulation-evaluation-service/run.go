@@ -7,6 +7,7 @@ import (
 	"github.com/spf13/cobra"
 	cmclient "gitlab.senseauto.com/beacon/app/common-go/client"
 	cmgrpc "gitlab.senseauto.com/beacon/app/common-go/client/grpc"
+	cmkafka "gitlab.senseauto.com/beacon/app/common-go/client/kafka"
 	cmminio "gitlab.senseauto.com/beacon/app/common-go/client/minio"
 	cmredis "gitlab.senseauto.com/beacon/app/common-go/client/redis"
 	cmsql "gitlab.senseauto.com/beacon/app/common-go/client/sqldb"
@@ -95,6 +96,14 @@ func setups(ctx context.Context) {
 
 	cmclient.Redis.Global(ctx, redisCfg)
 
+	// 初始化kafka
+	kafkaCfg := cmkafka.Config{}
+	if err := cmconfig.Global().UnmarshalKey(constant.CfgKafka, &kafkaCfg); err != nil {
+		logger.Panic(err)
+	}
+
+	cmclient.Kafka.Global(ctx, kafkaCfg)
+
 	// 初始化minio
 	minioCfg := cmminio.Config{}
 	if err := cmconfig.Global().UnmarshalKey(constant.CfgMinio, &minioCfg); err != nil {
@@ -104,11 +113,6 @@ func setups(ctx context.Context) {
 	cmclient.Minio.Global(ctx, minioCfg)
 
 	// 初始化grpc
-	authCfg := cmgrpc.Config{}
-	if err := cmconfig.Global().UnmarshalKey(constant.CfgGRPCAuthKey, &authCfg); err != nil {
-		logger.Panic(err)
-	}
-
 	deviceCfg := cmgrpc.Config{}
 	if err := cmconfig.Global().UnmarshalKey(constant.CfgGRPCDeviceKey, &deviceCfg); err != nil {
 		logger.Panic(err)
@@ -119,16 +123,15 @@ func setups(ctx context.Context) {
 		logger.Panic(err)
 	}
 
-	roadcaseGenCfg := cmgrpc.Config{}
-	if err := cmconfig.Global().UnmarshalKey(constant.CfgGRPCRoadCaseKey, &roadcaseGenCfg); err != nil {
+	authCfg := cmgrpc.Config{}
+	if err := cmconfig.Global().UnmarshalKey(constant.CfgGRPCAuthKey, &authCfg); err != nil {
 		logger.Panic(err)
 	}
 
 	cmclient.GRPC.Global(ctx, map[string]cmgrpc.Config{
-		constant.CfgGRPCAuthKey:     authCfg,
-		constant.CfgGRPCDeviceKey:   deviceCfg,
-		constant.CfgGRPCSimcaseKey:  simcaseCfg,
-		constant.CfgGRPCRoadCaseKey: roadcaseGenCfg,
+		constant.CfgGRPCDeviceKey:  deviceCfg,
+		constant.CfgGRPCAuthKey:    authCfg,
+		constant.CfgGRPCSimcaseKey: simcaseCfg,
 	})
 
 	// 初始化分布式发号器

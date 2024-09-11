@@ -18,10 +18,9 @@ const (
 	CfgMinioBuckets = "minio.buckets"
 	CfgTimeZone     = "time_zone"
 
-	CfgGRPCRoadCaseKey = "grpc.roadcase-gen"
-	CfgGRPCDeviceKey   = "grpc.v2x-device"
-	CfgGRPCSimcaseKey  = "grpc.simcase-business"
-	CfgGRPCAuthKey     = "grpc.auth"
+	CfgGRPCDeviceKey  = "grpc.v2x-device"
+	CfgGRPCSimcaseKey = "grpc.simcase-business"
+	CfgGRPCAuthKey    = "grpc.auth"
 
 	CfgSimulationManager = "simulation_manager"
 
@@ -36,17 +35,13 @@ var (
 	DefaultJobResourceExpiration    = 30 * time.Minute
 	DefaultTaskPredictionExpiration = 1 * time.Minute
 	DefaultMaxCaseExecutionTimeout  = 30 * time.Minute
-
-	DefaultCaseResultExpiration = 2 * time.Minute
 )
 
 const (
-	SimulationTaskLockID                   = "simulation_task:locker"
-	SimulationTaskRoadCaseGenerationLockID = "simulation_task:road_case_gen:locker"
-	SimulationTaskSyncRoadCaseLockID       = "simulation_task:road_case_gen:sync:locker"
-	SimulationTaskCaseLockIDFormat         = "simulation_task:task_id:%d:case:locker"
-	SimulationJobLockID                    = "simulation_job:clean:locker"
-	// SimulationCaseTimeoutLockID            = "simulation_case:timeout:locker"
+	SimulationTaskLockID             = "simulation_task:locker"
+	SimulationTaskCaseLockIDFormat   = "task_id:%d:case:locker"
+	SimulationJobLockID              = "simulation_job:clean:locker"
+	SimulationCaseTimeoutLockID      = "simulation_case:timeout:locker"
 	SimulationTaskPredictionLockerID = "simulation_task:prediction:locker"
 
 	// i.e. /sim-engine-service/<task_id>/<case_id>
@@ -57,9 +52,8 @@ const (
 	SimEngineMiddlewareFormat   = "stripprefix-engine-%d"
 	SimEngineJobServiceFormat   = "service-engine-%d"
 
-	SimHMIS3PathFormat     = "/simeval/%d/%d/%s.hmi.zip"
-	SimLogS3PathFormat     = "/simeval/%d/%d/%s_log.tar"
-	RoadSimLogS3PathFormat = "/simeval/%d/sim_%d_log.tar"
+	SimHMIS3PathFormat = "/simeval/%d/%d/%s.hmi.zip"
+	SimLogS3PathFormat = "/simeval/%d/%d/%s_log.tar"
 
 	DefaultServiceExposePort = 8080
 	DefaultNamespace         = "app"

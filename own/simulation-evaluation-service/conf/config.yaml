@@ -40,7 +40,7 @@ grpc:
   auth:
     address: dns:///auth-service.app.svc.cluster.local:5088
     timeout: 60         # seconds
-    max_send_size: 1000 # KB
+    max_send_size: 1000  # KB
     max_recv_size: 10240
     not_block: true
   v2x-device:
@@ -55,14 +55,7 @@ grpc:
     max_send_size: 100  # KB
     max_recv_size: 10240
     not_block: true
-  roadcase-gen:
-    address: dns:///roadcase-gen-service.app:5088
-    timeout: 10         # seconds
-    max_send_size: 100  # KB
-    max_recv_size: 10240
-    not_block: true
 
-# NotUsed: just reserve here for future use
 kafka:
   brokers:
     - kafka-default.component:9092
@@ -91,16 +84,15 @@ minio:
   secure: false
   buckets: []
 
-simulation_manager:
-  # job_node_selector:
-  # - node-internet=True
+simulation:
+  job_node_selector:
+  - "node-internet=True"
   execution_mode: 1
   worker_pool_size: 10
   max_task_in_parallel: 2
   job_expiration: 30 # minute
   engine_host: "https://10.4.196.107:31088"
-  model_host: "http://10.165.61.58:30080"
-  engine_wrapper_image: registry.sensetime.com/beacon/simeval/sim-engine-wrapper:v0.4
+  model_host: "https://10.165.61.58:31088"
   engine_ws_image: registry.sensetime.com/beacon/simeval/engine-ws:latest
   engine_image: registry.sensetime.com/beacon/simeval/simulation:latest
 

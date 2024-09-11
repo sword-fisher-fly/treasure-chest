@@ -39,32 +39,3 @@ func ListMecs(ctx context.Context, req *v2x_device_api.ListMecRequest) (*v2x_dev
 
 	return result, nil
 }
-
-func ListCrosses(ctx context.Context, req *v2x_device_api.ListCrossRequest) (*v2x_device_api.ListCrossReply, error) {
-	logger := cmlog.Extract(ctx)
-
-	authCtx, err := cmauth.UpgradeUserInfo(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	logger.Infof("[ListCrosses], req => %s", req)
-
-	cli := v2x_device_api.NewCrossServiceClient(cmclient.GRPC.GetConn(constant.CfgGRPCDeviceKey))
-
-	newCtx, cancel := cmclient.GRPC.NewContext(authCtx, constant.CfgGRPCDeviceKey)
-	defer cancel()
-
-	result, err := cli.ListCrosses(newCtx, req)
-	if err != nil {
-		return nil, err
-	}
-
-	logger.Infof("[ListCrosses], res => %s", result)
-
-	if !result.GetSuccess() {
-		return nil, cmerror.BadGateway.WithMessage(result.GetErrorMsg())
-	}
-
-	return result, nil
-}
