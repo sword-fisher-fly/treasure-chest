@@ -1,0 +1,23 @@
+envVars:
+  kafka:
+    version: 2.8.0
+    brokers:
+      - kafka-0.infra.svc.cluster.local:9092
+      - kafka-1.infra.svc.cluster.local:9092
+      - kafka-2.infra.svc.cluster.local:9092
+    sasl_mechanism: SCRAM-SHA-256
+    secret: infra-passwords
+    username: kafka-user
+    password: kafka-password
+  es:
+    address: http://172.19.9.2:9200
+    batchSize: 30
+    indexConfig:
+      shards: 5
+      replicas: 1
+      refreshInterval: "1s"
+
+ingress:
+  enabled: false
+  controller: Kong
+  middlewares: []

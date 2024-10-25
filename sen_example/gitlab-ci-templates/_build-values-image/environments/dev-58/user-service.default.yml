@@ -1,0 +1,31 @@
+config:
+  matrix:
+    enabled: true
+  sign:
+    skip_secure_verify: true
+  remote_token:
+    public_key:
+    private_key: conf/sign-private.pem
+    remote_user:
+      fengxi:
+        user_name: admin
+        platform: 1
+        remote_uri: https://10.4.196.116:31088/user-service/v1/remote/user-token
+      wuxi:
+        user_name: admin
+        platform: 1
+        remote_uri: https://10.4.196.116:31088/user-service/v1/remote/user-token
+
+extraConfs:
+  - secret:
+      name: jwt-secrets
+      items:
+        - key: jwt-private.pem
+          path: jwt-private.pem
+        - key: jwt-public.pem
+          path: jwt-public.pem
+  - secret:
+      name: sign-secrets
+      items:
+        - key: sign-private.pem
+          path: sign-private.pem

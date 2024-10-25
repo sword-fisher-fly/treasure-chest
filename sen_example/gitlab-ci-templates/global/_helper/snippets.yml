@@ -1,0 +1,19 @@
+.global_snippets:
+  check_makefile:
+    - |
+      USE_MAKEFILE=""
+      if [ -f beacon/Makefile ];then
+        USE_MAKEFILE="-f beacon/Makefile"
+      fi
+  check_dockerfile:
+    - |
+      USE_DOCKERFILE="Dockerfile"
+      if [ -f beacon/Dockerfile ];then
+        USE_DOCKERFILE="beacon/Dockerfile"
+      fi
+  runner_amd64:
+    - amd64
+    - beacon
+  runner_arm64:
+    - arm64
+    - beacon

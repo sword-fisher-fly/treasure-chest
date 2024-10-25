@@ -1,0 +1,16 @@
+config:
+  super_tenant:
+    generate: false
+  init_data:
+    deploy_public: true
+    sso_function: true
+    sso_menu: true
+    function: true
+    menu: false
+    tenant: false
+    device_type: true
+    tag: true
+    operation: false
+    screen: true
+    video_auth: true
+    symphony: true

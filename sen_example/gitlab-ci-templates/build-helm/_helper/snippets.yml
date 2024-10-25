@@ -1,0 +1,21 @@
+.helm_snippets:
+  before_script:
+    - TIME_FORMAT="%Y-%m-%dT%H:%M:%S+00:00"
+    - tz=$(echo $CI_COMMIT_TIMESTAMP | cut -d '+' -f 2)
+    - if [ $tz = "08:00" ]; then TIME_FORMAT="%Y-%m-%dT%H:%M:%S+08:00"; fi
+    - HELM_VERSION=$RELEASE_VERSION.$(date -D $TIME_FORMAT -d $CI_COMMIT_TIMESTAMP +'%Y%m%d%H%M%S')+$CI_COMMIT_REF_NAME
+    - HELM_REGISTRY=$CI_HELM_REGISTRY/$SELECTED_GROUP
+    - helm repo add magnet $HELM_REGISTRY --username=$CI_REGISTRY_USER_VIPER --password=$CI_REGISTRY_PASSWORD_VIPER
+  script:
+    - make $USE_MAKEFILE helm-gen BRANCH=$CI_COMMIT_REF_NAME REGISTRY_GROUP=$SELECTED_GROUP HELM_BUILD=$HELM_VERSION COMMON_CHART_REPO=https://registry.sensetime.com/chartrepo/$SELECTED_GROUP
+    - |
+      if [ -d "./deploy" ]; then
+        DEPLOY_PATH=./deploy
+      else
+        DEPLOY_PATH=./beacon/deploy
+      fi
+    - |
+      for chart_dir in $DEPLOY_PATH/helm_generated/*; do
+        helm dependency build $chart_dir
+        helm push $chart_dir $HELM_REGISTRY --username=$CI_REGISTRY_USER_VIPER --password=$CI_REGISTRY_PASSWORD_VIPER --version $HELM_VERSION
+      done

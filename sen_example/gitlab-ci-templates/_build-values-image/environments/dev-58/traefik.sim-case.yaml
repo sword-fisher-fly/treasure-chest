@@ -1,0 +1,15 @@
+ports:
+  web:
+    expose: false
+  websecure:
+    exposedPort: 30889
+    nodePort: 30889
+    tls:
+      enabled: true
+ingressClass:
+  enabled: true
+  isDefaultClass: false
+  fallbackApiVersion: v1beta1
+additionalArguments:
+  - "--providers.kubernetesingress.ingressclass=traefik-sim-case"
+  - "--providers.kubernetescrd.ingressclass=traefik-sim-case"

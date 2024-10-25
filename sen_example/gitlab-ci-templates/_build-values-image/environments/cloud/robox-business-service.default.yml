@@ -1,0 +1,56 @@
+envVars:
+  sqldb:
+    dbtype: mysql
+    address: mysql-primary.infra.svc.cluster.local:3306
+    param: parseTime=true
+    secret: infra-passwords
+    username: mysql-root-username
+    password: mysql-root-password
+  redis:
+    type: single
+    address: redis.infra.svc.cluster.local:6379
+    secret: infra-passwords
+    username:
+    password: redis-password
+  kafka:
+    version: 2.8.0
+    brokers:
+      - kafka-0.infra.svc.cluster.local:9092
+      - kafka-1.infra.svc.cluster.local:9092
+      - kafka-2.infra.svc.cluster.local:9092
+    sasl_mechanism: SCRAM-SHA-256
+    secret: infra-passwords
+    username: kafka-user
+    password: kafka-password
+  minio:
+    endpoint: minio.infra.svc.cluster.local:9000
+    external_endpoint: minio.infra.svc.cluster.local:9000
+    secret: infra-passwords
+    accessKey: minio-access-key
+    secretKey: minio-secret-key
+extraConfs:
+  - secret:
+      name: qrcode-secrets
+      items:
+        - key: qrcode-public.pem
+          path: qrcode-public.pem
+        - key: qrcode-private.pem
+          path: qrcode-private.pem
+config:
+  distance:
+    start: 1000
+  update_passengers_number_manually:
+    tenants: # 需要手动更新乘车人数的租户
+      - "73671947388518945"
+  book_bus:
+    tenants: # 支持预约bus乘车的租户
+      - "73671947388518945"
+  image_download_url: https://connect-api.senseauto.com:8443/robox-business-service/v1/feedbacks/images?url=%v
+
+ingress:
+  type: IngressRoute
+  hosts:
+    - connect-api.senseauto.com
+    - traefik.ingress
+  entryPoints:
+    - web

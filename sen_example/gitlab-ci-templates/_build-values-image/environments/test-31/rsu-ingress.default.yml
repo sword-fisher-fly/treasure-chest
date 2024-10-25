@@ -1,0 +1,4 @@
+config:
+  registry:
+    cert_url: https://10.111.34.31:30443/matrix/rsu-ingress/v1/rsu/cert/{device_sn}/download
+    mqtt_url: ssl://10.111.34.31:30044

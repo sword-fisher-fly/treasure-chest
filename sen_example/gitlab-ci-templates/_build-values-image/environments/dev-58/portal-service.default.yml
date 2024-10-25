@@ -1,0 +1,20 @@
+extraEnvVars:
+  - name: MQTT_SYNC_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: password-secrets
+        key: mqtt_sync_username
+  - name: MQTT_SYNC_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: password-secrets
+        key: mqtt_sync_password
+
+config:
+  adaptor:
+    sync:
+      receiver:
+        enable: true
+      mqtt:
+        broker: emqx-sync-0.emqx-sync-headless.component.svc.cluster.local
+        insecure: true

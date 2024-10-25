@@ -1,0 +1,7 @@
+extraEnvVars:
+  - name: PACKAGE_SELECTOR
+    value: "app-device"
+namespaceOverride: matrix
+selectedConfigjs: app-device-config.js
+ingress:
+  className: traefik-v2x-device

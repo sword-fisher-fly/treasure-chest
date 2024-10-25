@@ -1,0 +1,17 @@
+image:
+  tag: 2.5.1-arm64
+ports:
+  web:
+    expose: false
+  websecure:
+    exposedPort: 30880
+    nodePort: 30880
+    tls:
+      enabled: true
+ingressClass:
+  enabled: true
+  isDefaultClass: false
+  fallbackApiVersion: v1beta1
+additionalArguments:
+  - "--providers.kubernetesingress.ingressclass=traefik-v2x-device"
+  - "--providers.kubernetescrd.ingressclass=traefik-v2x-device"

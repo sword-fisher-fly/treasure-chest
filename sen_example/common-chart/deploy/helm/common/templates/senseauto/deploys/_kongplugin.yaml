@@ -1,0 +1,34 @@
+{{/*
+Return the proper KongPlugin
+{{ include "common.senseauto.deploys.kong.plugin" $ }}
+*/}}
+{{- define "common.senseauto.deploys.kong.plugin" -}}
+{{- $enable := include "common.senseauto.kong.ingress.plugin.enable" . -}}
+{{- if and (eq $enable "true") (eq .Values.ingress.controller "Kong")  -}}
+{{- $name := include "common.names.fullname" . -}}
+apiVersion: configuration.konghq.com/v1
+kind: KongPlugin
+metadata:
+  name: {{ include "common.names.fullname" . }}-forward-auth-strip-prefix
+  namespace: {{ include "common.names.namespace" . }}
+config:
+  {{- if (eq (include "common.senseauto.kong.ingress.plugin.forwardAuth.enable" .) "true")  }}
+  auth_uri: http://auth-service.app.svc.cluster.local:8088/v1/auth
+  auth_response_headers_to_forward:
+    - x-auth-user-info
+  origin_request_headers_to_forward_to_auth:
+    - authorization
+    - x-sensetime-sso-client-id
+  auth_enabled: true
+  {{- else }} 
+  auth_enabled: false 
+  {{- end }}
+  {{- if (eq (include "common.senseauto.kong.ingress.plugin.stripPrefix.enable" .) "true")  }}
+  path_prefix: {{ printf "%s/%s/" (default "" .Values.ingress.extraPrefix) $name }}
+  path_prefix_enabled: true
+  {{- else }}
+  path_prefix_enabled: false
+  {{- end }}
+plugin: forward-auth-strip-prefix
+{{- end -}}
+{{- end -}}

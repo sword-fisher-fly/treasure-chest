@@ -1,0 +1,21 @@
+.service_snippets:
+  image_before_script:
+    - mkdir -p /kaniko/.docker
+    - AUTH_INFO=$(echo -n $CI_REGISTRY_USER_VIPER:$CI_REGISTRY_PASSWORD_VIPER | base64)
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"auth\":\"$AUTH_INFO\"}}}" > /kaniko/.docker/config.json
+  image_script:
+    - IMAGE_NAME=$CI_REGISTRY/$SELECTED_GROUP/${CI_PROJECT_PATH#*/}
+    - IMAGE_VERSION=$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA-$SELECTED_ARCH
+    - BUILDTS=$(date -u '+%Y-%m-%d %I:%M:%S')
+    - /kaniko/executor
+      --context $CI_PROJECT_DIR
+      --build-arg PROJ_NAME="$CI_PROJECT_NAME"
+      --build-arg GIT_BRANCH="$CI_COMMIT_REF_NAME"
+      --build-arg GIT_HASH="$CI_COMMIT_SHA"
+      --build-arg BUILD_TS="$BUILDTS"
+      --build-arg ARCHITECTURE="$SELECTED_ARCH"
+      --dockerfile $CI_PROJECT_DIR/$USE_DOCKERFILE
+      --destination $IMAGE_NAME:$IMAGE_VERSION
+      --tar-path image.tar
+      --no-push
+    - /kaniko/crane push image.tar $IMAGE_NAME:$IMAGE_VERSION

@@ -1,0 +1,7 @@
+config:
+  electric_fence:
+    enabled: true ## 是根据部署环境选择是否开启电子围栏功能
+    status_ongoing_ttl: 300 # 5min
+cronjob:
+  enabled: false
+

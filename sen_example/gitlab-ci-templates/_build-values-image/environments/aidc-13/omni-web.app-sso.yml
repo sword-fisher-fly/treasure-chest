@@ -1,0 +1,6 @@
+extraEnvVars:
+  - name: PACKAGE_SELECTOR
+    value: "app-sso"
+namespaceOverride: matrix
+ingress:
+  className: traefik-v2x-auth

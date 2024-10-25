@@ -1,0 +1,472 @@
+.single:dev:rules:
+  rules:
+    - if: $CI_MERGE_REQUEST_REF_PATH
+      when: never
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/ingress/nginx" ||
+            $CI_PROJECT_PATH == "beacon/ingress/traefik"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev" ||
+            $CI_COMMIT_REF_NAME == "debug"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/app/app-web" ||
+            $CI_PROJECT_PATH == "beacon/app/console-web" ||
+            $CI_PROJECT_PATH == "beacon/app/console-bigscreen-web" ||
+            $CI_PROJECT_PATH == "beacon/app/auth-service" ||
+            $CI_PROJECT_PATH == "beacon/app/user-service" ||
+            $CI_PROJECT_PATH == "beacon/app/accessory-service" ||
+            $CI_PROJECT_PATH == "beacon/app/device-service" ||
+            $CI_PROJECT_PATH == "beacon/app/message-service" ||
+            $CI_PROJECT_PATH == "beacon/app/video-service" ||
+            $CI_PROJECT_PATH == "beacon/app/rtsp-worker" ||
+            $CI_PROJECT_PATH == "beacon/app/statistics-service" ||
+            $CI_PROJECT_PATH == "beacon/app/portal-service" ||
+            $CI_PROJECT_PATH == "beacon/app/robox-business-service" ||
+            $CI_PROJECT_PATH == "beacon/app/oss-proxy" ||
+            $CI_PROJECT_PATH == "beacon/app/data-initializer"  ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-device"     ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-data-manager" ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-auth" ||
+            $CI_PROJECT_PATH == "beacon/symphony/cloud-kafka-connector"  
+            
+          )
+
+.single:test:rules:
+  rules:
+    - if: $CI_MERGE_REQUEST_REF_PATH
+      when: never
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/ingress/nginx" ||
+            $CI_PROJECT_PATH == "beacon/ingress/traefik"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/app/app-web" ||
+            $CI_PROJECT_PATH == "beacon/app/console-web" ||
+            $CI_PROJECT_PATH == "beacon/app/console-bigscreen-web" ||
+            $CI_PROJECT_PATH == "beacon/app/user-service" ||
+            $CI_PROJECT_PATH == "beacon/app/auth-service" ||
+            $CI_PROJECT_PATH == "beacon/app/accessory-service" ||
+            $CI_PROJECT_PATH == "beacon/app/device-service" ||
+            $CI_PROJECT_PATH == "beacon/app/message-service" ||
+            $CI_PROJECT_PATH == "beacon/app/video-service" ||
+            $CI_PROJECT_PATH == "beacon/app/rtsp-worker" ||
+            $CI_PROJECT_PATH == "beacon/app/store-service" ||
+            $CI_PROJECT_PATH == "beacon/app/statistics-service" ||
+            $CI_PROJECT_PATH == "beacon/app/portal-service" ||
+            $CI_PROJECT_PATH == "beacon/app/robox-business-service" ||
+            $CI_PROJECT_PATH == "beacon/app/oss-proxy" ||
+            $CI_PROJECT_PATH == "beacon/app/data-initializer" || 
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-device" ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-data-manager" ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-auth" ||
+            $CI_PROJECT_PATH == "beacon/symphony/cloud-kafka-connector"  
+          )
+      when: manual
+      allow_failure: true
+
+.single:master:rules:
+  rules:
+    - if: $CI_MERGE_REQUEST_REF_PATH
+      when: never
+    - if: (
+            $CI_COMMIT_REF_NAME == "master"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/ingress/nginx" ||
+            $CI_PROJECT_PATH == "beacon/ingress/traefik"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "master"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/app/app-web" ||
+            $CI_PROJECT_PATH == "beacon/app/console-web" ||
+            $CI_PROJECT_PATH == "beacon/app/console-bigscreen-web" ||
+            $CI_PROJECT_PATH == "beacon/app/auth-service" ||
+            $CI_PROJECT_PATH == "beacon/app/user-service" ||
+            $CI_PROJECT_PATH == "beacon/app/accessory-service" ||
+            $CI_PROJECT_PATH == "beacon/app/device-service" ||
+            $CI_PROJECT_PATH == "beacon/app/message-service" ||
+            $CI_PROJECT_PATH == "beacon/app/video-service" ||
+            $CI_PROJECT_PATH == "beacon/app/rtsp-worker" ||
+            $CI_PROJECT_PATH == "beacon/app/statistics-service" ||
+            $CI_PROJECT_PATH == "beacon/app/portal-service" ||
+            $CI_PROJECT_PATH == "beacon/app/robox-business-service" ||
+            $CI_PROJECT_PATH == "beacon/app/oss-proxy" ||
+            $CI_PROJECT_PATH == "beacon/app/data-initializer" ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-auth" ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-device" ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-data-manager"
+          )
+      when: manual
+      allow_failure: true
+
+.connect:dev:rules:
+  rules:
+    - if: $CI_MERGE_REQUEST_REF_PATH
+      when: never
+    - if: (
+            $CI_COMMIT_REF_NAME == "ksyun"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/ingress/traefik"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "ksyun" ||
+            $CI_COMMIT_REF_NAME == "debug"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/app/console-web" ||
+            $CI_PROJECT_PATH == "beacon/app/console-bigscreen-web" 
+          )
+    - if: (
+            $CI_COMMIT_REF_NAME == "ksyun" ||
+            $CI_COMMIT_REF_NAME == "debug"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/app/user-service" ||
+            $CI_PROJECT_PATH == "beacon/app/auth-service" ||
+            $CI_PROJECT_PATH == "beacon/app/accessory-service" ||
+            $CI_PROJECT_PATH == "beacon/app/device-service" ||
+            $CI_PROJECT_PATH == "beacon/app/message-service" ||
+            $CI_PROJECT_PATH == "beacon/app/portal-service" ||
+            $CI_PROJECT_PATH == "beacon/app/video-service" ||
+            $CI_PROJECT_PATH == "beacon/app/rtsp-worker" ||
+            $CI_PROJECT_PATH == "beacon/app/robox-business-service" ||
+            $CI_PROJECT_PATH == "beacon/app/statistics-service" ||
+            $CI_PROJECT_PATH == "beacon/app/vehicle-model-service" ||
+            $CI_PROJECT_PATH == "beacon/app/data-initializer"
+          )
+    - if: (
+            $CI_COMMIT_REF_NAME == "ksyun" ||
+            $CI_COMMIT_REF_NAME == "debug"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-device"          ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-auth"            ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-data-manager"       
+          )
+
+.mix:dev:rules:
+  rules:
+    - if: $CI_MERGE_REQUEST_REF_PATH
+      when: never
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/ingress/traefik"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev" ||
+            $CI_COMMIT_REF_NAME == "debug"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/app/console-web" ||
+            $CI_PROJECT_PATH == "beacon/app/device-operations-web" ||
+            $CI_PROJECT_PATH == "beacon/app/vehicle-monitor-web" ||
+            $CI_PROJECT_PATH == "beacon/app/general-monitor-web" ||
+            $CI_PROJECT_PATH == "beacon/app/business-operations-web" ||
+            $CI_PROJECT_PATH == "beacon/app/v2x-monitor-web" ||
+            $CI_PROJECT_PATH == "beacon/app/omni-web" ||
+            $CI_PROJECT_PATH == "beacon/sim/hmi"
+          )
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev" ||
+            $CI_COMMIT_REF_NAME == "debug"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/app/user-service" ||
+            $CI_PROJECT_PATH == "beacon/app/auth-service" ||
+            $CI_PROJECT_PATH == "beacon/app/accessory-service" ||
+            $CI_PROJECT_PATH == "beacon/app/device-service" ||
+            $CI_PROJECT_PATH == "beacon/app/message-service" ||
+            $CI_PROJECT_PATH == "beacon/app/operation-service" ||
+            $CI_PROJECT_PATH == "beacon/app/portal-service" ||
+            $CI_PROJECT_PATH == "beacon/app/video-service" ||
+            $CI_PROJECT_PATH == "beacon/app/rtsp-worker" ||
+            $CI_PROJECT_PATH == "beacon/app/robox-business-service" ||
+            $CI_PROJECT_PATH == "beacon/app/senseauto-fieldtest-service" ||
+            $CI_PROJECT_PATH == "beacon/app/statistics-service" ||
+            $CI_PROJECT_PATH == "beacon/app/pseudo-service" ||
+            $CI_PROJECT_PATH == "beacon/app/v2x-algo-service" ||
+            $CI_PROJECT_PATH == "beacon/app/event-push-service" ||
+            $CI_PROJECT_PATH == "beacon/app/simcase-business-service" ||
+            $CI_PROJECT_PATH == "beacon/app/mining-service" ||
+            $CI_PROJECT_PATH == "beacon/app/simulation-evaluation-service" ||
+            $CI_PROJECT_PATH == "beacon/app/vehicle-model-service" ||
+            $CI_PROJECT_PATH == "beacon/app/oss-proxy" ||
+            $CI_PROJECT_PATH == "beacon/app/data-initializer"
+          )
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev" ||
+            $CI_COMMIT_REF_NAME == "debug"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/matrix/cert-service"        ||
+            $CI_PROJECT_PATH == "beacon/matrix/rsu-ingress"         ||
+            $CI_PROJECT_PATH == "beacon/matrix/mec-ingress"         ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-device"          ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-auth"            ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-data-manager"    ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-twin"            ||
+            $CI_PROJECT_PATH == "beacon/symphony/cloud-kafka-connector" ||
+            $CI_PROJECT_PATH == "beacon/matrix/yizhuang-kafka-proxy"           
+          )
+
+
+.mix:test:rules:
+  rules:
+    - if: $CI_MERGE_REQUEST_REF_PATH
+      when: never
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/ingress/traefik"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/app/console-web" ||
+            $CI_PROJECT_PATH == "beacon/app/device-operations-web" ||
+            $CI_PROJECT_PATH == "beacon/app/vehicle-monitor-web" ||
+            $CI_PROJECT_PATH == "beacon/app/general-monitor-web" ||
+            $CI_PROJECT_PATH == "beacon/app/business-operations-web" ||
+            $CI_PROJECT_PATH == "beacon/app/v2x-monitor-web" ||
+            $CI_PROJECT_PATH == "beacon/app/omni-web"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/app/user-service" ||
+            $CI_PROJECT_PATH == "beacon/app/auth-service" ||
+            $CI_PROJECT_PATH == "beacon/app/accessory-service" ||
+            $CI_PROJECT_PATH == "beacon/app/device-service" ||
+            $CI_PROJECT_PATH == "beacon/app/message-service" ||
+            $CI_PROJECT_PATH == "beacon/app/operation-service" ||
+            $CI_PROJECT_PATH == "beacon/app/portal-service" ||
+            $CI_PROJECT_PATH == "beacon/app/video-service" ||
+            $CI_PROJECT_PATH == "beacon/app/rtsp-worker" ||
+            $CI_PROJECT_PATH == "beacon/app/robox-business-service" ||
+            $CI_PROJECT_PATH == "beacon/app/senseauto-fieldtest-service" ||
+            $CI_PROJECT_PATH == "beacon/app/statistics-service" ||
+            $CI_PROJECT_PATH == "beacon/app/pseudo-service" ||
+            $CI_PROJECT_PATH == "beacon/app/v2x-algo-service" ||
+            $CI_PROJECT_PATH == "beacon/app/event-push-service" ||
+            $CI_PROJECT_PATH == "beacon/app/oss-proxy" ||
+            $CI_PROJECT_PATH == "beacon/app/data-initializer"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/matrix/cert-service"        ||
+            $CI_PROJECT_PATH == "beacon/matrix/rsu-ingress"         ||
+            $CI_PROJECT_PATH == "beacon/matrix/mec-ingress"         ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-device"          ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-auth"            ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-data-manager"    ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-twin"            ||
+            $CI_PROJECT_PATH == "beacon/symphony/cloud-kafka-connector" ||
+            $CI_PROJECT_PATH == "beacon/matrix/yizhuang-kafka-proxy" 
+          )
+      when: manual
+      allow_failure: true
+
+.mix:master:rules:
+  rules:
+    - if: $CI_MERGE_REQUEST_REF_PATH
+      when: never
+    - if: (
+            $CI_COMMIT_REF_NAME == "master"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/ingress/traefik"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "master"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/app/console-web" ||
+            $CI_PROJECT_PATH == "beacon/app/device-operations-web" ||
+            $CI_PROJECT_PATH == "beacon/app/vehicle-monitor-web" ||
+            $CI_PROJECT_PATH == "beacon/app/general-monitor-web" ||
+            $CI_PROJECT_PATH == "beacon/app/business-operations-web" ||
+            $CI_PROJECT_PATH == "beacon/app/v2x-monitor-web" ||
+            $CI_PROJECT_PATH == "beacon/app/omni-web"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "master"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/app/user-service" ||
+            $CI_PROJECT_PATH == "beacon/app/auth-service" ||
+            $CI_PROJECT_PATH == "beacon/app/accessory-service" ||
+            $CI_PROJECT_PATH == "beacon/app/device-service" ||
+            $CI_PROJECT_PATH == "beacon/app/message-service" ||
+            $CI_PROJECT_PATH == "beacon/app/operation-service" ||
+            $CI_PROJECT_PATH == "beacon/app/portal-service" ||
+            $CI_PROJECT_PATH == "beacon/app/video-service" ||
+            $CI_PROJECT_PATH == "beacon/app/rtsp-worker" ||
+            $CI_PROJECT_PATH == "beacon/app/robox-business-service" ||
+            $CI_PROJECT_PATH == "beacon/app/senseauto-fieldtest-service" ||
+            $CI_PROJECT_PATH == "beacon/app/statistics-service" ||
+            $CI_PROJECT_PATH == "beacon/app/pseudo-service" ||
+            $CI_PROJECT_PATH == "beacon/app/v2x-algo-service" ||
+            $CI_PROJECT_PATH == "beacon/app/event-push-service" ||
+            $CI_PROJECT_PATH == "beacon/app/oss-proxy" ||
+            $CI_PROJECT_PATH == "beacon/app/data-initializer"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "master"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/matrix/cert-service"        ||
+            $CI_PROJECT_PATH == "beacon/matrix/rsu-ingress"         ||
+            $CI_PROJECT_PATH == "beacon/matrix/mec-ingress"         ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-device"          ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-auth"            ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-data-manager"    ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-twin"            ||
+            $CI_PROJECT_PATH == "beacon/symphony/cloud-kafka-connector" ||
+            $CI_PROJECT_PATH == "beacon/matrix/yizhuang-kafka-proxy"
+        )
+      when: manual
+      allow_failure: true
+
+.sim:test:rules:
+  rules:
+    - if: $CI_MERGE_REQUEST_REF_PATH
+      when: never
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/ingress/traefik"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/app/omni-web" ||
+            $CI_PROJECT_PATH == "beacon/sim/hmi"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev" || 
+            $CI_COMMIT_REF_NAME == "debug"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/app/auth-service" ||
+            $CI_PROJECT_PATH == "beacon/app/user-service" ||
+            $CI_PROJECT_PATH == "beacon/app/simulation-evaluation-service" ||
+            $CI_PROJECT_PATH == "beacon/app/vehicle-model-service" ||
+            $CI_PROJECT_PATH == "beacon/app/mining-service" ||
+            $CI_PROJECT_PATH == "beacon/app/simcase-business-service" ||
+            $CI_PROJECT_PATH == "beacon/app/statistics-service" ||
+            $CI_PROJECT_PATH == "beacon/app/oss-proxy" ||
+            $CI_PROJECT_PATH == "beacon/app/data-initializer"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/matrix/cert-service"        ||
+            $CI_PROJECT_PATH == "beacon/matrix/mec-ingress"         ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-device"          ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-auth"            ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-data-manager"    ||
+            $CI_PROJECT_PATH == "beacon/matrix/yizhuang-kafka-proxy" 
+          )
+      when: manual
+      allow_failure: true
+
+.sim:master:rules:
+  rules:
+    - if: $CI_MERGE_REQUEST_REF_PATH
+      when: never
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/ingress/traefik"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/app/omni-web" ||
+            $CI_PROJECT_PATH == "beacon/sim/hmi"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/app/auth-service" ||
+            $CI_PROJECT_PATH == "beacon/app/user-service" ||
+            $CI_PROJECT_PATH == "beacon/app/simulation-evaluation-service" ||
+            $CI_PROJECT_PATH == "beacon/app/mining-service" ||
+            $CI_PROJECT_PATH == "beacon/app/simcase-business-service" ||
+            $CI_PROJECT_PATH == "beacon/app/oss-proxy" ||
+            $CI_PROJECT_PATH == "beacon/app/data-initializer"
+          )
+      when: manual
+      allow_failure: true
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev"
+          ) &&
+          (
+            $CI_PROJECT_PATH == "beacon/matrix/cert-service"        ||
+            $CI_PROJECT_PATH == "beacon/matrix/mec-ingress"         ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-device"          ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-auth"            ||
+            $CI_PROJECT_PATH == "beacon/matrix/v2x-data-manager"    ||
+            $CI_PROJECT_PATH == "beacon/matrix/yizhuang-kafka-proxy" 
+          )
+      when: manual
+      allow_failure: true

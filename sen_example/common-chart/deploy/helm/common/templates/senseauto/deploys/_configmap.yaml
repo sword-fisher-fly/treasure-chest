@@ -1,0 +1,57 @@
+{{/*
+Return the proper Configmap
+{{ include "common.senseauto.deploys.configmap" $ }}
+*/}}
+{{- define "common.senseauto.deploys.configmap" -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "common.senseauto.configmaps.name" . }}
+  namespace: {{ include "common.names.namespace" . }}
+  labels: {{- include "common.labels.standard" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-5"
+    {{- if .Values.commonAnnotations }}
+    {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
+    {{- end }}
+data:
+  {{- if eq (default "config.yaml" .Values.defaultConfigName) "default.conf" }}
+  default.conf: |
+    server {
+      listen       {{ .Values.containerPorts.http }};
+      server_name  localhost;
+      server_tokens off;
+      more_clear_headers Server;
+
+      {{- if .Values.nginx }}
+      {{- if .Values.nginx.locations }}
+      {{- include "common.tplvalues.render" (dict "value" .Values.nginx.locations "context" $) | nindent 6 }}
+      {{- end }}
+      {{- if .Values.nginx.extraLocations }}
+      {{- include "common.tplvalues.render" (dict "value" .Values.nginx.extraLocations "context" $) | nindent 6 }}
+      {{- end }}
+      {{- end }}
+    }
+  {{- else }}
+  {{ default "config.yaml" .Values.defaultConfigName }}: |
+    {{- if .Values.containerPorts }}
+    {{- if .Values.containerPorts.grpc }}
+    rpc_port: {{ .Values.containerPorts.grpc }}
+    {{- end -}}
+    {{- if .Values.containerPorts.http }}
+    http_port: {{ .Values.containerPorts.http }}
+    {{- end -}}
+    {{- end -}}
+
+    {{ include "common.senseauto.components.configmaps" $  | indent 4 }}
+    {{- if .Values.config }}
+    {{ include "common.tplvalues.render" (dict "value" .Values.config "context" $) | nindent 4 }}
+    {{- end -}}
+  {{- end }}
+
+  {{- range $fileName, $fileContent := .Values.extraConfig }}
+  {{ $fileName }}: | 
+    {{- $fileContent | nindent 4 }}
+  {{- end }}
+{{- end -}}

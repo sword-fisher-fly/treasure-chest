@@ -1,0 +1,14 @@
+envVars:
+  redis:
+    type: single
+    address: redis.infra.svc.cluster.local:6379
+    secret: infra-passwords
+    username:
+    password: redis-password
+  es:
+    address: http://172.19.9.2:9200
+    batchSize: 30
+ingress:
+  enabled: false
+  controller: Kong
+  middlewares: []

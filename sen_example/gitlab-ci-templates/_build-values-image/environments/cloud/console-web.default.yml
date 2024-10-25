@@ -1,0 +1,52 @@
+nginx:
+  locations: |
+    location / {
+      gzip on;
+      gzip_min_length 1024;
+      gzip_types text/plain text/css text/js text/javascript application/javascript application/json;
+      root /usr/share/nginx/html;
+      index index.html index.htm;
+    }
+
+    location /baidu/ {
+      gzip on;
+      gzip_min_length 1024;
+      gzip_types text/plain text/css text/js text/javascript application/javascript application/json;
+      proxy_pass https://api.map.baidu.com/;
+      rewrite /baidu/(.*) /$1 break;
+    }
+
+    location /api/ {
+      gzip on;
+      gzip_min_length 1024;
+      gzip_types text/plain text/css text/js text/javascript application/javascript application/json;
+      proxy_pass http://traefik.ingress:30080/;
+    }
+
+    location /ws/ {
+      proxy_pass http://traefik.ingress:30080/;
+      proxy_connect_timeout 365d;
+      proxy_http_version 1.1;
+      proxy_read_timeout 365d;
+      proxy_send_timeout 365d;
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection "Upgrade";
+      proxy_set_header Origin "http://traefik.ingress:30080";
+    }
+
+    location /bigscreen_v3/ {
+      resolver coredns.kube-system.svc.cluster.local;
+      gzip on;
+      gzip_min_length 1024;
+      gzip_types text/plain text/css text/js text/javascript application/javascript application/json;
+      set $target console-bigscreen-web.app.svc.cluster.local;
+      proxy_pass http://$target;
+      rewrite ^/bigscreen_v3/(.*)$ /$1 break;
+    }
+ingress:
+  className:
+  type: IngressRoute
+  hosts:
+    - connect-magnet.senseauto.com
+  entryPoints:
+    - web

@@ -1,0 +1,31 @@
+build:image:arm64:dev:
+  stage: image
+  image:
+    name: registry.sensetime.com/beacon/ci/kaniko-crane:v2-arm64
+    entrypoint: [ "" ]
+  before_script:
+    - !reference [.service_snippets, image_before_script]
+  script:
+    - SELECTED_ARCH=arm64
+    - SELECTED_GROUP=$CI_GROUP_DEV
+    - !reference [.global_snippets, check_dockerfile]
+    - !reference [.service_snippets, image_script]
+  tags: !reference [.global_snippets, runner_arm64]
+  only:
+    - dev
+
+build:image:arm64:master:
+  stage: image
+  image:
+    name: registry.sensetime.com/beacon/ci/kaniko-crane:v2-arm64
+    entrypoint: [ "" ]
+  before_script:
+    - !reference [.service_snippets, image_before_script]
+  script:
+    - SELECTED_ARCH=arm64
+    - SELECTED_GROUP=$CI_GROUP_PROD
+    - !reference [.global_snippets, check_dockerfile]
+    - !reference [.service_snippets, image_script]
+  tags: !reference [.global_snippets, runner_arm64]
+  only:
+    - master

@@ -1,0 +1,32 @@
+ingress:
+  enabled: true
+  type: IngressRoute
+  controller: Traefik
+  pathType: Prefix
+  entryPoints:
+    - websecure
+  extraPrefix: /matrix
+  middlewares: 
+    - type: stripPrefix
+  externalMiddlewares:
+    - name: forwardauth-auth-service
+      namespace: matrix
+extraEnvVars:
+  - name: V2X_TOKEN_GENERATE-MODE
+    value: "system"
+  - name: JDK_JAVA_OPTIONS
+    value: "-Duser.language=zh -Duser.country=CN -Xms1000m -Xmx2000m --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED --add-opens java.base/java.math=ALL-UNNAMED --add-opens java.base/java.net=ALL-UNNAMED --add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/java.security=ALL-UNNAMED --add-opens java.base/java.text=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/jdk.internal.access=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED"
+migration:
+  enabled: true
+  command:  [ 'sh' ]
+  args:
+    - -c
+    - "./migration.sh"
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: hook-succeeded
+  extraEnvVars: 
+    - name: MIGRATION_SQL_PATH
+      value: "tidb-cloud"
+    - name: JDK_JAVA_OPTIONS
+      value: "-Duser.language=zh -Duser.country=CN -Xms1000m -Xmx2000m --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED --add-opens java.base/java.math=ALL-UNNAMED --add-opens java.base/java.net=ALL-UNNAMED --add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/java.security=ALL-UNNAMED --add-opens java.base/java.text=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/jdk.internal.access=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED"

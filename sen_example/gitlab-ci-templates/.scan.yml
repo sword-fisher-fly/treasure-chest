@@ -1,0 +1,15 @@
+scan:
+  stage: .pre
+  image: registry.sensetime.com/security/codescan:latest
+  script:
+    - /opt/code_scan/sonar_full_scan.sh
+  allow_failure: true
+  tags:
+    - k8s
+  rules:
+    - if: $CI_MERGE_REQUEST_REF_PATH
+      when: never
+    - if: $CI_COMMIT_REF_NAME == "dev"
+      when: on_success
+    - if: $CI_COMMIT_REF_NAME == "master"
+      when: on_success

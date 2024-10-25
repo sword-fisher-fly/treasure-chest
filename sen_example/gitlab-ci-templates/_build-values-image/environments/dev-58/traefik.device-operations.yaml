@@ -1,0 +1,15 @@
+ports:
+  web:
+    expose: false
+  websecure:
+    exposedPort: 30885
+    nodePort: 30885
+    tls:
+      enabled: true
+ingressClass:
+  enabled: true
+  isDefaultClass: false
+  fallbackApiVersion: v1beta1
+additionalArguments:
+  - "--providers.kubernetesingress.ingressclass=traefik-operations"
+  - "--providers.kubernetescrd.ingressclass=traefik-operations"

@@ -1,0 +1,80 @@
+extraEnvVars:
+  - name: PACKAGE_SELECTOR
+    value: "app-scenario"
+namespaceOverride: app
+selectedConfigjs: app-scenario-config.js
+nginx:
+  locations: |
+    rewrite ^/version/(\d+)/(.*) /$2;
+    client_max_body_size 30m;
+
+    location / {
+      gzip on;
+      gzip_min_length 1024;
+      gzip_types text/plain text/css text/js text/javascript application/javascript application/json;
+      root /usr/share/nginx/html;
+      index index.html index.htm;
+      try_files $uri $uri/ /index.html;
+    }
+
+    location /api/ {
+      gzip on;
+      gzip_min_length 1024;
+      gzip_types text/plain text/css text/js text/javascript application/javascript application/json;
+      proxy_pass https://traefik.ingress:31088/;
+    }
+
+    location /api/matrix/ {
+      gzip on;
+      gzip_min_length 1024;
+      gzip_types text/plain text/css text/js text/javascript application/javascript application/json;
+      proxy_pass https://kong-openapi.ingress:8443/matrix/;
+    }
+
+    # 场景管理系统代理 hmi 播放器
+    # 解决 iframe 嵌套导致的安全策略拦截问题
+    location /replay {
+      proxy_pass https://traefik-hmi.ingress:30890/;
+    }
+
+    # 场景管理系统代理 hmi 播放源
+    location /simcase/ {
+      proxy_pass http://minio-default.component.svc.cluster.local:9000/simcase/;
+      proxy_set_header Host minio-default.component.svc.cluster.local:9000;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+      proxy_set_header Via "nginx";
+    }
+
+    # 鉴权登录页面推荐浏览器下载
+    location /browsers {
+      charset utf-8;
+      root /usr/share/nginx/html/static;
+      autoindex off;
+      autoindex_exact_size off;
+      autoindex_localtime on;
+    }
+
+    # for now
+    location /ws/ {
+      proxy_pass https://kong-openapi.ingress:8443/;
+      proxy_connect_timeout 365d;
+      proxy_http_version 1.1;
+      proxy_read_timeout 365d;
+      proxy_send_timeout 365d;
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection "Upgrade";
+      proxy_set_header Origin "https://traefik.ingress:31088";
+    }
+
+    location /simeval/ {
+      proxy_pass http://minio-default.component.svc.cluster.local:9000/simeval/;
+      proxy_set_header Host minio-default.component.svc.cluster.local:9000;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+      proxy_set_header Via "nginx";
+    }
+ingress:
+  className: traefik-sim-case

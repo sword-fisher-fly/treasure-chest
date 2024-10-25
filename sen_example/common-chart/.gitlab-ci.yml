@@ -1,0 +1,36 @@
+stages:
+  - helm
+
+.build_helm: &build_helm
+  stage: helm
+  image: registry.sensetime.com/beacon/ci/deploy:1.0.0
+  script:
+    - HELM_REGISTRY=$CI_HELM_REGISTRY/$CI_GROUP
+    - for chart_dir in deploy/helm/*; do
+      helm dependency build $chart_dir;
+      helm push $chart_dir $HELM_REGISTRY --username=$CI_REGISTRY_USER --password=$CI_REGISTRY_PASSWORD;
+      done
+
+build helm dev:
+  variables:
+    CI_GROUP: $CI_GROUP_DEV
+    CI_REGISTRY_USER: $CI_REGISTRY_USER_DEV
+    CI_REGISTRY_PASSWORD: $CI_REGISTRY_PASSWORD_DEV
+  <<: *build_helm
+  only:
+    - dev
+  tags:
+    - beacon
+    - amd64
+
+build helm prod:
+  variables:
+    CI_GROUP: $CI_GROUP_PROD
+    CI_REGISTRY_USER: $CI_REGISTRY_USER_PROD
+    CI_REGISTRY_PASSWORD: $CI_REGISTRY_PASSWORD_PROD
+  <<: *build_helm
+  only:
+    - master
+  tags:
+    - beacon
+    - amd64

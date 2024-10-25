@@ -1,0 +1,24 @@
+build:image:amd64:dev:
+  stage: image
+  image:
+    name: registry.sensetime.com/beacon/ci/maven:3.9.1-eclipse-temurin-17-focal-amd64
+  script:
+    - SELECTED_ARCH=amd64
+    - SELECTED_GROUP=$CI_GROUP_DEV
+    - !reference [.java_snippets, mvn_script]
+  tags: !reference [.global_snippets, runner_amd64]
+  only:
+    - dev
+    - debug
+
+build:image:amd64:master:
+  stage: image
+  image:
+    name: registry.sensetime.com/beacon/ci/maven:3.9.1-eclipse-temurin-17-focal-amd64
+  script:
+    - SELECTED_ARCH=amd64
+    - SELECTED_GROUP=$CI_GROUP_PROD
+    - !reference [.java_snippets, mvn_script]
+  tags: !reference [.global_snippets, runner_amd64]
+  only:
+    - master

@@ -1,0 +1,4 @@
+config:
+  registry:
+    cert_url: https://10.111.34.31:30443/matrix/mec-ingress/v1/mec/cert/{device_sn}/download
+    mqtt_url: ssl://10.111.34.31:30045

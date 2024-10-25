@@ -1,0 +1,18 @@
+test-sim:deploy:
+  stage: deploy
+  image: registry.sensetime.com/beacon/ci/deploy:2.3.0-values
+  variables:
+    SELECTED_ENV: test-sim
+    HOST_ARCH: amd64
+    CI_GROUP: $CI_GROUP_DEV
+    K8S_CONFIG: $K8S_CONFIG_SIM
+    CI_REGISTRY_USER: $CI_REGISTRY_USER_VIPER
+    CI_REGISTRY_PASSWORD: $CI_REGISTRY_PASSWORD_VIPER
+  before_script:
+    - !reference [.deploy_snippets, before_script]
+  script:
+    - !reference [.deploy_snippets, script]
+  tags: !reference [.global_snippets, runner_amd64]
+  dependencies: []
+  extends:
+    - .sim:test:rules

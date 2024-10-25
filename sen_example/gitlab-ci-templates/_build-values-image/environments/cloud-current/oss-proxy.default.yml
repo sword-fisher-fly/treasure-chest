@@ -1,0 +1,6 @@
+envVars:
+  osg: null
+
+config:
+  server:
+    proxy_url: https://connect-api.senseauto.com:8443/oss-proxy/v1/files/presigned

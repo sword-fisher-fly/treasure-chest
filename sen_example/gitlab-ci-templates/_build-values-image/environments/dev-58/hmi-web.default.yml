@@ -1,0 +1,6 @@
+extraEnvVars:
+  - name: BAIDU_MAP_KEY
+    value: "A4sq6VbyQCvggOjTOOAVPwpyKqECOX14"
+namespaceOverride: app
+ingress:
+  className: traefik-hmi

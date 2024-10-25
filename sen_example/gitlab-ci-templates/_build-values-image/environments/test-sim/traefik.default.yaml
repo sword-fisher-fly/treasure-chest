@@ -1,0 +1,13 @@
+ports:
+  web:
+    expose: false
+  websecure:
+    exposedPort: 31088
+    nodePort: 31088
+    tls:
+      enabled: true
+  rtsp:
+    port: 8555
+    expose: true
+    exposedPort: 32555
+    nodePort: 32555

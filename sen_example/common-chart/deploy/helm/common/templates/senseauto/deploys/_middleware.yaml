@@ -1,0 +1,36 @@
+{{/*
+Return the proper Traefik Middlewares
+{{ include "common.senseauto.deploys.traefik.middleware" $ }}
+*/}}
+{{- define "common.senseauto.deploys.traefik.middleware" -}}
+{{- if and .Values.ingress.enabled (eq (default "Traefik" .Values.ingress.controller) "Traefik") -}}
+{{- $fullName := include "common.names.fullname" . -}}
+{{- $ingress := .Values.ingress -}}
+{{- range $middleware := .Values.ingress.middlewares }}
+---
+apiVersion: traefik.containo.us/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ $middleware.type | lower }}-{{ $fullName }}
+  namespace: {{ include "common.names.namespace" $ }}
+spec:
+  {{- if eq $middleware.type "stripPrefix" }}
+  stripPrefix:
+    prefixes:
+    {{- $replcas := (include "common.senseauto.statefulsets.replicas" $) | int -}}
+    {{- $prefix := (printf "%s/%s" (default "" $ingress.extraPrefix) $fullName) -}}
+    {{- range $i, $e := until $replcas }}
+      - {{ $prefix }}-{{ $i }}
+    {{- end }}
+      - {{ $prefix }}
+    forceSlash: false
+  {{- end }}
+  {{- if eq $middleware.type "forwardAuth" }}
+  forwardAuth:
+    address: http://{{ include "common.names.fullname" $ }}.{{ $.Release.Namespace }}:{{ $.Values.containerPorts.http }}/v1/auth
+    authResponseHeaders:
+      - X-Auth-User-Info
+  {{- end }}
+{{- end }}
+{{- end -}}
+{{- end -}}

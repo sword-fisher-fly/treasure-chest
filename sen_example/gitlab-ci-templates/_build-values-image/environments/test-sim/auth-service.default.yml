@@ -1,0 +1,14 @@
+envVars:
+  sqldb:
+    dbtype: mysql
+    address: tidb-default-tidb.component.svc.cluster.local:4000
+    param: parseTime=true
+    secret: password-secrets
+    username: tidb_root_username
+    password: tidb_root_password
+config:
+  user_svc_provider:
+  - name: v2x-auth
+    enable: true
+  - name: user-service
+    enable: false

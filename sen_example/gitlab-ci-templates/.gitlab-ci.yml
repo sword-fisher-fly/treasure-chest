@@ -1,0 +1,35 @@
+stages:
+  - image
+
+registry:
+  stage: image
+  image:
+    name: registry.sensetime.com/beacon/ci/kaniko-crane:v2-amd64
+    entrypoint: [""]
+  before_script:
+    - mkdir -p /kaniko/.docker
+    - AUTH_INFO=$(echo -n $CI_REGISTRY_USER_VIPER:$CI_REGISTRY_PASSWORD_VIPER | base64)
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"auth\":\"$AUTH_INFO\"}}}" > /kaniko/.docker/config.json
+  script:
+    - BASE_IMAGE_VERSION=2.3.0-base
+    - VALUES_IMAGE_VERSION=2.3.0-values
+    - VALUES_PATH=_build-values-image
+    - IMAGE_NAME=$CI_REGISTRY/$CI_PROJECT_NAMESPACE/deploy
+    - /kaniko/executor
+      --context $CI_PROJECT_DIR
+      --build-arg BASE_VERSION="$BASE_IMAGE_VERSION"
+      --build-arg VALUES_PATH="$VALUES_PATH"
+      --dockerfile $VALUES_PATH/Dockerfile
+      --destination $IMAGE_NAME:$VALUES_IMAGE_VERSION
+  rules:
+    - if: (
+            $CI_COMMIT_REF_NAME == "master" ||
+            $CI_COMMIT_REF_NAME == "dev" || 
+            $CI_COMMIT_REF_NAME == "ksyun"
+          ) && 
+          $CI_PIPELINE_SOURCE == "push"
+      changes:
+        - _build-values-image/**/*
+  tags:
+    - beacon
+    - amd64

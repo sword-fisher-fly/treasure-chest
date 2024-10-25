@@ -1,0 +1,20 @@
+aidc-13:deploy:
+  stage: deploy
+  image: registry.sensetime.com/beacon/ci/deploy:2.3.0-values
+  variables:
+    SELECTED_ENV: aidc-13
+    HOST_ARCH: amd64
+    TENANT_ID: "95559073247854869"
+    CI_GROUP: $CI_GROUP_PROD
+    K8S_CONFIG: $K8S_CONFIG_13
+    CI_REGISTRY_USER: $CI_REGISTRY_USER_VIPER
+    CI_REGISTRY_PASSWORD: $CI_REGISTRY_PASSWORD_VIPER
+  before_script:
+    - !reference [.deploy_snippets, before_script]
+  script:
+    - !reference [.deploy_snippets, script]
+  tags: !reference [.global_snippets, runner_amd64]
+  dependencies: []
+  extends:
+    - .mix:master:rules
+    

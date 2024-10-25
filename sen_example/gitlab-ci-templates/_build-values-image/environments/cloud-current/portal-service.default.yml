@@ -1,0 +1,231 @@
+envVars:
+  redis:
+    type: single
+    address: redis.infra.svc.cluster.local:6379
+    secret: infra-passwords
+    username:
+    password: redis-password
+  kafka:
+    version: 2.8.0
+    brokers:
+      - kafka-0.infra.svc.cluster.local:9092
+      - kafka-1.infra.svc.cluster.local:9092
+      - kafka-2.infra.svc.cluster.local:9092
+    sasl_mechanism: SCRAM-SHA-256
+    secret: infra-passwords
+    username: kafka-user
+    password: kafka-password
+extraEnvVars:
+  - name: MQTT_DAWAY_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: infra-passwords
+        key: mqtt-dayway-username
+  - name: MQTT_DAWAY_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: infra-passwords
+        key: mqtt-dayway-password
+  - name: MQTT_HEFEI_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: infra-passwords
+        key: mqtt-hefei-username
+  - name: MQTT_HEFEI_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: infra-passwords
+        key: mqtt-hefei-password
+  - name: MQTT_SYNC_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: infra-passwords
+        key: mqtt-sync-username
+  - name: MQTT_SYNC_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: infra-passwords
+        key: mqtt-sync-password
+  - name: MQTT_SHENZHEN_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: infra-passwords
+        key: mqtt-shenzhen-username
+  - name: MQTT_SHENZHEN_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: infra-passwords
+        key: mqtt-shenzhen-password
+  - name: SHENZHEN_DES_KEY
+    valueFrom:
+      secretKeyRef:
+        name: infra-passwords
+        key: shenzhen-des-key
+  - name: SHENZHEN_MD5_KEY
+    valueFrom:
+      secretKeyRef:
+        name: infra-passwords
+        key: shenzhen-md5-key
+config:
+  adaptor:
+    sync:
+      publisher:
+        enable: true
+        tenant_ids:
+          - "45464386780856447" # lingang
+          - "73671947388518945" # fengxi
+      mqtt:
+        broker: 101.230.164.61
+        port: 30222
+        insecure: true
+    hefei:
+      enable: false
+      mqtt:
+        broker: 112.28.213.32
+        port: 1883
+        insecure: true
+        client_id: senseauto-hefei
+        write_timeout: 30
+      devices:
+        - id: "108453207436427829"
+          topics:
+            run_up: oc/shangtang/devices/LL3ABCJ29NA010083/user/vehicle/run/up
+            status_up: oc/shangtang/devices/LL3ABCJ29NA010083/user/vehicle/status/up
+          plate: 皖A7899试
+          vin: LL3ABCJ29NA010083
+      cache:
+        device_cache:
+          max_device_per_group: 10
+          device_ttl: 600     # seconds
+          check_interval: 60  # seconds
+          update_interval: 5       # seconds
+          interval_threshold: 300   # seconds
+    daway:
+      enable: true
+      mqtt:
+        broker: 36.137.75.219
+        port: 1883
+        insecure: true
+        client_id: senseauto-daway
+        write_timeout: 30
+      devices:
+        - id: "36135736436588702"
+          topic: route1/bus1
+          plate: 苏B 7810 试
+          vin: LL3ABCJ22MA010781
+        - id: "36136194253259469"
+          topic: route1/bus2
+          plate: 苏B 7794 试
+          vin: LL3ABCJ24MA010779
+        - id: "36136229535744717"
+          topic: route1/bus3
+          plate: 苏B 7809 试
+          vin: LL3ABCJ20MA010780
+        - id: "36136256211517598"
+          topic: route1/bus4
+          plate: 苏B 7772 试
+          vin: LL3ABCJ24MA010782
+        - id: "49608542574871196"
+          topic: route1/bus7
+          plate: 苏B 7823 试
+          vin: LL3ABCJ24NA010086
+        - id: "49921387841716892"
+          topic: route1/bus8
+          plate: 苏B 7958 试
+          vin: LL3ABCJ22NA010085
+    shenzhen:
+      enable: true
+      mqtt:
+        broker: 81.71.87.49
+        port: 1883
+        insecure: true
+        client_id: senseauto-shenzhen
+        write_timeout: 30
+      devices:
+#        - id: "111487395555181109"
+#          sz_id: "0071010581" # 深圳前海的系统中，该设备的编号
+#          topics:
+#            login: /vehicle-monitoring/LL3ABCJ23NA010581/login
+#            login_reply: /vehicle-monitoring/LL3ABCJ23NA010581/login/reply
+#            status_report: /vehicle-monitoring/LL3ABCJ23NA010581/status-report
+#            status_report_reply: /vehicle-monitoring/LL3ABCJ23NA010581/status-report/reply
+#            location_report: /vehicle-monitoring/LL3ABCJ23NA010581/location-report
+#            location_report_reply: /vehicle-monitoring/LL3ABCJ23NA010581/location-report/reply
+#          plate: 沪C0027试
+#          merchant_number: E0SOO9VY62 # 客户编号
+#          vin: LL3ABCJ23NA010581
+#          time_zone: Asia/Shanghai
+#          login_data:
+#            auto_version: 1.4
+#            auto_update_time: 2023.4
+#            auto_release_time: 2023.4
+#            terminal_version: 1.4
+#            terminal_update_time: 2023.4
+#            terminal_release_time: 2023.4
+        - id: "147447875600265216"
+          sz_id: "0071000546" # 深圳前海的系统中，该设备的编号
+          topics:
+            login: /vehicle-monitoring/LL3ABCJ21NA010546/login
+            login_reply: /vehicle-monitoring/LL3ABCJ21NA010546/login/reply
+            status_report: /vehicle-monitoring/LL3ABCJ21NA010546/status-report
+            status_report_reply: /vehicle-monitoring/LL3ABCJ21NA010546/status-report/reply
+            location_report: /vehicle-monitoring/LL3ABCJ21NA010546/location-report
+            location_report_reply: /vehicle-monitoring/LL3ABCJ21NA010546/location-report/reply
+          plate: 粤B77G4
+          merchant_number: E0SOO9VY62 # 客户编号
+          vin: LL3ABCJ21NA010546
+          time_zone: Asia/Shanghai
+          login_data:
+            auto_version: 1.4
+            auto_update_time: 2023.4
+            auto_release_time: 2023.4
+            terminal_version: 1.4
+            terminal_update_time: 2023.4
+            terminal_release_time: 2023.4
+        - id: "147448325795885056" # 023替换022（实际数据来源是023车，使用023车的id，使用022车的vin和车牌）
+          sz_id: "0071000542" # 深圳前海的系统中，该设备的编号
+          topics:
+            login: /vehicle-monitoring/LL3ABCJ24NA010542/login
+            login_reply: /vehicle-monitoring/LL3ABCJ24NA010542/login/reply
+            status_report: /vehicle-monitoring/LL3ABCJ24NA010542/status-report
+            status_report_reply: /vehicle-monitoring/LL3ABCJ24NA010542/status-report/reply
+            location_report: /vehicle-monitoring/LL3ABCJ24NA010542/location-report
+            location_report_reply: /vehicle-monitoring/LL3ABCJ24NA010542/location-report/reply
+          plate: 粤B77G3
+          merchant_number: E0SOO9VY62 # 客户编号
+          vin: LL3ABCJ24NA010542
+          time_zone: Asia/Shanghai
+          login_data:
+            auto_version: 1.4
+            auto_update_time: 2023.4
+            auto_release_time: 2023.4
+            terminal_version: 1.4
+            terminal_update_time: 2023.4
+            terminal_release_time: 2023.4
+        - id: "147447636097118208" # 022替换023（实际数据来源是022车，使用022车的id，使用023车的vin和车牌）
+          sz_id: "0071510543" # 深圳前海的系统中，该设备的编号
+          topics:
+            login: /vehicle-monitoring/LL3ABCJ26NA010543/login
+            login_reply: /vehicle-monitoring/LL3ABCJ26NA010543/login/reply
+            status_report: /vehicle-monitoring/LL3ABCJ26NA010543/status-report
+            status_report_reply: /vehicle-monitoring/LL3ABCJ26NA010543/status-report/reply
+            location_report: /vehicle-monitoring/LL3ABCJ26NA010543/location-report
+            location_report_reply: /vehicle-monitoring/LL3ABCJ26NA010543/location-report/reply
+          plate: 粤B77G5
+          merchant_number: E0SOO9VY62 # 客户编号
+          vin: LL3ABCJ26NA010543
+          time_zone: Asia/Shanghai
+          login_data:
+            auto_version: 1.4
+            auto_update_time: 2023.4
+            auto_release_time: 2023.4
+            terminal_version: 1.4
+            terminal_update_time: 2023.4
+            terminal_release_time: 2023.4
+      cache:
+        device_cache:
+          max_device_per_group: 10
+          device_ttl: 300     # seconds
+          check_interval: 60  # seconds
+          update_interval: 5       # seconds
+          interval_threshold: 300   # seconds

@@ -1,0 +1,22 @@
+dependency:
+  stage: .pre
+  image: registry.sensetime.com/beacon/ci/node:$NODE_VERSION
+  script:
+    - yarn config set registry https://registry.npmmirror.com || true
+    - yarn config set https-proxy http://proxy.sensetime.com:3128/ || true
+    - yarn
+  cache:
+    key: $CI_COMMIT_REF_SLUG-$CI_PROJECT_DIR
+    paths:
+      - node_modules/
+  rules:
+    - if: (
+            $CI_COMMIT_REF_NAME == "dev" || 
+            $CI_COMMIT_REF_NAME == "ksyun" || 
+            $CI_COMMIT_REF_NAME == "debug" || 
+            $CI_COMMIT_REF_NAME == "master"
+          )
+      changes:
+        - yarn.lock
+      when: on_success
+  tags: !reference [.global_snippets, runner_amd64]

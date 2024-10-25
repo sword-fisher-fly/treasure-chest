@@ -1,0 +1,18 @@
+envVars:
+  sqldb:
+    dbtype: mysql
+    address: mysql-primary.infra.svc.cluster.local:3306
+    param: parseTime=true
+    secret: infra-passwords
+    username: mysql-root-username
+    password: mysql-root-password
+  kafka:
+    version: 2.8.0
+    brokers:
+      - kafka-0.infra.svc.cluster.local:9092
+      - kafka-1.infra.svc.cluster.local:9092
+      - kafka-2.infra.svc.cluster.local:9092
+    sasl_mechanism: SCRAM-SHA-256
+    secret: infra-passwords
+    username: kafka-user
+    password: kafka-password

@@ -1,0 +1,55 @@
+extraEnvVars:
+  - name: PACKAGE_SELECTOR
+    value: "app-dataman"
+namespaceOverride: matrix
+selectedConfigjs: app-dataman-config.js
+nginx:
+  locations: |
+    rewrite ^/version/(\d+)/(.*) /$2;
+    client_max_body_size 30m;
+
+    location / {
+      gzip on;
+      gzip_min_length 1024;
+      gzip_types text/plain text/css text/js text/javascript application/javascript application/json;
+      root /usr/share/nginx/html;
+      index index.html index.htm;
+      try_files $uri $uri/ /index.html;
+    }
+
+    location /api/ {
+      gzip on;
+      gzip_min_length 1024;
+      gzip_types text/plain text/css text/js text/javascript application/javascript application/json;
+      proxy_pass https://traefik.ingress:31088/;
+    }
+
+    location /api/matrix/ {
+      gzip on;
+      gzip_min_length 1024;
+      gzip_types text/plain text/css text/js text/javascript application/javascript application/json;
+      proxy_pass https://kong-openapi.ingress:8443/matrix/;
+    }
+
+    # 鉴权登录页面推荐浏览器下载
+    location /browsers {
+      charset utf-8;
+      root /usr/share/nginx/html/static;
+      autoindex off;
+      autoindex_exact_size off;
+      autoindex_localtime on;
+    }
+
+    # for now
+    location /ws/ {
+      proxy_pass https://kong-openapi.ingress:8443/;
+      proxy_connect_timeout 365d;
+      proxy_http_version 1.1;
+      proxy_read_timeout 365d;
+      proxy_send_timeout 365d;
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection "Upgrade";
+      proxy_set_header Origin "https://traefik.ingress:31088";
+    }
+ingress:
+  className: traefik-v2x-data

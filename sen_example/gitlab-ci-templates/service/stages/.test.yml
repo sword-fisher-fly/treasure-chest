@@ -1,0 +1,9 @@
+test:
+  stage: prepare
+  image: registry.sensetime.com/beacon/ci/golang:1.21.3-amd64
+  script:
+    - !reference [.global_snippets, check_makefile]
+    - make $USE_MAKEFILE test
+  tags: !reference [.global_snippets, runner_amd64]
+  except:
+    - /^__temp__.*$/

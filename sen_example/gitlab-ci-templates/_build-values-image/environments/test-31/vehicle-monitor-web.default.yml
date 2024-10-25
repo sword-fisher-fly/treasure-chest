@@ -1,0 +1,15 @@
+extraEnvVars:
+  - name: BAIDU_MAP_KEY
+    value: "A4sq6VbyQCvggOjTOOAVPwpyKqECOX14"
+  - name: LOGIN_MODE
+    value: "sso"
+  - name: SSO_CLIENT_ID
+    value: "cloud_vehicle_monitor"
+  - name: LOGIN_PAGE_URL
+    value: "https://10.111.34.31:30883/login?redirect_url=https%3A%2F%2F10.111.34.31%3A30886%2F\\&client_id=cloud_vehicle_monitor"
+  - name: LOGOUT_PAGE_URL
+    value: "https://10.111.34.31:30883/login?redirect_url=https%3A%2F%2F10.111.34.31%3A30886%2F\\&client_id=cloud_vehicle_monitor"
+  - name: HOME_PAGE_URL
+    value: "https://10.111.34.31:30883/portal"
+  - name: APP_MODE
+    value: "standard"

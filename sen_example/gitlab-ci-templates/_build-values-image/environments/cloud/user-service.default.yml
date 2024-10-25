@@ -1,0 +1,60 @@
+envVars:
+  sqldb:
+    dbtype: mysql
+    address: mysql-primary.infra.svc.cluster.local:3306
+    param: parseTime=true
+    secret: infra-passwords
+    username: mysql-root-username
+    password: mysql-root-password
+  redis:
+    type: single
+    address: redis.infra.svc.cluster.local:6379
+    secret: infra-passwords
+    username:
+    password: redis-password
+
+extraConfs:
+  - secret:
+      name: jwt-secrets
+      items:
+        - key: jwt-private.pem
+          path: jwt-private.pem
+  - secret:
+      name: sign-certs
+      items:
+        - key: aidc-sign-public.pem
+          path: aidc-sign-public.pem
+  - secret:
+      name: sign-secrets
+      items:
+        - key: sign-public.pem
+          path: sign-public.pem
+config:
+  sign:
+    public_keys:
+      - name: aidc
+        public_key: conf/aidc-sign-public.pem
+
+  remote_token:
+    public_key: conf/sign-public.pem
+    private_key:
+
+ingress:
+  type: IngressRoute
+  hosts:
+    - connect-api.senseauto.com
+    - traefik.ingress
+  entryPoints:
+    - web
+  paths:
+    - path: /v1/remote/user-token
+      pathType: Exact
+      port: http
+      # middlewares:
+      #   notInherit: false
+      externalMiddlewares:
+        notInherit: true
+        items: []
+    - path: ""
+      pathType: Prefix
+      port: http

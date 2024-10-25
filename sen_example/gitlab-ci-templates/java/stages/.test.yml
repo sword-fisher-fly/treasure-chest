@@ -1,0 +1,17 @@
+test:
+  stage: prepare
+  image: registry.sensetime.com/beacon/ci/maven:3.9.1-eclipse-temurin-17-focal-amd64
+  variables:
+    TESTCONTAINERS_RYUK_DISABLED: "true"
+  before_script:
+    - wget -q -O- http://software.bj.sensetime.com/Development/Kubernetes/docker-17.04.0-ce.tgz |tar zxf - --strip-components 1 --directory /usr/local/bin/
+    - docker info
+    - docker login -u ${CI_REGISTRY_USER_VIPER} -p ${CI_REGISTRY_PASSWORD_VIPER}  registry.sensetime.com
+  services:
+    - name: registry.sensetime.com/iag-cvis/docker:dind
+      # explicitly disable tls to avoid docker startup interruption
+      command: [ "--tls=false" ]
+  script:
+    - mvn verify --settings .m2/settings.xml
+  when: manual
+  tags: !reference [.global_snippets, runner_amd64]

@@ -1,0 +1,13 @@
+config:
+  init_data:
+    sso_function: true
+    sso_menu: true
+    function: false
+    menu: false
+    tenant: false
+    device_type: false
+    tag: false
+    operation: false
+    screen: false
+    video_auth: false
+    symphony: false

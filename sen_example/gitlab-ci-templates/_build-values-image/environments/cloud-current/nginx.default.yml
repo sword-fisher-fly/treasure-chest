@@ -1,0 +1,137 @@
+nginx:
+  file: |
+    server {
+      listen       80;
+      server_name  aidc.senseauto.com;
+      server_tokens off;
+      rewrite ^/version/(\d+)/(.*) /$2;
+      client_max_body_size 30m;
+
+      location /pZy4eWHGK7.txt {
+        add_header Content-Type text/plain;
+        return 200 "3a185104ad47370c4f89596acd3259a3";
+      }
+
+      location /41vJtQAGuU.txt {
+        add_header Content-Type text/plain;
+        return 200 "217a320238f4ea9fcd30f4e946c32e74";
+      }
+
+      location /MP_verify_PG9hz9VsNAiD5679.txt {
+        add_header Content-Type text/plain;
+        return 200 "PG9hz9VsNAiD5679";
+      }
+
+      location / {
+        proxy_pass https://101.230.164.62:30222;
+      }
+
+      location ~ /(.*)/ws/ {
+        rewrite /(.*)/ws/(.*) /$1/ws/$2 break;
+        proxy_pass https://101.230.164.62:30222;
+        proxy_http_version 1.1;
+        proxy_connect_timeout 365d;
+        proxy_read_timeout 365d;
+        proxy_send_timeout 365d;
+        proxy_set_header Connection "Upgrade";
+        proxy_set_header Upgrade $http_upgrade;
+      }
+    }
+
+    server {
+      listen       80;
+      server_name  connect-mobility.senseauto.com;
+      server_tokens off;
+      rewrite ^/version/(\d+)/(.*) /$2;
+
+      location /41vJtQAGuU.txt {
+        add_header Content-Type text/plain;
+        return 200 "217a320238f4ea9fcd30f4e946c32e74";
+      }
+
+      location /MP_verify_PG9hz9VsNAiD5679.txt {
+        add_header Content-Type text/plain;
+        return 200 "PG9hz9VsNAiD5679";
+      }
+
+      # 全局API
+      location ~ /tenant/(\d+)/api/robox-business-service/v1/projects {
+        rewrite /tenant/(\d+)/(.*) /$2 last;
+      }
+
+      location ~ /tenant/(\d+)/api/user-service/v1/wechat/signature_info {
+        rewrite /tenant/(\d+)/(.*) /$2 last;
+      }
+
+      # 沣西项目
+      location ~ /tenant/73671947388518945/ {
+        location ~ /tenant/73671947388518945/ws/ {
+          rewrite /tenant/(\d+)/(.*) /$2 break;
+          proxy_connect_timeout 365d;
+          proxy_http_version 1.1;
+          proxy_read_timeout 365d;
+          proxy_send_timeout 365d;
+          proxy_set_header Upgrade $http_upgrade;
+          proxy_set_header Connection "Upgrade";
+          proxy_pass http://app-web-fengxi.app;
+        }
+
+        location ~ /tenant/73671947388518945/ {
+          rewrite /tenant/(\d+)/(.*) /$2 break;
+          proxy_pass http://app-web-fengxi.app;
+        }
+      }
+
+      # aidc入口，虚拟租户
+      location ~ /tenant/73671947388518950/ {
+        location ~ /tenant/73671947388518950/ws/ {
+          rewrite /tenant/(\d+)/(.*) /$2 break;
+          proxy_connect_timeout 365d;
+          proxy_http_version 1.1;
+          proxy_read_timeout 365d;
+          proxy_send_timeout 365d;
+          proxy_set_header Upgrade $http_upgrade;
+          proxy_set_header Connection "Upgrade";
+          proxy_pass http://app-web-aidc.app;
+        }
+
+        location ~ /tenant/73671947388518950/ {
+          rewrite /tenant/(\d+)/(.*) /$2 break;
+          proxy_pass http://app-web-aidc.app;
+        }
+      }
+
+      location ~ /tenant/(\d+)/ {
+        location ~ /tenant/(\d+)/ws/ {
+          rewrite /tenant/(\d+)/(.*) /$2 break;
+          proxy_connect_timeout 365d;
+          proxy_http_version 1.1;
+          proxy_read_timeout 365d;
+          proxy_send_timeout 365d;
+          proxy_set_header Upgrade $http_upgrade;
+          proxy_set_header Connection "Upgrade";
+          proxy_pass http://app-web.app;
+        }
+
+        location ~ /tenant/(\d+)/ {
+          rewrite /tenant/(\d+)/(.*) /$2 break;
+          proxy_pass http://app-web.app;
+        }
+      }
+
+      location / {
+        location / {
+            proxy_pass http://app-web.app/;
+        }
+
+        location /ws/ {
+          proxy_connect_timeout 365d;
+          proxy_http_version 1.1;
+          proxy_pass http://app-web.app/;
+          proxy_read_timeout 365d;
+          proxy_send_timeout 365d;
+          proxy_set_header Upgrade $http_upgrade;
+          proxy_set_header Connection "Upgrade";
+        }
+      }
+    }

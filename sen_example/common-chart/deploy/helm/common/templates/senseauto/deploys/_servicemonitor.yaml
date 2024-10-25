@@ -1,0 +1,28 @@
+{{/*
+Return the proper ServiceMonitor
+{{ include "common.senseauto.deploys.ServiceMonitor" $ }}
+*/}}
+{{- define "common.senseauto.deploys.ServiceMonitor" -}}
+{{- if eq .Values.global.prometheusNamespace "monitoring" -}}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "common.names.fullname" . }}
+  labels:
+    k8s-app: {{ include "common.names.fullname" . }}
+  namespace: {{ .Values.global.prometheusNamespace }}
+spec:
+  jobLabel: k8s-app
+  selector:
+    matchLabels: {{- include "common.labels.matchLabels" . | nindent 6 }}
+  namespaceSelector:
+    matchNames:
+      - {{ include "common.names.namespace" . }}
+  endpoints:
+    - port: http
+      path: {{ .Values.global.monitorPath }}
+      interval: 30s
+      honorLabels: true
+{{- end -}}
+{{- end -}}

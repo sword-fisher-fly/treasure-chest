@@ -1,0 +1,7 @@
+extraEnvVars:
+  - name: PACKAGE_SELECTOR
+    value: "app-scenario"
+namespaceOverride: app
+selectedConfigjs: app-scenario-config.js
+ingress:
+  className: traefik-sim-case

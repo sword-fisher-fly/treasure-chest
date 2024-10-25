@@ -1,0 +1,9 @@
+config:
+  device_v2x_config:
+    - id: "86282018161831936"
+      symphony_id: "0624499480fdfcb839473c333ce413bac2f9b9704b8714b891ce61ceeff498df"
+      v2x:
+        - { "color": 4, "duration": 66, "lat": 30.89951489023561, "light_num": 40, "long": 121.92088408884139, "speed_high": 0, "speed_low": 0, "type": "traffic_light_countdown" }
+        - { "color": 1, "duration": 12, "lat": 30.8985622051828, "light_num": 26, "long": 121.92121206914237, speed_high: 35, speed_low: 16, "type": "BSW" }
+        - { "color": 1, "duration": 12, "lat": 30.89873492404975, "light_num": 26, "long": 121.92119485920706, speed_high: 35, speed_low: 16, "type": "BSW" }
+        - { "color": 1, "duration": 20, "lat": 30.897929705927478, "light_num": 26, "long": 121.91978038951969, "speed_high": 35, "speed_low": 16, "type": "RSC" }

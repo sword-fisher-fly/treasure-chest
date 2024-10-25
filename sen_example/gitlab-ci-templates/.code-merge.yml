@@ -1,0 +1,11 @@
+dev:merge:master:
+  stage: merge
+  image: registry.sensetime.com/beacon/ci/gitlab-tool:v1.0.1
+  script:
+    - gitlab-tool release single -o $CI_PROJECT_PATH -f $CI_COMMIT_SHA
+  when: manual
+  only:
+    - dev
+  tags:
+    - beacon
+    - amd64

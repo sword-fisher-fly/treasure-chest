@@ -1,0 +1,7 @@
+extraEnvVars:
+  - name: PACKAGE_SELECTOR
+    value: "app-delivery"
+namespaceOverride: app
+selectedConfigjs: app-delivery-config.js
+ingress:
+  className: traefik-event

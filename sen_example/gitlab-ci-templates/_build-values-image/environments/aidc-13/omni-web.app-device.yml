@@ -1,0 +1,6 @@
+extraEnvVars:
+  - name: PACKAGE_SELECTOR
+    value: "app-device"
+namespaceOverride: matrix
+ingress:
+  className: traefik-v2x-device

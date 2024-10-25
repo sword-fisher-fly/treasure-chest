@@ -1,0 +1,9 @@
+extraConfs:
+  - secret:
+      name: jwt-secrets
+      items:
+        - key: jwt-private.pem
+          path: jwt-private.pem
+config:
+  matrix:
+    enabled: true

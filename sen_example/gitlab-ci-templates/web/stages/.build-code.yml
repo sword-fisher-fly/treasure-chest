@@ -1,0 +1,22 @@
+code:build:
+  stage: build
+  image: registry.sensetime.com/beacon/ci/node:$NODE_VERSION
+  before_script:
+    - git submodule init
+    - git submodule update
+  script:
+    - make build
+  cache:
+    key: $CI_COMMIT_REF_SLUG-$CI_PROJECT_DIR
+    paths:
+      - node_modules/
+    policy: pull
+  artifacts:
+    paths:
+      - build/
+  tags: !reference [.global_snippets, runner_amd64]
+  only:
+    - dev
+    - ksyun
+    - debug
+    - master

@@ -1,0 +1,24 @@
+extraEnvVars:
+  - name: MQTT_SYNC_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: password-secrets
+        key: mqtt_sync_username
+  - name: MQTT_SYNC_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: password-secrets
+        key: mqtt_sync_password
+
+config:
+  adaptor:
+    sync:
+      publisher:
+        enable: true
+        tenant_ids:
+          - "96411481431671478"
+          - "100489487548743741"
+      mqtt:
+        broker: 10.165.61.58
+        port: 30047
+        insecure: true

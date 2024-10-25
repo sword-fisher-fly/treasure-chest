@@ -1,0 +1,20 @@
+lint:
+  stage: prepare
+  image:
+    name: registry.sensetime.com/beacon/ci/node:$NODE_VERSION
+    entrypoint: [ "" ]
+  script:
+    - make lint
+  cache:
+    key: $CI_COMMIT_REF_SLUG-$CI_PROJECT_DIR
+    paths:
+      - node_modules/
+    policy: pull
+  tags: !reference [.global_snippets, runner_amd64]
+  only:
+    - dev
+    - ksyun
+    - debug
+    - master
+  except:
+    - /^__temp__.*$/

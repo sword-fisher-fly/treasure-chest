@@ -1,0 +1,26 @@
+config:
+  super_tenant:
+    generate: false
+
+  grpc:
+    symphony-device:
+      address: dns:///cloud-device-manager-service.symphony:18000
+      timeout: 60         # seconds
+      max_recv_size: 100  # KB
+  http:
+    symphony-device:
+      host: http://cloud-device-manager-service.symphony:8000
+      timeout: 10
+  init_data:
+    deploy_public: true
+    sso_function: true
+    sso_menu: true
+    function: true
+    menu: false
+    tenant: false
+    device_type: true
+    tag: true
+    operation: false
+    screen: true
+    video_auth: true
+    symphony: true

@@ -1,0 +1,3 @@
+config:
+  server:
+    proxy_url: https://10.111.34.31:31088/oss-proxy/v1/files/presigned

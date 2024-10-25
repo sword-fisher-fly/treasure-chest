@@ -1,0 +1,42 @@
+{{/*
+Return the proper Ingress
+{{ include "common.senseauto.deploys.ingress" $ }}
+*/}}
+{{- define "common.senseauto.deploys.ingress" -}}
+{{- if .Values.ingress.enabled -}}
+{{- if eq .Values.ingress.type "Ingress" -}}
+{{- $fullName := include "common.names.fullname" . -}}
+apiVersion: {{ include "common.capabilities.ingress.apiVersion" . }}
+kind: Ingress
+metadata:
+  name: {{ $fullName }}
+  namespace: {{ include "common.names.namespace" . }}
+  labels: {{- include "common.labels.standard" . | nindent 4 }}
+    {{- if .Values.commonLabels }}
+    {{- include "common.tplvalues.render" ( dict "value" .Values.commonLabels "context" $ ) | nindent 4 }}
+    {{- end }}
+  {{- if or (eq .Values.ingress.controller "Kong") .Values.ingress.annotations .Values.commonAnnotations .Values.ingress.certManager .Values.ingress.middlewares .Values.ingress.externalMiddlewares }}
+  annotations:
+    {{- if .Values.ingress.certManager }}
+    kubernetes.io/tls-acme: "true"
+    {{- end }}
+    {{- if eq (default "Traefik" .Values.ingress.controller) "Kong" }}
+    {{- include "common.senseauto.kong.ingressMiddlewares" . | nindent 4 }}
+    {{- else }}
+    {{- include "common.senseauto.traefik.ingressMiddlewares" . | nindent 4 }}
+    {{- end }}
+    {{- if .Values.ingress.annotations }}
+    {{- include "common.tplvalues.render" ( dict "value" .Values.ingress.annotations "context" $ ) | nindent 4 }}
+    {{- end }}
+    {{- if .Values.commonAnnotations }}
+    {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
+    {{- end }}
+  {{- end }}
+{{- if eq (default "Traefik" .Values.ingress.controller) "Kong" }}
+spec: {{ include "common.senseauto.kong.ingress.specs" (dict "replicas" (include "common.senseauto.statefulsets.replicas" $) "context" $) | nindent 2 }}
+{{- else }}
+spec: {{ include "common.senseauto.traefik.ingress.specs" (dict "replicas" (include "common.senseauto.statefulsets.replicas" $) "context" $) | nindent 2 }}
+{{- end }}
+{{- end -}}
+{{- end -}}
+{{- end -}}

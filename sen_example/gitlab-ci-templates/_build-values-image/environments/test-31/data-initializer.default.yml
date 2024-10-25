@@ -1,0 +1,3 @@
+config:
+  super_tenant:
+    generate: false

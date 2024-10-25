@@ -1,0 +1,6 @@
+config:
+  rtsp:
+    url: rtsps://10.165.61.58:32555/
+  stunner:
+    ice:
+      public_address: 10.165.61.58

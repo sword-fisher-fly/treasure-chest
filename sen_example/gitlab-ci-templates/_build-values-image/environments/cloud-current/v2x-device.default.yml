@@ -1,0 +1,45 @@
+envVars:
+  sqldb:
+    dbtype: mysql
+    address: mysql-primary.infra.svc.cluster.local:3306
+    param: parseTime=true
+    secret: infra-passwords
+    username: mysql-root-username
+    password: mysql-root-password
+  redis:
+    type: single
+    address: redis.infra.svc.cluster.local:6379
+    secret: infra-passwords
+    username:
+    password: redis-password
+  kafka:
+    version: 2.8.0
+    brokers:
+      - kafka-0.infra.svc.cluster.local:9092
+      - kafka-1.infra.svc.cluster.local:9092
+      - kafka-2.infra.svc.cluster.local:9092
+    sasl_mechanism: SCRAM-SHA-256
+    brokers_separator: ","
+    secret: infra-passwords
+    username: kafka-user
+    password: kafka-password
+  zookeeper:
+    address:
+      - zookeeper-0.infra.svc.cluster.local:2181
+      - zookeeper-1.infra.svc.cluster.local:2181
+      - zookeeper-2.infra.svc.cluster.local:2181
+    address_separator: ","
+    secret: infra-passwords
+    username: zookeeper-user
+    password: zookeeper-password
+ingress:
+  enabled: false
+  controller: Kong
+  middlewares: []
+extraEnvVars: 
+  - name: JDK_JAVA_OPTIONS
+    value: "-Dspring.profiles.active=cloud -Dnetworkaddress.cache.ttl=10 -Duser.language=zh -Duser.country=CN -Xms1000m -Xmx2000m --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED --add-opens java.base/java.math=ALL-UNNAMED --add-opens java.base/java.net=ALL-UNNAMED --add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/java.security=ALL-UNNAMED --add-opens java.base/java.text=ALL-UNNAMED --add-opens java.base/java.time=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/jdk.internal.access=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED"
+  - name: SYMPHONY_URL
+    value: "http://cloud-device-manager-service.symphony.svc.cluster.local:8000"
+  - name: VEHICLE_INIT_WITH_ZK
+    value: "false"

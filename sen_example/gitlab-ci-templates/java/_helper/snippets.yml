@@ -1,0 +1,6 @@
+.java_snippets:
+  mvn_script:
+    - IMAGE_VERSION=$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA-$SELECTED_ARCH
+    - IMAGE_NAME=$CI_REGISTRY/$SELECTED_GROUP/${CI_PROJECT_PATH#*/}
+    - MAVEN_CLI_OPTS="-Djib.to.image=$IMAGE_NAME:$IMAGE_VERSION -Djib.from.image=registry.sensetime.com/beacon/ci/eclipse-temurin:17.0.6_10-jre-focal-$SELECTED_ARCH-migrates -Djib.from.auth.username=$CI_REGISTRY_USER_VIPER -Djib.from.auth.password=$CI_REGISTRY_PASSWORD_VIPER -Djib.to.auth.username=$CI_REGISTRY_USER_VIPER -Djib.to.auth.password=$CI_REGISTRY_PASSWORD_VIPER"
+    - mvn $MAVEN_CLI_OPTS clean package -Pregistry -DskipTests --settings .m2/settings.xml

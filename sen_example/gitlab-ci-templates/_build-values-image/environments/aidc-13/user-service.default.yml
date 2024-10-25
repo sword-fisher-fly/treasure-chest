@@ -1,0 +1,30 @@
+config:
+  matrix:
+    enabled: true
+
+  remote_token:
+    public_key:
+    private_key: conf/sign-private.pem
+    remote_user:
+      fengxi:
+        user_name: fengxi-admin
+        platform: 1
+        remote_uri: https://connect-api.senseauto.com:8443/user-service/v1/remote/user-token
+      wuxi:
+        user_name: wuxi-admin
+        platform: 1
+        remote_uri: https://connect-api.senseauto.com:8443/user-service/v1/remote/user-token
+
+extraConfs:
+  - secret:
+      name: jwt-secrets
+      items:
+        - key: jwt-private.pem
+          path: jwt-private.pem
+        - key: jwt-public.pem
+          path: jwt-public.pem
+  - secret:
+      name: sign-secrets
+      items:
+        - key: sign-private.pem
+          path: sign-private.pem

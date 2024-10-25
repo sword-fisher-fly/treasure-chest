@@ -1,0 +1,41 @@
+config:
+  sign:
+    skip_secure_verify: true
+  remote_token:
+    public_key: conf/sign-public.pem
+    private_key:
+    remote_user:
+      fengxi:
+        user_name: admin
+        platform: 1
+        remote_uri: /user-service/v1/remote/user-token
+      wuxi:
+        user_name: admin
+        platform: 1
+        remote_uri: /user-service/v1/remote/user-token
+
+ingress:
+  paths:
+    - path: /v1/remote/user-token
+      pathType: Exact
+      port: http
+      # middlewares:
+      #   notInherit: false
+      externalMiddlewares:
+        notInherit: true
+        items: []
+    - path: ""
+      pathType: Prefix
+      port: http
+
+extraConfs:
+  - secret:
+      name: jwt-secrets
+      items:
+        - key: jwt-private.pem
+          path: jwt-private.pem
+  - secret:
+      name: sign-secrets
+      items:
+        - key: sign-public.pem
+          path: sign-public.pem

@@ -1,0 +1,11 @@
+lint:
+  stage: prepare
+  image:
+    name: registry.sensetime.com/beacon/ci/golangci-lint:v1.54.2
+    entrypoint: [ "" ]
+  script:
+    - !reference [.global_snippets, check_makefile]
+    - make $USE_MAKEFILE lint
+  tags: !reference [.global_snippets, runner_amd64]
+  except:
+    - /^__temp__.*$/

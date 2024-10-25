@@ -1,0 +1,18 @@
+extraConfs:
+  - secret:
+      name: qrcode-secrets
+      items:
+        - key: qrcode-public.pem
+          path: qrcode-public.pem
+        - key: qrcode-private.pem
+          path: qrcode-private.pem
+config:
+  update_passengers_number_manually:
+    tenants: # 需要手动更新乘车人数的租户
+      - "103246012407152669"
+  book_bus:
+    tenants: # 支持预约bus乘车的租户
+      - "103246012407152669"
+  passengers:
+    max_num: 10 # 乘客人数上限
+  image_download_url: https://10.4.196.169:31088/robox-business-service/v1/feedbacks/images?url=%v

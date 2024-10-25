@@ -1,0 +1,10 @@
+config:
+  simulation_manager:
+    engine_host: 172.28.65.5:31088
+    engine_image: 172.28.65.5:5000/beacon/simeval/simulation:latest
+    engine_ws_image: 172.28.65.5:5000/beacon/simeval/engine-ws:latest
+    execution_mode: 1
+    job_expiration: 30
+    max_task_in_parallel: 4
+    model_host: http://103.177.28.239:31088
+    worker_pool_size: 10

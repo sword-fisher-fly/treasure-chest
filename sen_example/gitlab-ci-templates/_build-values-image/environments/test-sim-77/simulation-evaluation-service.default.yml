@@ -1,0 +1,7 @@
+config:
+  simulation_manager:
+    execution_mode: 1
+    worker_pool_size: 10
+    engine_ws_image: registry.sensetime.com/beacon/simeval/engine-ws:latest
+    engine_image: registry.sensetime.com/beacon/simeval/simulation:latest
+    engine_host: 10.151.5.77:31088

@@ -1,0 +1,7 @@
+config:
+  simulation_manager:
+    execution_mode: 1
+    worker_pool_size: 10
+    engine_wrapper_image: registry.sensetime.com/beacon/simeval/sim-engine-wrapper:v0.4
+    engine_wrapper_host: 10.4.196.107:31088
+    engine_host: 10.4.196.107:31088

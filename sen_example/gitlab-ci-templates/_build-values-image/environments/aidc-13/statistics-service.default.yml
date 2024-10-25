@@ -1,0 +1,11 @@
+config:
+  mock_data:
+    register_user_num: 10000
+    day_register_user_num: 70
+    day_visit_user_num: 500
+    total_operating_time: 5000
+    total_passenger_num: 5000
+    total_order_num: 5000
+    day_passenger_num: 30
+    day_order_num: 30
+    day_operating_time: 20

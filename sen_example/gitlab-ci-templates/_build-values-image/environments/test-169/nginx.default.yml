@@ -1,0 +1,55 @@
+nginx:
+  file: |
+    server {
+      listen       80;
+      server_name  localhost;
+      server_tokens off;
+      rewrite ^/version/(\d+)/(.*) /$2;
+      client_max_body_size 30m;
+    
+      # 全局API
+      location ~ /tenant/(\d+)/api/robox-business-service/v1/projects {
+        rewrite /tenant/(\d+)/(.*) /$2 last;
+      }
+    
+      location ~ /tenant/(\d+)/api/user-service/v1/wechat/signature_info {
+        rewrite /tenant/(\d+)/(.*) /$2 last;
+      }
+    
+      # 暂时只支持都转发到沣西项目
+      location ~ /tenant/(\d+)/ {
+        location ~ /tenant/(\d+)/ws/ {
+          rewrite /tenant/(\d+)/(.*) /$2 break;
+          proxy_connect_timeout 365d;
+          proxy_http_version 1.1;
+          proxy_read_timeout 365d;
+          proxy_send_timeout 365d;
+          proxy_set_header Upgrade $http_upgrade;
+          proxy_set_header Connection "Upgrade";
+          proxy_pass http://app-web-fengxi.app;
+        }
+    
+        location ~ /tenant/(\d+)/ {
+          rewrite /tenant/(\d+)/(.*) /$2 break;
+          proxy_pass http://app-web-fengxi.app;
+        }
+      }
+    
+      location / {
+        location / {
+            proxy_pass http://app-web-fengxi.app/;
+        }
+    
+        location /ws/ {
+          proxy_connect_timeout 365d;
+          proxy_http_version 1.1;
+          proxy_pass http://app-web-fengxi.app/;
+          proxy_read_timeout 365d;
+          proxy_send_timeout 365d;
+          proxy_set_header Upgrade $http_upgrade;
+          proxy_set_header Connection "Upgrade";
+        }
+      }
+    }
+ingress:
+  className: traefik-monitor

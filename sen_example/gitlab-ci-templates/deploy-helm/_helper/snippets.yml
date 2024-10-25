@@ -1,0 +1,58 @@
+.deploy_snippets:
+  before_script:
+    - TIME_FORMAT="%Y-%m-%dT%H:%M:%S+00:00"
+    - tz=$(echo $CI_COMMIT_TIMESTAMP | cut -d '+' -f 2)
+    - if [ $tz = "08:00" ]; then TIME_FORMAT="%Y-%m-%dT%H:%M:%S+08:00"; fi
+    - HELM_VERSION=$RELEASE_VERSION.$(date -D $TIME_FORMAT -d $CI_COMMIT_TIMESTAMP +'%Y%m%d%H%M%S')+$CI_COMMIT_REF_NAME
+    - HELM_REGISTRY=$CI_HELM_REGISTRY/$CI_GROUP
+    - helm repo add $CI_GROUP $HELM_REGISTRY --username=$CI_REGISTRY_USER --password=$CI_REGISTRY_PASSWORD
+    - helm repo update
+  script:
+    - mkdir /root/.kube/ && echo "${K8S_CONFIG}" > /root/.kube/config
+    - NAMESPACE=$(echo $CI_PROJECT_NAMESPACE | cut -d '/' -f 2)
+    - |
+      if [ $NAMESPACE == "symphony" ]; then
+          NAMESPACE="default"
+      fi
+    - |
+      if [ $NAMESPACE == "sim" ]; then
+          NAMESPACE="app"
+      fi
+    - SPECIFIC_VARS="--set global.hostArch=$HOST_ARCH"
+    - |
+      if [ -d "./deploy" ]; then
+        DEPLOY_PATH=./deploy
+      else
+        DEPLOY_PATH=./beacon/deploy
+      fi
+    - |
+      for chart in $DEPLOY_PATH/helm/*; do
+        VALUE_KEYS=()
+        VALUE_FILES=()
+        PROJECT_NAME=${chart##*/}
+
+        for value in /environments/$SELECTED_ENV/$PROJECT_NAME.*.{yml,yaml}; do
+          if [ -z $value ]; then continue; fi
+          if [ ! -f $value ]; then continue; fi
+
+          RELEASE_NAME=$(echo $value | awk -F '.' '{print tolower($(NF-1))}')
+          if [ $RELEASE_NAME == "default" ]; then
+              DEPLOY_NAME=$PROJECT_NAME
+          else
+              DEPLOY_NAME=$PROJECT_NAME-$RELEASE_NAME
+          fi
+
+          VALUE_KEYS+=( $DEPLOY_NAME )
+          VALUE_FILES+=( "-f $value" )
+        done
+
+        if [ ${#VALUE_KEYS[@]} -eq 0 ]; then
+          VALUE_KEYS+=( $PROJECT_NAME )
+          VALUE_FILES+=( "" )
+        fi
+
+        for i in ${!VALUE_KEYS[@]}; do
+            helm upgrade --install -n $NAMESPACE $SPECIFIC_VARS ${VALUE_FILES[$i]} ${VALUE_KEYS[$i]} $CI_GROUP/$PROJECT_NAME --version $HELM_VERSION
+        done
+      done
+  

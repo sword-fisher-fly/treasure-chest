@@ -1,0 +1,6 @@
+envVars:
+  osg: null
+
+config:
+  server:
+    proxy_url: https://10.4.196.107:31088/oss-proxy/v1/files/presigned
